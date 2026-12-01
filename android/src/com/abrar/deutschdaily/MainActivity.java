@@ -1,0 +1,228 @@
+package com.abrar.deutschdaily;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+import android.view.Window;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public class MainActivity extends Activity {
+    static final String SITE = "https://abrarkhan009.github.io/deutsch-daily/";
+    static final String BASE_URL = "file:///android_asset/index.html";
+    WebView web;
+    int loadedContentVersion = 0;
+    SharedPreferences prefs;
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        prefs = getSharedPreferences("app", MODE_PRIVATE);
+        web = new WebView(this);
+        setContentView(web);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setAllowFileAccess(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setTextZoom(100);
+        web.setBackgroundColor(systemDark() ? Color.parseColor("#161B26") : Color.parseColor("#F3F4F7"));
+        web.addJavascriptInterface(new Bridge(), "AndroidApp");
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            @SuppressWarnings("deprecation")
+            public boolean shouldOverrideUrlLoading(WebView v, String url) { return handleUrl(url); }
+        });
+        loadContent();
+        checkForUpdates(false);
+    }
+
+    boolean handleUrl(String url) {
+        if (url.startsWith("file:")) return false;
+        openExternal(url);
+        return true;
+    }
+
+    boolean systemDark() {
+        return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /* ---------- content loading (bundled or OTA-updated) ---------- */
+    static int versionOf(String html) {
+        Matcher m = Pattern.compile("name=\"content-version\" content=\"(\\d+)\"").matcher(html);
+        return m.find() ? Integer.parseInt(m.group(1)) : 0;
+    }
+
+    File otaFile() { return new File(getFilesDir(), "content/index.html"); }
+
+    void loadContent() {
+        String html = null;
+        try { html = readStream(getAssets().open("index.html")); } catch (Exception e) { }
+        int bundled = html == null ? 0 : versionOf(html);
+        try {
+            File f = otaFile();
+            if (f.exists() && prefs.getInt("otaMinApk", 999999) <= versionCode()) {
+                String ota = readStream(new java.io.FileInputStream(f));
+                if (versionOf(ota) > bundled && valid(ota, versionOf(ota))) html = ota;
+            }
+        } catch (Exception e) { }
+        if (html == null) html = "<html><body>Could not load the app.</body></html>";
+        loadedContentVersion = versionOf(html);
+        String inject = "<script>window.__systemDark=" + systemDark() + ";</script>";
+        html = html.replaceFirst("<head>", "<head>" + inject);
+        web.loadDataWithBaseURL(BASE_URL, html, "text/html", "utf-8", null);
+    }
+
+    static boolean valid(String html, int version) {
+        return html.length() > 50000 && html.contains("</html>") && versionOf(html) == version;
+    }
+
+    static String readStream(InputStream in) throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[16384]; int n;
+        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        in.close();
+        return out.toString("UTF-8");
+    }
+
+    int versionCode() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { return 0; }
+    }
+
+    String versionName() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return "?"; }
+    }
+
+    /* ---------- OTA updates ---------- */
+    static String fetch(String url) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url + (url.contains("?") ? "&" : "?") + "t=" + System.currentTimeMillis()).openConnection();
+        c.setUseCaches(false);
+        c.setRequestProperty("Cache-Control", "no-cache");
+        c.setConnectTimeout(10000); c.setReadTimeout(20000);
+        if (c.getResponseCode() != 200) throw new Exception("HTTP " + c.getResponseCode());
+        return readStream(c.getInputStream());
+    }
+
+    void checkForUpdates(final boolean manual) {
+        new Thread(new Runnable() { public void run() {
+            boolean found = false;
+            try {
+                JSONObject v = new JSONObject(fetch(SITE + "version.json"));
+                JSONObject content = v.getJSONObject("content");
+                int cv = content.getInt("version"), minApk = content.optInt("minApk", 1);
+                int myCode = versionCode();
+                if (cv > loadedContentVersion && minApk <= myCode) {
+                    String html = fetch(SITE + "app/index.html");
+                    if (valid(html, cv)) {
+                        File f = otaFile(); f.getParentFile().mkdirs();
+                        File tmp = new File(f.getPath() + ".tmp");
+                        FileOutputStream o = new FileOutputStream(tmp); o.write(html.getBytes("UTF-8")); o.close();
+                        tmp.renameTo(f);
+                        prefs.edit().putInt("otaMinApk", minApk).apply();
+                        js("showUpdateBanner('content','New update ready',''," + cv + ")");
+                        found = true;
+                    }
+                }
+                JSONObject apk = v.getJSONObject("apk");
+                if (apk.getInt("code") > myCode) {
+                    String url = apk.optString("url", SITE + "download/DeutschDaily.apk");
+                    js("showUpdateBanner('apk'," + JSONObject.quote("New app version " + apk.optString("name") + " available") + "," + JSONObject.quote(url) + "," + apk.getInt("code") + "," + manual + ")");
+                    found = true;
+                }
+                if (manual && !found) js("toast('You have the latest version ✓')");
+            } catch (Exception e) {
+                if (manual) js("toast('Could not check for updates. Are you online?')");
+            }
+        }}).start();
+    }
+
+    void js(final String code) {
+        runOnUiThread(new Runnable() { public void run() { web.evaluateJavascript(code, null); } });
+    }
+
+    void openExternal(String url) {
+        try {
+            Intent i;
+            if (url.startsWith("mailto:")) i = new Intent(Intent.ACTION_SENDTO, Uri.parse(url));
+            else i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception e) {
+            js("toast('No app found to open this link')");
+        }
+    }
+
+    /* ---------- system bars ---------- */
+    void applyBars(boolean dark) {
+        Window w = getWindow();
+        int bg = dark ? Color.parseColor("#161B26") : Color.parseColor("#F3F4F7");
+        int nav = dark ? Color.parseColor("#1F2533") : Color.parseColor("#FFFFFF");
+        w.setStatusBarColor(bg);
+        web.setBackgroundColor(bg);
+        int flags = 0;
+        if (Build.VERSION.SDK_INT >= 23 && !dark) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        if (Build.VERSION.SDK_INT >= 26) {
+            w.setNavigationBarColor(nav);
+            if (!dark) flags |= 0x00000010; // SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        } else {
+            w.setNavigationBarColor(dark ? nav : Color.BLACK);
+        }
+        w.getDecorView().setSystemUiVisibility(flags);
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        js("window.setSystemDark && setSystemDark(" + systemDark() + ")");
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        web.evaluateJavascript("(window.appBack && window.appBack()) ? 'yes' : 'no'", new ValueCallback<String>() {
+            public void onReceiveValue(String v) { if (v == null || !v.contains("yes")) finish(); }
+        });
+    }
+
+    /* ---------- JavaScript bridge: window.AndroidApp ---------- */
+    class Bridge {
+        @JavascriptInterface public void setDark(final boolean dark) {
+            runOnUiThread(new Runnable() { public void run() { applyBars(dark); } });
+        }
+        @JavascriptInterface public String appInfo() {
+            try {
+                JSONObject o = new JSONObject();
+                o.put("versionName", versionName()); o.put("versionCode", versionCode());
+                o.put("contentVersion", loadedContentVersion); o.put("sdk", Build.VERSION.SDK_INT);
+                return o.toString();
+            } catch (Exception e) { return "{}"; }
+        }
+        @JavascriptInterface public void checkUpdates() { checkForUpdates(true); }
+        @JavascriptInterface public void reloadApp() {
+            runOnUiThread(new Runnable() { public void run() { loadContent(); } });
+        }
+        @JavascriptInterface public void openUrl(String url) { openExternal(url); }
+    }
+}

@@ -1,0 +1,7 @@
+build/
+android/build/
+shots/
+*.jks
+*.keystore
+ks_pass.txt
+__pycache__/

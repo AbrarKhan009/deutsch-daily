@@ -1,0 +1,13 @@
+{
+  "apk": {
+    "code": 1,
+    "name": "1.0.0",
+    "notes": "First release",
+    "url": "https://abrarkhan009.github.io/deutsch-daily/download/DeutschDaily.apk"
+  },
+  "content": {
+    "version": 1,
+    "date": "2026-12-02",
+    "minApk": 1
+  }
+}

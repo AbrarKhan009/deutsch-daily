@@ -1,0 +1,500 @@
+// Deutsch Daily — app logic
+"use strict";
+const APP = {name:"Deutsch Daily", contentVersion: CONTENT_VERSION, contentDate: CONTENT_DATE,
+  email:"engr.abrar096@gmail.com", feedbackTo:"engrabrar1990@gmail.com",
+  dev:"Muhammad Abrar Khan", linkedin:"https://www.linkedin.com/in/abrar-khan-35b456b0",
+  github:"https://github.com/AbrarKhan009/deutsch-daily"};
+const WEB3FORMS_KEY = "";     // set when the access key is available
+const GOATCOUNTER = "";       // e.g. "deutschdaily" → deutschdaily.goatcounter.com
+const native = window.AndroidApp || null;
+
+/* ---------- storage ---------- */
+const KEY = "dd_state_v1";
+const DEFAULTS = {settings:{sound:true, volume:"medium", vibrate:true, daily:10, qlen:10, colors:true,
+  theme:"light", text:"medium", stats:true}, learned:{}, saved:[], wrong:[],
+  quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}};
+let ST;
+function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ ST = {}; }
+  for (const k in DEFAULTS) if (ST[k] === undefined) ST[k] = JSON.parse(JSON.stringify(DEFAULTS[k]));
+  for (const k in DEFAULTS.settings) if (ST.settings[k] === undefined) ST.settings[k] = DEFAULTS.settings[k]; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
+const S = () => ST.settings;
+const todayStr = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const W = {}; WORDS.forEach(w => W[w.id] = w);
+const CAT = {}; CATEGORIES.forEach(c => CAT[c.id] = c);
+const GENDER = {der:"masculine", die:"feminine", das:"neuter"};
+const TYPE = {n:"noun", v:"verb", a:"adjective", p:"phrase"};
+const label = w => w.type === "n" ? w.art + " " + w.de : w.de;
+function gw(w){ return w.type === "n" ? `<span class="g-${w.art}"><span class="art">${w.art}</span> ${esc(w.de)}</span>` : esc(w.de); }
+function relHtml(w){ if (!w.rel) return ""; const opp = w.rel.startsWith("≠"); return `<div class="wrel">${opp?"Opposite":"Similar"}: <b>${esc(w.rel.slice(1).trim())}</b></div>`; }
+function senses(s){ return s.toLowerCase().replace(/\(.*?\)/g,"").split(/[,;\/]/).map(x => x.replace(/^to /,"").trim()).filter(Boolean); }
+function sameMeaning(a, b){ const A = senses(a); return senses(b).some(x => A.includes(x)); }
+const LESSON_TOPICS = {}; GRAMMAR_GROUPS.forEach(g => g.topics.forEach(t => { t.group = g.id; LESSON_TOPICS[t.id] = t; }));
+const hasLesson = id => !!LESSONS[id];
+const ICON = {
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>',
+  words:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 8.5h8M8 12.5h8M8 16.5h5"/></svg>',
+  grammar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5.5C6.5 4 9.5 4 12 5.5v14C9.5 18 6.5 18 4 19.5zM20 5.5C17.5 4 14.5 4 12 5.5v14c2.5-1.5 5.5-1.5 8 0z"/></svg>',
+  quiz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5M12 17h.01"/></svg>',
+  settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  linkedin:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.4 20.4h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6h.1c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.4H3.6V9h3.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0z"/></svg>',
+  github:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.1 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>'};
+
+/* ---------- sound (Web Audio, no files) ---------- */
+let AC = null, MASTER = null;
+function audio(){ if (!S().sound) return null;
+  try{ if (!AC){ AC = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 8; comp.ratio.value = 6; comp.attack.value = .003; comp.release.value = .2;
+      MASTER = AC.createGain(); MASTER.connect(comp); comp.connect(AC.destination); }
+    if (AC.state === "suspended") AC.resume();
+    MASTER.gain.value = {low:.45, medium:.8, high:1.25}[S().volume] || .8; return AC; }catch(e){ return null; } }
+function tone(f, t0, dur, {type="sine", vol=.5, f2=null, attack=.005}={}){
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + attack); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(MASTER); o.start(t0); o.stop(t0 + dur + .02); }
+function bell(f, t, vol=.5){ tone(f, t, .55, {vol}); tone(f*2.01, t, .3, {vol:vol*.35}); tone(f*3.02, t, .15, {vol:vol*.15}); }
+const SFX = {
+  right(){ if (!audio()) return; const t = AC.currentTime; bell(1318.5, t, .5); bell(1760, t + .11, .55); },
+  wrong(){ if (S().vibrate && navigator.vibrate) try{ navigator.vibrate(90); }catch(e){}
+    if (!audio()) return; const t = AC.currentTime;
+    tone(185, t, .16, {type:"sawtooth", vol:.22}); tone(190, t, .16, {type:"square", vol:.1});
+    tone(130, t + .17, .45, {type:"sawtooth", vol:.25, f2:82}); tone(65, t + .17, .45, {vol:.4, f2:45}); },
+  pop(){ if (!audio()) return; const t = AC.currentTime; tone(420, t, .09, {vol:.6, f2:980}); tone(1500, t + .03, .06, {vol:.15}); },
+  celebrate(){ if (!audio()) return; const t = AC.currentTime;
+    const n = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5];
+    const d = [0, .12, .24, .36, .52, .62, .78];
+    n.forEach((f, i) => { tone(f, t + d[i], .35, {type:"triangle", vol:.35}); tone(f*2, t + d[i], .2, {vol:.08}); });
+    [1046.5, 1318.5, 1568, 2093].forEach((f, i) => tone(f, t + 1.0 + i*.015, 1.0, {type:"triangle", vol:.18}));
+    for (let i = 0; i < 6; i++) tone(2600 + Math.random()*1800, t + 1.05 + i*.12, .12, {vol:.06}); },
+  soft(){ if (!audio()) return; const t = AC.currentTime; tone(523.25, t, .4, {type:"triangle", vol:.3}); tone(440, t + .28, .6, {type:"triangle", vol:.28}); }
+};
+
+/* ---------- confetti ---------- */
+function confetti(){ const c = document.createElement("canvas"); c.id = "confetti"; document.body.appendChild(c);
+  const x = c.getContext("2d"), dpr = window.devicePixelRatio || 1; c.width = innerWidth*dpr; c.height = innerHeight*dpr; x.scale(dpr, dpr);
+  const cols = ["#F2B705","#2563EB","#DC2F45","#14955A","#1C2132","#FFD84D"];
+  const P = Array.from({length:140}, () => ({x:innerWidth/2 + (Math.random()-.5)*80, y:innerHeight*.35, vx:(Math.random()-.5)*13, vy:-Math.random()*13-4,
+    s:5+Math.random()*6, r:Math.random()*6, vr:(Math.random()-.5)*.4, c:cols[Math.floor(Math.random()*cols.length)]}));
+  const t0 = performance.now();
+  (function f(now){ const el = now - t0; x.clearRect(0,0,innerWidth,innerHeight);
+    P.forEach(p => { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.globalAlpha = Math.max(0, 1 - el/2400); x.fillStyle = p.c; x.fillRect(-p.s/2, -p.s/4, p.s, p.s/2); x.restore(); });
+    if (el < 2400) requestAnimationFrame(f); else c.remove(); })(t0); }
+
+/* ---------- toast / sheet ---------- */
+function toast(msg){ let t = $(".toast"); if (!t){ t = document.createElement("div"); t.className = "toast"; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2000); }
+let sheetOpen = false;
+function openSheet(html){ closeSheet(true);
+  const s = document.createElement("div"); s.className = "scrim"; s.onclick = () => closeSheet();
+  const sh = document.createElement("div"); sh.className = "sheet"; sh.innerHTML = '<div class="grab"></div>' + html;
+  document.body.append(s, sh); requestAnimationFrame(() => { s.classList.add("show"); sh.classList.add("show"); }); sheetOpen = true; return sh; }
+function closeSheet(now){ const s = $(".scrim"), sh = $(".sheet"); sheetOpen = false; if (!sh) return;
+  if (now){ s && s.remove(); sh.remove(); return; }
+  s && s.classList.remove("show"); sh.classList.remove("show"); setTimeout(() => { s && s.remove(); sh.remove(); }, 250); }
+
+/* ---------- theme ---------- */
+function systemDark(){ if (window.__systemDark !== undefined) return !!window.__systemDark; return matchMedia && matchMedia("(prefers-color-scheme: dark)").matches; }
+function applyTheme(){ const t = S().theme; const dark = t === "dark" || (t === "system" && systemDark());
+  document.documentElement.classList.toggle("dark", dark);
+  document.documentElement.classList.remove("ts-small","ts-large"); if (S().text !== "medium") document.documentElement.classList.add("ts-" + S().text);
+  document.documentElement.classList.toggle("nocolor", !S().colors);
+  if (native && native.setDark) try{ native.setDark(dark); }catch(e){} }
+window.setSystemDark = d => { window.__systemDark = !!d; applyTheme(); };
+
+/* ---------- analytics (anonymous) ---------- */
+function track(path){ if (!S().stats || !GOATCOUNTER || !native) return;
+  try{ new Image().src = `https://${GOATCOUNTER}.goatcounter.com/count?p=${encodeURIComponent(path)}&t=${encodeURIComponent(path)}&rnd=${Math.random().toString(36).slice(2)}`; }catch(e){} }
+function trackStart(){ const f = ST.flags, d = todayStr();
+  if (!f.installed){ f.installed = 1; track("/android/install"); }
+  if (f.openDay !== d){ f.openDay = d; track("/android/daily-open"); }
+  if (f.contentSeen !== APP.contentVersion){ f.contentSeen = APP.contentVersion; track("/android/content-v" + APP.contentVersion); }
+  save(); }
+
+/* ---------- progress ---------- */
+function markDay(){ const d = todayStr(); if (!ST.days.includes(d)){ ST.days.push(d); if (ST.days.length > 400) ST.days = ST.days.slice(-400); save(); } }
+function streak(){ const set = new Set(ST.days); let n = 0; const d = new Date();
+  if (!set.has(todayStr())) d.setDate(d.getDate() - 1);
+  for (;;){ const k = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); if (set.has(k)){ n++; d.setDate(d.getDate()-1); } else break; }
+  return n; }
+const isLearned = id => !!ST.learned[id];
+const learnedCount = () => Object.keys(ST.learned).filter(id => W[id]).length;
+function todayWords(){ const d = todayStr();
+  if (!ST.today || ST.today.date !== d || ST.today.n !== S().daily){
+    const lvl = {A1:0, A2:1, B1:2};
+    const pool = shuffle(WORDS.filter(w => !isLearned(w.id))).sort((a,b) => lvl[a.lvl]-lvl[b.lvl]);
+    ST.today = {date:d, n:S().daily, ids:pool.slice(0, S().daily).map(w => w.id)}; save(); }
+  return ST.today.ids.filter(id => W[id]); }
+function catProgress(c){ const n = c.words.filter(isLearned).length; return {n, t:c.words.length, p:Math.round(n*100/c.words.length)}; }
+
+/* ---------- router ---------- */
+let STACK = [{s:"home", tab:"learn"}];
+const cur = () => STACK[STACK.length - 1];
+function go(s, p={}){ STACK.push(Object.assign({s}, p)); render(true); }
+function back(){ if (STACK.length > 1){ STACK.pop(); render(true); return true; } return false; }
+function navTo(root){ STACK = root === "home" ? [{s:"home", tab:"learn"}] : [{s:"home", tab:"learn"}, {s:root}]; render(true); }
+window.appBack = function(){
+  if (sheetOpen){ closeSheet(); return true; }
+  if (cur().s === "quiz"){ quitQuiz(); return true; }
+  if (back()) return true;
+  if (cur().s === "home" && cur().tab !== "learn"){ cur().tab = "learn"; render(); return true; }
+  return false; };
+function section(){ for (let i = STACK.length - 1; i >= 0; i--){ const s = STACK[i].s;
+    if (["words","category","today","learned"].includes(s)) return "words";
+    if (["grammar","group","lesson"].includes(s)) return "grammar";
+    if (s === "quizhub") return "quiz"; if (s === "settings") return "settings"; }
+  return cur().tab === "quiz" ? "quiz" : "home"; }
+
+function render(scrollTop){ const c = cur(); const app = $("#app");
+  const R = {home:vHome, words:vWords, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
+    lesson:vLesson, quizhub:vQuizHub, settings:vSettings, quiz:vQuiz, result:vResult}[c.s];
+  app.innerHTML = R(c);
+  const noNav = c.s === "quiz" || c.s === "result";
+  app.classList.toggle("noNav", noNav);
+  let nav = $(".nav"); if (!nav){ nav = document.createElement("nav"); nav.className = "nav"; document.body.appendChild(nav); }
+  nav.classList.toggle("hide", noNav);
+  const sec = section();
+  nav.innerHTML = [["home","Home"],["words","Words"],["grammar","Grammar"],["quiz","Quiz"],["settings","Settings"]].map(([k,l]) =>
+    `<button class="${sec===k?"on":""}" onclick="navTo('${k==="quiz"?"quizhub":k}')"><span class="pill">${ICON[k]}</span>${l}</button>`).join("");
+  if (scrollTop) window.scrollTo(0, 0);
+  if (c.after){ const f = c.after; c.after = null; f(); } }
+const header = (title, sub) => `<div class="top"><div class="hdr"><button class="iconBtn" onclick="appBack()" aria-label="Back">${ICON.back}</button><h2>${esc(title)}</h2></div>${sub?`<div class="sub" style="padding-left:48px">${sub}</div>`:""}</div>`;
+
+/* ---------- HOME ---------- */
+function greeting(){ const h = new Date().getHours(); return h < 11 ? "Guten Morgen!" : h < 18 ? "Guten Tag!" : "Guten Abend!"; }
+function vHome(c){
+  const tabs = [["learn","Learn"],["quiz","Quiz"],["saved","Saved",ST.saved.length],["wrong","Wrong",ST.wrong.length]];
+  let body = c.tab === "learn" ? learnTab() : c.tab === "quiz" ? quizHubBody() : c.tab === "saved" ? qListTab("saved") : qListTab("wrong");
+  return `<div class="top"><div class="row"><div class="grow"><h1><span class="brandDot"></span>${APP.name}</h1><div class="sub">${greeting()} Ready to learn?</div></div>
+    <span class="chip">🔥 ${streak()} day${streak()===1?"":"s"}</span></div>
+    <div class="tabs">${tabs.map(([k,l,n]) => `<button class="tab ${c.tab===k?"on":""}" onclick="cur().tab='${k}';render(true)">${l}${n?`<span class="cnt">${n}</span>`:""}</button>`).join("")}</div></div>
+    <div class="wrap">${body}</div>`; }
+function todayCard(){ const ids = todayWords(); const done = ids.filter(isLearned).length; const p = Math.round(done*100/Math.max(1, ids.length));
+  return `<div class="hero"><div class="flag"></div><div class="row"><div class="grow"><h3>Today's words</h3><p>${done} of ${ids.length} learned · daily goal ${S().daily}</p></div>
+    <div class="ring" style="--p:${p}"><b>${p}%</b></div></div>
+    <button class="btn gold full" onclick="go('today')">${done >= ids.length && ids.length ? "Review today's words" : done ? "Continue" : "Start learning"}</button></div>`; }
+function learnTab(){
+  const total = WORDS.length, n = learnedCount();
+  let h = `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() +
+    `<div class="card" onclick="navTo('words')" style="cursor:pointer"><div class="row"><div class="ico">📚</div><div class="grow"><div style="font-weight:800">All words & categories</div>
+    <div class="sub">${n} of ${total} learned · ${CATEGORIES.length} categories</div><div class="bar" style="margin-top:8px"><i style="width:${n*100/total}%"></i></div></div><span class="chev">›</span></div></div>`;
+  h += `<div class="sec">Grammar</div>` + groupCards();
+  return h; }
+function groupCards(){ return GRAMMAR_GROUPS.map(g => { const av = g.topics.filter(t => hasLesson(t.id)).length;
+  return `<div class="card" style="cursor:pointer;padding:6px 16px" onclick="go('group',{id:'${g.id}'})"><div class="list"><div class="item" style="border:0">
+    <div class="ico">${g.icon}</div><div class="grow"><div class="t">${g.name}</div><div class="d">${g.topics.length} topics${av?` · ${av} ready`:" · coming soon"}</div>
+    <div class="gEx">${esc(g.topics[0].ex)}</div></div><span class="chev">›</span></div></div></div>`; }).join(""); }
+
+/* ---------- VOCABULARY ---------- */
+let searchQ = "";
+function vWords(){
+  const n = learnedCount(), t = WORDS.length;
+  return `<div class="top"><h1>Words</h1><div class="sub">${n} of ${t} words learned</div><div class="bar" style="margin-top:10px"><i style="width:${n*100/t}%"></i></div>
+    <input class="search" style="margin-top:12px" placeholder="Search German or English…" value="${esc(searchQ)}" oninput="searchQ=this.value;doSearch()"></div>
+    <div class="wrap" id="wordsBody">${wordsBody()}</div>`; }
+function wordsBody(){
+  const q = searchQ.trim().toLowerCase().replace(/^(der|die|das|to)\s+/, "");
+  if (q){ const r = WORDS.filter(w => w.de.toLowerCase().includes(q) || w.en.toLowerCase().includes(q) || (w.pl||"").toLowerCase().includes(q)).slice(0, 40);
+    if (!r.length) return `<div class="empty"><div class="e">🔍</div>No words found for “${esc(searchQ)}”.</div>`;
+    return `<div class="card">${r.map(w => `<div class="mini"><div class="row"><div class="grow"><div class="wde">${gw(w)}</div>
+      <div class="wen" style="margin-top:2px">${esc(w.en)}</div><div class="wpl">${esc(w.ex)}</div></div>
+      <span class="lvl">${w.lvl}</span>${isLearned(w.id)?' <span title="learned">✅</span>':""}</div></div>`).join("")}</div>`; }
+  return todayCard() +
+    `<div class="card" style="cursor:pointer" onclick="go('learned')"><div class="row"><div class="ico">✅</div><div class="grow"><div style="font-weight:800">Learned words</div><div class="sub">${learnedCount()} words · review quiz & undo</div></div><span class="chev">›</span></div></div>
+    <div class="sec">Categories</div><div class="catGrid">${CATEGORIES.map(c => { const p = catProgress(c);
+      return `<div class="cat" onclick="go('category',{id:'${c.id}'})"><div class="e">${c.icon}</div><div class="n">${c.name}</div><div class="g">${c.de} · ${p.n}/${p.t}</div><div class="bar"><i style="width:${p.p}%"></i></div></div>`; }).join("")}</div>`; }
+function doSearch(){ $("#wordsBody").innerHTML = wordsBody(); }
+
+function wordCard(w, cls=""){ const g = w.type === "n" ? ` · ${GENDER[w.art]}` : "";
+  return `<div class="wcard ${w.type==="n"?"b-"+w.art:""} ${cls}" data-id="${esc(w.id)}">
+    <div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${TYPE[w.type]}${g}</span></div>
+    <div class="wde">${gw(w)}</div>${w.type==="n"?`<div class="wpl">Plural: ${w.pl==="–"?"usually no plural":"die "+esc(w.pl)}</div>`:""}
+    <div class="wen">${esc(w.en)}</div>
+    <div class="wex"><div class="a">${esc(w.ex)}</div><div class="b">${esc(w.exEn)}</div></div>${relHtml(w)}
+    <button class="btn full" onclick="learnWord(this)">✓ Mark as learned</button></div>`; }
+function cardList(ids, doneHtml){ const un = ids.filter(id => !isLearned(id));
+  if (!un.length) return doneHtml;
+  return `<div id="cards">${un.slice(0, 10).map(id => wordCard(W[id])).join("")}</div>`; }
+let CARD_CTX = null;
+function vCategory(c){ const cat = CAT[c.id], p = catProgress(cat); CARD_CTX = {ids:cat.words, done:catDone(cat)};
+  return header(cat.name, `${cat.de} · ${p.n} of ${p.t} learned`) + `<div class="wrap"><div class="bar" style="margin-bottom:14px"><i id="pbar" style="width:${p.p}%"></i></div>
+    ${cardList(cat.words, catDone(cat))}${p.n >= 4 ? `<button class="btn ghost full" style="margin-top:6px" onclick="startQuiz('cat','${cat.id}')">Quiz this category</button>`:""}</div>`; }
+function catDone(cat){ return `<div class="done card"><div class="e">🎉</div><h3>Category complete!</h3><p class="sub">You learned all ${cat.words.length} words in ${cat.name}.</p>
+  <button class="btn full" style="margin-top:14px" onclick="startQuiz('cat','${cat.id}')">Test yourself</button>
+  <button class="btn ghost full" style="margin-top:8px" onclick="appBack()">Back to categories</button></div>`; }
+function vToday(){ const ids = todayWords(); const done = ids.filter(isLearned).length;
+  const fin = `<div class="done card"><div class="e">🏆</div><h3>Daily goal reached!</h3><p class="sub">You learned ${ids.length} new words today. Come back tomorrow for more.</p>
+    <button class="btn full" style="margin-top:14px" onclick="startQuiz('today')">Quiz today's words</button>
+    <button class="btn ghost full" style="margin-top:8px" onclick="navTo('words')">Browse categories</button></div>`;
+  CARD_CTX = {ids, done:fin, today:true};
+  return header("Today's words", `${done} of ${ids.length} learned`) + `<div class="wrap"><div class="bar" style="margin-bottom:14px"><i id="pbar" style="width:${done*100/Math.max(1,ids.length)}%"></i></div>${cardList(ids, fin)}</div>`; }
+function learnWord(btn){ const card = btn.closest(".wcard"); const id = card.dataset.id; if (isLearned(id)) return;
+  ST.learned[id] = Date.now(); markDay(); save(); SFX.pop();
+  card.classList.add("out");
+  const ctx = CARD_CTX; const n = ctx.ids.filter(isLearned).length;
+  const pb = $("#pbar"); if (pb) pb.style.width = (n*100/ctx.ids.length) + "%";
+  const sub = $(".top .sub"); if (sub) sub.textContent = sub.textContent.replace(/\d+ of (\d+) learned/, `${n} of $1 learned`);
+  setTimeout(() => { card.remove(); const box = $("#cards"); if (!box) return;
+    const shown = new Set([...box.querySelectorAll(".wcard")].map(e => e.dataset.id));
+    const next = ctx.ids.find(i => !isLearned(i) && !shown.has(i));
+    if (next) box.insertAdjacentHTML("beforeend", wordCard(W[next], "in"));
+    if (!box.children.length){ box.outerHTML = ctx.done; SFX.celebrate(); confetti(); } }, 560); }
+function vLearned(){ const ids = Object.keys(ST.learned).filter(id => W[id]).sort((a,b) => ST.learned[b] - ST.learned[a]);
+  if (!ids.length) return header("Learned words") + `<div class="wrap"><div class="empty"><div class="e">📖</div>No learned words yet.<br>Tap “Mark as learned” on a word card.</div></div>`;
+  return header("Learned words", `${ids.length} words`) + `<div class="wrap">
+    <button class="btn full" style="margin-bottom:12px" onclick="startQuiz('learned')" ${ids.length<4?"disabled":""}>Review quiz</button>
+    <div class="card">${ids.map(id => { const w = W[id]; return `<div class="mini row"><div class="grow"><div class="wde">${gw(w)}</div><div class="sub">${esc(w.en)}</div></div>
+      <button class="btn ghost small" onclick="unlearn('${esc(id)}')">Undo</button></div>`; }).join("")}</div></div>`; }
+function unlearn(id){ delete ST.learned[id]; save(); toast("Moved back to new words"); render(); }
+
+/* ---------- GRAMMAR ---------- */
+function vGrammar(){ return `<div class="top"><h1>Grammar</h1><div class="sub">Clear rules with examples, then a short quiz</div></div><div class="wrap">${groupCards()}</div>`; }
+function vGroup(c){ const g = GRAMMAR_GROUPS.find(x => x.id === c.id);
+  return header(g.name, `${g.topics.length} topics`) + `<div class="wrap"><div class="card list" style="padding:4px 16px">${g.topics.map(t => hasLesson(t.id)
+    ? `<div class="item" onclick="go('lesson',{id:'${t.id}'})"><div class="grow"><div class="t">${esc(t.title)}</div><div class="gEx">${esc(t.ex)}</div></div><span class="chev">›</span></div>`
+    : `<div class="item dis"><div class="grow"><div class="t">${esc(t.title)}</div><div class="gEx">${esc(t.ex)}</div></div><span class="soon">SOON</span></div>`).join("")}</div></div>`; }
+function vLesson(c){ const t = LESSON_TOPICS[c.id], L = LESSONS[c.id];
+  const tb = `<div class="tblWrap"><table class="tb"><tr>${L.table.head.map(h => `<th>${h}</th>`).join("")}</tr>${L.table.rows.map(r => `<tr>${r.map((x,i) => `<td>${i===0?`<b>${artColor(x)}</b>`:artColor(esc(x))}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  return header(t.title) + `<div class="wrap lesson" style="padding-bottom:90px">
+    <div class="card"><h4>When to use</h4><p>${esc(L.when)}</p></div>
+    <div class="card"><h4>Forms</h4>${tb}${L.formula?`<p style="margin-top:12px;font-size:.92rem">${esc(L.formula)}</p>`:""}</div>
+    ${L.rules?`<div class="card"><h4>Gender hints</h4>${L.rules.map(r => `<div class="rule"><div class="k c-${r[0]}">${r[0]}</div><div class="v">${esc(r[1])}<i>${esc(r[2])}</i></div></div>`).join("")}</div>`:""}
+    <div class="card"><h4>Examples</h4>${L.examples.map(e => `<div class="ex"><div class="a">${esc(e[0])}</div><div class="b">${esc(e[1])}</div></div>`).join("")}</div>
+    <div class="tip"><b>💡 Remember</b>${esc(L.remember)}</div>
+    <div class="card mist"><h4>Common mistake</h4><div class="w">✗ ${esc(L.mistake.wrong)}</div><div class="r">✓ ${esc(L.mistake.right)}</div><div class="y">${esc(L.mistake.why)}</div></div>
+    </div><div class="sticky"><button class="btn full" onclick="startQuiz('lesson','${c.id}')">Start Quiz · ${L.quiz.length} questions</button></div>`; }
+function artColor(s){ return String(s).replace(/^(der|die|das)\b/, m => `<span class="c-${m}" style="font-weight:800">${m}</span>`); }
+
+/* ---------- QUESTION GENERATORS ---------- */
+const SUFFIX = [[/(ung|heit|keit|schaft|ion|tät)$/, "die", "Nouns ending in -ung, -heit, -keit, -schaft, -ion or -tät are always feminine."],
+  [/(chen|lein)$/, "das", "Nouns ending in -chen or -lein are always neuter."],
+  [/(ment|um)$/, "das", "Most nouns ending in -ment or -um are neuter."],
+  [/(ling|ismus)$/, "der", "Nouns ending in -ling or -ismus are masculine."]];
+function qArticle(w){ let tip = ""; for (const [re, a, t] of SUFFIX) if (re.test(w.de) && a === w.art){ tip = " Tip: " + t; break; }
+  return {key:"art:"+w.id, kind:"art", sub:"der, die or das?", q:w.de, hint:w.en, options:["der","die","das"], a:w.art,
+    explain:`${w.de} is ${GENDER[w.art]}, so it is “${w.art} ${w.de}”.${w.pl!=="–"?` Plural: die ${w.pl}.`:""}${tip}`}; }
+function distract(w, n, key, filter=()=>true){ const used = new Set([key(w)]); const out = [], picked = [];
+  for (const x of shuffle(WORDS.filter(x => x.id !== w.id && x.type === w.type && filter(x))).concat(shuffle(WORDS.filter(x => x.id !== w.id && x.type !== w.type)))){
+    const k = key(x); if (used.has(k) || [w, ...picked].some(y => sameMeaning(x.en, y.en))) continue; used.add(k); picked.push(x); out.push(k); if (out.length >= n) break; }
+  return out; }
+function qDeEn(w){ return {key:"de:"+w.id, kind:"mc", sub:"What does this mean?", q:label(w), options:shuffle([w.en, ...distract(w, 3, x => x.en)]), a:w.en,
+  explain:`${label(w)} = ${w.en}. Example: ${w.ex} (${w.exEn})`}; }
+function qEnDe(w){ return {key:"en:"+w.id, kind:"mc", sub:"How do you say this in German?", q:w.en, options:shuffle([label(w), ...distract(w, 3, label)]), a:label(w),
+  explain:`“${w.en}” is ${label(w)}${w.type==="n"?` (${GENDER[w.art]})`:""}. Example: ${w.ex}`}; }
+function qOpp(w){ if (!w.rel.startsWith("≠")) return null; const target = w.rel.slice(1).trim();
+  const tw = WORDS.find(x => label(x) === target);
+  const opts = distract(w, 3, label, x => label(x) !== target);
+  return {key:"op:"+w.id, kind:"mc", sub:"Choose the opposite", q:label(w), hint:w.en, options:shuffle([target, ...opts]), a:target,
+    explain:`${label(w)} (${w.en}) is the opposite of ${target}${tw?` (${tw.en})`:""}.`}; }
+function qGap(w){ if (w.type === "p") return null; const re = new RegExp("(^|[^\\wäöüßÄÖÜ])(" + w.de.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + ")(?=[^\\wäöüßÄÖÜ]|$)");
+  if (!re.test(w.ex)) return null;
+  const gap = w.ex.replace(re, "$1_____");
+  return {key:"gap:"+w.id, kind:"mc", sub:"Fill the gap", q:gap, hint:w.exEn, options:shuffle([w.de, ...distract(w, 3, x => x.de)]), a:w.de,
+    explain:`${w.ex} — ${w.exEn}. “${w.de}” means “${w.en}”.`}; }
+const REG_VERBS = ["wohnen","lernen","machen","spielen","kaufen","arbeiten","brauchen","suchen","hören","kommen","trinken","schreiben","gehen","finden","bezahlen","kosten"];
+const PERSONS = [["ich","e"],["du","st"],["er","t"],["sie (she)","t"],["wir","en"],["ihr","t"],["Sie","en"]];
+function conj(v, end){ const stem = v.slice(0, -2); const extra = /[td]$/.test(stem) && (end === "st" || end === "t") ? "e" : ""; return stem + extra + end; }
+function qConj(v, pi){ const [p, end] = PERSONS[pi]; const ans = conj(v, end);
+  const forms = [...new Set(["e","st","t","en"].map(e => conj(v, e)))];
+  const w = WORDS.find(x => x.de === v);
+  const why = end === "st" ? "With du the ending is -st" : end === "e" ? "With ich the ending is -e" : end === "en" ? `With ${p} the form is the same as the infinitive` : `With ${p} the ending is -t`;
+  return {key:`cj:${v}:${pi}`, kind:"mc", sub:"Conjugate the verb", q:`${p} ___ (${v})`, hint:w?w.en:"", options:shuffle(forms), a:ans,
+    explain:`${why}: ${p.replace(" (she)","")} ${ans}.${/[td]$/.test(v.slice(0,-2)) && (end==="st"||end==="t") ? " The stem ends in -t/-d, so add an extra -e-." : ""}`}; }
+function lessonQs(id){ return LESSONS[id].quiz.map((q, i) => ({key:`ls:${id}:${i}`, kind: q.options.length === 3 && ["der","die","das"].includes(q.options[0].toLowerCase()) ? "art" : "mc",
+  sub:LESSON_TOPICS[id].title, q:q.q, options:shuffle(q.options), a:q.a, explain:q.explain, lesson:id})); }
+function vocabQs(words, n){ const gens = [qDeEn, qEnDe, qOpp, qGap, w => w.type === "n" ? qArticle(w) : null];
+  const out = []; const seen = new Set();
+  for (const w of shuffle(words)){ for (const g of shuffle(gens)){ const q = g(w); if (q && !seen.has(q.key)){ seen.add(q.key); out.push(q); break; } } if (out.length >= n) break; }
+  return out; }
+
+/* ---------- QUIZ ---------- */
+let QZ = null;
+function startQuiz(type, id){ const n = S().qlen; let qs = [], title = "Quiz";
+  const nouns = WORDS.filter(w => w.type === "n");
+  if (type === "article"){ title = "der · die · das"; qs = shuffle(nouns).slice(0, n).map(qArticle); }
+  else if (type === "vocab"){ title = "Vocabulary quiz"; qs = vocabQs(WORDS, n); }
+  else if (type === "meaning"){ title = "Word meanings"; qs = shuffle(WORDS).slice(0, n).map(w => Math.random() < .5 ? qDeEn(w) : qEnDe(w)); }
+  else if (type === "opp"){ title = "Opposites"; qs = shuffle(WORDS.filter(w => w.rel.startsWith("≠"))).slice(0, n).map(qOpp); }
+  else if (type === "gap"){ title = "Fill the gap"; qs = shuffle(WORDS).map(qGap).filter(Boolean).slice(0, n); }
+  else if (type === "conj"){ title = "Conjugation quiz"; const all = []; REG_VERBS.forEach(v => PERSONS.forEach((p, i) => all.push([v, i]))); qs = shuffle(all).slice(0, n).map(([v, i]) => qConj(v, i)); }
+  else if (type === "lesson"){ title = LESSON_TOPICS[id].title; qs = lessonQs(id); }
+  else if (type === "group"){ const g = GRAMMAR_GROUPS.find(x => x.id === id); title = g.name + " · mix";
+    qs = shuffle(g.topics.filter(t => hasLesson(t.id)).flatMap(t => lessonQs(t.id))).slice(0, Math.max(n, 5)); }
+  else if (type === "cat"){ title = CAT[id].name; qs = vocabQs(CAT[id].words.map(i => W[i]), n); }
+  else if (type === "today"){ title = "Today's words"; qs = vocabQs(todayWords().map(i => W[i]), n); }
+  else if (type === "learned"){ title = "Review"; qs = vocabQs(Object.keys(ST.learned).filter(i => W[i]).map(i => W[i]), n); }
+  else if (type === "mixed"){ title = "Mixed quiz"; const g = Object.keys(LESSONS).flatMap(lessonQs);
+    const cj = shuffle(REG_VERBS).slice(0, 2).map(v => qConj(v, Math.floor(Math.random()*PERSONS.length)));
+    qs = shuffle([...vocabQs(WORDS, Math.ceil(n*.6)), ...shuffle(g).slice(0, Math.floor(n*.3)), ...cj]).slice(0, n); }
+  else if (type === "saved" || type === "wrong"){ title = type === "saved" ? "Saved questions" : "Wrong answers"; qs = shuffle(ST[type]).map(q => Object.assign({}, q, {options:shuffle(q.options)})); }
+  if (!qs.length){ toast("No questions available yet"); return; }
+  QZ = {type, id, title, qs, i:0, score:0, answered:false};
+  go("quiz"); }
+function vQuiz(){ const q = QZ.qs[QZ.i]; const saved = ST.saved.some(x => x.key === q.key);
+  const isArt = q.kind === "art";
+  const qq = isArt && !q.lesson ? `<span class="${S().colors?"":""}">${esc(q.q)}</span>` : esc(q.q);
+  return `<div class="qtop"><button class="iconBtn" onclick="quitQuiz()" aria-label="Close">${ICON.close}</button>
+    <div class="qprog"><div class="bar"><i style="width:${QZ.i*100/QZ.qs.length}%"></i></div></div><div class="qcount">${QZ.i+1}/${QZ.qs.length}</div>
+    <button class="iconBtn star ${saved?"on":""}" onclick="toggleSave(this)" aria-label="Save question">${ICON.star}</button></div>
+    <div class="qcard"><div class="qsub">${esc(q.sub)}</div><div class="qq">${qq}</div>${q.hint?`<div class="qhint">${esc(q.hint)}</div>`:'<div class="qhint"></div>'}</div>
+    <div class="opts ${isArt && q.options.length===3 && !q.lesson ? "artOpts":""}">${q.options.map((o, i) => `<button class="opt o-${esc(o.toLowerCase())}" data-i="${i}" onclick="answer(${i})">${esc(o)}</button>`).join("")}</div>
+    <div class="fb" id="fb"></div>`; }
+function answer(i){ if (QZ.answered) return; QZ.answered = true;
+  const q = QZ.qs[QZ.i], pick = q.options[i], ok = pick === q.a;
+  document.querySelectorAll(".opt").forEach((b, j) => { const o = q.options[j];
+    if (o === q.a) b.classList.add("ok"); else if (j === i) b.classList.add("bad"); else b.classList.add("dim"); });
+  if (ok){ QZ.score++; SFX.right(); const k = ST.wrong.findIndex(x => x.key === q.key); if (k >= 0) ST.wrong.splice(k, 1); }
+  else { SFX.wrong(); if (!ST.wrong.some(x => x.key === q.key)) ST.wrong.unshift(stripQ(q)); }
+  save();
+  const fb = $("#fb"); fb.className = "fb " + (ok ? "good" : "wrong");
+  fb.innerHTML = `<div class="ttl">${ok ? "✓ Correct!" : "✗ Wrong"}</div>
+    <div class="ans">${ok ? `Your answer: <b>${esc(pick)}</b>` : `Your answer: <b style="color:var(--bad)">${esc(pick)}</b><br>Correct answer: <b style="color:var(--ok)">${esc(q.a)}</b>`}</div>
+    <div class="why">${esc(q.explain)}</div>
+    <button class="btn full" onclick="nextQ()">${QZ.i + 1 < QZ.qs.length ? "Next" : "See result"}</button>`;
+  requestAnimationFrame(() => fb.classList.add("show")); }
+const stripQ = q => ({key:q.key, kind:q.kind, sub:q.sub, q:q.q, hint:q.hint||"", options:q.options.slice(), a:q.a, explain:q.explain, lesson:q.lesson||null});
+function nextQ(){ QZ.i++; QZ.answered = false; if (QZ.i < QZ.qs.length){ render(true); return; } finishQuiz(); }
+function toggleSave(btn){ const q = QZ.qs[QZ.i]; const k = ST.saved.findIndex(x => x.key === q.key);
+  if (k >= 0){ ST.saved.splice(k, 1); btn.classList.remove("on"); toast("Removed from Saved"); }
+  else { ST.saved.unshift(stripQ(q)); btn.classList.add("on"); toast("Saved ⭐"); } save(); }
+function quitQuiz(){ if (QZ && QZ.i > 0 && !confirmQuit()) return; STACK.pop(); render(true); }
+function confirmQuit(){ openSheet(`<h3>Leave the quiz?</h3><p class="sub">Your progress in this quiz will be lost.</p>
+  <button class="btn full" style="margin-top:16px" onclick="closeSheet();STACK.pop();render(true)">Leave quiz</button>
+  <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Keep going</button>`); return false; }
+function finishQuiz(){ const pct = Math.round(QZ.score*100/QZ.qs.length);
+  ST.quiz.taken++; ST.quiz.pctSum += pct; markDay(); save();
+  STACK[STACK.length-1] = {s:"result", pct}; render(true);
+  setTimeout(() => { const r = $(".bigRing"); if (r) r.style.setProperty("--p", pct); }, 60);
+  if (pct >= 70){ SFX.celebrate(); confetti(); } else SFX.soft(); }
+function vResult(c){ const pct = c.pct; const col = pct >= 70 ? "var(--ok)" : pct >= 40 ? "var(--gold)" : "var(--bad)";
+  const msg = pct === 100 ? ["Perfekt! 🏆","Every answer was right."] : pct >= 70 ? ["Sehr gut! 🎉","Great work — keep it up."] : pct >= 40 ? ["Nicht schlecht! 💪","Good effort. Practise a bit more."] : ["Weiter üben! 🌱","Read the lesson again and try once more."];
+  const lessonId = QZ.type === "lesson" ? QZ.id : null;
+  return `<div class="result"><div class="bigRing" style="--p:0;--c:${col}"><b><span>${pct}%<small>${QZ.score} of ${QZ.qs.length}</small></span></b></div>
+    <h2>${msg[0]}</h2><p class="sub">${msg[1]}</p>
+    <button class="btn full" style="margin-top:22px" onclick="retry()">Try again</button>
+    ${lessonId ? `<button class="btn ghost full" onclick="STACK.pop();render(true)">Read lesson</button>` : ""}
+    ${ST.wrong.length && QZ.type !== "wrong" ? `<button class="btn ghost full" onclick="STACK=[{s:'home',tab:'wrong'}];render(true)">Review wrong answers (${ST.wrong.length})</button>` : ""}
+    <button class="btn ghost full" onclick="navTo('home')">Back to home</button></div>`; }
+function retry(){ STACK.pop(); startQuiz(QZ.type, QZ.id); }
+// Bars animate on result ring
+(function(){ try{ CSS.registerProperty({name:"--p", syntax:"<number>", inherits:false, initialValue:"0"}); }catch(e){} })();
+
+/* ---------- QUIZ HUB / SAVED / WRONG ---------- */
+function vQuizHub(){ return `<div class="top"><h1>Quiz</h1><div class="sub">Practise with instant explanations</div></div><div class="wrap">${quizHubBody()}</div>`; }
+function quizHubBody(){
+  const row = (ico, t, d, on) => `<div class="item" onclick="${on}"><div class="ico">${ico}</div><div class="grow"><div class="t">${t}</div><div class="d">${d}</div></div><span class="chev">›</span></div>`;
+  return `<div class="sigCard" onclick="startQuiz('article')" style="margin-top:12px"><div class="arts"><span class="c-der">der</span><span class="c-die">die</span><span class="c-das">das</span></div>
+      <div style="font-weight:800;margin-top:4px">Article quiz</div><div class="sub">The #1 skill in German — guess the gender of each noun</div></div>
+    <div class="card list" style="padding:4px 16px">
+      ${row("🎲","Mixed quiz","Words + grammar + verbs","startQuiz('mixed')")}
+      ${row("📚","Vocabulary quiz","Meanings, opposites, fill the gap","startQuiz('vocab')")}
+      ${row("🔤","Word meanings","German → English and English → German","startQuiz('meaning')")}
+      ${row("↔️","Opposites","groß ≠ klein","startQuiz('opp')")}
+      ${row("✏️","Fill the gap","Complete real sentences","startQuiz('gap')")}
+      ${row("⚡","Conjugation quiz","ich lerne, du lernst …","startQuiz('conj')")}
+      ${row("🎯","Case quiz","Nominativ, Akkusativ, Dativ — coming soon","toast('Case lessons are coming soon')")}
+    </div>
+    <div class="sec">Grammar by group</div><div class="card list" style="padding:4px 16px">${GRAMMAR_GROUPS.map(g => { const av = g.topics.filter(t => hasLesson(t.id));
+      return row(g.icon, g.name, av.length ? `${av.length} quiz${av.length>1?"zes":""} ready` : "Coming soon", av.length ? `groupPicker('${g.id}')` : "toast('Coming soon')"); }).join("")}</div>
+    <div class="sec">By topic</div><div class="card list" style="padding:4px 16px">${Object.keys(LESSONS).map(id => row("📝", esc(LESSON_TOPICS[id].title), esc(LESSON_TOPICS[id].ex), `startQuiz('lesson','${id}')`)).join("")}</div>`; }
+function groupPicker(gid){ const g = GRAMMAR_GROUPS.find(x => x.id === gid);
+  openSheet(`<h3>${g.icon} ${g.name}</h3><p class="sub">Pick a topic or mix them all</p><div class="list" style="margin-top:10px">
+    <div class="item" onclick="closeSheet();startQuiz('group','${gid}')"><div class="ico">🎲</div><div class="grow"><div class="t">Mix all</div><div class="d">Questions from every ready topic</div></div><span class="chev">›</span></div>
+    ${g.topics.map(t => hasLesson(t.id) ? `<div class="item" onclick="closeSheet();startQuiz('lesson','${t.id}')"><div class="ico">📝</div><div class="grow"><div class="t">${esc(t.title)}</div><div class="d">${esc(t.ex)}</div></div><span class="chev">›</span></div>`
+      : `<div class="item dis"><div class="ico">🔒</div><div class="grow"><div class="t">${esc(t.title)}</div><div class="d">Coming soon</div></div></div>`).join("")}</div>`); }
+function qListTab(kind){ const L = ST[kind];
+  if (!L.length) return kind === "saved" ? `<div class="empty"><div class="e">⭐</div>No saved questions yet.<br>Tap the star during a quiz to save one.</div>`
+    : `<div class="empty"><div class="e">🎯</div>No wrong answers — great!<br>Questions you miss will appear here.</div>`;
+  return `<button class="btn full" style="margin:12px 0" onclick="startQuiz('${kind}')">Practice all (${L.length})</button>
+    <div class="card" style="padding:4px 16px">${L.map((q, i) => `<div class="qitem"><div class="grow"><div class="t">${esc(q.q)}</div><div class="d">✓ ${esc(q.a)}</div><div class="sub" style="font-size:.8rem">${esc(q.sub)}</div></div>
+      <button class="iconBtn" style="width:34px;height:34px" onclick="ST.${kind}.splice(${i},1);save();render()" aria-label="Remove">${ICON.close}</button></div>`).join("")}</div>
+    ${kind==="wrong"?`<p class="sub" style="text-align:center">Answer a question correctly to remove it from this list.</p>`:""}`; }
+
+/* ---------- SETTINGS ---------- */
+function sw(key, label, desc){ return `<div class="set"><div class="l"><b>${label}</b>${desc?`<span>${desc}</span>`:""}</div><button class="sw ${S()[key]?"on":""}" onclick="setS('${key}',!S().${key})" aria-label="${label}"></button></div>`; }
+function seg(key, label, opts){ return `<div class="setBlock"><b>${label}</b><div class="seg">${opts.map(([v, l]) => `<button class="${String(S()[key])===String(v)?"on":""}" onclick='setS("${key}",${JSON.stringify(v)})'>${l}</button>`).join("")}</div></div>`; }
+function setS(k, v){ S()[k] = v; save(); if (["theme","text","colors"].includes(k)) applyTheme(); if (k === "sound" && v) SFX.pop(); if (k === "volume") SFX.right(); render(); }
+function appInfo(){ try{ if (native && native.appInfo) return JSON.parse(native.appInfo()); }catch(e){} return null; }
+function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum/ST.quiz.taken) : 0;
+  const lessons = Object.keys(LESSONS).length;
+  return `<div class="top"><h1>Settings</h1></div><div class="wrap">
+  <div class="sec" style="margin-top:8px">Sound & feedback</div><div class="card" style="padding:4px 16px">
+    ${sw("sound","Sound effects","Bells, pops and celebrations")}${seg("volume","Volume",[["low","Low"],["medium","Medium"],["high","High"]])}${sw("vibrate","Vibrate on wrong answer","")}</div>
+  <div class="sec">Learning</div><div class="card" style="padding:4px 16px">
+    ${seg("daily","Daily new words",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]])}${seg("qlen","Quiz length",[[5,"5"],[10,"10"],[20,"20"]])}
+    ${sw("colors","Show article colours",'<span class="c-der">der</span> · <span class="c-die">die</span> · <span class="c-das">das</span>')}</div>
+  <div class="sec">Appearance</div><div class="card" style="padding:4px 16px">
+    ${seg("theme","Theme",[["system","System"],["light","Light"],["dark","Dark"]])}${seg("text","Text size",[["small","Small"],["medium","Medium"],["large","Large"]])}</div>
+  <div class="sec">My progress</div><div class="card"><div class="stats">
+    <div class="stat"><b>${learnedCount()}</b><span>Words learned</span></div><div class="stat"><b>${ST.quiz.taken}</b><span>Quizzes taken</span></div>
+    <div class="stat"><b>${avg}%</b><span>Average score</span></div><div class="stat"><b>🔥 ${streak()}</b><span>Day streak</span></div></div>
+    <button class="btn ghost full" onclick="confirmReset()">Reset progress</button></div>
+  <div class="sec">Privacy</div><div class="card" style="padding:4px 16px">${sw("stats","Share anonymous usage stats","Only counts like “app opened”. No personal data, no cookies.")}</div>
+  <div class="sec">Feedback</div><div class="card"><p class="sub" style="margin:0 0 12px">Found a mistake or have an idea? I read every message.</p><button class="btn full" onclick="feedbackSheet()">✍️ Write feedback</button></div>
+  <div class="sec">About</div><div class="card about" style="padding:4px 16px">
+    <div class="set"><div class="l"><b>${APP.name}</b><span>Learn German in simple English</span></div></div>
+    <div class="set"><div class="l"><b>App version</b></div><div class="v">${ai ? esc(ai.versionName)+" ("+esc(ai.versionCode)+")" : "Web version"}</div></div>
+    <div class="set"><div class="l"><b>Content version</b></div><div class="v">v${APP.contentVersion} · ${APP.contentDate}</div></div>
+    <div class="set"><div class="l"><b>Content</b></div><div class="v">${WORDS.length} words · ${lessons} lessons</div></div>
+    <div class="setBlock"><button class="btn ghost full" onclick="checkUpdates()">Check for updates</button></div>
+    <div class="set"><div class="l"><b>Contact</b></div><span class="link" onclick="openUrl('mailto:${APP.email}')">${APP.email}</span></div>
+    <div class="set"><div class="l"><b>Developer</b><span>${APP.dev}</span></div><span class="link" onclick="openUrl('${APP.linkedin}')">${ICON.linkedin} LinkedIn</span></div>
+    <div class="set"><div class="l"><b>Source code</b><span>Open source on GitHub</span></div><span class="link" onclick="openUrl('${APP.github}')">${ICON.github} GitHub</span></div>
+  </div><p class="sub" style="text-align:center;margin:18px 0 6px">Made with ❤️ in Chemnitz</p></div>`; }
+function confirmReset(){ openSheet(`<h3>Reset all progress?</h3><p class="sub">Learned words, quiz stats, saved and wrong lists will be deleted. Your settings stay. This cannot be undone.</p>
+  <button class="btn full" style="margin-top:16px;background:var(--bad);color:#fff" onclick="doReset()">Yes, reset everything</button>
+  <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`); }
+function doReset(){ Object.assign(ST, {learned:{}, saved:[], wrong:[], quiz:{taken:0, pctSum:0}, days:[], today:null}); save(); closeSheet(); toast("Progress reset"); render(); }
+function openUrl(u){ if (native && native.openUrl){ try{ native.openUrl(u); return; }catch(e){} } if (u.startsWith("mailto:")) location.href = u; else window.open(u, "_blank"); }
+function checkUpdates(){ if (native && native.checkUpdates){ try{ native.checkUpdates(); toast("Checking for updates…"); return; }catch(e){} } toast("You have the latest version"); }
+
+/* ---------- feedback (Web3Forms) ---------- */
+let FB = {type:"Suggestion"};
+function feedbackSheet(){ const sh = openSheet(`<h3>Write feedback</h3><p class="sub">Your message goes straight to the developer.</p>
+  <div class="chips">${["Suggestion","Problem","Content mistake","Other"].map(t => `<button class="${FB.type===t?"on":""}" onclick="FB.type='${t}';this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${t}</button>`).join("")}</div>
+  <textarea class="inp" id="fbMsg" placeholder="Your message…"></textarea>
+  <input class="inp" id="fbName" placeholder="Your name (optional)">
+  <input class="inp" id="fbMail" type="email" placeholder="Your email (optional, for a reply)">
+  <div id="fbErr"></div><button class="btn full" id="fbSend" onclick="sendFeedback()">Send</button>`); }
+function mailtoFallback(){ const m = $("#fbMsg") ? $("#fbMsg").value : "";
+  const body = `${m}\n\n— ${$("#fbName")?.value || ""} ${$("#fbMail")?.value || ""}\n${APP.name} · content v${APP.contentVersion}`;
+  openUrl(`mailto:${APP.feedbackTo}?subject=${encodeURIComponent(APP.name + " feedback: " + FB.type)}&body=${encodeURIComponent(body)}`); }
+async function sendFeedback(){ const msg = $("#fbMsg").value.trim(), err = $("#fbErr"), btn = $("#fbSend");
+  if (msg.length < 3){ err.innerHTML = `<div class="err">Please write a short message first.</div>`; return; }
+  const fail = why => { btn.disabled = false; btn.textContent = "Send"; err.innerHTML = `<div class="err">Could not send: ${esc(why)}<br><button class="btn ghost small" style="margin-top:8px" onclick="mailtoFallback()">Send by email app</button></div>`; };
+  if (!WEB3FORMS_KEY) return fail("feedback service is not set up yet.");
+  btn.disabled = true; btn.textContent = "Sending…";
+  try{ const ai = appInfo();
+    const r = await fetch("https://api.web3forms.com/submit", {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"},
+      body:JSON.stringify({access_key:WEB3FORMS_KEY, subject:`${APP.name} feedback: ${FB.type}`, from_name:$("#fbName").value.trim() || "Anonymous user",
+        email:$("#fbMail").value.trim() || undefined, type:FB.type, message:msg, app_version: ai ? ai.versionName : "web", content_version:APP.contentVersion})});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.success) return fail(j.message || ("server error " + r.status));
+    closeSheet(); SFX.right(); toast("Thank you! Feedback sent 💛");
+  }catch(e){ fail(navigator.onLine === false ? "no internet connection." : "network error."); } }
+
+/* ---------- update banner (called from Android) ---------- */
+window.showUpdateBanner = function(kind, text, url, version, manual){
+  if (kind === "apk" && !manual && ST.flags.apkLater === version) return;
+  const old = $(".banner"); if (old) old.remove();
+  const b = document.createElement("div"); b.className = "banner";
+  b.innerHTML = `<div class="grow">${esc(text)}</div>
+    <button class="btn gold small" id="bYes">${kind === "apk" ? "Download" : "Restart"}</button><button class="btn ghost small" id="bNo">Later</button>`;
+  document.body.appendChild(b);
+  b.querySelector("#bYes").onclick = () => { b.remove(); if (!native) return; if (kind === "apk") native.openUrl(url); else native.reloadApp(); };
+  b.querySelector("#bNo").onclick = () => { b.remove(); if (kind === "apk"){ ST.flags.apkLater = version; save(); } };
+};
+
+/* ---------- start ---------- */
+load(); applyTheme(); markDay(); trackStart();
+if (matchMedia) try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme); }catch(e){}
+render();
