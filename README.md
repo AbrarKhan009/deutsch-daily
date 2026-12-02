@@ -152,6 +152,6 @@ Also by me: **Bolo English** — my English-learning app.
 <sub>German content is checked carefully, but if you spot a mistake please use **Settings → Write feedback** in the app.</sub>
 
 ## Leaderboard
-Signed-in learners earn points (learned word +10, correct quiz answer +5, finished quiz +10) and see a weekly and an all-time ranking.
+Signed-in learners earn points (correct quiz answer +10, finished quiz +20, perfect quiz +30 bonus, learned word +10) and see a weekly and an all-time ranking.
 Each learner writes only their own entry in the Firestore collection `leaderboard/{uid}` (name, points, words, streak — no email).
 Learners can hide themselves in Settings → Account. The rules are in `firebase/firestore.rules`.

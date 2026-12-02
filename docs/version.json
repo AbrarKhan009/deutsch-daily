@@ -6,10 +6,16 @@
     "url": "https://abrarkhan009.github.io/deutsch-daily/download/DeutschDaily.apk"
   },
   "content": {
-    "version": 17,
+    "version": 18,
     "date": "2026-12-02",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 18,
+        "notes": [
+          "Quizzes now give more points: +10 per correct answer, +20 for finishing, +30 bonus for a perfect score"
+        ]
+      },
       {
         "version": 17,
         "notes": [

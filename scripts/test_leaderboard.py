@@ -62,8 +62,8 @@ async def main():
         check("hidden tip shown", await pg.locator(".tip", has_text="You are hidden").count() == 1)
         # result screen shows points
         await pg.evaluate("setS('lbShow', true); startQuiz('article')"); await pg.wait_for_timeout(300)
-        await pg.evaluate("QZ.score = 8; QZ.i = QZ.qs.length - 1; finishQuiz()"); await pg.wait_for_timeout(500)
-        check("result shows points", "points" in (await pg.locator(".xpGain").inner_text()))
+        await pg.evaluate("QZ.score = QZ.qs.length; QZ.i = QZ.qs.length - 1; finishQuiz()"); await pg.wait_for_timeout(500)
+        check("result shows perfect points", "perfect" in (await pg.locator(".xpGain").inner_text()))
         await pg.screenshot(path=str(SHOTS / "lb3_result.png"))
         check("no JS errors", not errs); errs and print(errs)
         await b.close()
