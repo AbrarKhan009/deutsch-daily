@@ -1,4 +1,12 @@
 {
-  "apk": {"code": 2, "name": "1.0.1", "notes": "New app icon"},
-  "content": {"version": 1, "date": "2026-12-02", "minApk": 1}
+  "apk": {
+    "code": 2,
+    "name": "1.0.1",
+    "notes": "New app icon"
+  },
+  "content": {
+    "version": 2,
+    "date": "2026-12-02",
+    "minApk": 1
+  }
 }
