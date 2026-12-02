@@ -28,6 +28,7 @@ button{font-family:inherit;color:inherit}
 #app.noNav{padding-bottom:20px}
 .top{position:sticky;top:0;z-index:20;background:var(--bg);padding:14px 18px 8px}
 .top h1{font-size:1.55rem;font-weight:800;margin:0;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.logo{width:34px;height:36px;flex:none;margin-left:-2px}
 .brandDot{width:10px;height:10px;border-radius:50%;background:var(--gold);display:inline-block}
 .sub{color:var(--muted);font-size:.9rem;margin-top:2px}
 .hdr{display:flex;align-items:center;gap:6px}

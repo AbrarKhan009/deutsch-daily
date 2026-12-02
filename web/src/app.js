@@ -174,7 +174,7 @@ function greeting(){ const h = new Date().getHours(); return h < 11 ? "Guten Mor
 function vHome(c){
   const tabs = [["learn","Learn"],["quiz","Quiz"],["saved","Saved",ST.saved.length],["wrong","Wrong",ST.wrong.length]];
   let body = c.tab === "learn" ? learnTab() : c.tab === "quiz" ? quizHubBody() : c.tab === "saved" ? qListTab("saved") : qListTab("wrong");
-  return `<div class="top"><div class="row"><div class="grow"><h1><span class="brandDot"></span>${APP.name}</h1><div class="sub">${greeting()} Ready to learn?</div></div>
+  return `<div class="top"><div class="row"><div class="grow"><h1><svg class="logo" viewBox="28 26 146 160">${LOGO_SVG.replace(/font-family="J"/g,'font-family="Plus Jakarta Sans"')}</svg>${APP.name}</h1><div class="sub">${greeting()} Ready to learn?</div></div>
     <span class="chip">🔥 ${streak()} day${streak()===1?"":"s"}</span></div>
     <div class="tabs">${tabs.map(([k,l,n]) => `<button class="tab ${c.tab===k?"on":""}" onclick="cur().tab='${k}';render(true)">${l}${n?`<span class="cnt">${n}</span>`:""}</button>`).join("")}</div></div>
     <div class="wrap">${body}</div>`; }

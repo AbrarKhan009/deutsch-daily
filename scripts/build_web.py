@@ -8,7 +8,8 @@ fonts = ""
 for w in (400, 600, 700, 800):
     b = base64.b64encode((SRC / f"plus-jakarta-sans-latin-{w}-normal.woff2").read_bytes()).decode()
     fonts += f"@font-face{{font-family:'Plus Jakarta Sans';font-weight:{w};font-style:normal;font-display:swap;src:url(data:font/woff2;base64,{b}) format('woff2')}}\n"
-js = "\n".join((SRC / p).read_text() for p in ("content/words.js", "content/grammar.js", "app.js"))
+logo = (SRC / "logo.svg.part").read_text().replace("`", "")
+js = "const LOGO_SVG = `" + logo + "`;\n" + "\n".join((SRC / p).read_text() for p in ("content/words.js", "content/grammar.js", "app.js"))
 html = (ROOT / "web" / "template.html").read_text()
 html = (html.replace("{{FONTS}}", fonts).replace("{{CSS}}", (SRC / "style.css").read_text())
         .replace("{{JS}}", js).replace("{{CONTENT_VERSION}}", str(rel["content"]["version"]))
