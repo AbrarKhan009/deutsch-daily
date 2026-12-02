@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="16">
+<meta name="content-version" content="17">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -288,13 +288,32 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .plusOne{position:absolute;left:50%;top:-6px;transform:translate(-50%,0);font-size:.9rem;font-weight:800;color:var(--gold);white-space:nowrap;pointer-events:none;animation:plusUp .8s ease-out forwards}
 @keyframes plusUp{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}25%{opacity:1;transform:translate(-50%,-14px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-40px) scale(1)}}
 .updNotes ul{margin:6px 0 0;padding-left:20px} .updNotes li{margin:3px 0;line-height:1.4}
+.lbEntry{cursor:pointer;background:linear-gradient(135deg,var(--goldSoft),var(--card))}
+.podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end;margin:6px 0 14px}
+.pod{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.pod .pm{font-size:1.6rem;line-height:1} .pod .avatar{margin:4px 0}
+.pod.p1 .avatar{width:58px;height:58px;font-size:1.5rem;box-shadow:0 0 0 3px #F5C542}
+.pod .pn{font-weight:800;font-size:.85rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .pp{font-size:.78rem;color:var(--muted);font-weight:700}
+.pod .pb{width:100%;margin-top:6px;border-radius:12px 12px 4px 4px;background:var(--card2);display:grid;place-items:center;font-weight:800;font-size:1.3rem;color:var(--muted)}
+.pod.p1 .pb{height:84px;background:linear-gradient(#F5C542,#E0A91E);color:#1C2132} .pod.p2 .pb{height:62px;background:linear-gradient(#D5DAE3,#AEB6C4);color:#1C2132} .pod.p3 .pb{height:46px;background:linear-gradient(#E6A26B,#C47A3F);color:#1C2132}
+.pod.me .pn{color:var(--gold)}
+.lbList{padding:4px 12px}
+.lbRow{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)} .lbRow:last-child{border-bottom:0}
+.lbRow.me{background:var(--goldSoft);border-radius:12px;padding:10px 8px;border-bottom-color:transparent}
+.lbRank{width:28px;text-align:center;font-weight:800;color:var(--muted);font-size:1rem;flex:none}
+.avatar.sm{width:36px;height:36px;font-size:.95rem}
+.lbName{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.you{background:var(--gold);color:#1C2132;border-radius:999px;padding:1px 7px;font-size:.7rem;font-weight:800;vertical-align:middle}
+.lbPts{font-weight:800;font-size:1.05rem;text-align:right;flex:none} .lbPts small{display:block;font-size:.68rem;color:var(--muted);font-weight:700}
+.xpGain{display:inline-block;margin-top:10px;background:var(--goldSoft);border-radius:999px;padding:6px 14px;font-weight:800;animation:tpulse .6s ease 2}
 
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const CONTENT_VERSION = 16, CONTENT_DATE = "2026-12-02";
+const CONTENT_VERSION = 17, CONTENT_DATE = "2026-12-02";
 const LOGO_SVG = `<defs>
   <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>
@@ -4223,14 +4242,14 @@ function fsRead(f){ if (!f) return null; if ("stringValue" in f) return f.string
   if ("doubleValue" in f) return f.doubleValue; if ("booleanValue" in f) return f.booleanValue; if ("timestampValue" in f) return new Date(f.timestampValue).getTime(); return null; }
 function summary(){ const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum / ST.quiz.taken) : 0; const ai = appInfo();
   return {name: SES.name || "", email: SES.email || "", words: learnedCount(), quizzes: ST.quiz.taken, avg, best: ST.quiz.best || 0,
-    streak: streak(), days: ST.days.length, last: new Date(), app: (ai ? ai.versionName : "web") + " · content v" + APP.contentVersion,
-    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days})}; }
+    streak: streak(), days: ST.days.length, xp: xpTotal(), weekXp: xpWeek(), last: new Date(), app: (ai ? ai.versionName : "web") + " · content v" + APP.contentVersion,
+    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp})}; }
 async function cloudPush(keepalive){ if (!cloudOn() || !SES) return;
   CLOUD.saving = true; CLOUD.dirty = false; updateSavedLine();
   try{ const f = {}; const s = summary(); for (const k in s) f[k] = fsVal(s[k]);
     const r = await fetch(docUrl(SES.uid), {method:"PATCH", keepalive: !!keepalive, headers:{"Content-Type":"application/json", Authorization:"Bearer " + await token()}, body:JSON.stringify({fields:f})});
     if (!r.ok){ const j = await r.json().catch(() => ({})); throw new Error(j.error && j.error.message || "HTTP " + r.status); }
-    CLOUD.lastSaved = Date.now(); CLOUD.error = "";
+    CLOUD.lastSaved = Date.now(); CLOUD.error = ""; lbPush(keepalive);
   }catch(e){ CLOUD.error = e.message || "Could not save"; CLOUD.dirty = true; }
   CLOUD.saving = false; updateSavedLine(); }
 async function cloudPull(){ const r = await fetch(docUrl(SES.uid), {headers:{Authorization:"Bearer " + await token()}});
@@ -4247,6 +4266,8 @@ function mergeCloud(c){ if (!c) return false; let changed = false;
   if (c.quiz && (c.quiz.taken || 0) > (ST.quiz.taken || 0)){ ST.quiz = Object.assign({}, c.quiz); changed = true; }
   if (c.quiz && (c.quiz.best || 0) > (ST.quiz.best || 0)){ ST.quiz.best = c.quiz.best; changed = true; }
   for (const d of (c.days || [])) if (!ST.days.includes(d)){ ST.days.push(d); changed = true; }
+  if (c.xp){ if ((c.xp.base || 0) > (ST.xp.base || 0)){ ST.xp.base = c.xp.base; changed = true; }
+    for (const [d, n] of Object.entries(c.xp.days || {})) if (n > (ST.xp.days[d] || 0)){ ST.xp.days[d] = n; changed = true; } }
   if (changed){ ST.days.sort(); try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
   return changed; }
 async function syncNow(){ if (!cloudOn() || !SES) return;
@@ -4266,7 +4287,7 @@ function updateSavedLine(){ const el = document.getElementById("savedLine"); if 
 setInterval(updateSavedLine, 30000);
 
 /* ---------- sign in / sign up ---------- */
-const NOTICE = "Your name and learning progress are visible to the app developer (Abrar).";
+const NOTICE = "Your name and learning progress are visible to the app developer (Abrar). Your name, points and streak appear on the leaderboard (you can turn this off).";
 function toAuthEmail(id){ id = id.trim(); if (id.includes("@")) return id.toLowerCase();
   if (!/^[a-zA-Z0-9._-]{3,20}$/.test(id)) throw new Error("A username needs 3–20 letters, numbers, dots, dashes or underscores.");
   return id.toLowerCase() + "@" + USERNAME_DOMAIN; }
@@ -4345,6 +4366,7 @@ function accountSection(){ if (!cloudOn()) return "";
     <div class="savedLine" id="savedLine">${savedLineText()}</div>
     ${needVerify ? `<div class="tip" style="margin:12px 0 0"><b>Please verify your email</b>We sent you a link. Open it, then tap "I have verified".
       <div class="row" style="margin-top:10px;gap:8px"><button class="btn small ghost" onclick="resendVerify()">Send link again</button><button class="btn small" onclick="checkVerified()">I have verified</button></div></div>` : ""}
+    <div class="set" style="padding:12px 0 0"><div class="l"><b>Show me on the leaderboard</b><span>Other learners see your name, points and streak</span></div><button class="sw ${S().lbShow?"on":""}" onclick="setS('lbShow',!S().lbShow)" aria-label="Show me on the leaderboard"></button></div>
     ${isAdminUser() ? `<button class="btn gold full" style="margin-top:12px" onclick="go('admin')">📊 Learner progress</button>` : ""}
     <button class="btn ghost full" style="margin-top:10px" onclick="signOut()">Sign out</button>
     <div class="notice">🔒 ${NOTICE}</div></div>`; }
@@ -4380,6 +4402,70 @@ function vAdmin(){ if (!isAdminUser()) return header("Learner progress") + `<div
     ${L.map(card).join("") || (ADMIN.loading ? "" : `<div class="empty">No accounts yet.</div>`)}
     <p class="sub" style="text-align:center;font-size:.8rem">● green = active in the last 2 days · orange = 2–5 days · red = 5+ days</p></div>`; }
 
+/* ---------- Leaderboard (all signed-in learners) ---------- */
+const lbUrl = uid => `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/leaderboard${uid ? "/" + uid : ""}`;
+const lbName = () => (SES.name || "").trim().slice(0, 40) || (isUsernameEmail(SES.email) ? "@" + SES.email.split("@")[0] : "Learner");
+async function lbPush(keepalive){ if (!SES) return;
+  try{ const h = {"Content-Type":"application/json", Authorization:"Bearer " + await token()};
+    if (!S().lbShow){ if (!ST.flags.lbHidden){ const r = await fetch(lbUrl(SES.uid), {method:"DELETE", keepalive: !!keepalive, headers:h}); if (r.ok){ ST.flags.lbHidden = 1; try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} } } return; }
+    ST.flags.lbHidden = 0;
+    const d = {name: lbName(), xp: xpTotal(), weekXp: xpWeek(), week: weekStart(), words: learnedCount(), streak: streak(), updated: new Date()};
+    const f = {}; for (const k in d) f[k] = fsVal(d[k]);
+    await fetch(lbUrl(SES.uid), {method:"PATCH", keepalive: !!keepalive, headers:h, body:JSON.stringify({fields:f})});
+  }catch(e){} }
+let LB = {list: null, error: "", loading: false, tab: "week"};
+async function loadBoard(){ if (!SES) return; LB.loading = true; LB.error = ""; if (cur().s === "leaderboard") render();
+  try{ if (CLOUD.dirty) await cloudPush(); else await lbPush();
+    let list = [], page = "";
+    do { const r = await fetch(lbUrl() + "?pageSize=300" + (page ? "&pageToken=" + encodeURIComponent(page) : ""), {headers:{Authorization:"Bearer " + await token()}});
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(r.status === 403 ? "The leaderboard isn't switched on yet. Please try again later." : (j.error && j.error.message || "HTTP " + r.status));
+      (j.documents || []).forEach(d => { const o = {uid: d.name.split("/").pop()}; for (const k in (d.fields || {})) o[k] = fsRead(d.fields[k]); list.push(o); });
+      page = j.nextPageToken || ""; } while (page);
+    LB.list = list; LB.at = Date.now();
+  }catch(e){ LB.error = e.message; }
+  LB.loading = false; if (cur().s === "leaderboard") render(); }
+function lbRows(){ const w = weekStart();
+  const rows = (LB.list || []).map(u => Object.assign({}, u, {pts: LB.tab === "week" ? (u.week === w ? u.weekXp || 0 : 0) : (u.xp || 0)}));
+  if (SES && S().lbShow){ const me = rows.find(u => u.uid === SES.uid);   // always show my latest numbers
+    const mine = {uid: SES.uid, name: lbName(), xp: xpTotal(), weekXp: xpWeek(), week: w, words: learnedCount(), streak: streak()};
+    mine.pts = LB.tab === "week" ? mine.weekXp : mine.xp; if (me) Object.assign(me, mine); else if (LB.list) rows.push(mine); }
+  rows.sort((a, b) => b.pts - a.pts || (b.streak || 0) - (a.streak || 0) || String(a.name).localeCompare(String(b.name)));
+  let rank = 0, prev = null; rows.forEach((u, i) => { if (u.pts !== prev){ rank = i + 1; prev = u.pts; } u.rank = rank; });
+  return rows; }
+function lbCard(){ if (!cloudOn()) return "";
+  let line = "Compete with other learners · earn points every day";
+  if (SES && LB.list && S().lbShow){ const me = lbRows().find(u => u.uid === SES.uid); if (me && me.pts) line = `You're <b>#${me.rank}</b> ${LB.tab === "week" ? "this week" : "overall"} · ${me.pts} points`; }
+  else if (SES && !LB.list && !LB.loading) setTimeout(loadBoard, 0);
+  return `<div class="card lbEntry" onclick="go('leaderboard')" style="margin-top:12px"><div class="row"><div class="ico">🏆</div><div class="grow"><div style="font-weight:800">Leaderboard</div><div class="sub">${line}</div></div><span class="chev">›</span></div></div>`; }
+function shareApp(){ const t = "Let's learn German together! 🇩🇪 Join me on the Deutsch Daily leaderboard: https://abrarkhan009.github.io/deutsch-daily/";
+  const u = "https://wa.me/?text=" + encodeURIComponent(t);
+  if (native && native.openUrl) native.openUrl(u); else if (navigator.share) navigator.share({text: t}).catch(() => {}); else window.open(u, "_blank"); }
+function setLbTab(t){ LB.tab = t; render(); }
+function vLeaderboard(){
+  const head = header("🏆 Leaderboard", LB.tab === "week" ? "This week · starts again every Monday" : "All-time points");
+  const how = `<div class="tip"><b>How to earn points</b>Learn a word: +${XP.word} · each correct quiz answer: +${XP.correct} · finish a quiz: +${XP.quiz}</div>`;
+  if (!SES) return head + `<div class="wrap"><div class="empty"><div class="e">🏆</div>Sign in to join the leaderboard and compete with other learners.</div>
+    <button class="btn full" onclick="authSheet('in')">Sign in</button><button class="btn ghost full" style="margin-top:8px" onclick="authSheet('up')">Create account</button>${how}</div>`;
+  if (!LB.list && !LB.loading && !LB.error) setTimeout(loadBoard, 0);
+  const rows = lbRows(), medal = ["🥇","🥈","🥉"], me = SES.uid;
+  const ini = u => esc((u.name || "?").trim().charAt(0).toUpperCase() || "?");
+  const top = rows.slice(0, 3);
+  const podium = top.length && top[0].pts ? `<div class="podium">${[1, 0, 2].map(i => { const u = top[i]; if (!u) return `<div class="pod empty"></div>`;
+      return `<div class="pod p${i + 1} ${u.uid === me ? "me" : ""}"><div class="pm">${medal[u.rank - 1] || ""}</div><div class="avatar">${ini(u)}</div>
+        <div class="pn">${esc(u.name || "Learner")}</div><div class="pp">${u.pts} pts</div><div class="pb">${u.rank}</div></div>`; }).join("")}</div>` : "";
+  const list = rows.map(u => `<div class="lbRow ${u.uid === me ? "me" : ""}"><div class="lbRank">${u.rank <= 3 && u.pts ? medal[u.rank - 1] : u.rank}</div><div class="avatar sm">${ini(u)}</div>
+      <div class="grow"><div class="lbName">${esc(u.name || "Learner")}${u.uid === me ? ` <span class="you">You</span>` : ""}</div><div class="sub">🔥 ${u.streak || 0} · ${u.words || 0} words</div></div>
+      <div class="lbPts">${u.pts}<small>pts</small></div></div>`).join("");
+  return head + `<div class="wrap">
+    <div class="seg" style="margin:0 0 14px"><button class="${LB.tab === "week" ? "on" : ""}" onclick="setLbTab('week')">This week</button><button class="${LB.tab === "all" ? "on" : ""}" onclick="setLbTab('all')">All time</button></div>
+    ${!S().lbShow ? `<div class="tip"><b>You are hidden</b>Turn on "Show me on the leaderboard" in Settings → Account to compete.</div>` : ""}
+    ${LB.error ? `<div class="err">${esc(LB.error)}</div>` : ""}
+    ${LB.loading && !LB.list ? `<div class="empty">Loading…</div>` : podium + (rows.length ? `<div class="card lbList">${list}</div>` : `<div class="empty">No one is here yet. Be the first!</div>`)}
+    ${rows.length === 1 && rows[0].uid === me ? `<div class="tip"><b>Invite friends</b>Share the app so you have someone to compete with. <span class="link" onclick="shareApp()">Share app</span></div>` : ""}
+    <button class="btn ghost full" style="margin-top:4px" onclick="loadBoard()" ${LB.loading ? "disabled" : ""}>${LB.loading ? "Loading…" : "↻ Refresh"}</button>
+    ${how}</div>`; }
+
 /* ---------- start ---------- */
 function cloudInit(){ sesLoad(); if (!cloudOn() || !SES) return; CLOUD.lastSync = Date.now();
   token().then(() => SES.provider !== "google" && !SES.verified ? refreshUser() : null).catch(() => {}).then(syncNow); }
@@ -4397,13 +4483,22 @@ const native = window.AndroidApp || null;
 /* ---------- storage ---------- */
 const KEY = "dd_state_v1";
 const DEFAULTS = {settings:{sound:true, volume:"medium", vibrate:true, daily:10, qlen:10, colors:true,
-  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic"}, learned:{}, bookmarks:{}, saved:[], wrong:[],
-  quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}};
+  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true}, learned:{}, bookmarks:{}, saved:[], wrong:[],
+  quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}};
 let ST;
 function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ ST = {}; }
   for (const k in DEFAULTS) if (ST[k] === undefined) ST[k] = JSON.parse(JSON.stringify(DEFAULTS[k]));
   for (const k in DEFAULTS.settings) if (ST.settings[k] === undefined) ST.settings[k] = DEFAULTS.settings[k]; }
-function migrate(){ if (ST.settings.soundPack === "bubbly") ST.settings.soundPack = "gameshow"; }
+function migrate(){ if (ST.settings.soundPack === "bubbly") ST.settings.soundPack = "gameshow";
+  // Points for progress made before the leaderboard existed: 10 per learned word, about 40 per finished quiz
+  if (ST.xp.base == null){ ST.xp.base = learnedCount() * 10 + (ST.quiz.taken || 0) * 40; save(); } }
+/* ---------- points (XP) for the leaderboard ---------- */
+const XP = {word: 10, correct: 5, quiz: 10};
+function addXP(n){ const d = todayStr(); ST.xp.days[d] = (ST.xp.days[d] || 0) + n; }
+const xpTotal = () => Math.max(0, (ST.xp.base || 0) + Object.values(ST.xp.days).reduce((a, b) => a + b, 0));
+function weekStart(){ const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7);   // Monday of this week
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+const xpWeek = () => { const w = weekStart(); return Math.max(0, Object.entries(ST.xp.days).filter(([d]) => d >= w).reduce((a, [, n]) => a + n, 0)); };
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} if (typeof cloudDirty === "function") cloudDirty(); }
 const S = () => ST.settings;
 const todayStr = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
@@ -4625,7 +4720,7 @@ function section(){ for (let i = STACK.length - 1; i >= 0; i--){ const s = STACK
   return cur().tab === "quiz" ? "quiz" : "home"; }
 
 function render(scrollTop){ const c = cur(); const app = $("#app");
-  const R = {admin:vAdmin, home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
+  const R = {admin:vAdmin, leaderboard:vLeaderboard, home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
     lesson:vLesson, quizhub:vQuizHub, settings:vSettings, quiz:vQuiz, result:vResult}[c.s];
   app.innerHTML = R(c);
   const noNav = c.s === "quiz" || c.s === "result";
@@ -4655,7 +4750,7 @@ function todayCard(){ const ids = todayWords(); const done = ids.filter(isLearne
     <button class="btn gold full" onclick="go('today')">${done >= ids.length && ids.length ? "Review today's words" : done ? "Continue" : "Start learning"}</button></div>`; }
 function learnTab(){
   const total = WORDS.length, n = learnedCount();
-  let h = `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() +
+  let h = lbCard() + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() +
     `<div class="card" onclick="navTo('words')" style="cursor:pointer"><div class="row"><div class="ico">📚</div><div class="grow"><div style="font-weight:800">All words & categories</div>
     <div class="sub">${n} of ${total} learned · ${CATEGORIES.length} categories</div><div class="bar" style="margin-top:8px"><i style="width:${n*100/total}%"></i></div></div><span class="chev">›</span></div></div>`;
   h += `<div class="sec">Grammar</div>` + groupCards();
@@ -4710,7 +4805,7 @@ function vToday(){ const ids = todayWords(); const done = ids.filter(isLearned).
   CARD_CTX = {ids, done:fin, today:true};
   return header("Today's words", `${done} of ${ids.length} learned`) + `<div class="wrap"><div class="bar" style="margin-bottom:14px"><i id="pbar" style="width:${done*100/Math.max(1,ids.length)}%"></i></div>${cardList(ids, fin)}</div>`; }
 function learnWord(btn){ const card = btn.closest(".wcard"); const id = card.dataset.id; if (isLearned(id)) return;
-  ST.learned[id] = Date.now(); markDay(); save(); SFX.pop();
+  ST.learned[id] = Date.now(); addXP(XP.word); markDay(); save(); SFX.pop();
   btn.classList.add("learned"); btn.innerHTML = "✓ Learned!";
   const plus = document.createElement("span"); plus.className = "plusOne"; plus.textContent = COMBO.n >= 2 ? `+1 · ${COMBO.n + 1} in a row 🔥` : "+1 ⭐"; btn.appendChild(plus);
   setTimeout(() => card.classList.add("out"), 260);
@@ -4745,7 +4840,7 @@ function bmCard(w){ const g = w.type === "n" ? (w.pl === "PL" ? " · plural only
   return `<div class="wcard ${w.type==="n"&&w.pl!=="PL"?"b-"+w.art:""}"><div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${TYPE[w.type]}${g} · ${esc(CAT[w.cat].name)}</span>${bmBtn(w.id)}</div>
     <div class="wde">${gw(w)}</div>${w.type==="n"?`<div class="wpl">${w.pl==="PL"?"Only used in the plural":w.pl==="–"?"Plural: usually no plural":"Plural: die "+esc(w.pl)}</div>`:""}
     <div class="wen">${esc(w.en)}</div><div class="wex"><div class="a">${esc(w.ex)}</div><div class="b">${esc(w.exEn)}</div></div>${relHtml(w)}</div>`; }
-function unlearn(id){ delete ST.learned[id]; save(); toast("Moved back to new words"); render(); }
+function unlearn(id){ delete ST.learned[id]; addXP(-XP.word); save(); toast("Moved back to new words"); render(); }
 
 /* ---------- GRAMMAR ---------- */
 function vGrammar(){ return `<div class="top"><h1>Grammar</h1><div class="sub">Clear rules with examples, then a short quiz</div></div><div class="wrap">${groupCards()}</div>`; }
@@ -4895,15 +4990,15 @@ function confirmQuit(){ openSheet(`<h3>Leave the quiz?</h3><p class="sub">Your p
   <button class="btn full" style="margin-top:16px" onclick="closeSheet();STACK.pop();render(true)">Leave quiz</button>
   <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Keep going</button>`); return false; }
 function finishQuiz(){ const pct = Math.round(QZ.score*100/QZ.qs.length);
-  ST.quiz.taken++; ST.quiz.pctSum += pct; ST.quiz.best = Math.max(ST.quiz.best || 0, pct); markDay(); save();
-  STACK[STACK.length-1] = {s:"result", pct}; render(true);
+  ST.quiz.taken++; ST.quiz.pctSum += pct; ST.quiz.best = Math.max(ST.quiz.best || 0, pct); addXP(QZ.score * XP.correct + XP.quiz); markDay(); save();
+  STACK[STACK.length-1] = {s:"result", pct, xp: QZ.score * XP.correct + XP.quiz}; render(true);
   setTimeout(() => { const r = $(".bigRing"); if (r) r.style.setProperty("--p", pct); }, 60);
   if (pct >= 70){ SFX.celebrate(); confetti(); } else if (pct >= 40) SFX.done(); else SFX.soft(); }
 function vResult(c){ const pct = c.pct; const col = pct >= 70 ? "var(--ok)" : pct >= 40 ? "var(--gold)" : "var(--bad)";
   const msg = pct === 100 ? ["Perfekt! 🏆","Every answer was right."] : pct >= 70 ? ["Sehr gut! 🎉","Great work — keep it up."] : pct >= 40 ? ["Nicht schlecht! 💪","Good effort. Practise a bit more."] : ["Weiter üben! 🌱","Read the lesson again and try once more."];
   const lessonId = QZ.type === "lesson" ? QZ.id : null;
   return `<div class="result"><div class="bigRing" style="--p:0;--c:${col}"><b><span>${pct}%<small>${QZ.score} of ${QZ.qs.length}</small></span></b></div>
-    <h2>${msg[0]}</h2><p class="sub">${msg[1]}</p>
+    <h2>${msg[0]}</h2><p class="sub">${msg[1]}</p>${c.xp ? `<div class="xpGain">+${c.xp} points</div>` : ""}
     <button class="btn full" style="margin-top:22px" onclick="retry()">Try again</button>
     ${lessonId ? `<button class="btn ghost full" onclick="STACK.pop();render(true)">Read lesson</button>` : ""}
     ${ST.wrong.length && QZ.type !== "wrong" ? `<button class="btn ghost full" onclick="STACK=[{s:'home',tab:'wrong'}];render(true)">Review wrong answers (${ST.wrong.length})</button>` : ""}
@@ -4916,7 +5011,7 @@ function retry(){ STACK.pop(); startQuiz(QZ.type, QZ.id); }
 function vQuizHub(){ return `<div class="top"><h1>Quiz</h1><div class="sub">Practise with instant explanations</div></div><div class="wrap">${quizHubBody()}</div>`; }
 function quizHubBody(){
   const row = (ico, t, d, on) => `<div class="item" onclick="${on}"><div class="ico">${ico}</div><div class="grow"><div class="t">${t}</div><div class="d">${d}</div></div><span class="chev">›</span></div>`;
-  return `<div class="sigCard" onclick="startQuiz('article')" style="margin-top:12px"><div class="arts"><span class="c-der">der</span><span class="c-die">die</span><span class="c-das">das</span></div>
+  return lbCard() + `<div class="sigCard" onclick="startQuiz('article')" style="margin-top:12px"><div class="arts"><span class="c-der">der</span><span class="c-die">die</span><span class="c-das">das</span></div>
       <div style="font-weight:800;margin-top:4px">Article quiz</div><div class="sub">The #1 skill in German — guess the gender of each noun</div></div>
     <div class="card list" style="padding:4px 16px">
       ${row("🎲","Mixed quiz","Words + grammar + verbs","startQuiz('mixed')")}

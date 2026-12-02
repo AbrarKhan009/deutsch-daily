@@ -56,14 +56,14 @@ function fsRead(f){ if (!f) return null; if ("stringValue" in f) return f.string
   if ("doubleValue" in f) return f.doubleValue; if ("booleanValue" in f) return f.booleanValue; if ("timestampValue" in f) return new Date(f.timestampValue).getTime(); return null; }
 function summary(){ const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum / ST.quiz.taken) : 0; const ai = appInfo();
   return {name: SES.name || "", email: SES.email || "", words: learnedCount(), quizzes: ST.quiz.taken, avg, best: ST.quiz.best || 0,
-    streak: streak(), days: ST.days.length, last: new Date(), app: (ai ? ai.versionName : "web") + " · content v" + APP.contentVersion,
-    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days})}; }
+    streak: streak(), days: ST.days.length, xp: xpTotal(), weekXp: xpWeek(), last: new Date(), app: (ai ? ai.versionName : "web") + " · content v" + APP.contentVersion,
+    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp})}; }
 async function cloudPush(keepalive){ if (!cloudOn() || !SES) return;
   CLOUD.saving = true; CLOUD.dirty = false; updateSavedLine();
   try{ const f = {}; const s = summary(); for (const k in s) f[k] = fsVal(s[k]);
     const r = await fetch(docUrl(SES.uid), {method:"PATCH", keepalive: !!keepalive, headers:{"Content-Type":"application/json", Authorization:"Bearer " + await token()}, body:JSON.stringify({fields:f})});
     if (!r.ok){ const j = await r.json().catch(() => ({})); throw new Error(j.error && j.error.message || "HTTP " + r.status); }
-    CLOUD.lastSaved = Date.now(); CLOUD.error = "";
+    CLOUD.lastSaved = Date.now(); CLOUD.error = ""; lbPush(keepalive);
   }catch(e){ CLOUD.error = e.message || "Could not save"; CLOUD.dirty = true; }
   CLOUD.saving = false; updateSavedLine(); }
 async function cloudPull(){ const r = await fetch(docUrl(SES.uid), {headers:{Authorization:"Bearer " + await token()}});
@@ -80,6 +80,8 @@ function mergeCloud(c){ if (!c) return false; let changed = false;
   if (c.quiz && (c.quiz.taken || 0) > (ST.quiz.taken || 0)){ ST.quiz = Object.assign({}, c.quiz); changed = true; }
   if (c.quiz && (c.quiz.best || 0) > (ST.quiz.best || 0)){ ST.quiz.best = c.quiz.best; changed = true; }
   for (const d of (c.days || [])) if (!ST.days.includes(d)){ ST.days.push(d); changed = true; }
+  if (c.xp){ if ((c.xp.base || 0) > (ST.xp.base || 0)){ ST.xp.base = c.xp.base; changed = true; }
+    for (const [d, n] of Object.entries(c.xp.days || {})) if (n > (ST.xp.days[d] || 0)){ ST.xp.days[d] = n; changed = true; } }
   if (changed){ ST.days.sort(); try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
   return changed; }
 async function syncNow(){ if (!cloudOn() || !SES) return;
@@ -99,7 +101,7 @@ function updateSavedLine(){ const el = document.getElementById("savedLine"); if 
 setInterval(updateSavedLine, 30000);
 
 /* ---------- sign in / sign up ---------- */
-const NOTICE = "Your name and learning progress are visible to the app developer (Abrar).";
+const NOTICE = "Your name and learning progress are visible to the app developer (Abrar). Your name, points and streak appear on the leaderboard (you can turn this off).";
 function toAuthEmail(id){ id = id.trim(); if (id.includes("@")) return id.toLowerCase();
   if (!/^[a-zA-Z0-9._-]{3,20}$/.test(id)) throw new Error("A username needs 3–20 letters, numbers, dots, dashes or underscores.");
   return id.toLowerCase() + "@" + USERNAME_DOMAIN; }
@@ -178,6 +180,7 @@ function accountSection(){ if (!cloudOn()) return "";
     <div class="savedLine" id="savedLine">${savedLineText()}</div>
     ${needVerify ? `<div class="tip" style="margin:12px 0 0"><b>Please verify your email</b>We sent you a link. Open it, then tap "I have verified".
       <div class="row" style="margin-top:10px;gap:8px"><button class="btn small ghost" onclick="resendVerify()">Send link again</button><button class="btn small" onclick="checkVerified()">I have verified</button></div></div>` : ""}
+    <div class="set" style="padding:12px 0 0"><div class="l"><b>Show me on the leaderboard</b><span>Other learners see your name, points and streak</span></div><button class="sw ${S().lbShow?"on":""}" onclick="setS('lbShow',!S().lbShow)" aria-label="Show me on the leaderboard"></button></div>
     ${isAdminUser() ? `<button class="btn gold full" style="margin-top:12px" onclick="go('admin')">📊 Learner progress</button>` : ""}
     <button class="btn ghost full" style="margin-top:10px" onclick="signOut()">Sign out</button>
     <div class="notice">🔒 ${NOTICE}</div></div>`; }
@@ -212,6 +215,70 @@ function vAdmin(){ if (!isAdminUser()) return header("Learner progress") + `<div
     ${ADMIN.error ? `<div class="err">${esc(ADMIN.error)}</div>` : ""}
     ${L.map(card).join("") || (ADMIN.loading ? "" : `<div class="empty">No accounts yet.</div>`)}
     <p class="sub" style="text-align:center;font-size:.8rem">● green = active in the last 2 days · orange = 2–5 days · red = 5+ days</p></div>`; }
+
+/* ---------- Leaderboard (all signed-in learners) ---------- */
+const lbUrl = uid => `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/leaderboard${uid ? "/" + uid : ""}`;
+const lbName = () => (SES.name || "").trim().slice(0, 40) || (isUsernameEmail(SES.email) ? "@" + SES.email.split("@")[0] : "Learner");
+async function lbPush(keepalive){ if (!SES) return;
+  try{ const h = {"Content-Type":"application/json", Authorization:"Bearer " + await token()};
+    if (!S().lbShow){ if (!ST.flags.lbHidden){ const r = await fetch(lbUrl(SES.uid), {method:"DELETE", keepalive: !!keepalive, headers:h}); if (r.ok){ ST.flags.lbHidden = 1; try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} } } return; }
+    ST.flags.lbHidden = 0;
+    const d = {name: lbName(), xp: xpTotal(), weekXp: xpWeek(), week: weekStart(), words: learnedCount(), streak: streak(), updated: new Date()};
+    const f = {}; for (const k in d) f[k] = fsVal(d[k]);
+    await fetch(lbUrl(SES.uid), {method:"PATCH", keepalive: !!keepalive, headers:h, body:JSON.stringify({fields:f})});
+  }catch(e){} }
+let LB = {list: null, error: "", loading: false, tab: "week"};
+async function loadBoard(){ if (!SES) return; LB.loading = true; LB.error = ""; if (cur().s === "leaderboard") render();
+  try{ if (CLOUD.dirty) await cloudPush(); else await lbPush();
+    let list = [], page = "";
+    do { const r = await fetch(lbUrl() + "?pageSize=300" + (page ? "&pageToken=" + encodeURIComponent(page) : ""), {headers:{Authorization:"Bearer " + await token()}});
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(r.status === 403 ? "The leaderboard isn't switched on yet. Please try again later." : (j.error && j.error.message || "HTTP " + r.status));
+      (j.documents || []).forEach(d => { const o = {uid: d.name.split("/").pop()}; for (const k in (d.fields || {})) o[k] = fsRead(d.fields[k]); list.push(o); });
+      page = j.nextPageToken || ""; } while (page);
+    LB.list = list; LB.at = Date.now();
+  }catch(e){ LB.error = e.message; }
+  LB.loading = false; if (cur().s === "leaderboard") render(); }
+function lbRows(){ const w = weekStart();
+  const rows = (LB.list || []).map(u => Object.assign({}, u, {pts: LB.tab === "week" ? (u.week === w ? u.weekXp || 0 : 0) : (u.xp || 0)}));
+  if (SES && S().lbShow){ const me = rows.find(u => u.uid === SES.uid);   // always show my latest numbers
+    const mine = {uid: SES.uid, name: lbName(), xp: xpTotal(), weekXp: xpWeek(), week: w, words: learnedCount(), streak: streak()};
+    mine.pts = LB.tab === "week" ? mine.weekXp : mine.xp; if (me) Object.assign(me, mine); else if (LB.list) rows.push(mine); }
+  rows.sort((a, b) => b.pts - a.pts || (b.streak || 0) - (a.streak || 0) || String(a.name).localeCompare(String(b.name)));
+  let rank = 0, prev = null; rows.forEach((u, i) => { if (u.pts !== prev){ rank = i + 1; prev = u.pts; } u.rank = rank; });
+  return rows; }
+function lbCard(){ if (!cloudOn()) return "";
+  let line = "Compete with other learners · earn points every day";
+  if (SES && LB.list && S().lbShow){ const me = lbRows().find(u => u.uid === SES.uid); if (me && me.pts) line = `You're <b>#${me.rank}</b> ${LB.tab === "week" ? "this week" : "overall"} · ${me.pts} points`; }
+  else if (SES && !LB.list && !LB.loading) setTimeout(loadBoard, 0);
+  return `<div class="card lbEntry" onclick="go('leaderboard')" style="margin-top:12px"><div class="row"><div class="ico">🏆</div><div class="grow"><div style="font-weight:800">Leaderboard</div><div class="sub">${line}</div></div><span class="chev">›</span></div></div>`; }
+function shareApp(){ const t = "Let's learn German together! 🇩🇪 Join me on the Deutsch Daily leaderboard: https://abrarkhan009.github.io/deutsch-daily/";
+  const u = "https://wa.me/?text=" + encodeURIComponent(t);
+  if (native && native.openUrl) native.openUrl(u); else if (navigator.share) navigator.share({text: t}).catch(() => {}); else window.open(u, "_blank"); }
+function setLbTab(t){ LB.tab = t; render(); }
+function vLeaderboard(){
+  const head = header("🏆 Leaderboard", LB.tab === "week" ? "This week · starts again every Monday" : "All-time points");
+  const how = `<div class="tip"><b>How to earn points</b>Learn a word: +${XP.word} · each correct quiz answer: +${XP.correct} · finish a quiz: +${XP.quiz}</div>`;
+  if (!SES) return head + `<div class="wrap"><div class="empty"><div class="e">🏆</div>Sign in to join the leaderboard and compete with other learners.</div>
+    <button class="btn full" onclick="authSheet('in')">Sign in</button><button class="btn ghost full" style="margin-top:8px" onclick="authSheet('up')">Create account</button>${how}</div>`;
+  if (!LB.list && !LB.loading && !LB.error) setTimeout(loadBoard, 0);
+  const rows = lbRows(), medal = ["🥇","🥈","🥉"], me = SES.uid;
+  const ini = u => esc((u.name || "?").trim().charAt(0).toUpperCase() || "?");
+  const top = rows.slice(0, 3);
+  const podium = top.length && top[0].pts ? `<div class="podium">${[1, 0, 2].map(i => { const u = top[i]; if (!u) return `<div class="pod empty"></div>`;
+      return `<div class="pod p${i + 1} ${u.uid === me ? "me" : ""}"><div class="pm">${medal[u.rank - 1] || ""}</div><div class="avatar">${ini(u)}</div>
+        <div class="pn">${esc(u.name || "Learner")}</div><div class="pp">${u.pts} pts</div><div class="pb">${u.rank}</div></div>`; }).join("")}</div>` : "";
+  const list = rows.map(u => `<div class="lbRow ${u.uid === me ? "me" : ""}"><div class="lbRank">${u.rank <= 3 && u.pts ? medal[u.rank - 1] : u.rank}</div><div class="avatar sm">${ini(u)}</div>
+      <div class="grow"><div class="lbName">${esc(u.name || "Learner")}${u.uid === me ? ` <span class="you">You</span>` : ""}</div><div class="sub">🔥 ${u.streak || 0} · ${u.words || 0} words</div></div>
+      <div class="lbPts">${u.pts}<small>pts</small></div></div>`).join("");
+  return head + `<div class="wrap">
+    <div class="seg" style="margin:0 0 14px"><button class="${LB.tab === "week" ? "on" : ""}" onclick="setLbTab('week')">This week</button><button class="${LB.tab === "all" ? "on" : ""}" onclick="setLbTab('all')">All time</button></div>
+    ${!S().lbShow ? `<div class="tip"><b>You are hidden</b>Turn on "Show me on the leaderboard" in Settings → Account to compete.</div>` : ""}
+    ${LB.error ? `<div class="err">${esc(LB.error)}</div>` : ""}
+    ${LB.loading && !LB.list ? `<div class="empty">Loading…</div>` : podium + (rows.length ? `<div class="card lbList">${list}</div>` : `<div class="empty">No one is here yet. Be the first!</div>`)}
+    ${rows.length === 1 && rows[0].uid === me ? `<div class="tip"><b>Invite friends</b>Share the app so you have someone to compete with. <span class="link" onclick="shareApp()">Share app</span></div>` : ""}
+    <button class="btn ghost full" style="margin-top:4px" onclick="loadBoard()" ${LB.loading ? "disabled" : ""}>${LB.loading ? "Loading…" : "↻ Refresh"}</button>
+    ${how}</div>`; }
 
 /* ---------- start ---------- */
 function cloudInit(){ sesLoad(); if (!cloudOn() || !SES) return; CLOUD.lastSync = Date.now();

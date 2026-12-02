@@ -34,6 +34,7 @@ async def handle(route):
         return await ok({"id_token": "id-" + uid, "refresh_token": rt, "expires_in": "3600", "user_id": uid})
     if "firestore.googleapis.com" in url:
         path = urllib.parse.urlparse(url).path; auth = req.headers.get("authorization", "")
+        if "/documents/leaderboard" in path: return await ok({"documents": []} if req.method == "GET" else {})
         if path.endswith("/documents/users"):
             caller = next((e for e, v in DB["users"].items() if "id-" + v["uid"] == auth[7:]), "")
             if not (caller in ("engr.abrar096@gmail.com", "engrabrar1990@gmail.com") and (caller in DB["verified"] or DB["users"][caller]["pw"] is None)):

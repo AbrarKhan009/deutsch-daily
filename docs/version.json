@@ -6,10 +6,18 @@
     "url": "https://abrarkhan009.github.io/deutsch-daily/download/DeutschDaily.apk"
   },
   "content": {
-    "version": 16,
+    "version": 17,
     "date": "2026-12-02",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 17,
+        "notes": [
+          "New 🏆 Leaderboard: earn points and compete with other learners",
+          "\"This week\" and \"All time\" rankings",
+          "Points for every learned word and correct quiz answer"
+        ]
+      },
       {
         "version": 16,
         "notes": [

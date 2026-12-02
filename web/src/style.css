@@ -274,3 +274,22 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .plusOne{position:absolute;left:50%;top:-6px;transform:translate(-50%,0);font-size:.9rem;font-weight:800;color:var(--gold);white-space:nowrap;pointer-events:none;animation:plusUp .8s ease-out forwards}
 @keyframes plusUp{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}25%{opacity:1;transform:translate(-50%,-14px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-40px) scale(1)}}
 .updNotes ul{margin:6px 0 0;padding-left:20px} .updNotes li{margin:3px 0;line-height:1.4}
+.lbEntry{cursor:pointer;background:linear-gradient(135deg,var(--goldSoft),var(--card))}
+.podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end;margin:6px 0 14px}
+.pod{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.pod .pm{font-size:1.6rem;line-height:1} .pod .avatar{margin:4px 0}
+.pod.p1 .avatar{width:58px;height:58px;font-size:1.5rem;box-shadow:0 0 0 3px #F5C542}
+.pod .pn{font-weight:800;font-size:.85rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .pp{font-size:.78rem;color:var(--muted);font-weight:700}
+.pod .pb{width:100%;margin-top:6px;border-radius:12px 12px 4px 4px;background:var(--card2);display:grid;place-items:center;font-weight:800;font-size:1.3rem;color:var(--muted)}
+.pod.p1 .pb{height:84px;background:linear-gradient(#F5C542,#E0A91E);color:#1C2132} .pod.p2 .pb{height:62px;background:linear-gradient(#D5DAE3,#AEB6C4);color:#1C2132} .pod.p3 .pb{height:46px;background:linear-gradient(#E6A26B,#C47A3F);color:#1C2132}
+.pod.me .pn{color:var(--gold)}
+.lbList{padding:4px 12px}
+.lbRow{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)} .lbRow:last-child{border-bottom:0}
+.lbRow.me{background:var(--goldSoft);border-radius:12px;padding:10px 8px;border-bottom-color:transparent}
+.lbRank{width:28px;text-align:center;font-weight:800;color:var(--muted);font-size:1rem;flex:none}
+.avatar.sm{width:36px;height:36px;font-size:.95rem}
+.lbName{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.you{background:var(--gold);color:#1C2132;border-radius:999px;padding:1px 7px;font-size:.7rem;font-weight:800;vertical-align:middle}
+.lbPts{font-weight:800;font-size:1.05rem;text-align:right;flex:none} .lbPts small{display:block;font-size:.68rem;color:var(--muted);font-weight:700}
+.xpGain{display:inline-block;margin-top:10px;background:var(--goldSoft);border-radius:999px;padding:6px 14px;font-weight:800;animation:tpulse .6s ease 2}
