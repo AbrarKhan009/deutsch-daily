@@ -267,3 +267,9 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .updSmall{font-size:.88rem!important;margin:14px 0 0!important}
 .btn.big{padding:16px 20px;font-size:1.08rem;margin-top:12px}
 .sheet.center .btn.big + .btn.big{margin-top:10px}
+
+/* "Mark as learned" feedback */
+.wcard .btn{position:relative;overflow:visible;transition:background .2s,transform .15s}
+.wcard .btn.learned{background:var(--ok);color:#fff;transform:scale(1.03)}
+.plusOne{position:absolute;left:50%;top:-6px;transform:translate(-50%,0);font-size:.9rem;font-weight:800;color:var(--gold);white-space:nowrap;pointer-events:none;animation:plusUp .8s ease-out forwards}
+@keyframes plusUp{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}25%{opacity:1;transform:translate(-50%,-14px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-40px) scale(1)}}

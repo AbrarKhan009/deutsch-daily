@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="14">
+<meta name="content-version" content="15">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -282,12 +282,18 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .btn.big{padding:16px 20px;font-size:1.08rem;margin-top:12px}
 .sheet.center .btn.big + .btn.big{margin-top:10px}
 
+/* "Mark as learned" feedback */
+.wcard .btn{position:relative;overflow:visible;transition:background .2s,transform .15s}
+.wcard .btn.learned{background:var(--ok);color:#fff;transform:scale(1.03)}
+.plusOne{position:absolute;left:50%;top:-6px;transform:translate(-50%,0);font-size:.9rem;font-weight:800;color:var(--gold);white-space:nowrap;pointer-events:none;animation:plusUp .8s ease-out forwards}
+@keyframes plusUp{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}25%{opacity:1;transform:translate(-50%,-14px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-40px) scale(1)}}
+
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const CONTENT_VERSION = 14, CONTENT_DATE = "2026-12-02";
+const CONTENT_VERSION = 15, CONTENT_DATE = "2026-12-02";
 const LOGO_SVG = `<defs>
   <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>
@@ -4461,13 +4467,19 @@ function brass(f, t, dur, vol=.25, wobble=false){ // trumpet-like: two detuned s
   lp.type = "lowpass"; lp.frequency.setValueAtTime(700, t); lp.frequency.linearRampToValueAtTime(3200, t + .06); lp.frequency.linearRampToValueAtTime(1800, t + dur);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .03); g.gain.setValueAtTime(vol, t + dur * .8); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + .08);
   o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(MASTER); o1.start(t); o2.start(t); o1.stop(t + dur + .1); o2.stop(t + dur + .1); }
+function whoosh(t, dur, vol, f1, f2){ const n = Math.floor(AC.sampleRate * dur), buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); src.buffer = buf; f.type = "bandpass"; f.Q.value = 1.2;
+  f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * .4); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f); f.connect(g); g.connect(MASTER); src.start(t); src.stop(t + dur + .02); }
 function chip(f, t, dur=.09, vol=.18){ tone(f, t, dur, {type:"square", vol, attack:.002}); }                             // 8-bit
 // Sound styles: every style defines the same events. All stay in a range phone speakers can play.
 const SOUND_PACKS = {
   classic: {name:"Classic bells", desc:"Bright bells and a happy fanfare",
     right: t => { bell(1318.5, t, .5); bell(1760, t + .11, .55); },
     wrong: t => { buzz(330, t, .14, .32); buzz(247, t + .16, .42, .36, 196); },
-    pop: t => { tone(420, t, .09, {vol:.6, f2:980}); tone(1500, t + .03, .06, {vol:.15}); },
+    pop: (t, r) => { whoosh(t, .16, .22, 900, 4000); bell(1046.5*r, t + .08, .45); bell(1567.98*r, t + .16, .5); tone(3136*r, t + .22, .25, {vol:.07}); },
     celebrate: t => { const run = [783.99, 1046.5, 1318.5, 1567.98];
       run.forEach((f, i) => { tone(f, t + i*.09, .22, {type:"triangle", vol:.42}); tone(f*2, t + i*.09, .12, {vol:.1}); });
       [1046.5, 1318.5, 1567.98].forEach(f => { tone(f, t + .42, 1.3, {type:"triangle", vol:.26}); tone(f*1.005, t + .42, 1.3, {type:"sine", vol:.12}); });
@@ -4483,7 +4495,7 @@ const SOUND_PACKS = {
   marimba: {name:"Soft marimba", desc:"Warm wooden notes, calm and gentle",
     right: t => { mallet(783.99, t, .5); mallet(1046.5, t + .12, .5); },
     wrong: t => { mallet(392, t, .45); mallet(370, t + .16, .45); tone(330, t + .16, .3, {type:"triangle", vol:.2}); },
-    pop: t => { mallet(1318.5, t, .4); },
+    pop: (t, r) => { mallet(1046.5*r, t, .42); mallet(1318.5*r, t + .07, .42); mallet(1567.98*r, t + .14, .48); },
     celebrate: t => { [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => mallet(f, t + i*.11, .45));
       [1046.5, 1318.5, 1567.98].forEach(f => mallet(f, t + .8, .32)); [1046.5, 1318.5, 1567.98].forEach(f => mallet(f, t + 1.15, .38)); },
     done: t => { [659.25, 783.99, 1046.5].forEach((f, i) => mallet(f, t + i*.14, .42)); },
@@ -4494,7 +4506,7 @@ const SOUND_PACKS = {
   arcade: {name:"Arcade 8-bit", desc:"Retro video-game coins and blips",
     right: t => { chip(987.77, t, .07, .2); chip(1318.5, t + .07, .22, .2); },
     wrong: t => { tone(523.25, t, .35, {type:"square", vol:.18, f2:196, attack:.002}); chip(196, t + .36, .12, .16); },
-    pop: t => { tone(600, t, .07, {type:"square", vol:.15, f2:1500, attack:.002}); },
+    pop: (t, r) => { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => chip(f*r, t + i*.035, .05, .16)); chip(1567.98*r, t + .18, .14, .14); },
     celebrate: t => { [[523.25,.1],[659.25,.1],[783.99,.1],[1046.5,.2],[783.99,.1],[1046.5,.55]].reduce((d, [f, l]) => { chip(f, t + d, l, .18); chip(f*2, t + d, l*.6, .05); return d + l + .02; }, 0);
       [1046.5, 1318.5, 1567.98].forEach(f => chip(f, t + 1.3, .5, .09)); },
     done: t => { [659.25, 783.99, 1046.5].forEach((f, i) => chip(f, t + i*.1, .1, .17)); chip(1318.5, t + .32, .3, .15); },
@@ -4505,7 +4517,7 @@ const SOUND_PACKS = {
   gameshow: {name:"Game show", desc:"Big wins, buzzers, drumroll and fanfare",
     right: t => { bell(1567.98, t, .5); bell(2093, t + .09, .5); bell(2637, t + .18, .45); tone(1500, t + .05, .25, {vol:.08, f2:3200}); noise(t + .18, .35, .1, "highpass", 7000); },
     wrong: t => { buzz(233, t, .55, .38); buzz(311, t, .55, .16); },
-    pop: t => { noise(t, .08, .25, "bandpass", 2500); tone(500, t, .1, {vol:.45, f2:1400}); },
+    pop: (t, r) => { noise(t, .05, .3, "highpass", 6000); bell(2637*r, t + .03, .4); bell(3136*r, t + .1, .42); noise(t + .1, .35, .12, "highpass", 8000); tone(1975.5*r, t + .2, .3, {vol:.12}); },
     celebrate: t => { for (let i = 0; i < 18; i++) noise(t + i*.045, .04, .12 + i*.02, "bandpass", 1800);     // drumroll
       noise(t + .82, 1.3, .32, "highpass", 5000);                                                              // cymbal crash
       [[392,.12],[523.25,.12],[659.25,.12]].forEach(([f, d], i) => brass(f, t + .82 + i*.13, d, .3));
@@ -4521,8 +4533,11 @@ const SFX = {};
   if ((k === "wrong" || k === "timeUp") && S().vibrate && navigator.vibrate) try{ navigator.vibrate(k === "wrong" ? [70, 40, 120] : [120, 60, 120]); }catch(e){}
   if (!audio()) return;
   const pack = SOUND_PACKS[S().soundPack] || SOUND_PACKS.classic;
-  try{ (pack[k] || SOUND_PACKS.classic[k])(AC.currentTime); }catch(e){} });
-function previewPack(id){ const play = k => { if (!audio()) return; try{ (SOUND_PACKS[id] || SOUND_PACKS.classic)[k](AC.currentTime); }catch(e){} };
+  let r = 1;
+  if (k === "pop"){ const now = Date.now(); COMBO.n = now - COMBO.at < 10000 ? Math.min(COMBO.n + 1, 6) : 0; COMBO.at = now; r = Math.pow(2, [0, 2, 4, 5, 7, 9, 12][COMBO.n] / 12); }
+  try{ (pack[k] || SOUND_PACKS.classic[k])(AC.currentTime, r); }catch(e){} });
+const COMBO = {n: 0, at: 0};
+function previewPack(id){ const play = k => { if (!audio()) return; try{ (SOUND_PACKS[id] || SOUND_PACKS.classic)[k](AC.currentTime, 1); }catch(e){} };
   play("right"); setTimeout(() => play("wrong"), 750); setTimeout(() => play("done"), 1700); }
 const curPack = () => SOUND_PACKS[S().soundPack] || SOUND_PACKS.classic;
 function packList(){ return Object.entries(SOUND_PACKS).map(([id, p]) => `<div class="pack ${(S().soundPack || "classic") === id ? "on" : ""}" onclick="pickPack('${id}')">
@@ -4695,7 +4710,9 @@ function vToday(){ const ids = todayWords(); const done = ids.filter(isLearned).
   return header("Today's words", `${done} of ${ids.length} learned`) + `<div class="wrap"><div class="bar" style="margin-bottom:14px"><i id="pbar" style="width:${done*100/Math.max(1,ids.length)}%"></i></div>${cardList(ids, fin)}</div>`; }
 function learnWord(btn){ const card = btn.closest(".wcard"); const id = card.dataset.id; if (isLearned(id)) return;
   ST.learned[id] = Date.now(); markDay(); save(); SFX.pop();
-  card.classList.add("out");
+  btn.classList.add("learned"); btn.innerHTML = "✓ Learned!";
+  const plus = document.createElement("span"); plus.className = "plusOne"; plus.textContent = COMBO.n >= 2 ? `+1 · ${COMBO.n + 1} in a row 🔥` : "+1 ⭐"; btn.appendChild(plus);
+  setTimeout(() => card.classList.add("out"), 260);
   const ctx = CARD_CTX; const n = ctx.ids.filter(isLearned).length;
   const pb = $("#pbar"); if (pb) pb.style.width = (n*100/ctx.ids.length) + "%";
   const sub = $(".top .sub"); if (sub) sub.textContent = sub.textContent.replace(/\d+ of (\d+) learned/, `${n} of $1 learned`);
@@ -4703,7 +4720,7 @@ function learnWord(btn){ const card = btn.closest(".wcard"); const id = card.dat
     const shown = new Set([...box.querySelectorAll(".wcard")].map(e => e.dataset.id));
     const next = ctx.ids.find(i => !isLearned(i) && !shown.has(i));
     if (next) box.insertAdjacentHTML("beforeend", wordCard(W[next], "in"));
-    if (!box.children.length){ box.outerHTML = ctx.done; SFX.celebrate(); confetti(); } }, 560); }
+    if (!box.children.length){ box.outerHTML = ctx.done; SFX.celebrate(); confetti(); } }, 820); }
 function vLearned(){ const ids = Object.keys(ST.learned).filter(id => W[id]).sort((a,b) => ST.learned[b] - ST.learned[a]);
   if (!ids.length) return header("Learned words") + `<div class="wrap"><div class="empty"><div class="e">📖</div>No learned words yet.<br>Tap “Mark as learned” on a word card.</div></div>`;
   return header("Learned words", `${ids.length} words`) + `<div class="wrap">
