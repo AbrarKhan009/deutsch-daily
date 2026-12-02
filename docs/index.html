@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deutsch Daily — Learn German in simple English</title>
+<meta name="description" content="Free Android app to learn German from A1 to B1, explained in simple English. Vocabulary with der/die/das colours, clear grammar lessons and quizzes that explain every answer.">
+<meta property="og:title" content="Deutsch Daily — Learn German in simple English">
+<meta property="og:description" content="Vocabulary, grammar and quizzes from A1 to B1. Free, offline, no ads.">
+<meta property="og:image" content="https://abrarkhan009.github.io/deutsch-daily/img/icon-512.png">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F4F7;--card:#fff;--text:#141722;--muted:#5F6678;--ink:#1C2132;--gold:#F2B705;--der:#2563EB;--die:#DC2F45;--das:#14955A;--line:#E3E5EB}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.w{max-width:1100px;margin:0 auto;padding:0 22px}
+nav{display:flex;align-items:center;gap:12px;padding:18px 0}
+nav img{width:40px;height:40px}
+nav b{font-size:1.15rem;font-weight:800;flex:1}
+nav a.gh{font-weight:700;text-decoration:none;font-size:.95rem;display:flex;align-items:center;gap:6px}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding:40px 0 70px}
+.tag{display:inline-block;background:#FFF4CF;border-radius:999px;padding:6px 14px;font-weight:700;font-size:.85rem}
+h1{font-size:clamp(2.2rem,5vw,3.5rem);line-height:1.08;margin:16px 0;letter-spacing:-.03em;font-weight:800}
+h1 .d{color:var(--der)} h1 .i{color:var(--die)} h1 .s{color:var(--das)}
+.lead{font-size:1.15rem;color:var(--muted);max-width:520px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 14px}
+.btn{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:15px 26px;font-weight:800;text-decoration:none;font-size:1.02rem}
+.btn.p{background:var(--ink);color:#fff}.btn.p:hover{background:#000}
+.btn.s{background:#fff;border:2px solid var(--line)}
+.btn svg{width:22px;height:22px}
+.small{color:var(--muted);font-size:.88rem}
+.phones{position:relative;height:560px}
+.phone{position:absolute;width:250px;border-radius:34px;border:9px solid #111;box-shadow:0 30px 60px rgba(20,23,34,.22);overflow:hidden;background:#111}
+.phone img{display:block;width:100%}
+.ph1{left:4%;top:30px;transform:rotate(-6deg)} .ph2{left:34%;top:0;z-index:2} .ph3{left:62%;top:40px;transform:rotate(6deg)}
+section{padding:70px 0}
+h2{font-size:clamp(1.7rem,3.5vw,2.4rem);letter-spacing:-.02em;margin:0 0 10px;font-weight:800}
+.sub{color:var(--muted);font-size:1.08rem;margin:0 0 36px;max-width:640px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.f{background:var(--card);border-radius:22px;padding:24px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(20,23,34,.05)}
+.f .e{font-size:1.8rem} .f h3{margin:10px 0 6px;font-size:1.12rem} .f p{margin:0;color:var(--muted);font-size:.96rem}
+.arts{font-weight:800;font-size:1.4rem}
+.gal{display:flex;gap:20px;overflow-x:auto;padding:10px 4px 26px;scroll-snap-type:x mandatory}
+.gal figure{margin:0;flex:none;width:230px;scroll-snap-align:start}
+.gal img{width:100%;border-radius:26px;border:7px solid #111;box-shadow:0 14px 30px rgba(20,23,34,.15)}
+.gal figcaption{text-align:center;font-weight:700;margin-top:10px;font-size:.92rem}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:s}
+.st{background:var(--card);border-radius:20px;padding:20px;position:relative}
+.st::before{counter-increment:s;content:counter(s);position:absolute;top:-12px;left:18px;width:30px;height:30px;border-radius:50%;background:var(--gold);font-weight:800;display:grid;place-items:center}
+.st b{display:block;margin:8px 0 4px} .st span{color:var(--muted);font-size:.92rem}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:20px;overflow:hidden}
+td{padding:14px 18px;border-bottom:1px solid var(--line);font-size:.96rem} tr:last-child td{border-bottom:0} td:first-child{font-weight:700;width:34%}
+.dark{background:var(--ink);color:#fff;border-radius:30px;padding:50px 40px;text-align:center}
+.dark p{color:#C8CCD8}
+.dark .btn.p{background:var(--gold);color:var(--ink)}
+footer{padding:40px 0 60px;color:var(--muted);font-size:.92rem}
+footer .row{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+footer a{font-weight:700;text-decoration:none;color:var(--text)}
+@media(max-width:860px){.hero{grid-template-columns:1fr;padding-top:10px}.phones{height:440px}.phone{width:190px}.grid{grid-template-columns:1fr 1fr}.flow{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.grid,.flow{grid-template-columns:1fr}.phones{height:380px}.phone{width:160px;border-width:7px;border-radius:26px}.ph1{left:0}.ph3{left:54%}.dark{padding:36px 22px}}
+</style>
+<script data-goatcounter="https://deutschdaily.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="w">
+<nav><img src="img/icon.png" alt="Deutsch Daily logo"><b>Deutsch Daily</b>
+<a class="gh" href="https://github.com/AbrarKhan009/deutsch-daily"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.1 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>GitHub</a></nav>
+
+<div class="hero">
+  <div>
+    <span class="tag">🇩🇪 Free · Offline · No ads</span>
+    <h1>Learn German in simple English. <span class="d">der</span> <span class="i">die</span> <span class="s">das</span> finally makes sense.</h1>
+    <p class="lead">Deutsch Daily takes you from A1 to B1 with everyday words, clear grammar lessons and quizzes that explain <b>why</b> an answer is right — made for English speakers and people living in Germany.</p>
+    <div class="btns">
+      <a class="btn p" href="download/DeutschDaily.apk" data-goatcounter-click="download-apk" data-goatcounter-title="Download APK"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.86 3.22a11.4 11.4 0 0 0-9.84 0L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>Download for Android</a>
+      <a class="btn s" href="app/" data-goatcounter-click="try-browser">Try it in your browser →</a>
+    </div>
+    <div class="small">Android 5.0+ · about 130 KB · <span id="ver">latest version</span></div>
+  </div>
+  <div class="phones">
+    <div class="phone ph1"><img src="img/words.jpg" alt="Vocabulary cards with article colours"></div>
+    <div class="phone ph2"><img src="img/home.jpg" alt="Deutsch Daily home screen"></div>
+    <div class="phone ph3"><img src="img/quiz.jpg" alt="der die das quiz with explanation"></div>
+  </div>
+</div>
+</div>
+
+<section><div class="w">
+  <h2>Everything you need for A1–B1</h2>
+  <p class="sub">Short daily sessions, real-life German, and feedback that teaches instead of just saying "wrong".</p>
+  <div class="grid">
+    <div class="f"><div class="arts"><span style="color:var(--der)">der</span> <span style="color:var(--die)">die</span> <span style="color:var(--das)">das</span></div><h3>Article trainer</h3><p>Every noun is colour-coded by gender everywhere in the app, plus a dedicated der/die/das quiz with gender rules.</p></div>
+    <div class="f"><div class="e">📚</div><h3>Everyday vocabulary</h3><p>Words for daily life, shopping, the doctor and the Behörde — each with plural, example sentence and translation.</p></div>
+    <div class="f"><div class="e">🧩</div><h3>Clear grammar</h3><p>"When to use", tables, examples, a tip to remember and the most common mistake — then a short quiz.</p></div>
+    <div class="f"><div class="e">✅</div><h3>Quizzes that explain</h3><p>See your answer, the correct answer and a simple English explanation of why. Wrong answers go to a practice list.</p></div>
+    <div class="f"><div class="e">🔥</div><h3>Daily goal & streak</h3><p>Learn 5–20 new words a day, mark them as learned and keep your streak going.</p></div>
+    <div class="f"><div class="e">🌙</div><h3>Light & dark mode</h3><p>A calm dark theme that's easy on the eyes, three text sizes, and sounds you can switch off.</p></div>
+  </div>
+</div></section>
+
+<section style="padding-top:20px"><div class="w">
+  <h2>Take a look</h2>
+  <div class="gal">
+    <figure><img src="img/home.jpg" alt=""><figcaption>Home</figcaption></figure>
+    <figure><img src="img/words.jpg" alt=""><figcaption>Word cards</figcaption></figure>
+    <figure><img src="img/lesson.jpg" alt=""><figcaption>Grammar lesson</figcaption></figure>
+    <figure><img src="img/quiz.jpg" alt=""><figcaption>Explained answers</figcaption></figure>
+    <figure><img src="img/result.jpg" alt=""><figcaption>Results</figcaption></figure>
+    <figure><img src="img/dark.jpg" alt=""><figcaption>Dark mode</figcaption></figure>
+  </div>
+</div></section>
+
+<section style="padding-top:20px"><div class="w">
+  <h2>Updates without the Play Store</h2>
+  <p class="sub">New words and lessons arrive automatically. Your progress stays on your phone.</p>
+  <div class="flow">
+    <div class="st"><b>App opens</b><span>It quietly checks <code>version.json</code> on this site.</span></div>
+    <div class="st"><b>New content?</b><span>The new lessons are downloaded and checked before they're saved.</span></div>
+    <div class="st"><b>One tap</b><span>A banner says "New update ready" — tap Restart, done.</span></div>
+    <div class="st"><b>New app version?</b><span>You're offered the new APK. If anything fails, the built-in content keeps working.</span></div>
+  </div>
+</div></section>
+
+<section style="padding-top:20px"><div class="w">
+  <h2>Built with</h2>
+  <p class="sub">Small, fast and fully open source.</p>
+  <table>
+    <tr><td>App</td><td>Single-page app in plain HTML, CSS and JavaScript — no frameworks</td></tr>
+    <tr><td>Android</td><td>Lightweight Java WebView shell, built without Gradle (aapt, javac, dx, apksigner)</td></tr>
+    <tr><td>Sounds</td><td>Generated live with the Web Audio API — no audio files</td></tr>
+    <tr><td>Storage</td><td>Progress saved on the device (localStorage) — no account needed</td></tr>
+    <tr><td>Hosting & updates</td><td>GitHub Pages with over-the-air content updates</td></tr>
+    <tr><td>Privacy</td><td>Optional anonymous counts via GoatCounter — no cookies, no personal data</td></tr>
+  </table>
+</div></section>
+
+<section style="padding-top:20px"><div class="w"><div class="dark">
+  <h2>Start your first 10 words today</h2>
+  <p>Free, offline and made with care in Chemnitz.</p>
+  <div class="btns" style="justify-content:center"><a class="btn p" href="download/DeutschDaily.apk" data-goatcounter-click="download-apk-bottom" data-goatcounter-title="Download APK (bottom)">Download for Android</a>
+  <a class="btn s" style="color:var(--ink)" href="app/" data-goatcounter-click="try-browser-bottom">Try in browser</a></div>
+  <p class="small" style="color:#9AA1B2;margin-top:6px">Android may ask you to allow "Install unknown apps" — that's normal for apps outside the Play Store.</p>
+</div></div></section>
+
+<footer><div class="w row">
+  <div>© 2026 <b style="color:var(--text)">Muhammad Abrar Khan</b> · Deutsch Daily</div>
+  <div style="display:flex;gap:18px"><a href="https://www.linkedin.com/in/abrar-khan-35b456b0">LinkedIn</a><a href="https://github.com/AbrarKhan009">GitHub</a><a href="mailto:engr.abrar096@gmail.com">Contact</a></div>
+</div></footer>
+<script>
+fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(v=>{document.getElementById("ver").textContent="version "+v.apk.name+" · content v"+v.content.version}).catch(()=>{});
+</script>
+</body>
+</html>
