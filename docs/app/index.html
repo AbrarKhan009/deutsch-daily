@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="15">
+<meta name="content-version" content="16">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -287,13 +287,14 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .wcard .btn.learned{background:var(--ok);color:#fff;transform:scale(1.03)}
 .plusOne{position:absolute;left:50%;top:-6px;transform:translate(-50%,0);font-size:.9rem;font-weight:800;color:var(--gold);white-space:nowrap;pointer-events:none;animation:plusUp .8s ease-out forwards}
 @keyframes plusUp{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}25%{opacity:1;transform:translate(-50%,-14px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-40px) scale(1)}}
+.updNotes ul{margin:6px 0 0;padding-left:20px} .updNotes li{margin:3px 0;line-height:1.4}
 
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const CONTENT_VERSION = 15, CONTENT_DATE = "2026-12-02";
+const CONTENT_VERSION = 16, CONTENT_DATE = "2026-12-02";
 const LOGO_SVG = `<defs>
   <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>
@@ -5027,12 +5028,21 @@ window.showUpdateBanner = function(kind, info, url, version, manual, notes){
   const sh = updateModal(`<div class="updIcon">✨</div>
       <h2>New update available</h2>
       <p>New lessons, words and fixes are ready. Tap <b>Update now</b> — it only takes a second.</p>
+    <div class="tip updNotes" id="updNotes" style="display:none"></div>
     <button class="btn gold full big" id="uYes">Update now</button>
     <button class="btn ghost full big" id="uNo">Later</button>`);
   sh.querySelector("#uYes").onclick = () => { UPD_SHOWING = ""; closeSheet(); if (native && native.reloadApp) native.reloadApp(); };
+  loadWhatsNew(sh.querySelector("#updNotes"));
   sh.querySelector("#uNo").onclick = () => { UPD_SHOWING = ""; closeSheet(); UPD_LATER[kind + version] = 1; };
 };
 let UPD_SHOWING = "";
+// "What's new": read the changelog from version.json and list every change newer than the content on this phone
+function loadWhatsNew(box){ if (!box) return;
+  fetch("https://abrarkhan009.github.io/deutsch-daily/version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(v => {
+    const items = ((v.content && v.content.changelog) || []).filter(c => c.version > APP.contentVersion).slice(0, 4).flatMap(c => c.notes || []);
+    if (!items.length) return;
+    box.innerHTML = `<b>What's new</b><ul>${items.slice(0, 6).map(n => `<li>${esc(n)}</li>`).join("")}</ul>`; box.style.display = "";
+  }).catch(() => {}); }
 function updateModal(html){ const sh = openSheet(html); sh.classList.add("center"); const g = sh.querySelector(".grab"); if (g) g.remove(); return sh; }
 function showApkUpdate(info, url, version, notes){
   const name = /^\d/.test(info || "") ? info : ((info || "").match(/\d+(\.\d+)+/) || [""])[0];

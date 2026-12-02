@@ -5,8 +5,42 @@
     "notes": "New: sign in with Google, email or a username, and your progress is saved online automatically."
   },
   "content": {
-    "version": 15,
+    "version": 16,
     "date": "2026-12-02",
-    "minApk": 1
+    "minApk": 1,
+    "changelog": [
+      {
+        "version": 16,
+        "notes": [
+          "Update messages now show what's new"
+        ]
+      },
+      {
+        "version": 15,
+        "notes": [
+          "\"Mark as learned\" is more fun: new sounds, a combo that rises with every word, and a +1 animation"
+        ]
+      },
+      {
+        "version": 14,
+        "notes": [
+          "Update messages are bigger and appear in the middle of the screen"
+        ]
+      },
+      {
+        "version": 13,
+        "notes": [
+          "Accounts: sign in with Google, email or a username",
+          "Your progress is saved online automatically"
+        ]
+      },
+      {
+        "version": 12,
+        "notes": [
+          "New \"Game show\" sound style",
+          "Sound styles open when you tap Sound effects in Settings"
+        ]
+      }
+    ]
   }
 }

@@ -642,12 +642,21 @@ window.showUpdateBanner = function(kind, info, url, version, manual, notes){
   const sh = updateModal(`<div class="updIcon">✨</div>
       <h2>New update available</h2>
       <p>New lessons, words and fixes are ready. Tap <b>Update now</b> — it only takes a second.</p>
+    <div class="tip updNotes" id="updNotes" style="display:none"></div>
     <button class="btn gold full big" id="uYes">Update now</button>
     <button class="btn ghost full big" id="uNo">Later</button>`);
   sh.querySelector("#uYes").onclick = () => { UPD_SHOWING = ""; closeSheet(); if (native && native.reloadApp) native.reloadApp(); };
+  loadWhatsNew(sh.querySelector("#updNotes"));
   sh.querySelector("#uNo").onclick = () => { UPD_SHOWING = ""; closeSheet(); UPD_LATER[kind + version] = 1; };
 };
 let UPD_SHOWING = "";
+// "What's new": read the changelog from version.json and list every change newer than the content on this phone
+function loadWhatsNew(box){ if (!box) return;
+  fetch("https://abrarkhan009.github.io/deutsch-daily/version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(v => {
+    const items = ((v.content && v.content.changelog) || []).filter(c => c.version > APP.contentVersion).slice(0, 4).flatMap(c => c.notes || []);
+    if (!items.length) return;
+    box.innerHTML = `<b>What's new</b><ul>${items.slice(0, 6).map(n => `<li>${esc(n)}</li>`).join("")}</ul>`; box.style.display = "";
+  }).catch(() => {}); }
 function updateModal(html){ const sh = openSheet(html); sh.classList.add("center"); const g = sh.querySelector(".grab"); if (g) g.remove(); return sh; }
 function showApkUpdate(info, url, version, notes){
   const name = /^\d/.test(info || "") ? info : ((info || "").match(/\d+(\.\d+)+/) || [""])[0];
