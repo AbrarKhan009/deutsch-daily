@@ -61,7 +61,7 @@ flowchart LR
 ## ☁️ Accounts and online progress
 
 - **Firebase Auth + Firestore over REST** straight from the WebView — no Firebase SDK, no Gradle.
-- Sign in with **Google** (Chrome Custom Tab → `docs/auth/` → `deutschdaily://auth` back into the app), **email**, or a **username** (stored as a hidden `name@users.deutschdaily.app` address).
+- Sign in with **Google** (Chrome Custom Tab → `firebase/hosting/public/auth/` → `deutschdaily://auth` back into the app), **email**, or a **username** (stored as a hidden `name@users.deutschdaily.app` address).
 - Progress is saved **automatically**: a few seconds after each change, when the app is minimised or closed, and on app open. On a new phone, cloud and local progress are **merged**.
 - One document per learner at `users/{uid}` (summary fields + full progress as JSON). [Security rules](firebase/firestore.rules): learners can only read/write their own document; the developer's verified emails can read all.
 - A **Learner progress** page (developer only) shows every account with words learned, quizzes, average score, streak and last activity.

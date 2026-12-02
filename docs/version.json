@@ -6,10 +6,16 @@
     "url": "https://abrarkhan009.github.io/deutsch-daily/download/DeutschDaily.apk"
   },
   "content": {
-    "version": 18,
+    "version": 19,
     "date": "2026-12-02",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 19,
+        "notes": [
+          "Google sign-in now uses a new, safer address"
+        ]
+      },
       {
         "version": 18,
         "notes": [

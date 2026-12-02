@@ -119,7 +119,7 @@ async def main():
         check("Google button shown with new APK", await pg4.locator(".gbtn").count() == 1)
         await pg4.screenshot(path=str(SHOTS / "c6_google.png"))
         await pg4.click(".gbtn"); await pg4.wait_for_timeout(200)
-        check("native googleSignIn called with client id + redirect", await pg4.evaluate("__g[0]") == ["web-client", "https://abrarkhan009.github.io/deutsch-daily/auth/"])
+        check("native googleSignIn called with client id + redirect", await pg4.evaluate("__g[0]") == ["web-client", "https://deutsch-daily-525aa.web.app/auth/"])
         await pg4.evaluate("onGoogleToken('google-id-token')"); await pg4.wait_for_timeout(1500)
         check("Google sign-in → verified admin immediately", await pg4.locator("text=Learner progress").count() == 1)
         check("no JS errors on Google phone", not errs4)

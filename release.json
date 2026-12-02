@@ -5,10 +5,16 @@
     "notes": "New: sign in with Google, email or a username, and your progress is saved online automatically."
   },
   "content": {
-    "version": 18,
+    "version": 19,
     "date": "2026-12-02",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 19,
+        "notes": [
+          "Google sign-in now uses a new, safer address"
+        ]
+      },
       {
         "version": 18,
         "notes": [
