@@ -209,3 +209,13 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .sigCard{background:var(--card);border-radius:22px;padding:18px;box-shadow:var(--shadow);cursor:pointer;margin-bottom:12px;border:2px solid var(--goldSoft)}
 .sigCard .arts{font-size:1.6rem;font-weight:800;letter-spacing:-.01em}
 .sigCard .arts span{margin-right:8px}
+
+/* question timer */
+.timer{display:flex;align-items:center;gap:10px;margin:2px 18px 0;padding:8px 14px;background:var(--card);border-radius:999px;box-shadow:var(--shadow)}
+.timer .tclock{font-size:1rem}
+.timer .tbar{flex:1;height:8px;background:var(--card2);border-radius:999px;overflow:hidden}
+.timer .tbar i{display:block;height:100%;width:100%;background:var(--gold);border-radius:999px;transition:width .1s linear,background .3s}
+.timer b{min-width:26px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.timer.low .tbar i{background:var(--bad)} .timer.low b{color:var(--bad)}
+.timer.pulse{animation:tpulse .25s ease}
+@keyframes tpulse{50%{transform:scale(1.04)}}

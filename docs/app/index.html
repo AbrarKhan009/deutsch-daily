@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="5">
+<meta name="content-version" content="6">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -224,12 +224,22 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .sigCard .arts{font-size:1.6rem;font-weight:800;letter-spacing:-.01em}
 .sigCard .arts span{margin-right:8px}
 
+/* question timer */
+.timer{display:flex;align-items:center;gap:10px;margin:2px 18px 0;padding:8px 14px;background:var(--card);border-radius:999px;box-shadow:var(--shadow)}
+.timer .tclock{font-size:1rem}
+.timer .tbar{flex:1;height:8px;background:var(--card2);border-radius:999px;overflow:hidden}
+.timer .tbar i{display:block;height:100%;width:100%;background:var(--gold);border-radius:999px;transition:width .1s linear,background .3s}
+.timer b{min-width:26px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.timer.low .tbar i{background:var(--bad)} .timer.low b{color:var(--bad)}
+.timer.pulse{animation:tpulse .25s ease}
+@keyframes tpulse{50%{transform:scale(1.04)}}
+
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const CONTENT_VERSION = 5, CONTENT_DATE = "2026-12-02";
+const CONTENT_VERSION = 6, CONTENT_DATE = "2026-12-02";
 const LOGO_SVG = `<defs>
   <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>
@@ -4080,7 +4090,7 @@ const native = window.AndroidApp || null;
 /* ---------- storage ---------- */
 const KEY = "dd_state_v1";
 const DEFAULTS = {settings:{sound:true, volume:"medium", vibrate:true, daily:10, qlen:10, colors:true,
-  theme:"light", text:"medium", stats:true}, learned:{}, saved:[], wrong:[],
+  theme:"light", text:"medium", stats:true, timer:true}, learned:{}, saved:[], wrong:[],
   quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}};
 let ST;
 function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ ST = {}; }
@@ -4130,20 +4140,38 @@ function tone(f, t0, dur, {type="sine", vol=.5, f2=null, attack=.005}={}){
   if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
   g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + attack); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   o.connect(g); g.connect(MASTER); o.start(t0); o.stop(t0 + dur + .02); }
+function buzz(f, t, dur, vol, f2){ // filtered sawtooth+square: a clear "bzz" that phone speakers reproduce
+  const o1 = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain(), lp = AC.createBiquadFilter();
+  o1.type = "sawtooth"; o2.type = "square"; o1.frequency.setValueAtTime(f, t); o2.frequency.setValueAtTime(f * 1.01, t);
+  if (f2){ o1.frequency.exponentialRampToValueAtTime(f2, t + dur); o2.frequency.exponentialRampToValueAtTime(f2 * 1.01, t + dur); }
+  lp.type = "lowpass"; lp.frequency.value = 2200;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.setValueAtTime(vol, t + dur * .7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(MASTER); o1.start(t); o2.start(t); o1.stop(t + dur + .02); o2.stop(t + dur + .02); }
 function bell(f, t, vol=.5){ tone(f, t, .55, {vol}); tone(f*2.01, t, .3, {vol:vol*.35}); tone(f*3.02, t, .15, {vol:vol*.15}); }
 const SFX = {
   right(){ if (!audio()) return; const t = AC.currentTime; bell(1318.5, t, .5); bell(1760, t + .11, .55); },
-  wrong(){ if (S().vibrate && navigator.vibrate) try{ navigator.vibrate(90); }catch(e){}
+  wrong(){ if (S().vibrate && navigator.vibrate) try{ navigator.vibrate([70, 40, 120]); }catch(e){}
     if (!audio()) return; const t = AC.currentTime;
-    tone(185, t, .16, {type:"sawtooth", vol:.22}); tone(190, t, .16, {type:"square", vol:.1});
-    tone(130, t + .17, .45, {type:"sawtooth", vol:.25, f2:82}); tone(65, t + .17, .45, {vol:.4, f2:45}); },
+    // "bzz" (buzzy, mid range so phone speakers can play it) then a falling "bummm"
+    buzz(330, t, .14, .32); buzz(247, t + .16, .42, .36, 196); },
   pop(){ if (!audio()) return; const t = AC.currentTime; tone(420, t, .09, {vol:.6, f2:980}); tone(1500, t + .03, .06, {vol:.15}); },
   celebrate(){ if (!audio()) return; const t = AC.currentTime;
-    const n = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5];
-    const d = [0, .12, .24, .36, .52, .62, .78];
-    n.forEach((f, i) => { tone(f, t + d[i], .35, {type:"triangle", vol:.35}); tone(f*2, t + d[i], .2, {vol:.08}); });
-    [1046.5, 1318.5, 1568, 2093].forEach((f, i) => tone(f, t + 1.0 + i*.015, 1.0, {type:"triangle", vol:.18}));
-    for (let i = 0; i < 6; i++) tone(2600 + Math.random()*1800, t + 1.05 + i*.12, .12, {vol:.06}); },
+    // quick rising run, then a bright held chord with sparkles (~2 s)
+    const run = [783.99, 1046.5, 1318.5, 1567.98];
+    run.forEach((f, i) => { tone(f, t + i*.09, .22, {type:"triangle", vol:.42}); tone(f*2, t + i*.09, .12, {vol:.1}); });
+    [1046.5, 1318.5, 1567.98].forEach(f => { tone(f, t + .42, 1.3, {type:"triangle", vol:.26}); tone(f*1.005, t + .42, 1.3, {type:"sine", vol:.12}); });
+    tone(2093, t + .42, 1.1, {type:"sine", vol:.16});
+    [0, .1, .2, .32, .45, .6].forEach((d, i) => tone(2400 + i*260, t + .5 + d, .14, {vol:.09}));
+    bell(2093, t + 1.25, .22); },
+  done(){ if (!audio()) return; const t = AC.currentTime;
+    // shorter "lesson complete" jingle for lower scores — still positive
+    [523.25, 659.25, 783.99].forEach((f, i) => tone(f, t + i*.12, .25, {type:"triangle", vol:.38}));
+    [659.25, 783.99, 1046.5].forEach(f => tone(f, t + .4, .8, {type:"triangle", vol:.22})); },
+  tick(){ if (!audio()) return; const t = AC.currentTime; tone(1500, t, .04, {type:"square", vol:.07}); tone(3000, t, .02, {vol:.04}); },
+  tickUrgent(){ if (!audio()) return; const t = AC.currentTime; tone(1046.5, t, .09, {type:"square", vol:.16}); tone(2093, t, .05, {vol:.1}); },
+  timeUp(){ if (S().vibrate && navigator.vibrate) try{ navigator.vibrate([120, 60, 120]); }catch(e){}
+    if (!audio()) return; const t = AC.currentTime;
+    buzz(440, t, .18, .3, 415); buzz(392, t + .2, .18, .3, 370); buzz(330, t + .4, .5, .34, 220); },
   soft(){ if (!audio()) return; const t = AC.currentTime; tone(523.25, t, .4, {type:"triangle", vol:.3}); tone(440, t + .28, .6, {type:"triangle", vol:.28}); }
 };
 
@@ -4235,6 +4263,7 @@ function render(scrollTop){ const c = cur(); const app = $("#app");
   nav.innerHTML = [["home","Home"],["words","Words"],["grammar","Grammar"],["quiz","Quiz"],["settings","Settings"]].map(([k,l]) =>
     `<button class="${sec===k?"on":""}" onclick="navTo('${k==="quiz"?"quizhub":k}')"><span class="pill">${ICON[k]}</span>${l}</button>`).join("");
   if (scrollTop) window.scrollTo(0, 0);
+  if (c.s === "quiz") startTimer(); else stopTimer();
   if (c.after){ const f = c.after; c.after = null; f(); } }
 const header = (title, sub) => `<div class="top"><div class="hdr"><button class="iconBtn" onclick="appBack()" aria-label="Back">${ICON.back}</button><h2>${esc(title)}</h2></div>${sub?`<div class="sub" style="padding-left:48px">${sub}</div>`:""}</div>`;
 
@@ -4414,22 +4443,42 @@ function vQuiz(){ const q = QZ.qs[QZ.i]; const saved = ST.saved.some(x => x.key 
   return `<div class="qtop"><button class="iconBtn" onclick="quitQuiz()" aria-label="Close">${ICON.close}</button>
     <div class="qprog"><div class="bar"><i style="width:${QZ.i*100/QZ.qs.length}%"></i></div></div><div class="qcount">${QZ.i+1}/${QZ.qs.length}</div>
     <button class="iconBtn star ${saved?"on":""}" onclick="toggleSave(this)" aria-label="Save question">${ICON.star}</button></div>
+    ${S().timer ? `<div class="timer" id="timer"><span class="tclock">⏱</span><div class="tbar"><i id="tbar"></i></div><b id="tsec">${TIME_LIMIT}</b></div>` : ""}
     <div class="qcard"><div class="qsub">${esc(q.sub)}</div><div class="qq">${qq}</div>${q.hint?`<div class="qhint">${esc(q.hint)}</div>`:'<div class="qhint"></div>'}</div>
     <div class="opts ${isArt && q.options.length===3 && !q.lesson ? "artOpts":""}">${q.options.map((o, i) => `<button class="opt o-${esc(o.toLowerCase())}" data-i="${i}" onclick="answer(${i})">${esc(o)}</button>`).join("")}</div>
     <div class="fb" id="fb"></div>`; }
-function answer(i){ if (QZ.answered) return; QZ.answered = true;
-  const q = QZ.qs[QZ.i], pick = q.options[i], ok = pick === q.a;
+function answer(i){ if (QZ.answered) return; QZ.answered = true; stopTimer();
+  const q = QZ.qs[QZ.i], timeout = i < 0, pick = timeout ? null : q.options[i], ok = !timeout && pick === q.a;
   document.querySelectorAll(".opt").forEach((b, j) => { const o = q.options[j];
     if (o === q.a) b.classList.add("ok"); else if (j === i) b.classList.add("bad"); else b.classList.add("dim"); });
   if (ok){ QZ.score++; SFX.right(); const k = ST.wrong.findIndex(x => x.key === q.key); if (k >= 0) ST.wrong.splice(k, 1); }
-  else { SFX.wrong(); if (!ST.wrong.some(x => x.key === q.key)) ST.wrong.unshift(stripQ(q)); }
+  else { if (timeout) SFX.timeUp(); else SFX.wrong(); if (!ST.wrong.some(x => x.key === q.key)) ST.wrong.unshift(stripQ(q)); }
   save();
   const fb = $("#fb"); fb.className = "fb " + (ok ? "good" : "wrong");
-  fb.innerHTML = `<div class="ttl">${ok ? "✓ Correct!" : "✗ Wrong"}</div>
-    <div class="ans">${ok ? `Your answer: <b>${esc(pick)}</b>` : `Your answer: <b style="color:var(--bad)">${esc(pick)}</b><br>Correct answer: <b style="color:var(--ok)">${esc(q.a)}</b>`}</div>
+  const title = ok ? "✓ Correct!" : timeout ? "⏰ Time's up!" : "✗ Wrong";
+  fb.innerHTML = `<div class="ttl">${title}</div>
+    <div class="ans">${ok ? `Your answer: <b>${esc(pick)}</b>` : `Your answer: <b style="color:var(--bad)">${timeout ? "— (no answer)" : esc(pick)}</b><br>Correct answer: <b style="color:var(--ok)">${esc(q.a)}</b>`}</div>
     <div class="why">${esc(q.explain)}</div>
     <button class="btn full" onclick="nextQ()">${QZ.i + 1 < QZ.qs.length ? "Next" : "See result"}</button>`;
   requestAnimationFrame(() => fb.classList.add("show")); }
+/* ---------- question timer ---------- */
+const TIME_LIMIT = 30;
+let TMR = null;
+function startTimer(){ stopTimer(); if (!S().timer || !QZ || QZ.answered) return;
+  TMR = {left: TIME_LIMIT * 1000, last: performance.now(), sec: TIME_LIMIT, h: setInterval(tickTimer, 100)}; }
+function stopTimer(){ if (TMR){ clearInterval(TMR.h); TMR = null; } }
+function tickTimer(){ if (!TMR) return; const now = performance.now();
+  if (!document.hidden && !sheetOpen) TMR.left -= now - TMR.last;   // pause while app is hidden or a sheet is open
+  TMR.last = now;
+  const left = Math.max(0, TMR.left), sec = Math.ceil(left / 1000);
+  const bar = $("#tbar"), num = $("#tsec"), box = $("#timer");
+  if (!bar){ stopTimer(); return; }
+  bar.style.width = (left / (TIME_LIMIT * 10)) + "%";
+  if (sec !== TMR.sec){ TMR.sec = sec; num.textContent = sec;
+    if (sec <= 5 && sec > 0){ SFX.tickUrgent(); box.classList.add("pulse"); setTimeout(() => box && box.classList.remove("pulse"), 250); }
+    else if (sec <= 10 && sec > 0) SFX.tick(); }
+  box.classList.toggle("low", sec <= 10);
+  if (left <= 0) answer(-1); }
 const stripQ = q => ({key:q.key, kind:q.kind, sub:q.sub, q:q.q, hint:q.hint||"", options:q.options.slice(), a:q.a, explain:q.explain, lesson:q.lesson||null});
 function nextQ(){ QZ.i++; QZ.answered = false; if (QZ.i < QZ.qs.length){ render(true); return; } finishQuiz(); }
 function toggleSave(btn){ const q = QZ.qs[QZ.i]; const k = ST.saved.findIndex(x => x.key === q.key);
@@ -4443,7 +4492,7 @@ function finishQuiz(){ const pct = Math.round(QZ.score*100/QZ.qs.length);
   ST.quiz.taken++; ST.quiz.pctSum += pct; markDay(); save();
   STACK[STACK.length-1] = {s:"result", pct}; render(true);
   setTimeout(() => { const r = $(".bigRing"); if (r) r.style.setProperty("--p", pct); }, 60);
-  if (pct >= 70){ SFX.celebrate(); confetti(); } else SFX.soft(); }
+  if (pct >= 70){ SFX.celebrate(); confetti(); } else if (pct >= 40) SFX.done(); else SFX.soft(); }
 function vResult(c){ const pct = c.pct; const col = pct >= 70 ? "var(--ok)" : pct >= 40 ? "var(--gold)" : "var(--bad)";
   const msg = pct === 100 ? ["Perfekt! 🏆","Every answer was right."] : pct >= 70 ? ["Sehr gut! 🎉","Great work — keep it up."] : pct >= 40 ? ["Nicht schlecht! 💪","Good effort. Practise a bit more."] : ["Weiter üben! 🌱","Read the lesson again and try once more."];
   const lessonId = QZ.type === "lesson" ? QZ.id : null;
@@ -4500,7 +4549,7 @@ function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.rou
     ${sw("sound","Sound effects","Bells, pops and celebrations")}${seg("volume","Volume",[["low","Low"],["medium","Medium"],["high","High"]])}${sw("vibrate","Vibrate on wrong answer","")}</div>
   <div class="sec">Learning</div><div class="card" style="padding:4px 16px">
     ${seg("daily","Daily new words",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]])}${seg("qlen","Quiz length",[[5,"5"],[10,"10"],[20,"20"]])}
-    ${sw("colors","Show article colours",'<span class="c-der">der</span> · <span class="c-die">die</span> · <span class="c-das">das</span>')}</div>
+    ${sw("timer","Question timer","30 seconds per question, with ticking sound")}${sw("colors","Show article colours",'<span class="c-der">der</span> · <span class="c-die">die</span> · <span class="c-das">das</span>')}</div>
   <div class="sec">Appearance</div><div class="card" style="padding:4px 16px">
     ${seg("theme","Theme",[["system","System"],["light","Light"],["dark","Dark"]])}${seg("text","Text size",[["small","Small"],["medium","Medium"],["large","Large"]])}</div>
   <div class="sec">My progress</div><div class="card"><div class="stats">
