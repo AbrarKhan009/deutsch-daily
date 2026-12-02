@@ -5,7 +5,7 @@ const APP = {name:"Deutsch Daily", contentVersion: CONTENT_VERSION, contentDate:
   dev:"Muhammad Abrar Khan", linkedin:"https://www.linkedin.com/in/abrar-khan-35b456b0",
   github:"https://github.com/AbrarKhan009/deutsch-daily"};
 const WEB3FORMS_KEY = "8377995b-2048-462f-be21-3fd451de001d";
-const GOATCOUNTER = "";       // e.g. "deutschdaily" → deutschdaily.goatcounter.com
+const GOATCOUNTER = "deutschdaily";  // deutschdaily.goatcounter.com
 const native = window.AndroidApp || null;
 
 /* ---------- storage ---------- */
