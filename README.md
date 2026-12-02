@@ -69,7 +69,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     A[App] -- email / username --> B[Firebase Auth REST]
-    A -- Google --> C[Custom Tab: Google OAuth] --> D[docs/auth page] -- deutschdaily://auth --> A
+    A -- Google --> C[Custom Tab: Google OAuth] --> D[web.app/auth page] -- deutschdaily://auth --> A
     A -- id_token --> B
     B -- ID token --> A
     A -- auto-save / merge --> E[(Firestore users/uid)]
