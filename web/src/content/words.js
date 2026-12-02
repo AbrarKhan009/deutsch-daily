@@ -221,15 +221,9 @@ p||Gute Besserung!||Get well soon!|Du bist krank? Gute Besserung!|You're ill? Ge
 `}
 ];
 
-// Parse into WORDS
-const WORDS = [];
-CATEGORIES.forEach(c => {
-  c.words = [];
-  c.data.trim().split("\n").forEach((line, i) => {
-    const f = line.split("|");
-    const w = {id: c.id + ":" + f[2], cat: c.id, type: f[0], art: f[1], de: f[2], pl: f[3], en: f[4],
-      ex: f[5], exEn: f[6], lvl: f[7], rel: (f[8] || "").trim()};
-    WORDS.push(w); c.words.push(w.id);
-  });
-  delete c.data;
-});
+// Add words to a category (creates it if new). Later batches use this.
+function cat(id, name, de, icon, data){
+  let c = CATEGORIES.find(x => x.id === id);
+  if (!c){ c = {id, name, de, icon, data:""}; CATEGORIES.push(c); }
+  c.data += "\n" + data;
+}

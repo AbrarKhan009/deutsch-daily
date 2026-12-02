@@ -28,9 +28,9 @@ const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Ma
 const W = {}; WORDS.forEach(w => W[w.id] = w);
 const CAT = {}; CATEGORIES.forEach(c => CAT[c.id] = c);
 const GENDER = {der:"masculine", die:"feminine", das:"neuter"};
-const TYPE = {n:"noun", v:"verb", a:"adjective", p:"phrase"};
+const TYPE = {n:"noun", v:"verb", a:"adjective", p:"phrase", d:"adverb", c:"linking word", q:"number / quantity", w:"small word"};
 const label = w => w.type === "n" ? w.art + " " + w.de : w.de;
-function gw(w){ return w.type === "n" ? `<span class="g-${w.art}"><span class="art">${w.art}</span> ${esc(w.de)}</span>` : esc(w.de); }
+function gw(w){ return w.type === "n" ? `<span class="g-${w.pl === "PL" ? "pl" : w.art}"><span class="art">${w.art}</span> ${esc(w.de)}</span>` : esc(w.de); }
 function relHtml(w){ if (!w.rel) return ""; const opp = w.rel.startsWith("≠"); return `<div class="wrel">${opp?"Opposite":"Similar"}: <b>${esc(w.rel.slice(1).trim())}</b></div>`; }
 function senses(s){ return s.toLowerCase().replace(/\(.*?\)/g,"").split(/[,;\/]/).map(x => x.replace(/^to /,"").trim()).filter(Boolean); }
 function sameMeaning(a, b){ const A = senses(a); return senses(b).some(x => A.includes(x)); }
@@ -214,10 +214,10 @@ function wordsBody(){
       return `<div class="cat" onclick="go('category',{id:'${c.id}'})"><div class="e">${c.icon}</div><div class="n">${c.name}</div><div class="g">${c.de} · ${p.n}/${p.t}</div><div class="bar"><i style="width:${p.p}%"></i></div></div>`; }).join("")}</div>`; }
 function doSearch(){ $("#wordsBody").innerHTML = wordsBody(); }
 
-function wordCard(w, cls=""){ const g = w.type === "n" ? ` · ${GENDER[w.art]}` : "";
-  return `<div class="wcard ${w.type==="n"?"b-"+w.art:""} ${cls}" data-id="${esc(w.id)}">
+function wordCard(w, cls=""){ const g = w.type === "n" ? (w.pl === "PL" ? " · plural only" : ` · ${GENDER[w.art]}`) : "";
+  return `<div class="wcard ${w.type==="n"&&w.pl!=="PL"?"b-"+w.art:""} ${cls}" data-id="${esc(w.id)}">
     <div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${TYPE[w.type]}${g}</span></div>
-    <div class="wde">${gw(w)}</div>${w.type==="n"?`<div class="wpl">Plural: ${w.pl==="–"?"usually no plural":"die "+esc(w.pl)}</div>`:""}
+    <div class="wde">${gw(w)}</div>${w.type==="n"?`<div class="wpl">${w.pl==="PL"?"Only used in the plural":w.pl==="–"?"Plural: usually no plural":"Plural: die "+esc(w.pl)}</div>`:""}
     <div class="wen">${esc(w.en)}</div>
     <div class="wex"><div class="a">${esc(w.ex)}</div><div class="b">${esc(w.exEn)}</div></div>${relHtml(w)}
     <button class="btn full" onclick="learnWord(this)">✓ Mark as learned</button></div>`; }
@@ -263,7 +263,7 @@ function vGroup(c){ const g = GRAMMAR_GROUPS.find(x => x.id === c.id);
     ? `<div class="item" onclick="go('lesson',{id:'${t.id}'})"><div class="grow"><div class="t">${esc(t.title)}</div><div class="gEx">${esc(t.ex)}</div></div><span class="chev">›</span></div>`
     : `<div class="item dis"><div class="grow"><div class="t">${esc(t.title)}</div><div class="gEx">${esc(t.ex)}</div></div><span class="soon">SOON</span></div>`).join("")}</div></div>`; }
 function vLesson(c){ const t = LESSON_TOPICS[c.id], L = LESSONS[c.id];
-  const tb = `<div class="tblWrap"><table class="tb"><tr>${L.table.head.map(h => `<th>${h}</th>`).join("")}</tr>${L.table.rows.map(r => `<tr>${r.map((x,i) => `<td>${i===0?`<b>${artColor(x)}</b>`:artColor(esc(x))}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  const tb = `<div class="tblWrap"><table class="tb"><tr>${L.table.head.map(h => `<th>${h}</th>`).join("")}</tr>${L.table.rows.map(r => `<tr>${r.map((x,i) => { const col = c.id === "articles" ? artColor : (v => v); return `<td>${i===0?`<b>${col(esc(x))}</b>`:col(esc(x))}</td>`; }).join("")}</tr>`).join("")}</table></div>`;
   return header(t.title) + `<div class="wrap lesson" style="padding-bottom:90px">
     <div class="card"><h4>When to use</h4><p>${esc(L.when)}</p></div>
     <div class="card"><h4>Forms</h4>${tb}${L.formula?`<p style="margin-top:12px;font-size:.92rem">${esc(L.formula)}</p>`:""}</div>
@@ -281,7 +281,7 @@ const SUFFIX = [[/(ung|heit|keit|schaft|ion|tät)$/, "die", "Nouns ending in -un
   [/(ling|ismus)$/, "der", "Nouns ending in -ling or -ismus are masculine."]];
 function qArticle(w){ let tip = ""; for (const [re, a, t] of SUFFIX) if (re.test(w.de) && a === w.art){ tip = " Tip: " + t; break; }
   return {key:"art:"+w.id, kind:"art", sub:"der, die or das?", q:w.de, hint:w.en, options:["der","die","das"], a:w.art,
-    explain:`${w.de} is ${GENDER[w.art]}, so it is “${w.art} ${w.de}”.${w.pl!=="–"?` Plural: die ${w.pl}.`:""}${tip}`}; }
+    explain:`${w.de} is ${GENDER[w.art]}, so it is “${w.art} ${w.de}”.${w.pl!=="–"&&w.pl!=="PL"?` Plural: die ${w.pl}.`:""}${tip}`}; }
 function distract(w, n, key, filter=()=>true){ const used = new Set([key(w)]); const out = [], picked = [];
   for (const x of shuffle(WORDS.filter(x => x.id !== w.id && x.type === w.type && filter(x))).concat(shuffle(WORDS.filter(x => x.id !== w.id && x.type !== w.type)))){
     const k = key(x); if (used.has(k) || [w, ...picked].some(y => sameMeaning(x.en, y.en))) continue; used.add(k); picked.push(x); out.push(k); if (out.length >= n) break; }
@@ -311,7 +311,7 @@ function qConj(v, pi){ const [p, end] = PERSONS[pi]; const ans = conj(v, end);
     explain:`${why}: ${p.replace(" (she)","")} ${ans}.${/[td]$/.test(v.slice(0,-2)) && (end==="st"||end==="t") ? " The stem ends in -t/-d, so add an extra -e-." : ""}`}; }
 function lessonQs(id){ return LESSONS[id].quiz.map((q, i) => ({key:`ls:${id}:${i}`, kind: q.options.length === 3 && ["der","die","das"].includes(q.options[0].toLowerCase()) ? "art" : "mc",
   sub:LESSON_TOPICS[id].title, q:q.q, options:shuffle(q.options), a:q.a, explain:q.explain, lesson:id})); }
-function vocabQs(words, n){ const gens = [qDeEn, qEnDe, qOpp, qGap, w => w.type === "n" ? qArticle(w) : null];
+function vocabQs(words, n){ const gens = [qDeEn, qEnDe, qOpp, qGap, w => w.type === "n" && w.pl !== "PL" ? qArticle(w) : null];
   const out = []; const seen = new Set();
   for (const w of shuffle(words)){ for (const g of shuffle(gens)){ const q = g(w); if (q && !seen.has(q.key)){ seen.add(q.key); out.push(q); break; } } if (out.length >= n) break; }
   return out; }
@@ -319,7 +319,7 @@ function vocabQs(words, n){ const gens = [qDeEn, qEnDe, qOpp, qGap, w => w.type 
 /* ---------- QUIZ ---------- */
 let QZ = null;
 function startQuiz(type, id){ const n = S().qlen; let qs = [], title = "Quiz";
-  const nouns = WORDS.filter(w => w.type === "n");
+  const nouns = WORDS.filter(w => w.type === "n" && w.pl !== "PL");
   if (type === "article"){ title = "der · die · das"; qs = shuffle(nouns).slice(0, n).map(qArticle); }
   else if (type === "vocab"){ title = "Vocabulary quiz"; qs = vocabQs(WORDS, n); }
   else if (type === "meaning"){ title = "Word meanings"; qs = shuffle(WORDS).slice(0, n).map(w => Math.random() < .5 ? qDeEn(w) : qEnDe(w)); }
@@ -401,7 +401,7 @@ function quizHubBody(){
       ${row("↔️","Opposites","groß ≠ klein","startQuiz('opp')")}
       ${row("✏️","Fill the gap","Complete real sentences","startQuiz('gap')")}
       ${row("⚡","Conjugation quiz","ich lerne, du lernst …","startQuiz('conj')")}
-      ${row("🎯","Case quiz","Nominativ, Akkusativ, Dativ — coming soon","toast('Case lessons are coming soon')")}
+      ${row("🎯","Case quiz","Nominativ, Akkusativ, Dativ, Genitiv","startQuiz('group','cases')")}
     </div>
     <div class="sec">Grammar by group</div><div class="card list" style="padding:4px 16px">${GRAMMAR_GROUPS.map(g => { const av = g.topics.filter(t => hasLesson(t.id));
       return row(g.icon, g.name, av.length ? `${av.length} quiz${av.length>1?"zes":""} ready` : "Coming soon", av.length ? `groupPicker('${g.id}')` : "toast('Coming soon')"); }).join("")}</div>
