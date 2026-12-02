@@ -51,7 +51,7 @@ articles: {
     ["Plural (all genders)","die","–","die Tische"]]},
   rules: [
     ["die","Words ending in -ung, -heit, -keit, -schaft, -ion, -tät","die Wohnung, die Freiheit, die Information, die Universität"],
-    ["das","Words ending in -chen or -lein (small things)","das Mädchen, das Brötchen, das Fräulein"],
+    ["das","Words ending in -chen or -lein (small things)","das Mädchen, das Brötchen, das Kätzchen"],
     ["das","Verbs used as nouns","das Essen, das Lernen"],
     ["der","Days, months and seasons","der Montag, der Januar, der Sommer"],
     ["der","Words ending in -ling or -ismus","der Frühling, der Tourismus"]],

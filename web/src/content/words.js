@@ -76,7 +76,7 @@ n|das|Hähnchen|Hähnchen|chicken (food)|Das Hähnchen ist sehr lecker.|The chic
 n|der|Fisch|Fische|fish|Der Fisch ist frisch.|The fish is fresh.|A1|
 n|das|Gemüse|–|vegetables|Das Gemüse kommt vom Markt.|The vegetables come from the market.|A1|
 n|das|Obst|–|fruit|Das Obst ist sehr gesund.|Fruit is very healthy.|A1|
-n|der|Zucker|–|sugar|Der Zucker ist alle.|The sugar is all gone.|A1|
+n|der|Zucker|–|sugar|Der Zucker steht im Schrank.|The sugar is in the cupboard.|A1|
 n|das|Salz|–|salt|Das Salz steht auf dem Tisch.|The salt is on the table.|A1|
 n|die|Suppe|Suppen|soup|Die Suppe ist zu salzig.|The soup is too salty.|A1|
 n|der|Kuchen|Kuchen|cake|Der Kuchen ist selbst gemacht.|The cake is homemade.|A1|
