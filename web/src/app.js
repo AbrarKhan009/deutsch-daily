@@ -626,26 +626,30 @@ window.showUpdateBanner = function(kind, info, url, version, manual, notes){
   if (!manual && UPD_LATER[kind + version]) return;
   if (cur().s === "quiz"){ UPD_PENDING.push([kind, info, url, version, true, notes]); return; }   // don't interrupt a quiz
   if (kind === "apk") return showApkUpdate(info, url, version, notes);
-  const old = $(".banner"); if (old) old.remove();
-  const b = document.createElement("div"); b.className = "banner";
-  b.innerHTML = `<div class="grow">✨ New update available<div style="font-weight:600;opacity:.75;font-size:.82rem;margin-top:2px">New lessons, words and fixes</div></div>
-    <button class="btn gold small" id="bYes">Update now</button><button class="btn ghost small" id="bNo">Later</button>`;
-  document.body.appendChild(b);
-  b.querySelector("#bYes").onclick = () => { b.remove(); if (native && native.reloadApp) native.reloadApp(); };
-  b.querySelector("#bNo").onclick = () => { b.remove(); UPD_LATER[kind + version] = 1; };
+  if (UPD_SHOWING === "apk") return;   // the app update is more important; new content comes with it anyway
+  UPD_SHOWING = "content";
+  const sh = updateModal(`<div class="updIcon">✨</div>
+      <h2>New update available</h2>
+      <p>New lessons, words and fixes are ready. Tap <b>Update now</b> — it only takes a second.</p>
+    <button class="btn gold full big" id="uYes">Update now</button>
+    <button class="btn ghost full big" id="uNo">Later</button>`);
+  sh.querySelector("#uYes").onclick = () => { UPD_SHOWING = ""; closeSheet(); if (native && native.reloadApp) native.reloadApp(); };
+  sh.querySelector("#uNo").onclick = () => { UPD_SHOWING = ""; closeSheet(); UPD_LATER[kind + version] = 1; };
 };
+let UPD_SHOWING = "";
+function updateModal(html){ const sh = openSheet(html); sh.classList.add("center"); const g = sh.querySelector(".grab"); if (g) g.remove(); return sh; }
 function showApkUpdate(info, url, version, notes){
   const name = /^\d/.test(info || "") ? info : ((info || "").match(/\d+(\.\d+)+/) || [""])[0];
-  const sh = openSheet(`<div style="text-align:center;padding:6px 0 2px">
-      <svg class="logo" viewBox="28 26 146 160" style="width:64px;height:68px">${LOGO_SVG.replace(/font-family="J"/g,'font-family="Plus Jakarta Sans"')}</svg>
-      <h3 style="margin-top:8px">Update available</h3>
-      <p class="sub" style="margin:6px 0 0">Deutsch Daily ${esc(name)} is ready. Please update the app to get the newest features and fixes.</p></div>
-    ${notes ? `<div class="tip" style="margin:14px 0 0"><b>What's new</b>${esc(notes)}</div>` : ""}
-    <p class="sub" style="font-size:.84rem;margin:12px 2px 0">✅ Your progress is kept. After the download, open the file and tap <b>Install</b>.</p>
-    <button class="btn gold full" style="margin-top:14px" id="uYes">Update now</button>
-    <button class="btn ghost full" style="margin-top:8px" id="uNo">Later</button>`);
-  sh.querySelector("#uYes").onclick = () => { closeSheet(); openUrl(url || "https://abrarkhan009.github.io/deutsch-daily/download/DeutschDaily.apk"); };
-  sh.querySelector("#uNo").onclick = () => { closeSheet(); UPD_LATER["apk" + version] = 1; };
+  UPD_SHOWING = "apk";
+  const sh = updateModal(`<svg class="logo updLogo" viewBox="28 26 146 160">${LOGO_SVG.replace(/font-family="J"/g,'font-family="Plus Jakarta Sans"')}</svg>
+      <h2>Update available</h2>
+      <p>Deutsch Daily <b>${esc(name)}</b> is ready. Please update the app to get the newest features and fixes.</p>
+    ${notes ? `<div class="tip updNotes"><b>What's new</b>${esc(notes)}</div>` : ""}
+    <p class="updSmall">✅ Your progress is kept. After the download, open the file and tap <b>Install</b>.</p>
+    <button class="btn gold full big" id="uYes">Update now</button>
+    <button class="btn ghost full big" id="uNo">Later</button>`);
+  sh.querySelector("#uYes").onclick = () => { UPD_SHOWING = ""; closeSheet(); openUrl(url || "https://abrarkhan009.github.io/deutsch-daily/download/DeutschDaily.apk"); };
+  sh.querySelector("#uNo").onclick = () => { UPD_SHOWING = ""; closeSheet(); UPD_LATER["apk" + version] = 1; };
 }
 function flushUpdates(){ if (!UPD_PENDING.length || cur().s === "quiz") return;
   const list = UPD_PENDING; UPD_PENDING = []; setTimeout(() => list.forEach(a => window.showUpdateBanner(...a)), 600); }
