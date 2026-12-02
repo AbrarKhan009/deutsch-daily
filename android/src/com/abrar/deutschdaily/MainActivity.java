@@ -54,9 +54,22 @@ public class MainActivity extends Activity {
             @Override
             @SuppressWarnings("deprecation")
             public boolean shouldOverrideUrlLoading(WebView v, String url) { return handleUrl(url); }
+            @Override
+            public void onPageFinished(WebView v, String url) { pageReady = true; flushJs(); }
         });
         loadContent();
-        checkForUpdates(false);
+        // the update check runs in onResume: every time the app is opened or brought back
+    }
+
+    long lastCheck = 0;
+    boolean pageReady = false;
+    final java.util.ArrayList<String> pendingJs = new java.util.ArrayList<String>();
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        long now = System.currentTimeMillis();
+        if (now - lastCheck > 60 * 1000) { lastCheck = now; checkForUpdates(false); }
     }
 
     boolean handleUrl(String url) {
@@ -90,6 +103,7 @@ public class MainActivity extends Activity {
         } catch (Exception e) { }
         if (html == null) html = "<html><body>Could not load the app.</body></html>";
         loadedContentVersion = versionOf(html);
+        pageReady = false;
         String inject = "<script>window.__systemDark=" + systemDark() + ";</script>";
         html = html.replaceFirst("<head>", "<head>" + inject);
         web.loadDataWithBaseURL(BASE_URL, html, "text/html", "utf-8", null);
@@ -134,21 +148,27 @@ public class MainActivity extends Activity {
                 int cv = content.getInt("version"), minApk = content.optInt("minApk", 1);
                 int myCode = versionCode();
                 if (cv > loadedContentVersion && minApk <= myCode) {
-                    String html = fetch(SITE + "app/index.html");
-                    if (valid(html, cv)) {
+                    File saved = otaFile();
+                    boolean have = false;
+                    try { have = saved.exists() && versionOf(readStream(new java.io.FileInputStream(saved))) == cv; } catch (Exception e) { }
+                    String html = have ? null : fetch(SITE + "app/index.html");
+                    if (have) {
+                        js("showUpdateBanner('content','New update available',''," + cv + "," + manual + ")");
+                        found = true;
+                    } else if (valid(html, cv)) {
                         File f = otaFile(); f.getParentFile().mkdirs();
                         File tmp = new File(f.getPath() + ".tmp");
                         FileOutputStream o = new FileOutputStream(tmp); o.write(html.getBytes("UTF-8")); o.close();
                         tmp.renameTo(f);
                         prefs.edit().putInt("otaMinApk", minApk).apply();
-                        js("showUpdateBanner('content','New update ready',''," + cv + ")");
+                        js("showUpdateBanner('content','New update available',''," + cv + "," + manual + ")");
                         found = true;
                     }
                 }
                 JSONObject apk = v.getJSONObject("apk");
                 if (apk.getInt("code") > myCode) {
                     String url = apk.optString("url", SITE + "download/DeutschDaily.apk");
-                    js("showUpdateBanner('apk'," + JSONObject.quote("New app version " + apk.optString("name") + " available") + "," + JSONObject.quote(url) + "," + apk.getInt("code") + "," + manual + ")");
+                    js("showUpdateBanner('apk'," + JSONObject.quote(apk.optString("name")) + "," + JSONObject.quote(url) + "," + apk.getInt("code") + "," + manual + "," + JSONObject.quote(apk.optString("notes")) + ")");
                     found = true;
                 }
                 if (manual && !found) js("toast('You have the latest version ✓')");
@@ -158,8 +178,16 @@ public class MainActivity extends Activity {
         }}).start();
     }
 
+    // run JavaScript in the page; wait until the page has finished loading so no message is lost
     void js(final String code) {
-        runOnUiThread(new Runnable() { public void run() { web.evaluateJavascript(code, null); } });
+        runOnUiThread(new Runnable() { public void run() {
+            if (pageReady) web.evaluateJavascript(code, null); else pendingJs.add(code);
+        } });
+    }
+
+    void flushJs() {
+        for (String c : pendingJs) web.evaluateJavascript(c, null);
+        pendingJs.clear();
     }
 
     void openExternal(String url) {

@@ -1,12 +1,12 @@
 {
   "apk": {
-    "code": 2,
-    "name": "1.0.1",
-    "notes": "New app icon",
+    "code": 3,
+    "name": "1.0.2",
+    "notes": "The app now checks for updates every time you open it, and tells you clearly when a new version is ready.",
     "url": "https://abrarkhan009.github.io/deutsch-daily/download/DeutschDaily.apk"
   },
   "content": {
-    "version": 9,
+    "version": 10,
     "date": "2026-12-02",
     "minApk": 1
   }

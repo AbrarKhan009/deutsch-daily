@@ -184,7 +184,7 @@ function render(scrollTop){ const c = cur(); const app = $("#app");
   nav.innerHTML = [["home","Home"],["words","Words"],["grammar","Grammar"],["quiz","Quiz"],["settings","Settings"]].map(([k,l]) =>
     `<button class="${sec===k?"on":""}" onclick="navTo('${k==="quiz"?"quizhub":k}')"><span class="pill">${ICON[k]}</span>${l}</button>`).join("");
   if (scrollTop) window.scrollTo(0, 0);
-  if (c.s === "quiz") startTimer(); else stopTimer();
+  if (c.s === "quiz") startTimer(); else { stopTimer(); flushUpdates(); }
   if (c.after){ const f = c.after; c.after = null; f(); } }
 const header = (title, sub) => `<div class="top"><div class="hdr"><button class="iconBtn" onclick="appBack()" aria-label="Back">${ICON.back}</button><h2>${esc(title)}</h2></div>${sub?`<div class="sub" style="padding-left:48px">${sub}</div>`:""}</div>`;
 
@@ -560,16 +560,38 @@ async function sendFeedback(){ const msg = $("#fbMsg").value.trim(), err = $("#f
   }catch(e){ fail(navigator.onLine === false ? "no internet connection." : "network error."); } }
 
 /* ---------- update banner (called from Android) ---------- */
-window.showUpdateBanner = function(kind, text, url, version, manual){
-  if (kind === "apk" && !manual && ST.flags.apkLater === version) return;
+// Called from Android on every app open/resume when an update exists.
+// kind "content": new lessons/words are downloaded -> restart to apply.
+// kind "apk": a new app version must be installed.
+let UPD_PENDING = [];
+const UPD_LATER = {};   // "Later" only hides the message until the app is opened again
+window.showUpdateBanner = function(kind, info, url, version, manual, notes){
+  if (!manual && UPD_LATER[kind + version]) return;
+  if (cur().s === "quiz"){ UPD_PENDING.push([kind, info, url, version, true, notes]); return; }   // don't interrupt a quiz
+  if (kind === "apk") return showApkUpdate(info, url, version, notes);
   const old = $(".banner"); if (old) old.remove();
   const b = document.createElement("div"); b.className = "banner";
-  b.innerHTML = `<div class="grow">${esc(text)}</div>
-    <button class="btn gold small" id="bYes">${kind === "apk" ? "Download" : "Restart"}</button><button class="btn ghost small" id="bNo">Later</button>`;
+  b.innerHTML = `<div class="grow">✨ New update available<div style="font-weight:600;opacity:.75;font-size:.82rem;margin-top:2px">New lessons, words and fixes</div></div>
+    <button class="btn gold small" id="bYes">Update now</button><button class="btn ghost small" id="bNo">Later</button>`;
   document.body.appendChild(b);
-  b.querySelector("#bYes").onclick = () => { b.remove(); if (!native) return; if (kind === "apk") native.openUrl(url); else native.reloadApp(); };
-  b.querySelector("#bNo").onclick = () => { b.remove(); if (kind === "apk"){ ST.flags.apkLater = version; save(); } };
+  b.querySelector("#bYes").onclick = () => { b.remove(); if (native && native.reloadApp) native.reloadApp(); };
+  b.querySelector("#bNo").onclick = () => { b.remove(); UPD_LATER[kind + version] = 1; };
 };
+function showApkUpdate(info, url, version, notes){
+  const name = /^\d/.test(info || "") ? info : ((info || "").match(/\d+(\.\d+)+/) || [""])[0];
+  const sh = openSheet(`<div style="text-align:center;padding:6px 0 2px">
+      <svg class="logo" viewBox="28 26 146 160" style="width:64px;height:68px">${LOGO_SVG.replace(/font-family="J"/g,'font-family="Plus Jakarta Sans"')}</svg>
+      <h3 style="margin-top:8px">Update available</h3>
+      <p class="sub" style="margin:6px 0 0">Deutsch Daily ${esc(name)} is ready. Please update the app to get the newest features and fixes.</p></div>
+    ${notes ? `<div class="tip" style="margin:14px 0 0"><b>What's new</b>${esc(notes)}</div>` : ""}
+    <p class="sub" style="font-size:.84rem;margin:12px 2px 0">✅ Your progress is kept. After the download, open the file and tap <b>Install</b>.</p>
+    <button class="btn gold full" style="margin-top:14px" id="uYes">Update now</button>
+    <button class="btn ghost full" style="margin-top:8px" id="uNo">Later</button>`);
+  sh.querySelector("#uYes").onclick = () => { closeSheet(); openUrl(url || "https://abrarkhan009.github.io/deutsch-daily/download/DeutschDaily.apk"); };
+  sh.querySelector("#uNo").onclick = () => { closeSheet(); UPD_LATER["apk" + version] = 1; };
+}
+function flushUpdates(){ if (!UPD_PENDING.length || cur().s === "quiz") return;
+  const list = UPD_PENDING; UPD_PENDING = []; setTimeout(() => list.forEach(a => window.showUpdateBanner(...a)), 600); }
 
 /* ---------- start ---------- */
 load(); applyTheme(); markDay(); trackStart();
