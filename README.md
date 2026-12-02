@@ -35,8 +35,10 @@
 | ✅ **Quizzes that teach** | Article quiz, meanings DE↔EN, opposites, fill-the-gap, conjugation, grammar — each answer shows *your answer / correct answer / why* |
 | ⭐ **Saved & Wrong lists** | Star any question; wrong answers are collected for practice and removed once you get them right |
 | 🌙 **Comfortable design** | Light and soft dark mode, three text sizes, sounds made with Web Audio (no audio files) |
+| ☁️ **Accounts & online progress** | Sign in with Google, email or just a username — progress saves online automatically and merges on a new phone |
+| 🔊 **Sound styles & timer** | Four sound styles (Classic bells, Soft marimba, Arcade 8-bit, Game show) and an adjustable 5–30 s question timer |
 | 🔄 **Self-updating** | New content arrives over the air from GitHub Pages — no Play Store needed |
-| 🔒 **Private** | No account, progress stays on the device, optional anonymous counts (no cookies) |
+| 🔒 **Private** | Works without an account; with an account only the learner and the developer can see the progress |
 
 ## 🔄 How updates work
 
@@ -56,6 +58,24 @@ flowchart LR
 - **App changes** (Java shell, icon) → new APK with a higher `versionCode`, same package name and signing key.
 - Progress lives in `localStorage` under a fixed base URL (`file:///android_asset/index.html`), so it survives every update.
 
+## ☁️ Accounts and online progress
+
+- **Firebase Auth + Firestore over REST** straight from the WebView — no Firebase SDK, no Gradle.
+- Sign in with **Google** (Chrome Custom Tab → `docs/auth/` → `deutschdaily://auth` back into the app), **email**, or a **username** (stored as a hidden `name@users.deutschdaily.app` address).
+- Progress is saved **automatically**: a few seconds after each change, when the app is minimised or closed, and on app open. On a new phone, cloud and local progress are **merged**.
+- One document per learner at `users/{uid}` (summary fields + full progress as JSON). [Security rules](firebase/firestore.rules): learners can only read/write their own document; the developer's verified emails can read all.
+- A **Learner progress** page (developer only) shows every account with words learned, quizzes, average score, streak and last activity.
+
+```mermaid
+flowchart LR
+    A[App] -- email / username --> B[Firebase Auth REST]
+    A -- Google --> C[Custom Tab: Google OAuth] --> D[docs/auth page] -- deutschdaily://auth --> A
+    A -- id_token --> B
+    B -- ID token --> A
+    A -- auto-save / merge --> E[(Firestore users/uid)]
+    F[Developer: Learner progress] -- verified admin email --> E
+```
+
 ## 🛠 Tech stack
 
 | Layer | Technology |
@@ -65,6 +85,7 @@ flowchart LR
 | Target | `minSdk 21` (Android 5.0) · `targetSdk 34` · adaptive launcher icon |
 | Sound | **Web Audio API** through a compressor — bells, pops and a celebration jingle generated live |
 | Hosting | **GitHub Pages** (`docs/`) for the website, the web version, the APK and `version.json` |
+| Accounts | **Firebase Auth + Firestore** via REST (`identitytoolkit`, `securetoken`, `firestore.googleapis.com`) |
 | Feedback | **Web3Forms** with an e-mail fallback |
 | Analytics | **GoatCounter** — anonymous, cookie-free, opt-out in Settings |
 | Font | Plus Jakarta Sans (embedded) |
@@ -77,6 +98,7 @@ deutsch-daily/
 │   ├── src/
 │   │   ├── content/words.js     # vocabulary (pipe-separated, one word per line)
 │   │   ├── content/grammar.js   # grammar groups, lessons and lesson quizzes
+│   │   ├── cloud.js             # accounts, online progress, admin page (Firebase REST)
 │   │   ├── app.js               # navigation, quiz engine, settings, sounds, OTA hooks
 │   │   └── style.css            # light & dark themes
 │   └── template.html
@@ -87,8 +109,11 @@ deutsch-daily/
 │   └── build.sh                 # Gradle-free APK build
 ├── scripts/
 │   ├── build_web.py             # assembles web/src → build/index.html
-│   └── check_content.js         # duplicate / missing-field / quiz checks
-├── docs/                        # GitHub Pages: landing page, app/, download/, version.json
+│   ├── check_content.js         # duplicate / missing-field / quiz checks
+│   ├── test_app.py              # headless test of every quiz type
+│   └── test_cloud.py            # accounts test against a mocked Firebase
+├── docs/                        # GitHub Pages: landing page, app/, auth/, download/, version.json
+├── firebase/firestore.rules     # Firestore security rules
 ├── design/                      # logo sources and icon renders
 └── release.json                 # apk code/name/notes · content version/date/minApk
 ```

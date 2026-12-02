@@ -1,9 +1,9 @@
 // Deutsch Daily — accounts and online progress (Firebase Auth + Firestore over REST, no SDK)
 "use strict";
 const FIREBASE = {
-  apiKey: "",            // from google-services.json → client[0].api_key[0].current_key
-  projectId: "",         // from google-services.json → project_info.project_id
-  webClientId: "",       // from google-services.json → oauth_client with client_type 3
+  apiKey: "AIzaSyB3sIXgjrD4J0TXL3wxaGHZc47sNCJ92iA",   // from google-services.json → client[0].api_key[0].current_key
+  projectId: "deutsch-daily-525aa",                  // from google-services.json → project_info.project_id
+  webClientId: "43833341277-ci3tt0e7nsri8fg661nb5qukjckued4m.apps.googleusercontent.com",   // from google-services.json → oauth_client with client_type 3
   authRedirect: "https://abrarkhan009.github.io/deutsch-daily/auth/"
 };
 const ADMIN_EMAILS = ["engrabrar1990@gmail.com", "engr.abrar096@gmail.com"];

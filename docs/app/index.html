@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="12">
+<meta name="content-version" content="13">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -257,12 +257,23 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .pack .play{width:38px;height:38px;border-radius:50%;border:0;background:var(--card2);color:var(--text);font-size:.9rem;cursor:pointer;flex:none}
 .pack .play:active{transform:scale(.94)}
 
+/* account */
+.gbtn{background:#fff;color:#1f1f1f;border:1.5px solid var(--line)} html.dark .gbtn{border-color:#fff}
+.or{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:.85rem} .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.notice{font-size:.78rem;color:var(--muted);background:var(--card2);border-radius:12px;padding:9px 12px;margin-top:12px;line-height:1.45}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--gold);color:#1C2132;display:grid;place-items:center;font-weight:800;font-size:1.15rem;flex:none}
+.savedLine{font-size:.84rem;color:var(--muted);margin-top:12px}
+.ucard{padding:14px 16px}
+.ustats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;text-align:center}
+.ustats div{background:var(--card2);border-radius:12px;padding:8px 2px} .ustats b{display:block;font-weight:800} .ustats span{font-size:.72rem;color:var(--muted)}
+.lastDot{width:12px;height:12px;border-radius:50%;flex:none}
+
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const CONTENT_VERSION = 12, CONTENT_DATE = "2026-12-02";
+const CONTENT_VERSION = 13, CONTENT_DATE = "2026-12-02";
 const LOGO_SVG = `<defs>
   <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>
@@ -4133,6 +4144,225 @@ prepositions: [["Ich fahre mit dem Zug.","I'm going by train."],["Das Geschenk i
 adjendings: [["Das ist ein neuer Tisch.","That's a new table."],["Ich kaufe ein schönes Kleid.","I'm buying a beautiful dress."],["Die nette Frau ist meine Lehrerin.","The nice woman is my teacher."],["Ich wohne in einer kleinen Stadt.","I live in a small town."],["Ich trinke einen heißen Kaffee.","I'm drinking a hot coffee."]]
 };
 
+// Deutsch Daily — accounts and online progress (Firebase Auth + Firestore over REST, no SDK)
+"use strict";
+const FIREBASE = {
+  apiKey: "AIzaSyB3sIXgjrD4J0TXL3wxaGHZc47sNCJ92iA",   // from google-services.json → client[0].api_key[0].current_key
+  projectId: "deutsch-daily-525aa",                  // from google-services.json → project_info.project_id
+  webClientId: "43833341277-ci3tt0e7nsri8fg661nb5qukjckued4m.apps.googleusercontent.com",   // from google-services.json → oauth_client with client_type 3
+  authRedirect: "https://abrarkhan009.github.io/deutsch-daily/auth/"
+};
+const ADMIN_EMAILS = ["engrabrar1990@gmail.com", "engr.abrar096@gmail.com"];
+const USERNAME_DOMAIN = "users.deutschdaily.app";
+const SESSION_KEY = "dd_session_v1";
+const cloudOn = () => !!(FIREBASE.apiKey && FIREBASE.projectId);
+
+/* ---------- session ---------- */
+let SES = null, CLOUD = {saving:false, lastSaved:0, error:"", timer:null, dirty:false};
+function sesLoad(){ try{ SES = JSON.parse(localStorage.getItem(SESSION_KEY)) || null; }catch(e){ SES = null; } }
+function sesSave(){ try{ if (SES) localStorage.setItem(SESSION_KEY, JSON.stringify(SES)); else localStorage.removeItem(SESSION_KEY); }catch(e){} }
+const isUsernameEmail = e => (e || "").endsWith("@" + USERNAME_DOMAIN);
+const shownId = () => !SES ? "" : isUsernameEmail(SES.email) ? "@" + SES.email.split("@")[0] : SES.email;
+const isAdminUser = () => !!(SES && SES.verified && ADMIN_EMAILS.includes((SES.email || "").toLowerCase()));
+
+/* ---------- REST helpers ---------- */
+async function idt(path, body){
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/${path}?key=${FIREBASE.apiKey}`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(authMsg(j.error && j.error.message));
+  return j; }
+function authMsg(code){ const c = (code || "").split(" ")[0];
+  return ({EMAIL_EXISTS:"An account with this email or username already exists.", EMAIL_NOT_FOUND:"No account found. Check the email/username or create an account.",
+    INVALID_PASSWORD:"Wrong password.", INVALID_LOGIN_CREDENTIALS:"Wrong email/username or password.", USER_DISABLED:"This account has been disabled.",
+    TOO_MANY_ATTEMPTS_TRY_LATER:"Too many attempts. Please try again later.", WEAK_PASSWORD:"The password must have at least 6 characters.",
+    INVALID_EMAIL:"Please enter a valid email address.", INVALID_ID_TOKEN:"Please sign in again.", TOKEN_EXPIRED:"Please sign in again.",
+    OPERATION_NOT_ALLOWED:"This sign-in method is not enabled yet."})[c] || (c ? "Error: " + c.replace(/_/g, " ").toLowerCase() : "Network error. Are you online?"); }
+function setSession(j, extra={}){
+  SES = Object.assign(SES || {}, {uid: j.localId || j.user_id, idToken: j.idToken || j.id_token, refreshToken: j.refreshToken || j.refresh_token,
+    exp: Date.now() + (parseInt(j.expiresIn || j.expires_in || "3600", 10) - 60) * 1000}, extra);
+  if (j.email) SES.email = j.email;
+  if (j.displayName) SES.name = j.displayName;
+  sesSave(); }
+async function token(){ if (!SES) throw new Error("Not signed in");
+  if (Date.now() < SES.exp) return SES.idToken;
+  const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE.apiKey}`, {method:"POST",
+    headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:"grant_type=refresh_token&refresh_token=" + encodeURIComponent(SES.refreshToken)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok){ const m = j.error && j.error.message || ""; if (/TOKEN_EXPIRED|USER_NOT_FOUND|USER_DISABLED|INVALID_REFRESH_TOKEN/.test(m)){ SES = null; sesSave(); } throw new Error(authMsg(m)); }
+  setSession(j); return SES.idToken; }
+async function refreshUser(){ const j = await idt("accounts:lookup", {idToken: await token()}); const u = j.users && j.users[0]; if (!u) return;
+  SES.verified = !!u.emailVerified || SES.provider === "google"; if (u.displayName) SES.name = u.displayName; if (u.email) SES.email = u.email; sesSave(); }
+
+/* ---------- Firestore ---------- */
+const docUrl = uid => `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/users/${uid}`;
+function fsVal(v){ if (v instanceof Date) return {timestampValue: v.toISOString()};
+  if (typeof v === "number") return Number.isInteger(v) ? {integerValue: String(v)} : {doubleValue: v};
+  if (typeof v === "boolean") return {booleanValue: v}; return {stringValue: String(v == null ? "" : v)}; }
+function fsRead(f){ if (!f) return null; if ("stringValue" in f) return f.stringValue; if ("integerValue" in f) return parseInt(f.integerValue, 10);
+  if ("doubleValue" in f) return f.doubleValue; if ("booleanValue" in f) return f.booleanValue; if ("timestampValue" in f) return new Date(f.timestampValue).getTime(); return null; }
+function summary(){ const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum / ST.quiz.taken) : 0; const ai = appInfo();
+  return {name: SES.name || "", email: SES.email || "", words: learnedCount(), quizzes: ST.quiz.taken, avg, best: ST.quiz.best || 0,
+    streak: streak(), days: ST.days.length, last: new Date(), app: (ai ? ai.versionName : "web") + " · content v" + APP.contentVersion,
+    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days})}; }
+async function cloudPush(keepalive){ if (!cloudOn() || !SES) return;
+  CLOUD.saving = true; CLOUD.dirty = false; updateSavedLine();
+  try{ const f = {}; const s = summary(); for (const k in s) f[k] = fsVal(s[k]);
+    const r = await fetch(docUrl(SES.uid), {method:"PATCH", keepalive: !!keepalive, headers:{"Content-Type":"application/json", Authorization:"Bearer " + await token()}, body:JSON.stringify({fields:f})});
+    if (!r.ok){ const j = await r.json().catch(() => ({})); throw new Error(j.error && j.error.message || "HTTP " + r.status); }
+    CLOUD.lastSaved = Date.now(); CLOUD.error = "";
+  }catch(e){ CLOUD.error = e.message || "Could not save"; CLOUD.dirty = true; }
+  CLOUD.saving = false; updateSavedLine(); }
+async function cloudPull(){ const r = await fetch(docUrl(SES.uid), {headers:{Authorization:"Bearer " + await token()}});
+  if (r.status === 404) return null;
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error && j.error.message || "HTTP " + r.status);
+  const data = fsRead(j.fields && j.fields.data); try{ return data ? JSON.parse(data) : null; }catch(e){ return null; } }
+
+/* ---------- merge (new phone / two phones) ---------- */
+function mergeCloud(c){ if (!c) return false; let changed = false;
+  for (const [k, v] of Object.entries(c.learned || {})) if (!ST.learned[k] || v < ST.learned[k]){ ST.learned[k] = v; changed = true; }
+  ST.bookmarks = ST.bookmarks || {};
+  for (const [k, v] of Object.entries(c.bookmarks || {})) if (!ST.bookmarks[k]){ ST.bookmarks[k] = v; changed = true; }
+  for (const list of ["saved", "wrong"]) for (const q of (c[list] || [])) if (q && q.key && !ST[list].some(x => x.key === q.key)){ ST[list].push(q); changed = true; }
+  if (c.quiz && (c.quiz.taken || 0) > (ST.quiz.taken || 0)){ ST.quiz = Object.assign({}, c.quiz); changed = true; }
+  if (c.quiz && (c.quiz.best || 0) > (ST.quiz.best || 0)){ ST.quiz.best = c.quiz.best; changed = true; }
+  for (const d of (c.days || [])) if (!ST.days.includes(d)){ ST.days.push(d); changed = true; }
+  if (changed){ ST.days.sort(); try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
+  return changed; }
+async function syncNow(){ if (!cloudOn() || !SES) return;
+  try{ const c = await cloudPull(); if (mergeCloud(c)) render(); await cloudPush(); }
+  catch(e){ CLOUD.error = e.message; updateSavedLine(); } }
+
+/* ---------- automatic saving ---------- */
+function cloudDirty(){ if (!cloudOn() || !SES) return; CLOUD.dirty = true; clearTimeout(CLOUD.timer); CLOUD.timer = setTimeout(() => cloudPush(), 4000); }
+document.addEventListener("visibilitychange", () => { if (document.hidden && CLOUD.dirty){ clearTimeout(CLOUD.timer); cloudPush(true); }
+  else if (!document.hidden && SES && cloudOn() && Date.now() - (CLOUD.lastSync || 0) > 60000){ CLOUD.lastSync = Date.now(); syncNow(); } });
+window.addEventListener("pagehide", () => { if (CLOUD.dirty) cloudPush(true); });
+function ago(ms){ const s = Math.round((Date.now() - ms) / 1000); if (s < 45) return "just now"; const m = Math.round(s / 60); if (m < 60) return m + " min ago";
+  const h = Math.round(m / 60); if (h < 24) return h + " h ago"; return Math.round(h / 24) + " days ago"; }
+function savedLineText(){ if (CLOUD.saving) return "☁️ Saving…"; if (CLOUD.error) return "⚠️ Not saved yet — will retry (" + esc(CLOUD.error) + ")";
+  if (CLOUD.lastSaved) return "☁️ Progress saved online · " + ago(CLOUD.lastSaved); return "☁️ Progress will be saved online automatically"; }
+function updateSavedLine(){ const el = document.getElementById("savedLine"); if (el) el.innerHTML = savedLineText(); }
+setInterval(updateSavedLine, 30000);
+
+/* ---------- sign in / sign up ---------- */
+const NOTICE = "Your name and learning progress are visible to the app developer (Abrar).";
+function toAuthEmail(id){ id = id.trim(); if (id.includes("@")) return id.toLowerCase();
+  if (!/^[a-zA-Z0-9._-]{3,20}$/.test(id)) throw new Error("A username needs 3–20 letters, numbers, dots, dashes or underscores.");
+  return id.toLowerCase() + "@" + USERNAME_DOMAIN; }
+let AUTH_TAB = "in";
+function authSheet(tab){ AUTH_TAB = tab || AUTH_TAB;
+  const google = native && native.googleSignIn && FIREBASE.webClientId;
+  openSheet(`<h3>${AUTH_TAB === "up" ? "Create account" : "Sign in"}</h3>
+    <p class="sub" style="margin:2px 0 12px">Save your progress online and continue on any phone.</p>
+    ${google ? `<button class="btn full gbtn" onclick="googleStart()"><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+      <div class="or"><span>or</span></div>` : ""}
+    ${AUTH_TAB === "up" ? `<input class="inp" id="auName" placeholder="Your name" autocomplete="name">` : ""}
+    <input class="inp" id="auId" placeholder="Email or username" autocomplete="username" autocapitalize="off">
+    <input class="inp" id="auPw" type="password" placeholder="Password${AUTH_TAB === "up" ? " (at least 6 characters)" : ""}" autocomplete="${AUTH_TAB === "up" ? "new-password" : "current-password"}">
+    ${AUTH_TAB === "up" ? `<p class="sub" style="font-size:.8rem;margin:-4px 2px 10px">No email? Just pick a username, e.g. <b>ali_khan</b>. (Without email, a forgotten password can't be reset.)</p>` : ""}
+    <div id="auErr"></div>
+    <button class="btn full" id="auGo" onclick="${AUTH_TAB === "up" ? "doSignUp()" : "doSignIn()"}">${AUTH_TAB === "up" ? "Create account" : "Sign in"}</button>
+    ${AUTH_TAB === "in" ? `<p style="text-align:center;margin:12px 0 0"><span class="link" onclick="forgotPw()">Forgot password?</span></p>` : ""}
+    <p style="text-align:center;margin:12px 0 0" class="sub">${AUTH_TAB === "up" ? `Already have an account? <span class="link" onclick="closeSheet(true);authSheet('in')">Sign in</span>` : `New here? <span class="link" onclick="closeSheet(true);authSheet('up')">Create account</span>`}</p>
+    <div class="notice">🔒 ${NOTICE}</div>`); }
+function authBusy(on, msg){ const b = $("#auGo"); if (b){ b.disabled = on; if (msg) b.textContent = msg; } }
+function authErr(m){ const e = $("#auErr"); if (e) e.innerHTML = m ? `<div class="err">${esc(m)}</div>` : ""; }
+async function doSignUp(){ const name = $("#auName").value.trim(), id = $("#auId").value.trim(), pw = $("#auPw").value;
+  authErr(""); if (!name) return authErr("Please enter your name."); if (!id) return authErr("Please enter an email or a username.");
+  if (pw.length < 6) return authErr("The password must have at least 6 characters.");
+  let email; try{ email = toAuthEmail(id); }catch(e){ return authErr(e.message); }
+  authBusy(true, "Creating account…");
+  try{ const j = await idt("accounts:signUp", {email, password: pw, returnSecureToken: true});
+    setSession(j, {email, name, provider: isUsernameEmail(email) ? "username" : "password", verified: false});
+    const u = await idt("accounts:update", {idToken: SES.idToken, displayName: name, returnSecureToken: true}); setSession(u, {name});
+    if (!isUsernameEmail(email)) idt("accounts:sendOobCode", {requestType: "VERIFY_EMAIL", idToken: SES.idToken}).catch(() => {});
+    await afterSignIn(isUsernameEmail(email) ? "Account created ✓" : "Account created ✓ — check your email to verify it");
+  }catch(e){ authBusy(false, "Create account"); authErr(e.message); } }
+async function doSignIn(){ const id = $("#auId").value.trim(), pw = $("#auPw").value; authErr("");
+  if (!id || !pw) return authErr("Please enter your email/username and password.");
+  let email; try{ email = toAuthEmail(id); }catch(e){ return authErr(e.message); }
+  authBusy(true, "Signing in…");
+  try{ const j = await idt("accounts:signInWithPassword", {email, password: pw, returnSecureToken: true});
+    setSession(j, {email, provider: isUsernameEmail(email) ? "username" : "password"});
+    await refreshUser().catch(() => {}); await afterSignIn("Signed in ✓");
+  }catch(e){ authBusy(false, "Sign in"); authErr(e.message); } }
+async function forgotPw(){ const id = ($("#auId").value || "").trim(); authErr("");
+  if (!id || !id.includes("@")) return authErr("Enter your email address above first. (Accounts with only a username can't reset the password.)");
+  try{ await idt("accounts:sendOobCode", {requestType: "PASSWORD_RESET", email: id.toLowerCase()}); closeSheet(); toast("Password reset email sent ✉️"); }
+  catch(e){ authErr(e.message); } }
+async function afterSignIn(msg){ closeSheet(); toast(msg); CLOUD.lastSync = Date.now(); await syncNow(); render(); }
+function signOut(){ openSheet(`<h3>Sign out?</h3><p class="sub">Your progress stays on this phone and is already saved online.</p>
+  <button class="btn full" style="margin-top:16px" onclick="doSignOut()">Sign out</button><button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`); }
+async function doSignOut(){ closeSheet(); if (CLOUD.dirty) await cloudPush(); SES = null; sesSave(); CLOUD.lastSaved = 0; toast("Signed out"); if (cur().s === "admin") STACK = [{s:"home", tab:"learn"}, {s:"settings"}]; render(); }
+
+/* ---------- Google sign-in (native Custom Tab → docs/auth page → back to app) ---------- */
+function googleStart(){ if (!(native && native.googleSignIn)) return; authErr(""); authBusy(true);
+  try{ native.googleSignIn(FIREBASE.webClientId, FIREBASE.authRedirect); toast("Opening Google…"); }catch(e){ authErr("Could not open Google sign-in."); } }
+window.onGoogleToken = async function(idToken){
+  toast("Signing in with Google…");
+  try{ const j = await idt("accounts:signInWithIdp", {postBody: "id_token=" + encodeURIComponent(idToken) + "&providerId=google.com",
+      requestUri: FIREBASE.authRedirect, returnIdpCredential: true, returnSecureToken: true});
+    setSession(j, {provider: "google", verified: true, email: (j.email || "").toLowerCase(), name: j.displayName || j.fullName || j.firstName || ""});
+    await afterSignIn("Signed in with Google ✓");
+  }catch(e){ closeSheet(); toast(e.message); } };
+window.onGoogleError = function(msg){ toast(msg || "Google sign-in was cancelled"); authBusy(false); };
+
+/* ---------- email verification (admin access needs it) ---------- */
+async function resendVerify(){ try{ await idt("accounts:sendOobCode", {requestType: "VERIFY_EMAIL", idToken: await token()}); toast("Verification email sent ✉️"); }catch(e){ toast(e.message); } }
+async function checkVerified(){ try{ SES.exp = 0; await token(); await refreshUser(); toast(SES.verified ? "Email verified ✓" : "Not verified yet — open the link in the email first"); render(); }catch(e){ toast(e.message); } }
+
+/* ---------- Settings: account card ---------- */
+function accountSection(){ if (!cloudOn()) return "";
+  if (!SES) return `<div class="sec" style="margin-top:8px">Account</div><div class="card">
+    <div class="row"><div class="ico">☁️</div><div class="grow"><div style="font-weight:800">Save your progress online</div><div class="sub">Sign in to keep your words and scores safe and use them on another phone.</div></div></div>
+    <button class="btn full" style="margin-top:12px" onclick="authSheet('in')">Sign in</button>
+    <button class="btn ghost full" style="margin-top:8px" onclick="authSheet('up')">Create account</button>
+    <div class="notice">🔒 ${NOTICE}</div></div>`;
+  const needVerify = !SES.verified && !isUsernameEmail(SES.email) && SES.provider !== "google";
+  return `<div class="sec" style="margin-top:8px">Account</div><div class="card">
+    <div class="row"><div class="avatar">${esc((SES.name || shownId() || "?").trim().charAt(0).toUpperCase())}</div><div class="grow"><div style="font-weight:800">${esc(SES.name || "Learner")}</div><div class="sub">${esc(shownId())}${SES.provider === "google" ? " · Google" : ""}</div></div></div>
+    <div class="savedLine" id="savedLine">${savedLineText()}</div>
+    ${needVerify ? `<div class="tip" style="margin:12px 0 0"><b>Please verify your email</b>We sent you a link. Open it, then tap "I have verified".
+      <div class="row" style="margin-top:10px;gap:8px"><button class="btn small ghost" onclick="resendVerify()">Send link again</button><button class="btn small" onclick="checkVerified()">I have verified</button></div></div>` : ""}
+    ${isAdminUser() ? `<button class="btn gold full" style="margin-top:12px" onclick="go('admin')">📊 Learner progress</button>` : ""}
+    <button class="btn ghost full" style="margin-top:10px" onclick="signOut()">Sign out</button>
+    <div class="notice">🔒 ${NOTICE}</div></div>`; }
+
+/* ---------- Admin: learner progress ---------- */
+let ADMIN = {list: null, error: "", loading: false};
+async function loadAdmin(){ ADMIN.loading = true; ADMIN.error = ""; if (cur().s === "admin") render();
+  try{ const fields = ["name","email","words","quizzes","avg","best","streak","days","last","app"];
+    let list = [], page = "";
+    do { const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/users?pageSize=300` + fields.map(f => "&mask.fieldPaths=" + f).join("") + (page ? "&pageToken=" + encodeURIComponent(page) : "");
+      const r = await fetch(url, {headers:{Authorization:"Bearer " + await token()}}); const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(r.status === 403 ? "Access denied. Admin access needs a verified admin email." : (j.error && j.error.message || "HTTP " + r.status));
+      (j.documents || []).forEach(d => { const o = {uid: d.name.split("/").pop()}; fields.forEach(f => o[f] = fsRead(d.fields && d.fields[f])); list.push(o); });
+      page = j.nextPageToken || ""; } while (page);
+    list.sort((a, b) => (b.last || 0) - (a.last || 0)); ADMIN.list = list;
+  }catch(e){ ADMIN.error = e.message; }
+  ADMIN.loading = false; if (cur().s === "admin") render(); }
+function vAdmin(){ if (!isAdminUser()) return header("Learner progress") + `<div class="wrap"><div class="empty"><div class="e">🔒</div>Only for the app developer.</div></div>`;
+  if (!ADMIN.list && !ADMIN.loading && !ADMIN.error) setTimeout(loadAdmin, 0);
+  const L = ADMIN.list || [], day = 864e5, now = Date.now();
+  const active = L.filter(u => u.last && now - u.last < day).length;
+  const card = u => { const d = u.last ? (now - u.last) / day : 99; const col = d < 2 ? "var(--ok)" : d < 5 ? "#F08A24" : "var(--bad)";
+    const id = isUsernameEmail(u.email) ? "@" + (u.email || "").split("@")[0] : (u.email || "");
+    return `<div class="card ucard"><div class="row"><div class="avatar">${esc((u.name || id || "?").charAt(0).toUpperCase())}</div>
+      <div class="grow"><div style="font-weight:800">${esc(u.name || "—")}</div><div class="sub" style="word-break:break-all">${esc(id)}</div></div>
+      <span class="lastDot" style="background:${col}"></span></div>
+      <div class="ustats"><div><b>${u.words || 0}</b><span>words</span></div><div><b>${u.quizzes || 0}</b><span>quizzes</span></div><div><b>${u.avg || 0}%</b><span>avg score</span></div><div><b>🔥 ${u.streak || 0}</b><span>streak</span></div></div>
+      <div class="sub" style="font-size:.8rem;margin-top:8px"><span style="color:${col};font-weight:700">● Last active ${u.last ? ago(u.last) : "never"}</span> · ${u.days || 0} day${u.days === 1 ? "" : "s"} learned${u.best ? ` · best ${u.best}%` : ""}${u.app ? ` · ${esc(u.app)}` : ""}</div></div>`; };
+  return header("Learner progress", "Only visible to you") + `<div class="wrap">
+    <div class="stats"><div class="stat"><b>${L.length}</b><span>Accounts</span></div><div class="stat"><b>${active}</b><span>Active in last 24 h</span></div></div>
+    <button class="btn ghost full" style="margin-bottom:12px" onclick="loadAdmin()" ${ADMIN.loading ? "disabled" : ""}>${ADMIN.loading ? "Loading…" : "↻ Refresh"}</button>
+    ${ADMIN.error ? `<div class="err">${esc(ADMIN.error)}</div>` : ""}
+    ${L.map(card).join("") || (ADMIN.loading ? "" : `<div class="empty">No accounts yet.</div>`)}
+    <p class="sub" style="text-align:center;font-size:.8rem">● green = active in the last 2 days · orange = 2–5 days · red = 5+ days</p></div>`; }
+
+/* ---------- start ---------- */
+function cloudInit(){ sesLoad(); if (!cloudOn() || !SES) return; CLOUD.lastSync = Date.now();
+  token().then(() => SES.provider !== "google" && !SES.verified ? refreshUser() : null).catch(() => {}).then(syncNow); }
+
 // Deutsch Daily — app logic
 "use strict";
 const APP = {name:"Deutsch Daily", contentVersion: CONTENT_VERSION, contentDate: CONTENT_DATE,
@@ -4153,7 +4383,7 @@ function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e
   for (const k in DEFAULTS) if (ST[k] === undefined) ST[k] = JSON.parse(JSON.stringify(DEFAULTS[k]));
   for (const k in DEFAULTS.settings) if (ST.settings[k] === undefined) ST.settings[k] = DEFAULTS.settings[k]; }
 function migrate(){ if (ST.settings.soundPack === "bubbly") ST.settings.soundPack = "gameshow"; }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} if (typeof cloudDirty === "function") cloudDirty(); }
 const S = () => ST.settings;
 const todayStr = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 
@@ -4361,11 +4591,11 @@ window.appBack = function(){
 function section(){ for (let i = STACK.length - 1; i >= 0; i--){ const s = STACK[i].s;
     if (["words","category","today","learned","bookmarks"].includes(s)) return "words";
     if (["grammar","group","lesson"].includes(s)) return "grammar";
-    if (s === "quizhub") return "quiz"; if (s === "settings") return "settings"; }
+    if (s === "quizhub") return "quiz"; if (s === "settings" || s === "admin") return "settings"; }
   return cur().tab === "quiz" ? "quiz" : "home"; }
 
 function render(scrollTop){ const c = cur(); const app = $("#app");
-  const R = {home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
+  const R = {admin:vAdmin, home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
     lesson:vLesson, quizhub:vQuizHub, settings:vSettings, quiz:vQuiz, result:vResult}[c.s];
   app.innerHTML = R(c);
   const noNav = c.s === "quiz" || c.s === "result";
@@ -4633,7 +4863,7 @@ function confirmQuit(){ openSheet(`<h3>Leave the quiz?</h3><p class="sub">Your p
   <button class="btn full" style="margin-top:16px" onclick="closeSheet();STACK.pop();render(true)">Leave quiz</button>
   <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Keep going</button>`); return false; }
 function finishQuiz(){ const pct = Math.round(QZ.score*100/QZ.qs.length);
-  ST.quiz.taken++; ST.quiz.pctSum += pct; markDay(); save();
+  ST.quiz.taken++; ST.quiz.pctSum += pct; ST.quiz.best = Math.max(ST.quiz.best || 0, pct); markDay(); save();
   STACK[STACK.length-1] = {s:"result", pct}; render(true);
   setTimeout(() => { const r = $(".bigRing"); if (r) r.style.setProperty("--p", pct); }, 60);
   if (pct >= 70){ SFX.celebrate(); confetti(); } else if (pct >= 40) SFX.done(); else SFX.soft(); }
@@ -4695,7 +4925,7 @@ function setS(k, v){ S()[k] = v; save(); if (["theme","text","colors"].includes(
 function appInfo(){ try{ if (native && native.appInfo) return JSON.parse(native.appInfo()); }catch(e){} return null; }
 function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum/ST.quiz.taken) : 0;
   const lessons = Object.keys(LESSONS).length;
-  return `<div class="top"><h1>Settings</h1></div><div class="wrap">
+  return `<div class="top"><h1>Settings</h1></div><div class="wrap">${accountSection()}
   <div class="sec" style="margin-top:8px">Sound & feedback</div><div class="card" style="padding:4px 16px">
     <div class="set"><div class="l" style="cursor:pointer" onclick="${S().sound ? "packSheet()" : "toast('Turn on sound effects first')"}"><b>Sound effects</b><span>${S().sound ? `Style: ${esc(curPack().name)} · <u>change</u> ›` : "Off"}</span></div><button class="sw ${S().sound?"on":""}" onclick="setS('sound',!S().sound)" aria-label="Sound effects"></button></div>${seg("volume","Volume",[["low","Low"],["medium","Medium"],["high","High"]])}${sw("vibrate","Vibrate on wrong answer","")}</div>
   <div class="sec">Learning</div><div class="card" style="padding:4px 16px">
@@ -4786,9 +5016,10 @@ function flushUpdates(){ if (!UPD_PENDING.length || cur().s === "quiz") return;
   const list = UPD_PENDING; UPD_PENDING = []; setTimeout(() => list.forEach(a => window.showUpdateBanner(...a)), 600); }
 
 /* ---------- start ---------- */
-load(); migrate(); applyTheme(); markDay(); trackStart();
+load(); migrate(); sesLoad(); applyTheme(); markDay(); trackStart();
 if (matchMedia) try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme); }catch(e){}
 render();
+cloudInit();
 
 </script>
 </body>
