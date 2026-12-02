@@ -17,6 +17,7 @@ let ST;
 function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ ST = {}; }
   for (const k in DEFAULTS) if (ST[k] === undefined) ST[k] = JSON.parse(JSON.stringify(DEFAULTS[k]));
   for (const k in DEFAULTS.settings) if (ST.settings[k] === undefined) ST.settings[k] = DEFAULTS.settings[k]; }
+function migrate(){ if (ST.settings.soundPack === "bubbly") ST.settings.soundPack = "gameshow"; }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
 const S = () => ST.settings;
 const todayStr = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
@@ -70,7 +71,17 @@ function buzz(f, t, dur, vol, f2){ // filtered sawtooth+square: a clear "bzz" th
   o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(MASTER); o1.start(t); o2.start(t); o1.stop(t + dur + .02); o2.stop(t + dur + .02); }
 function bell(f, t, vol=.5){ tone(f, t, .55, {vol}); tone(f*2.01, t, .3, {vol:vol*.35}); tone(f*3.02, t, .15, {vol:vol*.15}); }
 function mallet(f, t, vol=.45){ tone(f, t, .38, {vol}); tone(f*4, t, .07, {vol:vol*.28}); tone(f*9.8, t, .02, {vol:vol*.1}); }   // marimba-like
-function bloop(f1, f2, t, dur=.16, vol=.5){ tone(f1, t, dur, {vol, f2}); }                                              // bubble
+function noise(t, dur, vol, ftype="highpass", freq=4000){ const n = Math.floor(AC.sampleRate * dur), buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); src.buffer = buf; f.type = ftype; f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); src.connect(f); f.connect(g); g.connect(MASTER); src.start(t); src.stop(t + dur + .02); }
+function brass(f, t, dur, vol=.25, wobble=false){ // trumpet-like: two detuned saws through an opening filter
+  const o1 = AC.createOscillator(), o2 = AC.createOscillator(), lp = AC.createBiquadFilter(), g = AC.createGain();
+  o1.type = o2.type = "sawtooth"; o1.frequency.setValueAtTime(f, t); o2.frequency.setValueAtTime(f * 1.006, t);
+  if (wobble){ const lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = 6; lg.gain.value = f * .03; lfo.connect(lg); lg.connect(o1.frequency); lg.connect(o2.frequency); lfo.start(t); lfo.stop(t + dur + .05); }
+  lp.type = "lowpass"; lp.frequency.setValueAtTime(700, t); lp.frequency.linearRampToValueAtTime(3200, t + .06); lp.frequency.linearRampToValueAtTime(1800, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .03); g.gain.setValueAtTime(vol, t + dur * .8); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + .08);
+  o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(MASTER); o1.start(t); o2.start(t); o1.stop(t + dur + .1); o2.stop(t + dur + .1); }
 function chip(f, t, dur=.09, vol=.18){ tone(f, t, dur, {type:"square", vol, attack:.002}); }                             // 8-bit
 // Sound styles: every style defines the same events. All stay in a range phone speakers can play.
 const SOUND_PACKS = {
@@ -112,17 +123,19 @@ const SOUND_PACKS = {
     tickUrgent: t => { chip(1046.5, t, .06, .15); chip(2093, t + .06, .04, .08); },
     timeUp: t => { [523.25, 493.88, 466.16, 440].forEach((f, i) => chip(f, t + i*.17, .15, .18)); tone(440, t + .7, .5, {type:"square", vol:.16, f2:220, attack:.002}); },
     soft: t => { chip(659.25, t, .15, .14); chip(523.25, t + .18, .3, .14); } },
-  bubbly: {name:"Bubbly pops", desc:"Playful bubbles and bloops",
-    right: t => { bloop(500, 1200, t, .12, .55); bloop(800, 1800, t + .12, .14, .5); },
-    wrong: t => { bloop(700, 260, t, .22, .55); bloop(500, 220, t + .22, .28, .5); },
-    pop: t => { bloop(400, 1100, t, .09, .55); },
-    celebrate: t => { for (let i = 0; i < 12; i++) bloop(400 + i*90, 900 + i*140, t + i*.08 + Math.random()*.03, .12, .4);
-      [1046.5, 1318.5, 1567.98].forEach(f => tone(f, t + 1.05, .9, {type:"triangle", vol:.2})); },
-    done: t => { [0, .1, .2].forEach((d, i) => bloop(500 + i*150, 1000 + i*250, t + d, .12, .45)); },
-    tick: t => { bloop(900, 1300, t, .03, .2); },
-    tickUrgent: t => { bloop(700, 1500, t, .07, .45); },
-    timeUp: t => { bloop(900, 500, t, .2, .5); bloop(700, 350, t + .22, .2, .5); bloop(600, 220, t + .44, .4, .5); },
-    soft: t => { bloop(700, 500, t, .2, .4); bloop(600, 400, t + .25, .3, .4); } }
+  gameshow: {name:"Game show", desc:"Big wins, buzzers, drumroll and fanfare",
+    right: t => { bell(1567.98, t, .5); bell(2093, t + .09, .5); bell(2637, t + .18, .45); tone(1500, t + .05, .25, {vol:.08, f2:3200}); noise(t + .18, .35, .1, "highpass", 7000); },
+    wrong: t => { buzz(233, t, .55, .38); buzz(311, t, .55, .16); },
+    pop: t => { noise(t, .08, .25, "bandpass", 2500); tone(500, t, .1, {vol:.45, f2:1400}); },
+    celebrate: t => { for (let i = 0; i < 18; i++) noise(t + i*.045, .04, .12 + i*.02, "bandpass", 1800);     // drumroll
+      noise(t + .82, 1.3, .32, "highpass", 5000);                                                              // cymbal crash
+      [[392,.12],[523.25,.12],[659.25,.12]].forEach(([f, d], i) => brass(f, t + .82 + i*.13, d, .3));
+      [523.25, 659.25, 783.99, 1046.5].forEach(f => brass(f, t + 1.22, 1.0, .2)); bell(2093, t + 1.25, .25); },
+    done: t => { noise(t, .5, .1, "bandpass", 1800); brass(523.25, t + .2, .14, .3); [659.25, 783.99, 1046.5].forEach(f => brass(f, t + .38, .7, .2)); },
+    tick: t => { noise(t, .02, .25, "highpass", 3000); },
+    tickUrgent: t => { noise(t, .03, .35, "highpass", 2500); tone(1396.9, t, .06, {vol:.25}); },
+    timeUp: t => { [[392,.28],[369.99,.28],[349.23,.28],[329.63,.9]].reduce((d, [f, l], i) => { brass(f, t + d, l, .32, i === 3); return d + l + .04; }, 0); },
+    soft: t => { brass(392, t, .25, .22); brass(329.63, t + .3, .5, .22); } }
 };
 const SFX = {};
 ["right","wrong","pop","celebrate","done","tick","tickUrgent","timeUp","soft"].forEach(k => SFX[k] = () => {
@@ -132,7 +145,13 @@ const SFX = {};
   try{ (pack[k] || SOUND_PACKS.classic[k])(AC.currentTime); }catch(e){} });
 function previewPack(id){ const play = k => { if (!audio()) return; try{ (SOUND_PACKS[id] || SOUND_PACKS.classic)[k](AC.currentTime); }catch(e){} };
   play("right"); setTimeout(() => play("wrong"), 750); setTimeout(() => play("done"), 1700); }
-function pickPack(id){ S().soundPack = id; save(); render(); SFX.right(); }
+const curPack = () => SOUND_PACKS[S().soundPack] || SOUND_PACKS.classic;
+function packList(){ return Object.entries(SOUND_PACKS).map(([id, p]) => `<div class="pack ${(S().soundPack || "classic") === id ? "on" : ""}" onclick="pickPack('${id}')">
+    <span class="radio"></span><div class="grow"><b>${p.name}</b><span>${p.desc}</span></div>
+    <button class="play" onclick="event.stopPropagation();previewPack('${id}')" aria-label="Preview">▶</button></div>`).join(""); }
+function packSheet(){ openSheet(`<h3>Sound style</h3><p class="sub" style="margin:2px 0 0">Tap a style to choose it. Tap ▶ to hear correct, wrong and complete.</p>
+  <div class="packs" id="packs">${packList()}</div><button class="btn full" style="margin-top:14px" onclick="closeSheet()">Done</button>`); }
+function pickPack(id){ S().soundPack = id; save(); SFX.right(); const l = $("#packs"); if (l) l.innerHTML = packList(); if (cur().s === "settings") render(); }
 
 /* ---------- confetti ---------- */
 function confetti(){ const c = document.createElement("canvas"); c.id = "confetti"; document.body.appendChild(c);
@@ -543,10 +562,7 @@ function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.rou
   const lessons = Object.keys(LESSONS).length;
   return `<div class="top"><h1>Settings</h1></div><div class="wrap">
   <div class="sec" style="margin-top:8px">Sound & feedback</div><div class="card" style="padding:4px 16px">
-    ${sw("sound","Sound effects",(SOUND_PACKS[S().soundPack] || SOUND_PACKS.classic).name)}${S().sound ? `<div class="setBlock"><b>Sound style</b><div class="sub" style="font-size:.84rem;margin-top:2px">Tap a style to choose it · ▶ to hear correct, wrong and complete</div>
-      <div class="packs">${Object.entries(SOUND_PACKS).map(([id, p]) => `<div class="pack ${(S().soundPack || "classic") === id ? "on" : ""}" onclick="pickPack('${id}')">
-        <span class="radio"></span><div class="grow"><b>${p.name}</b><span>${p.desc}</span></div>
-        <button class="play" onclick="event.stopPropagation();previewPack('${id}')" aria-label="Preview">▶</button></div>`).join("")}</div></div>` : ""}${seg("volume","Volume",[["low","Low"],["medium","Medium"],["high","High"]])}${sw("vibrate","Vibrate on wrong answer","")}</div>
+    <div class="set"><div class="l" style="cursor:pointer" onclick="${S().sound ? "packSheet()" : "toast('Turn on sound effects first')"}"><b>Sound effects</b><span>${S().sound ? `Style: ${esc(curPack().name)} · <u>change</u> ›` : "Off"}</span></div><button class="sw ${S().sound?"on":""}" onclick="setS('sound',!S().sound)" aria-label="Sound effects"></button></div>${seg("volume","Volume",[["low","Low"],["medium","Medium"],["high","High"]])}${sw("vibrate","Vibrate on wrong answer","")}</div>
   <div class="sec">Learning</div><div class="card" style="padding:4px 16px">
     ${seg("daily","Daily new words",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]])}${seg("qlen","Quiz length",[[5,"5"],[10,"10"],[20,"20"]])}
     ${sw("timer","Question timer",`${timeLimit()} seconds per question, with ticking sound`)}${S().timer ? seg("timerSecs","Time per question",TIME_OPTIONS.map(n => [n, n + " s"])) : ""}${sw("colors","Show article colours",'<span class="c-der">der</span> · <span class="c-die">die</span> · <span class="c-das">das</span>')}</div>
@@ -635,6 +651,6 @@ function flushUpdates(){ if (!UPD_PENDING.length || cur().s === "quiz") return;
   const list = UPD_PENDING; UPD_PENDING = []; setTimeout(() => list.forEach(a => window.showUpdateBanner(...a)), 600); }
 
 /* ---------- start ---------- */
-load(); applyTheme(); markDay(); trackStart();
+load(); migrate(); applyTheme(); markDay(); trackStart();
 if (matchMedia) try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme); }catch(e){}
 render();
