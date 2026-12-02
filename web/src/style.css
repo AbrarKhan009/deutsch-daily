@@ -219,3 +219,10 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .timer.low .tbar i{background:var(--bad)} .timer.low b{color:var(--bad)}
 .timer.pulse{animation:tpulse .25s ease}
 @keyframes tpulse{50%{transform:scale(1.04)}}
+/* word bookmark star */
+.bm{margin-left:auto;width:36px;height:36px;border:0;background:transparent;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--muted);flex:none}
+.bm svg{width:22px;height:22px}
+.bm:active{background:var(--card2)}
+.bm.on{color:var(--gold)} .bm.on svg{fill:var(--gold);stroke:var(--gold)}
+.mini .bm,.mini.row .bm{margin-left:4px}
+.wtop{min-height:30px}

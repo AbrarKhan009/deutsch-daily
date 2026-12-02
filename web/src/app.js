@@ -11,7 +11,7 @@ const native = window.AndroidApp || null;
 /* ---------- storage ---------- */
 const KEY = "dd_state_v1";
 const DEFAULTS = {settings:{sound:true, volume:"medium", vibrate:true, daily:10, qlen:10, colors:true,
-  theme:"light", text:"medium", stats:true, timer:true}, learned:{}, saved:[], wrong:[],
+  theme:"light", text:"medium", stats:true, timer:true}, learned:{}, bookmarks:{}, saved:[], wrong:[],
   quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}};
 let ST;
 function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ ST = {}; }
@@ -167,13 +167,13 @@ window.appBack = function(){
   if (cur().s === "home" && cur().tab !== "learn"){ cur().tab = "learn"; render(); return true; }
   return false; };
 function section(){ for (let i = STACK.length - 1; i >= 0; i--){ const s = STACK[i].s;
-    if (["words","category","today","learned"].includes(s)) return "words";
+    if (["words","category","today","learned","bookmarks"].includes(s)) return "words";
     if (["grammar","group","lesson"].includes(s)) return "grammar";
     if (s === "quizhub") return "quiz"; if (s === "settings") return "settings"; }
   return cur().tab === "quiz" ? "quiz" : "home"; }
 
 function render(scrollTop){ const c = cur(); const app = $("#app");
-  const R = {home:vHome, words:vWords, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
+  const R = {home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
     lesson:vLesson, quizhub:vQuizHub, settings:vSettings, quiz:vQuiz, result:vResult}[c.s];
   app.innerHTML = R(c);
   const noNav = c.s === "quiz" || c.s === "result";
@@ -191,7 +191,7 @@ const header = (title, sub) => `<div class="top"><div class="hdr"><button class=
 /* ---------- HOME ---------- */
 function greeting(){ const h = new Date().getHours(); return h < 11 ? "Guten Morgen!" : h < 18 ? "Guten Tag!" : "Guten Abend!"; }
 function vHome(c){
-  const tabs = [["learn","Learn"],["quiz","Quiz"],["saved","Saved",ST.saved.length],["wrong","Wrong",ST.wrong.length]];
+  const tabs = [["learn","Learn"],["quiz","Quiz"],["saved","Saved",ST.saved.length + bmIds().length],["wrong","Wrong",ST.wrong.length]];
   let body = c.tab === "learn" ? learnTab() : c.tab === "quiz" ? quizHubBody() : c.tab === "saved" ? qListTab("saved") : qListTab("wrong");
   return `<div class="top"><div class="row"><div class="grow"><h1><svg class="logo" viewBox="28 26 146 160">${LOGO_SVG.replace(/font-family="J"/g,'font-family="Plus Jakarta Sans"')}</svg>${APP.name}</h1><div class="sub">${greeting()} Ready to learn?</div></div>
     <span class="chip">🔥 ${streak()} day${streak()===1?"":"s"}</span></div>
@@ -226,16 +226,17 @@ function wordsBody(){
     if (!r.length) return `<div class="empty"><div class="e">🔍</div>No words found for “${esc(searchQ)}”.</div>`;
     return `<div class="card">${r.map(w => `<div class="mini"><div class="row"><div class="grow"><div class="wde">${gw(w)}</div>
       <div class="wen" style="margin-top:2px">${esc(w.en)}</div><div class="wpl">${esc(w.ex)}</div></div>
-      <span class="lvl">${w.lvl}</span>${isLearned(w.id)?' <span title="learned">✅</span>':""}</div></div>`).join("")}</div>`; }
+      <span class="lvl">${w.lvl}</span>${isLearned(w.id)?' <span title="learned">✅</span>':""}${bmBtn(w.id)}</div></div>`).join("")}</div>`; }
   return todayCard() +
     `<div class="card" style="cursor:pointer" onclick="go('learned')"><div class="row"><div class="ico">✅</div><div class="grow"><div style="font-weight:800">Learned words</div><div class="sub">${learnedCount()} words · review quiz & undo</div></div><span class="chev">›</span></div></div>
+    <div class="card" style="cursor:pointer" onclick="go('bookmarks')"><div class="row"><div class="ico">⭐</div><div class="grow"><div style="font-weight:800">Bookmarked words</div><div class="sub">${bmIds().length} words · your favourites</div></div><span class="chev">›</span></div></div>
     <div class="sec">Categories</div><div class="catGrid">${CATEGORIES.map(c => { const p = catProgress(c);
       return `<div class="cat" onclick="go('category',{id:'${c.id}'})"><div class="e">${c.icon}</div><div class="n">${c.name}</div><div class="g">${c.de} · ${p.n}/${p.t}</div><div class="bar"><i style="width:${p.p}%"></i></div></div>`; }).join("")}</div>`; }
 function doSearch(){ $("#wordsBody").innerHTML = wordsBody(); }
 
 function wordCard(w, cls=""){ const g = w.type === "n" ? (w.pl === "PL" ? " · plural only" : ` · ${GENDER[w.art]}`) : "";
   return `<div class="wcard ${w.type==="n"&&w.pl!=="PL"?"b-"+w.art:""} ${cls}" data-id="${esc(w.id)}">
-    <div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${TYPE[w.type]}${g}</span></div>
+    <div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${TYPE[w.type]}${g}</span>${bmBtn(w.id)}</div>
     <div class="wde">${gw(w)}</div>${w.type==="n"?`<div class="wpl">${w.pl==="PL"?"Only used in the plural":w.pl==="–"?"Plural: usually no plural":"Plural: die "+esc(w.pl)}</div>`:""}
     <div class="wen">${esc(w.en)}</div>
     <div class="wex"><div class="a">${esc(w.ex)}</div><div class="b">${esc(w.exEn)}</div></div>${relHtml(w)}
@@ -272,7 +273,24 @@ function vLearned(){ const ids = Object.keys(ST.learned).filter(id => W[id]).sor
   return header("Learned words", `${ids.length} words`) + `<div class="wrap">
     <button class="btn full" style="margin-bottom:12px" onclick="startQuiz('learned')" ${ids.length<4?"disabled":""}>Review quiz</button>
     <div class="card">${ids.map(id => { const w = W[id]; return `<div class="mini row"><div class="grow"><div class="wde">${gw(w)}</div><div class="sub">${esc(w.en)}</div></div>
-      <button class="btn ghost small" onclick="unlearn('${esc(id)}')">Undo</button></div>`; }).join("")}</div></div>`; }
+      ${bmBtn(id)}<button class="btn ghost small" onclick="unlearn('${esc(id)}')">Undo</button></div>`; }).join("")}</div></div>`; }
+/* ---------- bookmarked words ---------- */
+function bmIds(){ return Object.keys(ST.bookmarks || {}).filter(id => W[id]).sort((a,b) => ST.bookmarks[b] - ST.bookmarks[a]); }
+const isBm = id => !!(ST.bookmarks && ST.bookmarks[id]);
+function bmBtn(id){ return `<button class="bm ${isBm(id)?"on":""}" data-bm="${esc(id)}" onclick="event.stopPropagation();toggleBm(this)" aria-label="Bookmark word">${ICON.star}</button>`; }
+function toggleBm(btn){ const id = btn.dataset.bm;
+  if (isBm(id)){ delete ST.bookmarks[id]; toast("Bookmark removed"); } else { ST.bookmarks[id] = Date.now(); toast("Word bookmarked ⭐"); SFX.pop(); }
+  save(); document.querySelectorAll(`[data-bm="${CSS.escape(id)}"]`).forEach(b => b.classList.toggle("on", isBm(id)));
+  if (cur().s === "bookmarks" && !isBm(id)) render(); }
+function vBookmarks(){ const ids = bmIds();
+  if (!ids.length) return header("Bookmarked words") + `<div class="wrap"><div class="empty"><div class="e">⭐</div>No bookmarked words yet.<br>Tap the star on any word card to save it here.</div></div>`;
+  return header("Bookmarked words", `${ids.length} word${ids.length===1?"":"s"}`) + `<div class="wrap">
+    <button class="btn full" style="margin-bottom:12px" onclick="startQuiz('bookmarks')" ${ids.length<4?"disabled":""}>Quiz my bookmarks${ids.length<4?" (needs 4 words)":""}</button>
+    ${ids.map(id => bmCard(W[id])).join("")}</div>`; }
+function bmCard(w){ const g = w.type === "n" ? (w.pl === "PL" ? " · plural only" : ` · ${GENDER[w.art]}`) : "";
+  return `<div class="wcard ${w.type==="n"&&w.pl!=="PL"?"b-"+w.art:""}"><div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${TYPE[w.type]}${g} · ${esc(CAT[w.cat].name)}</span>${bmBtn(w.id)}</div>
+    <div class="wde">${gw(w)}</div>${w.type==="n"?`<div class="wpl">${w.pl==="PL"?"Only used in the plural":w.pl==="–"?"Plural: usually no plural":"Plural: die "+esc(w.pl)}</div>`:""}
+    <div class="wen">${esc(w.en)}</div><div class="wex"><div class="a">${esc(w.ex)}</div><div class="b">${esc(w.exEn)}</div></div>${relHtml(w)}</div>`; }
 function unlearn(id){ delete ST.learned[id]; save(); toast("Moved back to new words"); render(); }
 
 /* ---------- GRAMMAR ---------- */
@@ -350,6 +368,7 @@ function startQuiz(type, id){ const n = S().qlen; let qs = [], title = "Quiz";
     qs = shuffle(g.topics.filter(t => hasLesson(t.id)).flatMap(t => lessonQs(t.id))).slice(0, Math.max(n, 5)); }
   else if (type === "cat"){ title = CAT[id].name; qs = vocabQs(CAT[id].words.map(i => W[i]), n); }
   else if (type === "today"){ title = "Today's words"; qs = vocabQs(todayWords().map(i => W[i]), n); }
+  else if (type === "bookmarks"){ title = "My bookmarks"; qs = vocabQs(bmIds().map(i => W[i]), n); }
   else if (type === "learned"){ title = "Review"; qs = vocabQs(Object.keys(ST.learned).filter(i => W[i]).map(i => W[i]), n); }
   else if (type === "mixed"){ title = "Mixed quiz"; const g = Object.keys(LESSONS).flatMap(lessonQs);
     const cj = shuffle(REG_VERBS).slice(0, 2).map(v => qConj(v, Math.floor(Math.random()*PERSONS.length)));
@@ -451,6 +470,13 @@ function groupPicker(gid){ const g = GRAMMAR_GROUPS.find(x => x.id === gid);
     ${g.topics.map(t => hasLesson(t.id) ? `<div class="item" onclick="closeSheet();startQuiz('lesson','${t.id}')"><div class="ico">📝</div><div class="grow"><div class="t">${esc(t.title)}</div><div class="d">${esc(t.ex)}</div></div><span class="chev">›</span></div>`
       : `<div class="item dis"><div class="ico">🔒</div><div class="grow"><div class="t">${esc(t.title)}</div><div class="d">Coming soon</div></div></div>`).join("")}</div>`); }
 function qListTab(kind){ const L = ST[kind];
+  if (kind === "saved"){ const n = bmIds().length;
+    const bmRow = `<div class="card" style="cursor:pointer;margin-top:12px" onclick="go('bookmarks')"><div class="row"><div class="ico">⭐</div><div class="grow"><div style="font-weight:800">Bookmarked words</div><div class="sub">${n} word${n===1?"":"s"}${n>=4?" · tap to review or quiz":""}</div></div><span class="chev">›</span></div></div>
+      <div class="sec">Saved questions</div>`;
+    if (!L.length) return bmRow + `<div class="empty" style="padding-top:16px"><div class="e">❔</div>No saved questions yet.<br>Tap the star during a quiz to save one.</div>`;
+    return bmRow + savedList(kind, L); }
+  return savedList(kind, L); }
+function savedList(kind, L){
   if (!L.length) return kind === "saved" ? `<div class="empty"><div class="e">⭐</div>No saved questions yet.<br>Tap the star during a quiz to save one.</div>`
     : `<div class="empty"><div class="e">🎯</div>No wrong answers — great!<br>Questions you miss will appear here.</div>`;
   return `<button class="btn full" style="margin:12px 0" onclick="startQuiz('${kind}')">Practice all (${L.length})</button>
@@ -489,7 +515,7 @@ function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.rou
     <div class="set"><div class="l"><b>Developer</b><span>${APP.dev}</span></div><span class="link" onclick="openUrl('${APP.linkedin}')">${ICON.linkedin} LinkedIn</span></div>
     <div class="set"><div class="l"><b>Source code</b><span>Open source on GitHub</span></div><span class="link" onclick="openUrl('${APP.github}')">${ICON.github} GitHub</span></div>
   </div><p class="sub" style="text-align:center;margin:18px 0 6px">Made with ❤️ in Chemnitz</p></div>`; }
-function confirmReset(){ openSheet(`<h3>Reset all progress?</h3><p class="sub">Learned words, quiz stats, saved and wrong lists will be deleted. Your settings stay. This cannot be undone.</p>
+function confirmReset(){ openSheet(`<h3>Reset all progress?</h3><p class="sub">Learned words, quiz stats, saved questions and wrong answers will be deleted. Your settings and bookmarked words stay. This cannot be undone.</p>
   <button class="btn full" style="margin-top:16px;background:var(--bad);color:#fff" onclick="doReset()">Yes, reset everything</button>
   <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`); }
 function doReset(){ Object.assign(ST, {learned:{}, saved:[], wrong:[], quiz:{taken:0, pctSum:0}, days:[], today:null}); save(); closeSheet(); toast("Progress reset"); render(); }
