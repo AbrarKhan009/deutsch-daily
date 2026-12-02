@@ -11,7 +11,7 @@ const native = window.AndroidApp || null;
 /* ---------- storage ---------- */
 const KEY = "dd_state_v1";
 const DEFAULTS = {settings:{sound:true, volume:"medium", vibrate:true, daily:10, qlen:10, colors:true,
-  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30}, learned:{}, bookmarks:{}, saved:[], wrong:[],
+  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic"}, learned:{}, bookmarks:{}, saved:[], wrong:[],
   quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}};
 let ST;
 function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ ST = {}; }
@@ -69,32 +69,70 @@ function buzz(f, t, dur, vol, f2){ // filtered sawtooth+square: a clear "bzz" th
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.setValueAtTime(vol, t + dur * .7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(MASTER); o1.start(t); o2.start(t); o1.stop(t + dur + .02); o2.stop(t + dur + .02); }
 function bell(f, t, vol=.5){ tone(f, t, .55, {vol}); tone(f*2.01, t, .3, {vol:vol*.35}); tone(f*3.02, t, .15, {vol:vol*.15}); }
-const SFX = {
-  right(){ if (!audio()) return; const t = AC.currentTime; bell(1318.5, t, .5); bell(1760, t + .11, .55); },
-  wrong(){ if (S().vibrate && navigator.vibrate) try{ navigator.vibrate([70, 40, 120]); }catch(e){}
-    if (!audio()) return; const t = AC.currentTime;
-    // "bzz" (buzzy, mid range so phone speakers can play it) then a falling "bummm"
-    buzz(330, t, .14, .32); buzz(247, t + .16, .42, .36, 196); },
-  pop(){ if (!audio()) return; const t = AC.currentTime; tone(420, t, .09, {vol:.6, f2:980}); tone(1500, t + .03, .06, {vol:.15}); },
-  celebrate(){ if (!audio()) return; const t = AC.currentTime;
-    // quick rising run, then a bright held chord with sparkles (~2 s)
-    const run = [783.99, 1046.5, 1318.5, 1567.98];
-    run.forEach((f, i) => { tone(f, t + i*.09, .22, {type:"triangle", vol:.42}); tone(f*2, t + i*.09, .12, {vol:.1}); });
-    [1046.5, 1318.5, 1567.98].forEach(f => { tone(f, t + .42, 1.3, {type:"triangle", vol:.26}); tone(f*1.005, t + .42, 1.3, {type:"sine", vol:.12}); });
-    tone(2093, t + .42, 1.1, {type:"sine", vol:.16});
-    [0, .1, .2, .32, .45, .6].forEach((d, i) => tone(2400 + i*260, t + .5 + d, .14, {vol:.09}));
-    bell(2093, t + 1.25, .22); },
-  done(){ if (!audio()) return; const t = AC.currentTime;
-    // shorter "lesson complete" jingle for lower scores — still positive
-    [523.25, 659.25, 783.99].forEach((f, i) => tone(f, t + i*.12, .25, {type:"triangle", vol:.38}));
-    [659.25, 783.99, 1046.5].forEach(f => tone(f, t + .4, .8, {type:"triangle", vol:.22})); },
-  tick(){ if (!audio()) return; const t = AC.currentTime; tone(1500, t, .04, {type:"square", vol:.07}); tone(3000, t, .02, {vol:.04}); },
-  tickUrgent(){ if (!audio()) return; const t = AC.currentTime; tone(1046.5, t, .09, {type:"square", vol:.16}); tone(2093, t, .05, {vol:.1}); },
-  timeUp(){ if (S().vibrate && navigator.vibrate) try{ navigator.vibrate([120, 60, 120]); }catch(e){}
-    if (!audio()) return; const t = AC.currentTime;
-    buzz(440, t, .18, .3, 415); buzz(392, t + .2, .18, .3, 370); buzz(330, t + .4, .5, .34, 220); },
-  soft(){ if (!audio()) return; const t = AC.currentTime; tone(523.25, t, .4, {type:"triangle", vol:.3}); tone(440, t + .28, .6, {type:"triangle", vol:.28}); }
+function mallet(f, t, vol=.45){ tone(f, t, .38, {vol}); tone(f*4, t, .07, {vol:vol*.28}); tone(f*9.8, t, .02, {vol:vol*.1}); }   // marimba-like
+function bloop(f1, f2, t, dur=.16, vol=.5){ tone(f1, t, dur, {vol, f2}); }                                              // bubble
+function chip(f, t, dur=.09, vol=.18){ tone(f, t, dur, {type:"square", vol, attack:.002}); }                             // 8-bit
+// Sound styles: every style defines the same events. All stay in a range phone speakers can play.
+const SOUND_PACKS = {
+  classic: {name:"Classic bells", desc:"Bright bells and a happy fanfare",
+    right: t => { bell(1318.5, t, .5); bell(1760, t + .11, .55); },
+    wrong: t => { buzz(330, t, .14, .32); buzz(247, t + .16, .42, .36, 196); },
+    pop: t => { tone(420, t, .09, {vol:.6, f2:980}); tone(1500, t + .03, .06, {vol:.15}); },
+    celebrate: t => { const run = [783.99, 1046.5, 1318.5, 1567.98];
+      run.forEach((f, i) => { tone(f, t + i*.09, .22, {type:"triangle", vol:.42}); tone(f*2, t + i*.09, .12, {vol:.1}); });
+      [1046.5, 1318.5, 1567.98].forEach(f => { tone(f, t + .42, 1.3, {type:"triangle", vol:.26}); tone(f*1.005, t + .42, 1.3, {type:"sine", vol:.12}); });
+      tone(2093, t + .42, 1.1, {type:"sine", vol:.16});
+      [0, .1, .2, .32, .45, .6].forEach((d, i) => tone(2400 + i*260, t + .5 + d, .14, {vol:.09}));
+      bell(2093, t + 1.25, .22); },
+    done: t => { [523.25, 659.25, 783.99].forEach((f, i) => tone(f, t + i*.12, .25, {type:"triangle", vol:.38}));
+      [659.25, 783.99, 1046.5].forEach(f => tone(f, t + .4, .8, {type:"triangle", vol:.22})); },
+    tick: t => { tone(1500, t, .04, {type:"square", vol:.07}); tone(3000, t, .02, {vol:.04}); },
+    tickUrgent: t => { tone(1046.5, t, .09, {type:"square", vol:.16}); tone(2093, t, .05, {vol:.1}); },
+    timeUp: t => { buzz(440, t, .18, .3, 415); buzz(392, t + .2, .18, .3, 370); buzz(330, t + .4, .5, .34, 220); },
+    soft: t => { tone(523.25, t, .4, {type:"triangle", vol:.3}); tone(440, t + .28, .6, {type:"triangle", vol:.28}); } },
+  marimba: {name:"Soft marimba", desc:"Warm wooden notes, calm and gentle",
+    right: t => { mallet(783.99, t, .5); mallet(1046.5, t + .12, .5); },
+    wrong: t => { mallet(392, t, .45); mallet(370, t + .16, .45); tone(330, t + .16, .3, {type:"triangle", vol:.2}); },
+    pop: t => { mallet(1318.5, t, .4); },
+    celebrate: t => { [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => mallet(f, t + i*.11, .45));
+      [1046.5, 1318.5, 1567.98].forEach(f => mallet(f, t + .8, .32)); [1046.5, 1318.5, 1567.98].forEach(f => mallet(f, t + 1.15, .38)); },
+    done: t => { [659.25, 783.99, 1046.5].forEach((f, i) => mallet(f, t + i*.14, .42)); },
+    tick: t => { tone(950, t, .03, {vol:.16}); },
+    tickUrgent: t => { mallet(1174.7, t, .32); },
+    timeUp: t => { [783.99, 659.25, 523.25, 392].forEach((f, i) => mallet(f, t + i*.15, .45)); },
+    soft: t => { mallet(659.25, t, .35); mallet(523.25, t + .25, .35); } },
+  arcade: {name:"Arcade 8-bit", desc:"Retro video-game coins and blips",
+    right: t => { chip(987.77, t, .07, .2); chip(1318.5, t + .07, .22, .2); },
+    wrong: t => { tone(523.25, t, .35, {type:"square", vol:.18, f2:196, attack:.002}); chip(196, t + .36, .12, .16); },
+    pop: t => { tone(600, t, .07, {type:"square", vol:.15, f2:1500, attack:.002}); },
+    celebrate: t => { [[523.25,.1],[659.25,.1],[783.99,.1],[1046.5,.2],[783.99,.1],[1046.5,.55]].reduce((d, [f, l]) => { chip(f, t + d, l, .18); chip(f*2, t + d, l*.6, .05); return d + l + .02; }, 0);
+      [1046.5, 1318.5, 1567.98].forEach(f => chip(f, t + 1.3, .5, .09)); },
+    done: t => { [659.25, 783.99, 1046.5].forEach((f, i) => chip(f, t + i*.1, .1, .17)); chip(1318.5, t + .32, .3, .15); },
+    tick: t => { chip(1760, t, .025, .06); },
+    tickUrgent: t => { chip(1046.5, t, .06, .15); chip(2093, t + .06, .04, .08); },
+    timeUp: t => { [523.25, 493.88, 466.16, 440].forEach((f, i) => chip(f, t + i*.17, .15, .18)); tone(440, t + .7, .5, {type:"square", vol:.16, f2:220, attack:.002}); },
+    soft: t => { chip(659.25, t, .15, .14); chip(523.25, t + .18, .3, .14); } },
+  bubbly: {name:"Bubbly pops", desc:"Playful bubbles and bloops",
+    right: t => { bloop(500, 1200, t, .12, .55); bloop(800, 1800, t + .12, .14, .5); },
+    wrong: t => { bloop(700, 260, t, .22, .55); bloop(500, 220, t + .22, .28, .5); },
+    pop: t => { bloop(400, 1100, t, .09, .55); },
+    celebrate: t => { for (let i = 0; i < 12; i++) bloop(400 + i*90, 900 + i*140, t + i*.08 + Math.random()*.03, .12, .4);
+      [1046.5, 1318.5, 1567.98].forEach(f => tone(f, t + 1.05, .9, {type:"triangle", vol:.2})); },
+    done: t => { [0, .1, .2].forEach((d, i) => bloop(500 + i*150, 1000 + i*250, t + d, .12, .45)); },
+    tick: t => { bloop(900, 1300, t, .03, .2); },
+    tickUrgent: t => { bloop(700, 1500, t, .07, .45); },
+    timeUp: t => { bloop(900, 500, t, .2, .5); bloop(700, 350, t + .22, .2, .5); bloop(600, 220, t + .44, .4, .5); },
+    soft: t => { bloop(700, 500, t, .2, .4); bloop(600, 400, t + .25, .3, .4); } }
 };
+const SFX = {};
+["right","wrong","pop","celebrate","done","tick","tickUrgent","timeUp","soft"].forEach(k => SFX[k] = () => {
+  if ((k === "wrong" || k === "timeUp") && S().vibrate && navigator.vibrate) try{ navigator.vibrate(k === "wrong" ? [70, 40, 120] : [120, 60, 120]); }catch(e){}
+  if (!audio()) return;
+  const pack = SOUND_PACKS[S().soundPack] || SOUND_PACKS.classic;
+  try{ (pack[k] || SOUND_PACKS.classic[k])(AC.currentTime); }catch(e){} });
+function previewPack(id){ const play = k => { if (!audio()) return; try{ (SOUND_PACKS[id] || SOUND_PACKS.classic)[k](AC.currentTime); }catch(e){} };
+  play("right"); setTimeout(() => play("wrong"), 750); setTimeout(() => play("done"), 1700); }
+function pickPack(id){ S().soundPack = id; save(); render(); SFX.right(); }
 
 /* ---------- confetti ---------- */
 function confetti(){ const c = document.createElement("canvas"); c.id = "confetti"; document.body.appendChild(c);
@@ -505,7 +543,10 @@ function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.rou
   const lessons = Object.keys(LESSONS).length;
   return `<div class="top"><h1>Settings</h1></div><div class="wrap">
   <div class="sec" style="margin-top:8px">Sound & feedback</div><div class="card" style="padding:4px 16px">
-    ${sw("sound","Sound effects","Bells, pops and celebrations")}${seg("volume","Volume",[["low","Low"],["medium","Medium"],["high","High"]])}${sw("vibrate","Vibrate on wrong answer","")}</div>
+    ${sw("sound","Sound effects",(SOUND_PACKS[S().soundPack] || SOUND_PACKS.classic).name)}${S().sound ? `<div class="setBlock"><b>Sound style</b><div class="sub" style="font-size:.84rem;margin-top:2px">Tap a style to choose it · ▶ to hear correct, wrong and complete</div>
+      <div class="packs">${Object.entries(SOUND_PACKS).map(([id, p]) => `<div class="pack ${(S().soundPack || "classic") === id ? "on" : ""}" onclick="pickPack('${id}')">
+        <span class="radio"></span><div class="grow"><b>${p.name}</b><span>${p.desc}</span></div>
+        <button class="play" onclick="event.stopPropagation();previewPack('${id}')" aria-label="Preview">▶</button></div>`).join("")}</div></div>` : ""}${seg("volume","Volume",[["low","Low"],["medium","Medium"],["high","High"]])}${sw("vibrate","Vibrate on wrong answer","")}</div>
   <div class="sec">Learning</div><div class="card" style="padding:4px 16px">
     ${seg("daily","Daily new words",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]])}${seg("qlen","Quiz length",[[5,"5"],[10,"10"],[20,"20"]])}
     ${sw("timer","Question timer",`${timeLimit()} seconds per question, with ticking sound`)}${S().timer ? seg("timerSecs","Time per question",TIME_OPTIONS.map(n => [n, n + " s"])) : ""}${sw("colors","Show article colours",'<span class="c-der">der</span> · <span class="c-die">die</span> · <span class="c-das">das</span>')}</div>

@@ -232,3 +232,13 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .fb .sent .de{font-weight:700;font-size:1rem;line-height:1.4}
 .fb .sent .en{color:var(--muted);font-size:.92rem;margin-top:3px;line-height:1.4}
 .fb{max-height:80vh;overflow-y:auto}
+
+/* sound style picker */
+.packs{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.pack{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:16px;padding:10px 12px;cursor:pointer}
+.pack.on{border-color:var(--gold);background:var(--goldSoft)}
+.pack b{display:block;font-weight:700;font-size:.95rem} .pack span{font-size:.8rem;color:var(--muted)}
+.pack .radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);flex:none;position:relative}
+.pack.on .radio{border-color:var(--gold)} .pack.on .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--gold)}
+.pack .play{width:38px;height:38px;border-radius:50%;border:0;background:var(--card2);color:var(--text);font-size:.9rem;cursor:pointer;flex:none}
+.pack .play:active{transform:scale(.94)}
