@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="7">
+<meta name="content-version" content="8">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -246,7 +246,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 <body>
 <div id="app"></div>
 <script>
-const CONTENT_VERSION = 7, CONTENT_DATE = "2026-12-02";
+const CONTENT_VERSION = 8, CONTENT_DATE = "2026-12-02";
 const LOGO_SVG = `<defs>
   <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>
@@ -4097,7 +4097,7 @@ const native = window.AndroidApp || null;
 /* ---------- storage ---------- */
 const KEY = "dd_state_v1";
 const DEFAULTS = {settings:{sound:true, volume:"medium", vibrate:true, daily:10, qlen:10, colors:true,
-  theme:"light", text:"medium", stats:true, timer:true}, learned:{}, bookmarks:{}, saved:[], wrong:[],
+  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30}, learned:{}, bookmarks:{}, saved:[], wrong:[],
   quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}};
 let ST;
 function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ ST = {}; }
@@ -4469,7 +4469,7 @@ function vQuiz(){ const q = QZ.qs[QZ.i]; const saved = ST.saved.some(x => x.key 
   return `<div class="qtop"><button class="iconBtn" onclick="quitQuiz()" aria-label="Close">${ICON.close}</button>
     <div class="qprog"><div class="bar"><i style="width:${QZ.i*100/QZ.qs.length}%"></i></div></div><div class="qcount">${QZ.i+1}/${QZ.qs.length}</div>
     <button class="iconBtn star ${saved?"on":""}" onclick="toggleSave(this)" aria-label="Save question">${ICON.star}</button></div>
-    ${S().timer ? `<div class="timer" id="timer"><span class="tclock">⏱</span><div class="tbar"><i id="tbar"></i></div><b id="tsec">${TIME_LIMIT}</b></div>` : ""}
+    ${S().timer ? `<div class="timer" id="timer"><span class="tclock">⏱</span><div class="tbar"><i id="tbar"></i></div><b id="tsec">${timeLimit()}</b></div>` : ""}
     <div class="qcard"><div class="qsub">${esc(q.sub)}</div><div class="qq">${qq}</div>${q.hint?`<div class="qhint">${esc(q.hint)}</div>`:'<div class="qhint"></div>'}</div>
     <div class="opts ${isArt && q.options.length===3 && !q.lesson ? "artOpts":""}">${q.options.map((o, i) => `<button class="opt o-${esc(o.toLowerCase())}" data-i="${i}" onclick="answer(${i})">${esc(o)}</button>`).join("")}</div>
     <div class="fb" id="fb"></div>`; }
@@ -4488,10 +4488,13 @@ function answer(i){ if (QZ.answered) return; QZ.answered = true; stopTimer();
     <button class="btn full" onclick="nextQ()">${QZ.i + 1 < QZ.qs.length ? "Next" : "See result"}</button>`;
   requestAnimationFrame(() => fb.classList.add("show")); }
 /* ---------- question timer ---------- */
-const TIME_LIMIT = 30;
+const TIME_OPTIONS = [5, 10, 15, 20, 30];
+const timeLimit = () => TIME_OPTIONS.includes(+S().timerSecs) ? +S().timerSecs : 30;
+const softWin = () => Math.min(10, Math.floor(timeLimit() / 2));    // soft ticks + red bar
+const urgentWin = () => Math.min(5, Math.ceil(timeLimit() / 3));    // loud ticks + pulse
 let TMR = null;
 function startTimer(){ stopTimer(); if (!S().timer || !QZ || QZ.answered) return;
-  TMR = {left: TIME_LIMIT * 1000, last: performance.now(), sec: TIME_LIMIT, h: setInterval(tickTimer, 100)}; }
+  TMR = {left: timeLimit() * 1000, last: performance.now(), sec: timeLimit(), h: setInterval(tickTimer, 100)}; }
 function stopTimer(){ if (TMR){ clearInterval(TMR.h); TMR = null; } }
 function tickTimer(){ if (!TMR) return; const now = performance.now();
   if (!document.hidden && !sheetOpen) TMR.left -= now - TMR.last;   // pause while app is hidden or a sheet is open
@@ -4499,11 +4502,11 @@ function tickTimer(){ if (!TMR) return; const now = performance.now();
   const left = Math.max(0, TMR.left), sec = Math.ceil(left / 1000);
   const bar = $("#tbar"), num = $("#tsec"), box = $("#timer");
   if (!bar){ stopTimer(); return; }
-  bar.style.width = (left / (TIME_LIMIT * 10)) + "%";
+  bar.style.width = (left / (timeLimit() * 10)) + "%";
   if (sec !== TMR.sec){ TMR.sec = sec; num.textContent = sec;
-    if (sec <= 5 && sec > 0){ SFX.tickUrgent(); box.classList.add("pulse"); setTimeout(() => box && box.classList.remove("pulse"), 250); }
-    else if (sec <= 10 && sec > 0) SFX.tick(); }
-  box.classList.toggle("low", sec <= 10);
+    if (sec <= urgentWin() && sec > 0){ SFX.tickUrgent(); box.classList.add("pulse"); setTimeout(() => box && box.classList.remove("pulse"), 250); }
+    else if (sec <= softWin() && sec > 0) SFX.tick(); }
+  box.classList.toggle("low", sec <= softWin());
   if (left <= 0) answer(-1); }
 const stripQ = q => ({key:q.key, kind:q.kind, sub:q.sub, q:q.q, hint:q.hint||"", options:q.options.slice(), a:q.a, explain:q.explain, lesson:q.lesson||null});
 function nextQ(){ QZ.i++; QZ.answered = false; if (QZ.i < QZ.qs.length){ render(true); return; } finishQuiz(); }
@@ -4582,7 +4585,7 @@ function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.rou
     ${sw("sound","Sound effects","Bells, pops and celebrations")}${seg("volume","Volume",[["low","Low"],["medium","Medium"],["high","High"]])}${sw("vibrate","Vibrate on wrong answer","")}</div>
   <div class="sec">Learning</div><div class="card" style="padding:4px 16px">
     ${seg("daily","Daily new words",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]])}${seg("qlen","Quiz length",[[5,"5"],[10,"10"],[20,"20"]])}
-    ${sw("timer","Question timer","30 seconds per question, with ticking sound")}${sw("colors","Show article colours",'<span class="c-der">der</span> · <span class="c-die">die</span> · <span class="c-das">das</span>')}</div>
+    ${sw("timer","Question timer",`${timeLimit()} seconds per question, with ticking sound`)}${S().timer ? seg("timerSecs","Time per question",TIME_OPTIONS.map(n => [n, n + " s"])) : ""}${sw("colors","Show article colours",'<span class="c-der">der</span> · <span class="c-die">die</span> · <span class="c-das">das</span>')}</div>
   <div class="sec">Appearance</div><div class="card" style="padding:4px 16px">
     ${seg("theme","Theme",[["system","System"],["light","Light"],["dark","Dark"]])}${seg("text","Text size",[["small","Small"],["medium","Medium"],["large","Large"]])}</div>
   <div class="sec">My progress</div><div class="card"><div class="stats">
