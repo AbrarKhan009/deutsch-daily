@@ -58,12 +58,59 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView v, String url) { pageReady = true; flushJs(); }
         });
         loadContent();
+        handleAuthIntent(getIntent());
         // the update check runs in onResume: every time the app is opened or brought back
     }
 
     long lastCheck = 0;
     boolean pageReady = false;
     final java.util.ArrayList<String> pendingJs = new java.util.ArrayList<String>();
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleAuthIntent(intent);
+    }
+
+    /* ---------- Google sign-in: Custom Tab -> docs/auth page -> deutschdaily://auth ---------- */
+    static String randomString() {
+        java.security.SecureRandom r = new java.security.SecureRandom();
+        byte[] b = new byte[24]; r.nextBytes(b);
+        return android.util.Base64.encodeToString(b, android.util.Base64.URL_SAFE | android.util.Base64.NO_WRAP | android.util.Base64.NO_PADDING);
+    }
+
+    void startGoogleSignIn(String clientId, String redirect) {
+        String state = randomString(), nonce = randomString();
+        prefs.edit().putString("gstate", state).apply();
+        Uri u = Uri.parse("https://accounts.google.com/o/oauth2/v2/auth").buildUpon()
+            .appendQueryParameter("client_id", clientId)
+            .appendQueryParameter("redirect_uri", redirect)
+            .appendQueryParameter("response_type", "id_token")
+            .appendQueryParameter("scope", "openid email profile")
+            .appendQueryParameter("state", state)
+            .appendQueryParameter("nonce", nonce)
+            .appendQueryParameter("prompt", "select_account")
+            .build();
+        Intent i = new Intent(Intent.ACTION_VIEW, u);
+        Bundle extras = new Bundle();
+        extras.putBinder("android.support.customtabs.extra.SESSION", null);   // opens as a Chrome Custom Tab
+        i.putExtras(extras);
+        i.putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", Color.parseColor("#1C2132"));
+        try { startActivity(i); } catch (Exception e) { js("window.onGoogleError && onGoogleError('No browser found for Google sign-in')"); }
+    }
+
+    void handleAuthIntent(Intent intent) {
+        if (intent == null) return;
+        Uri u = intent.getData();
+        if (u == null || !"deutschdaily".equals(u.getScheme()) || !"auth".equals(u.getHost())) return;
+        setIntent(new Intent());   // handle only once
+        String token = u.getQueryParameter("id_token"), state = u.getQueryParameter("state"), err = u.getQueryParameter("error");
+        String expected = prefs.getString("gstate", "");
+        prefs.edit().remove("gstate").apply();
+        if (token != null && state != null && state.equals(expected)) js("window.onGoogleToken && onGoogleToken(" + JSONObject.quote(token) + ")");
+        else js("window.onGoogleError && onGoogleError(" + JSONObject.quote(err != null ? "Google sign-in was cancelled" : "Google sign-in failed, please try again") + ")");
+    }
 
     @Override
     protected void onResume() {
@@ -252,5 +299,8 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() { public void run() { loadContent(); } });
         }
         @JavascriptInterface public void openUrl(String url) { openExternal(url); }
+        @JavascriptInterface public void googleSignIn(final String clientId, final String redirect) {
+            runOnUiThread(new Runnable() { public void run() { startGoogleSignIn(clientId, redirect); } });
+        }
     }
 }

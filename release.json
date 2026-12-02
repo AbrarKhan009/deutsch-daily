@@ -1,8 +1,8 @@
 {
   "apk": {
-    "code": 3,
-    "name": "1.0.2",
-    "notes": "The app now checks for updates every time you open it, and tells you clearly when a new version is ready."
+    "code": 4,
+    "name": "1.1.0",
+    "notes": "New: sign in with Google, email or a username, and your progress is saved online automatically."
   },
   "content": {
     "version": 12,

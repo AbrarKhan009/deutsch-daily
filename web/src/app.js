@@ -18,7 +18,7 @@ function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e
   for (const k in DEFAULTS) if (ST[k] === undefined) ST[k] = JSON.parse(JSON.stringify(DEFAULTS[k]));
   for (const k in DEFAULTS.settings) if (ST.settings[k] === undefined) ST.settings[k] = DEFAULTS.settings[k]; }
 function migrate(){ if (ST.settings.soundPack === "bubbly") ST.settings.soundPack = "gameshow"; }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} if (typeof cloudDirty === "function") cloudDirty(); }
 const S = () => ST.settings;
 const todayStr = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 
@@ -226,11 +226,11 @@ window.appBack = function(){
 function section(){ for (let i = STACK.length - 1; i >= 0; i--){ const s = STACK[i].s;
     if (["words","category","today","learned","bookmarks"].includes(s)) return "words";
     if (["grammar","group","lesson"].includes(s)) return "grammar";
-    if (s === "quizhub") return "quiz"; if (s === "settings") return "settings"; }
+    if (s === "quizhub") return "quiz"; if (s === "settings" || s === "admin") return "settings"; }
   return cur().tab === "quiz" ? "quiz" : "home"; }
 
 function render(scrollTop){ const c = cur(); const app = $("#app");
-  const R = {home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
+  const R = {admin:vAdmin, home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
     lesson:vLesson, quizhub:vQuizHub, settings:vSettings, quiz:vQuiz, result:vResult}[c.s];
   app.innerHTML = R(c);
   const noNav = c.s === "quiz" || c.s === "result";
@@ -498,7 +498,7 @@ function confirmQuit(){ openSheet(`<h3>Leave the quiz?</h3><p class="sub">Your p
   <button class="btn full" style="margin-top:16px" onclick="closeSheet();STACK.pop();render(true)">Leave quiz</button>
   <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Keep going</button>`); return false; }
 function finishQuiz(){ const pct = Math.round(QZ.score*100/QZ.qs.length);
-  ST.quiz.taken++; ST.quiz.pctSum += pct; markDay(); save();
+  ST.quiz.taken++; ST.quiz.pctSum += pct; ST.quiz.best = Math.max(ST.quiz.best || 0, pct); markDay(); save();
   STACK[STACK.length-1] = {s:"result", pct}; render(true);
   setTimeout(() => { const r = $(".bigRing"); if (r) r.style.setProperty("--p", pct); }, 60);
   if (pct >= 70){ SFX.celebrate(); confetti(); } else if (pct >= 40) SFX.done(); else SFX.soft(); }
@@ -560,7 +560,7 @@ function setS(k, v){ S()[k] = v; save(); if (["theme","text","colors"].includes(
 function appInfo(){ try{ if (native && native.appInfo) return JSON.parse(native.appInfo()); }catch(e){} return null; }
 function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum/ST.quiz.taken) : 0;
   const lessons = Object.keys(LESSONS).length;
-  return `<div class="top"><h1>Settings</h1></div><div class="wrap">
+  return `<div class="top"><h1>Settings</h1></div><div class="wrap">${accountSection()}
   <div class="sec" style="margin-top:8px">Sound & feedback</div><div class="card" style="padding:4px 16px">
     <div class="set"><div class="l" style="cursor:pointer" onclick="${S().sound ? "packSheet()" : "toast('Turn on sound effects first')"}"><b>Sound effects</b><span>${S().sound ? `Style: ${esc(curPack().name)} · <u>change</u> ›` : "Off"}</span></div><button class="sw ${S().sound?"on":""}" onclick="setS('sound',!S().sound)" aria-label="Sound effects"></button></div>${seg("volume","Volume",[["low","Low"],["medium","Medium"],["high","High"]])}${sw("vibrate","Vibrate on wrong answer","")}</div>
   <div class="sec">Learning</div><div class="card" style="padding:4px 16px">
@@ -651,6 +651,7 @@ function flushUpdates(){ if (!UPD_PENDING.length || cur().s === "quiz") return;
   const list = UPD_PENDING; UPD_PENDING = []; setTimeout(() => list.forEach(a => window.showUpdateBanner(...a)), 600); }
 
 /* ---------- start ---------- */
-load(); migrate(); applyTheme(); markDay(); trackStart();
+load(); migrate(); sesLoad(); applyTheme(); markDay(); trackStart();
 if (matchMedia) try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme); }catch(e){}
 render();
+cloudInit();
