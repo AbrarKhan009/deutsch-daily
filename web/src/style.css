@@ -226,3 +226,9 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .bm.on{color:var(--gold)} .bm.on svg{fill:var(--gold);stroke:var(--gold)}
 .mini .bm,.mini.row .bm{margin-left:4px}
 .wtop{min-height:30px}
+
+/* complete sentence + English meaning in quiz feedback */
+.fb .sent{border-left:4px solid var(--ok);background:var(--okSoft);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.fb .sent .de{font-weight:700;font-size:1rem;line-height:1.4}
+.fb .sent .en{color:var(--muted);font-size:.92rem;margin-top:3px;line-height:1.4}
+.fb{max-height:80vh;overflow-y:auto}

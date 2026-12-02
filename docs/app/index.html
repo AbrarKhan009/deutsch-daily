@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="8">
+<meta name="content-version" content="9">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -241,12 +241,18 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .mini .bm,.mini.row .bm{margin-left:4px}
 .wtop{min-height:30px}
 
+/* complete sentence + English meaning in quiz feedback */
+.fb .sent{border-left:4px solid var(--ok);background:var(--okSoft);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.fb .sent .de{font-weight:700;font-size:1rem;line-height:1.4}
+.fb .sent .en{color:var(--muted);font-size:.92rem;margin-top:3px;line-height:1.4}
+.fb{max-height:80vh;overflow-y:auto}
+
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const CONTENT_VERSION = 8, CONTENT_DATE = "2026-12-02";
+const CONTENT_VERSION = 9, CONTENT_DATE = "2026-12-02";
 const LOGO_SVG = `<defs>
   <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>
@@ -4084,6 +4090,39 @@ adjendings: {
 }
 });
 
+// Complete sentence + English meaning for every grammar-quiz question (shown after answering)
+// Format: lessonId: [[German, English], …] in the same order as the lesson's quiz
+const LESSON_TR = {
+articles: [["die Zeitung","the newspaper"],["das Mädchen","the girl"],["der Montag","Monday"],["Die Bücher sind neu.","The books are new."],["Das ist eine Lampe.","That is a lamp."]],
+present: [["Du wohnst in Hamburg.","You live in Hamburg."],["Er arbeitet bei einer Bank.","He works at a bank."],["Wir lernen Deutsch.","We are learning German."],["Ihr kommt aus Spanien.","You (all) come from Spain."],["Ich höre gern Musik.","I like listening to music."]],
+v2: [["Morgen fahre ich nach Berlin.","Tomorrow I'm going to Berlin."],["Am Abend sehe ich fern.","In the evening I watch TV."],["Jetzt habe ich keine Zeit.","I don't have time now."],["Am Samstag spielen wir Fußball.","On Saturday we play football."],["Heute kann ich nicht kommen.","I can't come today."]],
+plural: [["der Stuhl – die Stühle","the chair – the chairs"],["die Lampe – die Lampen","the lamp – the lamps"],["das Auto – die Autos","the car – the cars"],["der Lehrer – die Lehrer","the teacher – the teachers"],["Die Häuser sind alt.","The houses are old."]],
+pronouns: [["Wo ist die Tasche? – Sie ist im Auto.","Where is the bag? – It's in the car."],["Kannst du mir helfen?","Can you help me?"],["Ich liebe dich.","I love you."],["Haben Sie heute Zeit?","Do you have time today? (formal)"],["Ich sehe ihn morgen.","I'll see him tomorrow."]],
+negation: [["Ich habe kein Auto.","I don't have a car."],["Das ist nicht teuer.","That isn't expensive."],["Ich trinke keinen Kaffee.","I don't drink coffee."],["Er kommt heute nicht.","He isn't coming today."],["Wir haben keine Zeit.","We have no time."]],
+seinhaben: [["Du bist sehr nett.","You are very nice."],["Wir haben ein Auto.","We have a car."],["Ihr seid zu spät.","You (all) are too late."],["Ich habe Hunger.","I'm hungry."],["Er ist 40 Jahre alt.","He is 40 years old."]],
+irregular: [["Du sprichst sehr gut Deutsch.","You speak German very well."],["Er liest jeden Tag Zeitung.","He reads the newspaper every day."],["Wir fahren nach Hamburg.","We are going to Hamburg."],["Sie isst kein Fleisch.","She doesn't eat meat."],["Weißt du, wie spät es ist?","Do you know what time it is?"]],
+modal: [["Ich kann heute nicht kommen.","I can't come today."],["Er muss heute arbeiten.","He has to work today."],["Hier darf man nicht parken.","You're not allowed to park here."],["Ich will ein Auto kaufen.","I want to buy a car."],["Wollt ihr mitkommen?","Do you (all) want to come along?"]],
+separable: [["Ich rufe dich später an.","I'll call you later."],["Der Film fängt um acht Uhr an.","The film starts at eight o'clock."],["Ich bin um 6 Uhr aufgestanden.","I got up at 6 o'clock."],["verstehen: Ich verstehe das.","to understand: I understand that."],["Ich muss morgen früh aufstehen.","I have to get up early tomorrow."]],
+reflexive: [["Ich freue mich auf den Urlaub.","I'm looking forward to the holiday."],["Wir treffen uns im Café.","We're meeting at the café."],["Ich wasche mir die Hände.","I'm washing my hands."],["Er interessiert sich für Musik.","He is interested in music."],["Beeil dich! Der Bus kommt!","Hurry up! The bus is coming!"]],
+imperative: [["Komm bitte her!","Please come here!"],["Warten Sie bitte hier.","Please wait here."],["Nimm das Buch!","Take the book!"],["Seid bitte leise!","Please be quiet! (to a group)"],["Fahr vorsichtig!","Drive carefully!"]],
+passive: [["Das Haus wird renoviert.","The house is being renovated."],["Die Briefe wurden gestern geschickt.","The letters were sent yesterday."],["Hier wird Deutsch gesprochen.","German is spoken here."],["Das Formular muss heute ausgefüllt werden.","The form must be filled in today."],["Das Bild wurde von einem Kind gemalt.","The picture was painted by a child."]],
+questions: [["Woher kommst du? – Aus Pakistan.","Where are you from? – From Pakistan."],["Wohin fährst du? – Nach Berlin.","Where are you going? – To Berlin."],["Wie viel kostet das? – Fünf Euro.","How much does that cost? – Five euros."],["Hast du heute Zeit?","Do you have time today?"],["Wer ist das? – Das ist mein Bruder.","Who is that? – That's my brother."]],
+subclause: [["Ich bleibe zu Hause, weil ich krank bin.","I'm staying at home because I'm ill."],["Ich glaube, dass er heute kommt.","I think that he's coming today."],["Wenn es regnet, nehme ich den Bus.","If it rains, I take the bus."],["Ich weiß nicht, ob er Zeit hat.","I don't know whether he has time."],["Wenn ich Zeit habe, besuche ich dich.","When I have time, I'll visit you."]],
+connectors: [["Es regnet, deshalb bleiben wir zu Hause.","It's raining, that's why we're staying at home."],["Ich bin krank, deshalb bleibe ich zu Hause.","I'm ill, that's why I'm staying at home."],["Obwohl es kalt ist, gehe ich joggen.","Although it's cold, I'm going jogging."],["Er kommt nicht heute, sondern morgen.","He isn't coming today, but tomorrow."],["Ich lerne Deutsch, weil ich in Deutschland arbeiten will.","I'm learning German because I want to work in Germany."]],
+relative: [["Das ist der Mann, der neben mir wohnt.","That's the man who lives next to me."],["Das ist die Wohnung, die ich mieten möchte.","That's the flat I'd like to rent."],["Das ist der Film, den ich gestern gesehen habe.","That's the film I saw yesterday."],["Das Kind, dem ich helfe, ist sieben.","The child I'm helping is seven."],["Die Leute, die hier arbeiten, sind nett.","The people who work here are nice."]],
+perfekt: [["Ich habe gestern einen Film gesehen.","I watched a film yesterday."],["Wir sind nach Hamburg gefahren.","We went to Hamburg."],["kaufen – gekauft: Ich habe Brot gekauft.","to buy – bought: I bought bread."],["Ich habe dich gestern angerufen.","I called you yesterday."],["Wir haben Oma besucht.","We visited Grandma."]],
+praeteritum: [["Gestern war ich beim Arzt.","Yesterday I was at the doctor's."],["Wir hatten keine Zeit.","We had no time."],["Ich konnte nicht kommen.","I couldn't come."],["Er ging nach Hause.","He went home."],["Du warst müde.","You were tired."]],
+futur: [["Ich werde morgen kommen.","I will come tomorrow."],["Es wird morgen regnen.","It will rain tomorrow."],["Du wirst das schaffen!","You will manage it!"],["Wir werden im Mai umziehen.","We will move in May."],["Er wird Lehrer.","He is becoming a teacher."]],
+konjunktiv: [["Könnten Sie mir bitte helfen?","Could you please help me?"],["Ich hätte gern einen Kaffee.","I'd like a coffee."],["Wenn ich Zeit hätte, würde ich kommen.","If I had time, I would come."],["An deiner Stelle würde ich mehr schlafen.","If I were you, I would sleep more."],["Ich wäre jetzt gern im Urlaub.","I'd love to be on holiday now."]],
+comparison: [["gut – besser – am besten","good – better – best"],["Berlin ist größer als Hamburg.","Berlin is bigger than Hamburg."],["Ich bin so alt wie du.","I am as old as you."],["viel – mehr – am meisten","much – more – most"],["alt – älter – am ältesten","old – older – oldest"]],
+nominativ: [["Der Mann heißt Peter.","The man is called Peter."],["Das ist eine Lampe.","That is a lamp."],["Die Kinder spielen im Garten.","The children are playing in the garden."],["Wer ist das? – Das ist mein Lehrer.","Who is that? – That's my teacher."],["Der Hund sieht die Katze.","The dog sees the cat."]],
+akkusativ: [["Ich sehe den Mann.","I see the man."],["Ich habe einen Hund.","I have a dog."],["Wir kaufen eine Lampe.","We're buying a lamp."],["Es gibt keinen Kaffee mehr.","There's no more coffee."],["Ich besuche das Kind.","I'm visiting the child."]],
+dativ: [["Ich helfe der Frau.","I'm helping the woman."],["Ich gebe dem Kind ein Buch.","I'm giving the child a book."],["Das Auto gehört meinem Vater.","The car belongs to my father."],["Wir spielen mit den Kindern.","We're playing with the children."],["Wie gefällt dir die Stadt?","How do you like the city?"]],
+genitiv: [["Das ist das Haus des Lehrers.","That is the teacher's house."],["Das Fahrrad der Frau ist rot.","The woman's bicycle is red."],["Wegen des Wetters bleiben wir hier.","Because of the weather we're staying here."],["das Auto von meinem Bruder","my brother's car"],["Peters Handy","Peter's phone"]],
+prepositions: [["Ich fahre mit dem Zug.","I'm going by train."],["Das Geschenk ist für meinen Vater.","The present is for my father."],["Ich gehe in den Park.","I'm going to the park."],["Ich bin in dem (im) Park.","I'm in the park."],["Ich gehe zum Arzt.","I'm going to the doctor."]],
+adjendings: [["Das ist ein neuer Tisch.","That's a new table."],["Ich kaufe ein schönes Kleid.","I'm buying a beautiful dress."],["Die nette Frau ist meine Lehrerin.","The nice woman is my teacher."],["Ich wohne in einer kleinen Stadt.","I live in a small town."],["Ich trinke einen heißen Kaffee.","I'm drinking a hot coffee."]]
+};
+
 // Deutsch Daily — app logic
 "use strict";
 const APP = {name:"Deutsch Daily", contentVersion: CONTENT_VERSION, contentDate: CONTENT_DATE,
@@ -4402,27 +4441,33 @@ const SUFFIX = [[/(ung|heit|keit|schaft|ion|tät)$/, "die", "Nouns ending in -un
   [/(chen|lein)$/, "das", "Nouns ending in -chen or -lein are always neuter."],
   [/(ment|um)$/, "das", "Most nouns ending in -ment or -um are neuter."],
   [/(ling|ismus)$/, "der", "Nouns ending in -ling or -ismus are masculine."]];
-function qArticle(w){ let tip = ""; for (const [re, a, t] of SUFFIX) if (re.test(w.de) && a === w.art){ tip = " Tip: " + t; break; }
+function qArticle(w){ return withEx(w, qArticle0(w)); }
+function qArticle0(w){ let tip = ""; for (const [re, a, t] of SUFFIX) if (re.test(w.de) && a === w.art){ tip = " Tip: " + t; break; }
   return {key:"art:"+w.id, kind:"art", sub:"der, die or das?", q:w.de, hint:w.en, options:["der","die","das"], a:w.art,
     explain:`${w.de} is ${GENDER[w.art]}, so it is “${w.art} ${w.de}”.${w.pl!=="–"&&w.pl!=="PL"?` Plural: die ${w.pl}.`:""}${tip}`}; }
 function distract(w, n, key, filter=()=>true){ const used = new Set([key(w)]); const out = [], picked = [];
   for (const x of shuffle(WORDS.filter(x => x.id !== w.id && x.type === w.type && filter(x))).concat(shuffle(WORDS.filter(x => x.id !== w.id && x.type !== w.type)))){
     const k = key(x); if (used.has(k) || [w, ...picked].some(y => sameMeaning(x.en, y.en))) continue; used.add(k); picked.push(x); out.push(k); if (out.length >= n) break; }
   return out; }
-function qDeEn(w){ return {key:"de:"+w.id, kind:"mc", sub:"What does this mean?", q:label(w), options:shuffle([w.en, ...distract(w, 3, x => x.en)]), a:w.en,
-  explain:`${label(w)} = ${w.en}. Example: ${w.ex} (${w.exEn})`}; }
-function qEnDe(w){ return {key:"en:"+w.id, kind:"mc", sub:"How do you say this in German?", q:w.en, options:shuffle([label(w), ...distract(w, 3, label)]), a:label(w),
-  explain:`“${w.en}” is ${label(w)}${w.type==="n"?` (${GENDER[w.art]})`:""}. Example: ${w.ex}`}; }
-function qOpp(w){ if (!w.rel.startsWith("≠")) return null; const target = w.rel.slice(1).trim();
+function qDeEn(w){ return withEx(w, qDeEn0(w)); }
+function qDeEn0(w){ return {key:"de:"+w.id, kind:"mc", sub:"What does this mean?", q:label(w), options:shuffle([w.en, ...distract(w, 3, x => x.en)]), a:w.en,
+  explain:`${label(w)} = ${w.en}.`}; }
+function qEnDe(w){ return withEx(w, qEnDe0(w)); }
+function qEnDe0(w){ return {key:"en:"+w.id, kind:"mc", sub:"How do you say this in German?", q:w.en, options:shuffle([label(w), ...distract(w, 3, label)]), a:label(w),
+  explain:`“${w.en}” is ${label(w)}${w.type==="n"?` (${GENDER[w.art]})`:""}.`}; }
+function qOpp(w){ return withEx(w, qOpp0(w)); }
+function qOpp0(w){ if (!w.rel.startsWith("≠")) return null; const target = w.rel.slice(1).trim();
   const tw = WORDS.find(x => label(x) === target);
   const opts = distract(w, 3, label, x => label(x) !== target);
   return {key:"op:"+w.id, kind:"mc", sub:"Choose the opposite", q:label(w), hint:w.en, options:shuffle([target, ...opts]), a:target,
     explain:`${label(w)} (${w.en}) is the opposite of ${target}${tw?` (${tw.en})`:""}.`}; }
-function qGap(w){ if (w.type === "p") return null; const re = new RegExp("(^|[^\\wäöüßÄÖÜ])(" + w.de.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + ")(?=[^\\wäöüßÄÖÜ]|$)");
+function qGap(w){ return withEx(w, qGap0(w)); }
+function qGap0(w){ if (w.type === "p") return null; const re = new RegExp("(^|[^\\wäöüßÄÖÜ])(" + w.de.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + ")(?=[^\\wäöüßÄÖÜ]|$)");
   if (!re.test(w.ex)) return null;
   const gap = w.ex.replace(re, "$1_____");
   return {key:"gap:"+w.id, kind:"mc", sub:"Fill the gap", q:gap, hint:w.exEn, options:shuffle([w.de, ...distract(w, 3, x => x.de)]), a:w.de,
-    explain:`${w.ex} — ${w.exEn}. “${w.de}” means “${w.en}”.`}; }
+    explain:`“${w.de}” means “${w.en}”.`}; }
+function withEx(w, q){ if (q){ q.full = w.ex; q.tr = w.exEn; } return q; }
 const REG_VERBS = ["wohnen","lernen","machen","spielen","kaufen","arbeiten","brauchen","suchen","hören","kommen","trinken","schreiben","gehen","finden","bezahlen","kosten"];
 const PERSONS = [["ich","e"],["du","st"],["er","t"],["sie (she)","t"],["wir","en"],["ihr","t"],["Sie","en"]];
 function conj(v, end){ const stem = v.slice(0, -2); const extra = /[td]$/.test(stem) && (end === "st" || end === "t") ? "e" : ""; return stem + extra + end; }
@@ -4431,9 +4476,11 @@ function qConj(v, pi){ const [p, end] = PERSONS[pi]; const ans = conj(v, end);
   const w = WORDS.find(x => x.de === v);
   const why = end === "st" ? "With du the ending is -st" : end === "e" ? "With ich the ending is -e" : end === "en" ? `With ${p} the form is the same as the infinitive` : `With ${p} the ending is -t`;
   return {key:`cj:${v}:${pi}`, kind:"mc", sub:"Conjugate the verb", q:`${p} ___ (${v})`, hint:w?w.en:"", options:shuffle(forms), a:ans,
+    full:`${p.replace(" (she)","")} ${ans}`, tr: w ? `${v} = ${w.en}` : "",
     explain:`${why}: ${p.replace(" (she)","")} ${ans}.${/[td]$/.test(v.slice(0,-2)) && (end==="st"||end==="t") ? " The stem ends in -t/-d, so add an extra -e-." : ""}`}; }
 function lessonQs(id){ return LESSONS[id].quiz.map((q, i) => ({key:`ls:${id}:${i}`, kind: q.options.length === 3 && ["der","die","das"].includes(q.options[0].toLowerCase()) ? "art" : "mc",
-  sub:LESSON_TOPICS[id].title, q:q.q, options:shuffle(q.options), a:q.a, explain:q.explain, lesson:id})); }
+  sub:LESSON_TOPICS[id].title, q:q.q, options:shuffle(q.options), a:q.a, explain:q.explain, lesson:id,
+  full:(LESSON_TR[id] && LESSON_TR[id][i] || [])[0] || "", tr:(LESSON_TR[id] && LESSON_TR[id][i] || [])[1] || ""})); }
 function vocabQs(words, n){ const gens = [qDeEn, qEnDe, qOpp, qGap, w => w.type === "n" && w.pl !== "PL" ? qArticle(w) : null];
   const out = []; const seen = new Set();
   for (const w of shuffle(words)){ for (const g of shuffle(gens)){ const q = g(w); if (q && !seen.has(q.key)){ seen.add(q.key); out.push(q); break; } } if (out.length >= n) break; }
@@ -4484,6 +4531,7 @@ function answer(i){ if (QZ.answered) return; QZ.answered = true; stopTimer();
   const title = ok ? "✓ Correct!" : timeout ? "⏰ Time's up!" : "✗ Wrong";
   fb.innerHTML = `<div class="ttl">${title}</div>
     <div class="ans">${ok ? `Your answer: <b>${esc(pick)}</b>` : `Your answer: <b style="color:var(--bad)">${timeout ? "— (no answer)" : esc(pick)}</b><br>Correct answer: <b style="color:var(--ok)">${esc(q.a)}</b>`}</div>
+    ${q.full ? `<div class="sent"><div class="de">${esc(q.full)}</div>${q.tr ? `<div class="en">🇬🇧 ${esc(q.tr)}</div>` : ""}</div>` : ""}
     <div class="why">${esc(q.explain)}</div>
     <button class="btn full" onclick="nextQ()">${QZ.i + 1 < QZ.qs.length ? "Next" : "See result"}</button>`;
   requestAnimationFrame(() => fb.classList.add("show")); }
@@ -4508,7 +4556,7 @@ function tickTimer(){ if (!TMR) return; const now = performance.now();
     else if (sec <= softWin() && sec > 0) SFX.tick(); }
   box.classList.toggle("low", sec <= softWin());
   if (left <= 0) answer(-1); }
-const stripQ = q => ({key:q.key, kind:q.kind, sub:q.sub, q:q.q, hint:q.hint||"", options:q.options.slice(), a:q.a, explain:q.explain, lesson:q.lesson||null});
+const stripQ = q => ({key:q.key, kind:q.kind, sub:q.sub, q:q.q, hint:q.hint||"", options:q.options.slice(), a:q.a, explain:q.explain, lesson:q.lesson||null, full:q.full||"", tr:q.tr||""});
 function nextQ(){ QZ.i++; QZ.answered = false; if (QZ.i < QZ.qs.length){ render(true); return; } finishQuiz(); }
 function toggleSave(btn){ const q = QZ.qs[QZ.i]; const k = ST.saved.findIndex(x => x.key === q.key);
   if (k >= 0){ ST.saved.splice(k, 1); btn.classList.remove("on"); toast("Removed from Saved"); }

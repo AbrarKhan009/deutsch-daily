@@ -316,27 +316,33 @@ const SUFFIX = [[/(ung|heit|keit|schaft|ion|tät)$/, "die", "Nouns ending in -un
   [/(chen|lein)$/, "das", "Nouns ending in -chen or -lein are always neuter."],
   [/(ment|um)$/, "das", "Most nouns ending in -ment or -um are neuter."],
   [/(ling|ismus)$/, "der", "Nouns ending in -ling or -ismus are masculine."]];
-function qArticle(w){ let tip = ""; for (const [re, a, t] of SUFFIX) if (re.test(w.de) && a === w.art){ tip = " Tip: " + t; break; }
+function qArticle(w){ return withEx(w, qArticle0(w)); }
+function qArticle0(w){ let tip = ""; for (const [re, a, t] of SUFFIX) if (re.test(w.de) && a === w.art){ tip = " Tip: " + t; break; }
   return {key:"art:"+w.id, kind:"art", sub:"der, die or das?", q:w.de, hint:w.en, options:["der","die","das"], a:w.art,
     explain:`${w.de} is ${GENDER[w.art]}, so it is “${w.art} ${w.de}”.${w.pl!=="–"&&w.pl!=="PL"?` Plural: die ${w.pl}.`:""}${tip}`}; }
 function distract(w, n, key, filter=()=>true){ const used = new Set([key(w)]); const out = [], picked = [];
   for (const x of shuffle(WORDS.filter(x => x.id !== w.id && x.type === w.type && filter(x))).concat(shuffle(WORDS.filter(x => x.id !== w.id && x.type !== w.type)))){
     const k = key(x); if (used.has(k) || [w, ...picked].some(y => sameMeaning(x.en, y.en))) continue; used.add(k); picked.push(x); out.push(k); if (out.length >= n) break; }
   return out; }
-function qDeEn(w){ return {key:"de:"+w.id, kind:"mc", sub:"What does this mean?", q:label(w), options:shuffle([w.en, ...distract(w, 3, x => x.en)]), a:w.en,
-  explain:`${label(w)} = ${w.en}. Example: ${w.ex} (${w.exEn})`}; }
-function qEnDe(w){ return {key:"en:"+w.id, kind:"mc", sub:"How do you say this in German?", q:w.en, options:shuffle([label(w), ...distract(w, 3, label)]), a:label(w),
-  explain:`“${w.en}” is ${label(w)}${w.type==="n"?` (${GENDER[w.art]})`:""}. Example: ${w.ex}`}; }
-function qOpp(w){ if (!w.rel.startsWith("≠")) return null; const target = w.rel.slice(1).trim();
+function qDeEn(w){ return withEx(w, qDeEn0(w)); }
+function qDeEn0(w){ return {key:"de:"+w.id, kind:"mc", sub:"What does this mean?", q:label(w), options:shuffle([w.en, ...distract(w, 3, x => x.en)]), a:w.en,
+  explain:`${label(w)} = ${w.en}.`}; }
+function qEnDe(w){ return withEx(w, qEnDe0(w)); }
+function qEnDe0(w){ return {key:"en:"+w.id, kind:"mc", sub:"How do you say this in German?", q:w.en, options:shuffle([label(w), ...distract(w, 3, label)]), a:label(w),
+  explain:`“${w.en}” is ${label(w)}${w.type==="n"?` (${GENDER[w.art]})`:""}.`}; }
+function qOpp(w){ return withEx(w, qOpp0(w)); }
+function qOpp0(w){ if (!w.rel.startsWith("≠")) return null; const target = w.rel.slice(1).trim();
   const tw = WORDS.find(x => label(x) === target);
   const opts = distract(w, 3, label, x => label(x) !== target);
   return {key:"op:"+w.id, kind:"mc", sub:"Choose the opposite", q:label(w), hint:w.en, options:shuffle([target, ...opts]), a:target,
     explain:`${label(w)} (${w.en}) is the opposite of ${target}${tw?` (${tw.en})`:""}.`}; }
-function qGap(w){ if (w.type === "p") return null; const re = new RegExp("(^|[^\\wäöüßÄÖÜ])(" + w.de.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + ")(?=[^\\wäöüßÄÖÜ]|$)");
+function qGap(w){ return withEx(w, qGap0(w)); }
+function qGap0(w){ if (w.type === "p") return null; const re = new RegExp("(^|[^\\wäöüßÄÖÜ])(" + w.de.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + ")(?=[^\\wäöüßÄÖÜ]|$)");
   if (!re.test(w.ex)) return null;
   const gap = w.ex.replace(re, "$1_____");
   return {key:"gap:"+w.id, kind:"mc", sub:"Fill the gap", q:gap, hint:w.exEn, options:shuffle([w.de, ...distract(w, 3, x => x.de)]), a:w.de,
-    explain:`${w.ex} — ${w.exEn}. “${w.de}” means “${w.en}”.`}; }
+    explain:`“${w.de}” means “${w.en}”.`}; }
+function withEx(w, q){ if (q){ q.full = w.ex; q.tr = w.exEn; } return q; }
 const REG_VERBS = ["wohnen","lernen","machen","spielen","kaufen","arbeiten","brauchen","suchen","hören","kommen","trinken","schreiben","gehen","finden","bezahlen","kosten"];
 const PERSONS = [["ich","e"],["du","st"],["er","t"],["sie (she)","t"],["wir","en"],["ihr","t"],["Sie","en"]];
 function conj(v, end){ const stem = v.slice(0, -2); const extra = /[td]$/.test(stem) && (end === "st" || end === "t") ? "e" : ""; return stem + extra + end; }
@@ -345,9 +351,11 @@ function qConj(v, pi){ const [p, end] = PERSONS[pi]; const ans = conj(v, end);
   const w = WORDS.find(x => x.de === v);
   const why = end === "st" ? "With du the ending is -st" : end === "e" ? "With ich the ending is -e" : end === "en" ? `With ${p} the form is the same as the infinitive` : `With ${p} the ending is -t`;
   return {key:`cj:${v}:${pi}`, kind:"mc", sub:"Conjugate the verb", q:`${p} ___ (${v})`, hint:w?w.en:"", options:shuffle(forms), a:ans,
+    full:`${p.replace(" (she)","")} ${ans}`, tr: w ? `${v} = ${w.en}` : "",
     explain:`${why}: ${p.replace(" (she)","")} ${ans}.${/[td]$/.test(v.slice(0,-2)) && (end==="st"||end==="t") ? " The stem ends in -t/-d, so add an extra -e-." : ""}`}; }
 function lessonQs(id){ return LESSONS[id].quiz.map((q, i) => ({key:`ls:${id}:${i}`, kind: q.options.length === 3 && ["der","die","das"].includes(q.options[0].toLowerCase()) ? "art" : "mc",
-  sub:LESSON_TOPICS[id].title, q:q.q, options:shuffle(q.options), a:q.a, explain:q.explain, lesson:id})); }
+  sub:LESSON_TOPICS[id].title, q:q.q, options:shuffle(q.options), a:q.a, explain:q.explain, lesson:id,
+  full:(LESSON_TR[id] && LESSON_TR[id][i] || [])[0] || "", tr:(LESSON_TR[id] && LESSON_TR[id][i] || [])[1] || ""})); }
 function vocabQs(words, n){ const gens = [qDeEn, qEnDe, qOpp, qGap, w => w.type === "n" && w.pl !== "PL" ? qArticle(w) : null];
   const out = []; const seen = new Set();
   for (const w of shuffle(words)){ for (const g of shuffle(gens)){ const q = g(w); if (q && !seen.has(q.key)){ seen.add(q.key); out.push(q); break; } } if (out.length >= n) break; }
@@ -398,6 +406,7 @@ function answer(i){ if (QZ.answered) return; QZ.answered = true; stopTimer();
   const title = ok ? "✓ Correct!" : timeout ? "⏰ Time's up!" : "✗ Wrong";
   fb.innerHTML = `<div class="ttl">${title}</div>
     <div class="ans">${ok ? `Your answer: <b>${esc(pick)}</b>` : `Your answer: <b style="color:var(--bad)">${timeout ? "— (no answer)" : esc(pick)}</b><br>Correct answer: <b style="color:var(--ok)">${esc(q.a)}</b>`}</div>
+    ${q.full ? `<div class="sent"><div class="de">${esc(q.full)}</div>${q.tr ? `<div class="en">🇬🇧 ${esc(q.tr)}</div>` : ""}</div>` : ""}
     <div class="why">${esc(q.explain)}</div>
     <button class="btn full" onclick="nextQ()">${QZ.i + 1 < QZ.qs.length ? "Next" : "See result"}</button>`;
   requestAnimationFrame(() => fb.classList.add("show")); }
@@ -422,7 +431,7 @@ function tickTimer(){ if (!TMR) return; const now = performance.now();
     else if (sec <= softWin() && sec > 0) SFX.tick(); }
   box.classList.toggle("low", sec <= softWin());
   if (left <= 0) answer(-1); }
-const stripQ = q => ({key:q.key, kind:q.kind, sub:q.sub, q:q.q, hint:q.hint||"", options:q.options.slice(), a:q.a, explain:q.explain, lesson:q.lesson||null});
+const stripQ = q => ({key:q.key, kind:q.kind, sub:q.sub, q:q.q, hint:q.hint||"", options:q.options.slice(), a:q.a, explain:q.explain, lesson:q.lesson||null, full:q.full||"", tr:q.tr||""});
 function nextQ(){ QZ.i++; QZ.answered = false; if (QZ.i < QZ.qs.length){ render(true); return; } finishQuiz(); }
 function toggleSave(btn){ const q = QZ.qs[QZ.i]; const k = ST.saved.findIndex(x => x.key === q.key);
   if (k >= 0){ ST.saved.splice(k, 1); btn.classList.remove("on"); toast("Removed from Saved"); }

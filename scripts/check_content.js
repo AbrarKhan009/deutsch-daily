@@ -28,6 +28,9 @@ for (const [id, L] of Object.entries(LESSONS)) {
   L.quiz.forEach((q, i) => { if (!q.options.includes(q.a)) bad(`lesson ${id} q${i}: answer not in options`);
     if (new Set(q.options).size !== q.options.length) bad(`lesson ${id} q${i}: duplicate options`); });
 }
+for (const id of Object.keys(LESSONS)) { const tr = (typeof LESSON_TR !== "undefined") && LESSON_TR[id];
+  if (!tr || tr.length !== LESSONS[id].quiz.length) bad(`lesson ${id}: translations missing`);
+  else tr.forEach((x, i) => { if (!x[0] || !x[1]) bad(`lesson ${id} q${i}: empty translation`); }); }
 const counts = {}; WORDS.forEach(w => counts[w.type] = (counts[w.type] || 0) + 1);
 console.log(`words: ${WORDS.length} in ${CATEGORIES.length} categories`, counts, `· lessons: ${Object.keys(LESSONS).length}`);
 console.log(`(${warn} noun examples use another form of the noun — OK)`);
