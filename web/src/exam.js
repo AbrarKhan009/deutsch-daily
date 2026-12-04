@@ -1,0 +1,116 @@
+/* ---------- Exam preparation: A1 / A2 / B1 × Lesen, Hören, Schreiben, Sprechen ----------
+   Content: content/exam.js (EXAM). Progress: ST.exam[id] = {score, total, at} (synced). Written texts: ST.exText (this phone only). */
+const EX_LV = ["A1", "A2", "B1"];
+const EX_KIND = {lesen:["📖","Lesen","Reading"], hoeren:["🎧","Hören","Listening"], schreiben:["✍️","Schreiben","Writing"], sprechen:["🗣️","Sprechen","Speaking"]};
+const exAll = lv => ["lesen","hoeren","schreiben","sprechen"].flatMap(k => EXAM[lv][k].map(x => x.id));
+const exDone = id => !!(ST.exam && ST.exam[id]);
+function exFind(lv, id){ for (const k of ["lesen","hoeren","schreiben","sprechen"]){ const x = EXAM[lv][k].find(s => s.id === id); if (x) return [k, x]; } return [null, null]; }
+const exLines = (text, si = 0) => text.split("\n").map(l => rdTokens(l, si)).join("<br>");
+
+function examCard(){ const n = EX_LV.reduce((a, lv) => a + exAll(lv).filter(exDone).length, 0), t = EX_LV.reduce((a, lv) => a + exAll(lv).length, 0);
+  return `<div class="card exEntry" onclick="go('exam')" style="cursor:pointer;margin-top:12px"><div class="row"><div class="ico">🎓</div><div class="grow">
+    <div style="font-weight:800">Exam preparation</div><div class="sub">A1 · A2 · B1 — Lesen, Hören, Schreiben, Sprechen${n ? ` · ${n}/${t} done` : ""}</div></div><span class="chev">›</span></div></div>`; }
+
+function vExam(c){
+  const lv = c.lv || S().examLv || "A1", E = EXAM[lv], ids = exAll(lv), done = ids.filter(exDone).length;
+  const sec = k => `<div class="sec">${EX_KIND[k][0]} ${EX_KIND[k][1]} <span class="secEn">· ${EX_KIND[k][2]}</span></div>` + E[k].map(x => { const d = ST.exam[x.id];
+    return `<div class="card rdItem" onclick="go('ex${k === "schreiben" ? "write" : k === "sprechen" ? "speak" : "set"}',{lv:'${lv}',id:'${x.id}'})"><div class="row"><div class="grow">
+      <div class="t">${esc(x.title)}</div><div class="sub">${esc(x.en)}${x.items ? ` · ${x.items.reduce((a, it) => a + it.q.length, 0)} questions` : x.fields ? " · form" : x.cards ? ` · ${x.cards.length} cards` : ""}</div></div>
+      ${d ? `<span class="rdDone">✓${d.total ? ` ${d.score}/${d.total}` : ""}</span>` : `<span class="chev">›</span>`}</div></div>`; }).join("");
+  return header("🎓 Exam preparation", "Practise like in the real exam") + `<div class="wrap">
+    <div class="seg" style="margin:0 0 12px">${EX_LV.map(l => `<button class="${l === lv ? "on" : ""}" onclick="exLevel('${l}')">${l}</button>`).join("")}</div>
+    <div class="card exInfo"><div class="row" style="align-items:flex-start"><div class="grow"><div class="typ">The exam</div><b>${esc(E.name)}</b></div><span class="rdDone" style="background:var(--der)">${done}/${ids.length}</span></div>
+      <table class="exTable">${E.info.map(([p, t, d]) => `<tr><td><b>${p}</b><br><small>${t}</small></td><td>${esc(d)}</td></tr>`).join("")}</table>
+      <div class="sub" style="margin-top:8px">✅ ${esc(E.pass)}</div>
+      ${E.extra ? `<div class="sub" style="margin-top:8px">🇩🇪 <b>${esc(E.extra[0])}:</b> ${esc(E.extra[1])} <span class="link" onclick="openUrl('${E.extra[2]}')">goethe.de</span></div>` : ""}
+      <button class="btn ghost full small" style="margin-top:10px" onclick="openUrl('${E.link}')">Official free practice tests (goethe.de) ↗</button>
+      <p class="dCredit" style="margin:8px 0 0">Info from goethe.de. telc and ÖSD exams are similar but not the same. The practice tasks below were written for Deutsch Daily.</p></div>
+    ${sec("lesen")}${sec("hoeren")}${sec("schreiben")}${sec("sprechen")}</div>`; }
+function exLevel(l){ S().examLv = l; save(); cur().lv = l; render(); }
+
+/* Lesen + Hören: questions */
+function vExSet(c){ const [k, x] = exFind(c.lv, c.id); if (!x) return header("Exam") + `<div class="wrap"><div class="empty">Not found.</div></div>`;
+  c.ans = c.ans || {}; c.tr = c.tr || {};
+  const total = x.items.reduce((a, it) => a + it.q.length, 0), answered = Object.keys(c.ans).length, prev = ST.exam[x.id];
+  let score = 0;
+  const items = x.items.map((it, ii) => {
+    const qs = it.q.map((q, qi) => { const key = ii + "-" + qi, a = c.ans[key]; if (a === q[2]) score++;
+      return `<div class="rq"><div class="rqQ">${esc(q[0])}</div>${q[1].map((o, oi) => { const cls = a === undefined ? "" : oi === q[2] ? "ok" : oi === a ? "bad" : "dim";
+        return `<button class="rqO ${cls}" ${a !== undefined ? "disabled" : ""} onclick="exAns('${key}',${oi})">${esc(o)}</button>`; }).join("")}
+        ${a !== undefined ? `<div class="rqWhy ${a === q[2] ? "ok" : "bad"}"><b>${a === q[2] ? "Richtig!" : "Leider falsch."}</b> ${esc(q[3])}</div>` : ""}</div>`; }).join("");
+    const allDone = it.q.every((q, qi) => c.ans[ii + "-" + qi] !== undefined);
+    const audio = it.audio ? `<div class="exAudio"><button class="btn gold" onclick="exPlay(${ii})">▶ Abspielen</button><span class="sub">Text ${ii + 1} · read by your phone's German voice</span></div>
+      ${c.tr[ii] || allDone ? "" : `<button class="link exTr" onclick="cur().tr[${ii}]=true;exKeep()">Show transcript</button>`}
+      ${c.tr[ii] || allDone ? `<div class="exScript">${exLines(it.audio)}</div>` : ""}` : "";
+    return `<div class="card exItem">${it.title ? `<div class="typ">${esc(it.title)}</div>` : ""}${it.text ? `<div class="exText">${exLines(it.text)}</div>` : ""}${audio}</div>${qs}`; }).join("");
+  return header(x.title, `${c.lv} · ${EX_KIND[k][1]} · ${esc(x.en)}`) + `<div class="wrap">
+    <div class="tip"><b>${esc(x.instr)}</b>${esc(x.instrEn)}${k === "lesen" ? " Tap any word to see its meaning." : " Listen first, then answer. In the real exam you hear most texts twice."}</div>
+    ${items}
+    ${answered === total ? `<div class="card rdEnd"><div class="rdScore">${score} / ${total} richtig</div>
+      <div class="sub">${score / total >= .6 ? "Bestanden-level (60% or more) 👏" : "Below 60% — read the explanations and try again."}</div>
+      <div class="sub">${prev ? "Points are only given the first time." : `You earn <b>+${XP.quiz + score * XP.correct} points</b>.`}</div>
+      <div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost grow" onclick="exRetry()">Try again</button><button class="btn gold grow" onclick="exFinish(${score},${total})">${prev ? "Back" : "Finish"}</button></div></div>` : ""}</div>`; }
+function exKeep(){ const y = window.scrollY; render(); window.scrollTo(0, y); }
+function exAns(key, oi){ const c = cur(); if (c.ans[key] !== undefined) return; c.ans[key] = oi;
+  const [ii, qi] = key.split("-").map(Number), [, x] = exFind(c.lv, c.id);
+  if (oi === x.items[ii].q[qi][2]) SFX.right(); else SFX.wrong(); exKeep(); }
+function exPlay(ii){ const c = cur(), [, x] = exFind(c.lv, c.id); speakDe(x.items[ii].audio.replace(/ – /g, " … ")); }
+function exRetry(){ const c = cur(); c.ans = {}; c.tr = {}; render(); window.scrollTo(0, 0); }
+function exFinish(score, total){ const c = cur();
+  if (!ST.exam[c.id]){ ST.exam[c.id] = {score, total, at: Date.now()}; const p = XP.quiz + score * XP.correct; addXP(p); markDay(); save(); SFX.celebrate(); toast(`+${p} points 🎉`); }
+  back(); }
+
+/* Schreiben */
+function vExWrite(c){ const [, x] = exFind(c.lv, c.id); if (!x) return header("Exam") + `<div class="wrap"><div class="empty">Not found.</div></div>`;
+  const prev = ST.exam[x.id], txt = (ST.exText && ST.exText[x.id]) || "";
+  const head = header(x.title, `${c.lv} · Schreiben · ${esc(x.en)}`) + `<div class="wrap">
+    <div class="card exItem"><div class="typ">Aufgabe</div><div class="exText">${exLines(x.task)}</div><div class="sub" style="margin-top:6px">${esc(x.taskEn)}</div>
+    ${x.points ? `<ul class="exPoints">${x.points.map(p => `<li>${rdTokens(p, 0)}</li>`).join("")}</ul>` : ""}</div>`;
+  if (x.fields){ c.vals = c.vals || {};
+    const res = c.checked ? x.fields.map(([, ans], i) => exOk(c.vals[i], ans)) : [];
+    const score = res.filter(Boolean).length;
+    return head + `<div class="card exForm">${x.fields.map(([label, ans], i) => `<label class="exField"><span>${esc(label)}</span>
+        <input value="${esc(c.vals[i] || "")}" oninput="cur().vals[${i}]=this.value" ${c.checked ? "disabled" : ""} autocapitalize="off" spellcheck="false">
+        ${c.checked ? `<small class="${res[i] ? "ok" : "bad"}">${res[i] ? "✓ richtig" : "✗ " + esc(ans.split("|")[0])}</small>` : ""}</label>`).join("")}</div>
+      ${c.checked ? `<div class="card rdEnd"><div class="rdScore">${score} / ${x.fields.length} richtig</div>
+        <div class="sub">${prev ? "Points are only given the first time." : `You earn <b>+${XP.quiz + score * 5} points</b>.`}</div>
+        <div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost grow" onclick="cur().checked=false;cur().vals={};render()">Try again</button>
+        <button class="btn gold grow" onclick="exFormFinish(${score},${x.fields.length})">${prev ? "Back" : "Finish"}</button></div></div>`
+      : `<button class="btn gold full" onclick="cur().checked=true;exKeep()">Check answers</button>`}
+      <p class="dCredit">Tip: write words exactly as in the text. Small/capital letters don't matter here.</p></div>`; }
+  c.chk = c.chk || {};
+  const wc = (txt.trim().match(/\S+/g) || []).length;
+  return head + `<div class="card"><div class="typ">Your text</div>
+      <textarea class="exArea" placeholder="Schreiben Sie hier …" oninput="exType('${x.id}',this)" autocapitalize="sentences">${esc(txt)}</textarea>
+      <div class="sub" id="exWc">${wc} words · aim: about ${x.words}</div></div>
+    <button class="btn ${c.model ? "" : "ghost"} full" onclick="cur().model=!cur().model;exKeep()">${c.model ? "Hide" : "Show"} model answer</button>
+    ${c.model ? `<div class="card exItem" style="margin-top:10px"><div class="row"><div class="typ grow">Model answer</div><button class="spk" onclick="exSpeakModel()" aria-label="Listen">🔊</button></div>
+      <div class="exText">${exLines(x.model)}</div><div class="exScript" style="margin-top:8px">${esc(x.modelEn)}</div></div>` : ""}
+    <div class="card" style="margin-top:10px"><div class="typ">Check your text</div>${x.check.map((t, i) => `<label class="exChk"><input type="checkbox" ${c.chk[i] ? "checked" : ""} onchange="cur().chk[${i}]=this.checked"> ${esc(t)}</label>`).join("")}</div>
+    <button class="btn gold full" onclick="exDoneTask(30)">${prev ? "Back" : "I've finished — +30 points"}</button>
+    <p class="dCredit">Your text is saved on this phone. In the exam, examiners check that you answered every point, the text type (greeting, closing) and your German.</p></div>`; }
+const exNorm = s => String(s || "").toLowerCase().replace(/[.,!?;:]/g, "").replace(/\s+/g, " ").trim();
+const exOk = (v, ans) => ans.split("|").some(a => exNorm(a) === exNorm(v));
+let EX_T = 0;
+function exType(id, el){ ST.exText = ST.exText || {}; ST.exText[id] = el.value;
+  const wc = (el.value.trim().match(/\S+/g) || []).length, w = $("#exWc"); if (w) w.textContent = w.textContent.replace(/^\d+/, wc);
+  clearTimeout(EX_T); EX_T = setTimeout(save, 800); }
+function exSpeakModel(){ const c = cur(), [, x] = exFind(c.lv, c.id); speakDe(x.model.replace(/\n/g, ". ")); }
+function exFormFinish(score, total){ const c = cur();
+  if (!ST.exam[c.id]){ ST.exam[c.id] = {score, total, at: Date.now()}; const p = XP.quiz + score * 5; addXP(p); markDay(); save(); SFX.celebrate(); toast(`+${p} points 🎉`); }
+  back(); }
+function exDoneTask(p){ const c = cur();
+  if (!ST.exam[c.id]){ ST.exam[c.id] = {at: Date.now()}; addXP(p); markDay(); save(); SFX.celebrate(); toast(`+${p} points 🎉`); }
+  back(); }
+
+/* Sprechen */
+function vExSpeak(c){ const [, x] = exFind(c.lv, c.id); if (!x) return header("Exam") + `<div class="wrap"><div class="empty">Not found.</div></div>`;
+  c.show = c.show || {}; const prev = ST.exam[x.id];
+  return header(x.title, `${c.lv} · Sprechen · ${esc(x.en)}`) + `<div class="wrap">
+    <div class="tip"><b>${esc(x.instr)}</b>${esc(x.instrEn)} Say your answer out loud first, then compare with the example.</div>
+    ${x.phrases ? `<div class="card"><div class="typ">Useful phrases</div><div class="exPhr">${x.phrases.map(p => `<span onclick="speakDe('${esc(p).replace(/'/g, "\\'")}')">🔊 ${esc(p)}</span>`).join("")}</div></div>` : ""}
+    ${x.cards.map(([p, s, en], i) => `<div class="card exCard"><div class="row"><div class="grow"><div class="exPrompt">${esc(p)}</div><div class="sub">${esc(en)}</div></div>
+        <button class="btn ${c.show[i] ? "" : "ghost"} small" onclick="cur().show[${i}]=!cur().show[${i}];exKeep()">${c.show[i] ? "Hide" : "Example"}</button></div>
+        ${c.show[i] ? `<div class="row exSample"><div class="grow exText">${rdTokens(s, 0)}</div><button class="spk" onclick="speakDe('${esc(s).replace(/'/g, "\\'")}')" aria-label="Listen">🔊</button></div>` : ""}</div>`).join("")}
+    <button class="btn gold full" onclick="exDoneTask(20)">${prev ? "Back" : "I've practised — +20 points"}</button>
+    <p class="dCredit">In the exam you speak with a partner and examiners. Practise with a friend if you can.</p></div>`; }

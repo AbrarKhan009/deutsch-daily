@@ -5,10 +5,17 @@
     "notes": "New: 📰 Reading with 24 short stories incl. A1/A2 exam practice (tap any word to see its meaning) and an offline German–English dictionary with 🔊 pronunciation."
   },
   "content": {
-    "version": 20,
+    "version": 21,
     "date": "2026-12-04",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 21,
+        "notes": [
+          "New 🎓 Exam preparation: A1, A2 and B1 practice for Lesen, Hören, Schreiben and Sprechen",
+          "Real exam info (parts, time, pass mark) and links to the official free practice tests"
+        ]
+      },
       {
         "version": 20,
         "notes": [

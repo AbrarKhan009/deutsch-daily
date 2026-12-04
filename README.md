@@ -171,3 +171,12 @@ Home → **Reading** opens 24 short original stories written for Deutsch Daily: 
 - Three comprehension questions per story; finishing a story the first time gives points (+20, +10 per correct answer). Read stories are saved online with the rest of the progress.
 - Test: `scripts/test_reading.py` checks that every word in every story finds a meaning.
 - Dictionary safety: the source data lost Wiktionary's "offensive" labels, so `build_dict.py` marks a list of known slurs with a warning (and keeps them out of English search) and drops two entries.
+
+## Exam preparation (content v21+)
+Home → **Exam preparation** (also on the Quiz tab) with levels **A1 · A2 · B1**. Each level has:
+- **The exam**: parts, time and pass mark of the Goethe-Zertifikat (from goethe.de, checked Dec 2026), the integration-course DTZ (A2), and a link to the official free practice tests.
+- **Lesen**: exam-style reading sets (messages, ads, signs, articles, directories, blog, opinions) with Richtig/Falsch or a/b/c answers and explanations; tap any word for its meaning.
+- **Hören**: dialogues, phone messages, announcements, radio — read aloud by the phone's German voice; the transcript appears after answering.
+- **Schreiben**: a form to fill in (checked automatically) and email/SMS/forum tasks with a word counter, model answer, translation and self-check list. Texts are saved on the phone only.
+- **Sprechen**: exam-style cards (introduce yourself, ask questions, plan together, presentation) with example answers and 🔊.
+- 36 exercises in `web/src/content/exam.js` (all original); screens in `web/src/exam.js`; progress `ST.exam` is synced online. Test: `scripts/test_exam.py`.
