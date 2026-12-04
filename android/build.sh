@@ -9,6 +9,7 @@ ANDROID_JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar
 OUT=build; rm -rf "$OUT"; mkdir -p "$OUT"/{gen,classes,assets}
 python3 "$ROOT/scripts/build_web.py"
 cp "$ROOT/build/index.html" "$OUT/assets/index.html"
+cp -r assets/dict "$OUT/assets/dict"   # offline dictionary (scripts/dict/build_dict.py)
 # version from release.json
 CODE=$(python3 -c "import json;print(json.load(open('$ROOT/release.json'))['apk']['code'])")
 NAME=$(python3 -c "import json;print(json.load(open('$ROOT/release.json'))['apk']['name'])")

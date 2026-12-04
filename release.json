@@ -1,14 +1,22 @@
 {
   "apk": {
-    "code": 4,
-    "name": "1.1.0",
-    "notes": "New: sign in with Google, email or a username, and your progress is saved online automatically."
+    "code": 5,
+    "name": "1.2.0",
+    "notes": "New: 📰 Reading with 24 short stories incl. A1/A2 exam practice (tap any word to see its meaning) and an offline German–English dictionary with 🔊 pronunciation."
   },
   "content": {
-    "version": 19,
-    "date": "2026-12-02",
+    "version": 20,
+    "date": "2026-12-04",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 20,
+        "notes": [
+          "New 📰 Reading: 24 short stories (A1–B1), incl. 12 A1/A2 exam-practice texts — tap any word to see its meaning",
+          "New 📖 offline dictionary: search any German or English word (needs app 1.2.0)",
+          "🔊 Listen to German words"
+        ]
+      },
       {
         "version": 19,
         "notes": [

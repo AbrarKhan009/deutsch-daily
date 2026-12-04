@@ -155,3 +155,19 @@ Also by me: **Bolo English** — my English-learning app.
 Signed-in learners earn points (correct quiz answer +10, finished quiz +20, perfect quiz +30 bonus, learned word +10) and see a weekly and an all-time ranking.
 Each learner writes only their own entry in the Firestore collection `leaderboard/{uid}` (name, points, words, streak — no email).
 Learners can hide themselves in Settings → Account. The rules are in `firebase/firestore.rules`.
+
+## Offline dictionary (app 1.2.0+)
+A search bar on Home ("Dictionary: search any word…") opens a German ⇄ English dictionary that works without internet.
+- About 42,000 German entries with English meanings and word types; nouns show der/die/das and the plural (e.g. *der Leiter* · *die Leiter*).
+- Inflected forms find the base word: *ging* → gehen, *Häuser* → Haus, *bin* → sein. ä/ö/ü/ß can be typed as ae/oe/ue/ss. English words find German words.
+- The app's own words come first, with **Mark as learned / Learned ✓**; examples are shown for those. 🔊 reads a word with the phone's German text-to-speech voice.
+- Data: one JSON file per letter in `android/assets/dict/` (de-a.json … en-z.json, about 8 MB, about 2.4 MB inside the APK), loaded only when needed via `AndroidApp.dictLoad(name)`. Built with `scripts/dict/build_dict.py`; test with `scripts/test_dict.py`.
+- **Licence and attribution:** the dictionary data is CC BY-SA 4.0. It comes from English Wiktionary (German entries) via wiktextract/kaikki.org (packaged as @langle/de-en and @langle/de), German Wiktionary nouns via *german-nouns* by Gregor Weichbrodt, and the Wiktionary German frequency list (CC BY-SA 3.0, ordering only). By the contributors to Wiktionary. See `android/assets/dict/LICENSE.txt`. The app shows this under Settings → About → Dictionary data.
+
+## Reading (content v20+)
+Home → **Reading** opens 24 short original stories written for Deutsch Daily: 12 general stories (`web/src/content/reading.js`) and 12 A1/A2 exam-practice texts (`web/src/content/reading_exam.js`: email, ads, form, signs, phone message, introducing yourself, formal email, notice, course list, phone appointment, directions, weekend in the Perfekt) with an exam tip and Richtig/Falsch questions.
+- Tap any word: the sheet shows the story's own note first (separable verbs like *stehe … auf* → aufstehen, idioms like *Stimmt so*), then the app word with **Mark as learned**, then the offline dictionary. Common words (articles, sein/haben, his/her) have notes in `READING_COMMON`; names and places in `READING_NAMES`.
+- 🔊 reads a sentence or the whole story; **EN** shows the English translation of a sentence.
+- Three comprehension questions per story; finishing a story the first time gives points (+20, +10 per correct answer). Read stories are saved online with the rest of the progress.
+- Test: `scripts/test_reading.py` checks that every word in every story finds a meaning.
+- Dictionary safety: the source data lost Wiktionary's "offensive" labels, so `build_dict.py` marks a list of known slurs with a warning (and keeps them out of English search) and drops two entries.

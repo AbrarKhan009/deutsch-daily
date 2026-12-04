@@ -77,8 +77,8 @@ n|der|Sport|–|sport|Sport ist gut für die Gesundheit.|Sport is good for your 
 n|der|Fußball|Fußbälle|football|Fußball ist in Deutschland sehr beliebt.|Football is very popular in Germany.|A1|
 n|das|Tennis|–|tennis|Tennis spiele ich am Wochenende.|I play tennis at the weekend.|A1|
 n|das|Tischtennis|–|table tennis|Tischtennis macht mir Spaß.|I enjoy table tennis.|A2|
-n|das|Volleyball|–|volleyball|Volleyball spielen wir am Strand.|We play volleyball on the beach.|A2|
-n|das|Basketball|–|basketball|Basketball ist sein Lieblingssport.|Basketball is his favourite sport.|A2|
+n|der|Volleyball|–|volleyball|Volleyball spielen wir am Strand.|We play volleyball on the beach.|A2|
+n|der|Basketball|–|basketball|Basketball ist sein Lieblingssport.|Basketball is his favourite sport.|A2|
 n|das|Cricket|–|cricket|Cricket ist in Pakistan sehr beliebt.|Cricket is very popular in Pakistan.|A2|
 n|das|Yoga|–|yoga|Yoga hilft mir beim Entspannen.|Yoga helps me relax.|A2|
 n|das|Training|Trainings|training, practice|Das Training ist dienstags und donnerstags.|Training is on Tuesdays and Thursdays.|A2|

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="19">
+<meta name="content-version" content="20">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -307,13 +307,60 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .you{background:var(--gold);color:#1C2132;border-radius:999px;padding:1px 7px;font-size:.7rem;font-weight:800;vertical-align:middle}
 .lbPts{font-weight:800;font-size:1.05rem;text-align:right;flex:none} .lbPts small{display:block;font-size:.68rem;color:var(--muted);font-weight:700}
 .xpGain{display:inline-block;margin-top:10px;background:var(--goldSoft);border-radius:999px;padding:6px 14px;font-weight:800;animation:tpulse .6s ease 2}
+/* dictionary */
+.dictBar{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:13px 14px;margin-top:4px;cursor:pointer;color:var(--muted);font-weight:600;box-shadow:var(--shadow)}
+.dictBar .dOff{font-size:.7rem;font-weight:800;background:var(--card2);color:var(--muted);border-radius:999px;padding:3px 8px}
+.dSearch{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:4px 6px 4px 14px;margin-bottom:12px;position:sticky;top:8px;z-index:5;box-shadow:var(--shadow)}
+.dSearch:focus-within{border-color:var(--der)}
+.dSearch input{flex:1;border:0;background:transparent;color:var(--text);font:inherit;font-size:1.05rem;padding:10px 0;outline:none;min-width:0}
+.dSearch input::-webkit-search-cancel-button{display:none}
+.dClr{border:0;background:var(--card2);color:var(--muted);width:32px;height:32px;border-radius:50%;font-size:.9rem;cursor:pointer}
+.dcard{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px 10px;margin-bottom:10px;border-left:6px solid var(--line)}
+.dcard.b-der{border-left-color:var(--der)} .dcard.b-die{border-left-color:var(--die)} .dcard.b-das{border-left-color:var(--das)}
+.nocolor .dcard{border-left-color:var(--line)!important}
+.dcard .typ{font-size:.75rem;color:var(--muted);font-weight:700;margin-bottom:4px}
+.dGen{font-size:1.25rem;font-weight:800;line-height:1.35} .dGen small{font-size:.8rem;font-weight:600;color:var(--muted)}
+.dSenses{margin:8px 0 2px;padding-left:20px;color:var(--text)} .dSenses li{margin:3px 0;line-height:1.4}
+.spk{border:0;background:var(--card2);width:40px;height:40px;border-radius:50%;font-size:1.1rem;cursor:pointer;flex:none}
+.spk:active{transform:scale(.92)}
+.dApp .btn.learned{background:var(--good,#14955A);color:#fff}
+.dCredit{text-align:center;font-size:.78rem;color:var(--muted);margin:14px 0 4px}
+.dSrc{padding-left:18px;margin:8px 0} .dSrc li{margin:6px 0;line-height:1.45;font-size:.9rem}
+/* reading */
+.rdEntry{background:linear-gradient(135deg,var(--derSoft),var(--card))}
+.rdItem{cursor:pointer;padding:12px 16px} .rdItem .t{font-weight:800}
+.rdIco{width:44px;height:44px;border-radius:14px;background:var(--card2);display:grid;place-items:center;font-size:1.4rem;flex:none}
+.rdDone{font-size:.78rem;font-weight:800;color:#fff;background:#14955A;border-radius:999px;padding:4px 9px;flex:none}
+.rdText{padding:16px 16px 6px}
+.rsent{margin:0 0 14px;line-height:1.75;font-size:1.12rem}
+.rde{color:var(--text)}
+.tw{cursor:pointer;border-radius:5px;padding:1px 1px;transition:background .15s}
+.tw:active,.tw.on{background:var(--goldSoft);box-shadow:0 0 0 2px var(--goldSoft)}
+.rsBtns{white-space:nowrap;margin-left:4px}
+.rsBtn{border:0;background:var(--card2);color:var(--muted);font-weight:800;font-size:.72rem;height:26px;min-width:30px;border-radius:999px;margin-left:3px;cursor:pointer;vertical-align:middle}
+.ren{font-size:.92rem;color:var(--muted);line-height:1.45;margin-top:2px;padding-left:10px;border-left:3px solid var(--line)}
+.rq{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px;margin-bottom:10px}
+.rqQ{font-weight:800;margin-bottom:8px}
+.rqO{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:transparent;color:var(--text);border-radius:12px;padding:10px 12px;margin:6px 0;font:inherit;font-weight:600;cursor:pointer}
+.rqO.ok{border-color:#14955A;background:var(--dasSoft)} .rqO.bad{border-color:var(--die);background:var(--dieSoft)} .rqO.dim{opacity:.55}
+.rqWhy{font-size:.88rem;margin-top:6px;line-height:1.4} .rqWhy.ok b{color:#14955A} .rqWhy.bad b{color:var(--die)}
+.rdEnd{text-align:center} .rdScore{font-size:1.5rem;font-weight:800;margin-bottom:4px}
+.rdWord{font-size:1.6rem;margin:0}
+.rdNote{background:var(--goldSoft);border-radius:14px;padding:10px 14px;margin:10px 0;line-height:1.45}
+.rdNote .typ{font-size:.72rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.rdApp{margin-top:10px;padding:12px 14px 10px} .rdApp .wde{font-size:1.3rem}
+.btn.small.full{margin-top:10px}
+.dWarn{background:var(--dieSoft);color:var(--text);border-radius:10px;padding:7px 10px;font-size:.85rem;font-weight:600;margin:8px 0 0}
+.rflow{margin:0 0 10px;line-height:1.8;font-size:1.12rem;color:var(--text)}
+.rdType{display:inline-block;margin-top:5px;font-size:.7rem;font-weight:800;background:var(--goldSoft);border-radius:999px;padding:3px 8px}
+.rdTip{margin-bottom:12px}
 
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const CONTENT_VERSION = 19, CONTENT_DATE = "2026-12-02";
+const CONTENT_VERSION = 20, CONTENT_DATE = "2026-12-04";
 const LOGO_SVG = `<defs>
   <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>
@@ -2939,8 +2986,8 @@ n|der|Sport|–|sport|Sport ist gut für die Gesundheit.|Sport is good for your 
 n|der|Fußball|Fußbälle|football|Fußball ist in Deutschland sehr beliebt.|Football is very popular in Germany.|A1|
 n|das|Tennis|–|tennis|Tennis spiele ich am Wochenende.|I play tennis at the weekend.|A1|
 n|das|Tischtennis|–|table tennis|Tischtennis macht mir Spaß.|I enjoy table tennis.|A2|
-n|das|Volleyball|–|volleyball|Volleyball spielen wir am Strand.|We play volleyball on the beach.|A2|
-n|das|Basketball|–|basketball|Basketball ist sein Lieblingssport.|Basketball is his favourite sport.|A2|
+n|der|Volleyball|–|volleyball|Volleyball spielen wir am Strand.|We play volleyball on the beach.|A2|
+n|der|Basketball|–|basketball|Basketball ist sein Lieblingssport.|Basketball is his favourite sport.|A2|
 n|das|Cricket|–|cricket|Cricket ist in Pakistan sehr beliebt.|Cricket is very popular in Pakistan.|A2|
 n|das|Yoga|–|yoga|Yoga hilft mir beim Entspannen.|Yoga helps me relax.|A2|
 n|das|Training|Trainings|training, practice|Das Training ist dienstags und donnerstags.|Training is on Tuesdays and Thursdays.|A2|
@@ -4184,6 +4231,553 @@ prepositions: [["Ich fahre mit dem Zug.","I'm going by train."],["Das Geschenk i
 adjendings: [["Das ist ein neuer Tisch.","That's a new table."],["Ich kaufe ein schönes Kleid.","I'm buying a beautiful dress."],["Die nette Frau ist meine Lehrerin.","The nice woman is my teacher."],["Ich wohne in einer kleinen Stadt.","I live in a small town."],["Ich trinke einen heißen Kaffee.","I'm drinking a hot coffee."]]
 };
 
+/* Reading: short original stories (A1–B1), written for Deutsch Daily.
+   s: [German sentence, English translation]
+   g: word notes for this story. Key "word" (any sentence) or "word@3" (only sentence 3, counted from 0).
+      Value [base form, meaning here]. Used first when a word is tapped (separable verbs, idioms, tricky words).
+   q: comprehension questions [question, [options…], index of correct option, short explanation] */
+/* names and places in the stories (shown when tapped) */
+const READING_NAMES = {Ahmad:"a man's name", Ali:"a man's name", Imran:"a man's name", Tom:"a man's name", Jonas:"a man's name", Daniel:"a man's name", Karim:"a man's name",
+  Maria:"a woman's name", Sara:"a woman's name", Lena:"a woman's name", Sophie:"a woman's name", Amira:"a woman's name", Nadia:"a woman's name",
+  Mimi:"a cat's name", Schulz:"a family name (Frau Schulz = Ms Schulz)",
+  Chemnitz:"a city in Saxony", Leipzig:"a city in Saxony", Dresden:"the capital of Saxony", Berlin:"the capital of Germany",
+  "Warnemünde":"a seaside town near Rostock", Deutschland:"Germany", Ostsee:"the Baltic Sea"};
+/* notes for common words in every story (articles, sein/haben, possessives, and forms the dictionary gets wrong) */
+const READING_COMMON = {
+  der:["der","the (masculine); also feminine after in/an/mit… (in der Stadt) and in the genitive"], die:["die","the (feminine, or any plural)"],
+  das:["das","the (neuter); also: that, this"], den:["den","the (masculine object, or plural after in/mit…)"], dem:["dem","the (masculine or neuter, after in/mit/zu…)"],
+  des:["des","of the (masculine or neuter)"], ein:["ein","a, an (masculine or neuter)"], eine:["eine","a, an (feminine)"], einen:["einen","a, an (masculine object)"],
+  einem:["einem","a, an (masculine or neuter, after in/mit/nach…)"], einer:["einer","a, an (feminine, after in/mit/nach…)"],
+  ist:["sein","is (from sein = to be)"], bin:["sein","am (from sein = to be)"], sind:["sein","are (from sein = to be)"], war:["sein","was (from sein = to be)"],
+  habe:["haben","have; also helps form the past (habe … verstanden = understood)"], hat:["haben","has; also helps form the past (hat … gekauft = bought)"],
+  hatte:["haben","had"], seine:["sein","his"], seiner:["sein","his, of his"], ihre:["ihr","her / their"], ihren:["ihr","her / their"], ihr:["ihr","her (also: their)"],
+  kostet:["kosten","costs"], erklärt:["erklären","explains"], wollte:["wollen","wanted"], dunkle:["dunkel","dark"], frischen:["frisch","fresh"], grauen:["grau","grey"],
+  leeren:["leer","empty"], nächsten:["nächste","next"], nächstes:["nächste","next"], verschiedenen:["verschieden","different, various"],
+  meisten:["die meisten","most (people)"], dabei:["dabei","here: while doing this"], seinen:["sein","his"], seinem:["sein","his"],
+  guten:["gut","good (Guten Tag = Hello, Guten Morgen = Good morning)"], hallo:["hallo","hello"], englisch:["Englisch","English (the language)"],
+  arbeitet:["arbeiten","works"], arbeite:["arbeiten","work (ich arbeite = I work)"]};
+const READING = [
+{ id:"r-morgen", lvl:"A1", icon:"☀️", title:"Mein Morgen", en:"My morning",
+  s:[
+    ["Ich heiße Ahmad und ich wohne in Chemnitz.", "My name is Ahmad and I live in Chemnitz."],
+    ["Jeden Morgen stehe ich um sechs Uhr auf.", "Every morning I get up at six o'clock."],
+    ["Zuerst trinke ich einen Tee mit Milch.", "First I drink a tea with milk."],
+    ["Dann esse ich Brot mit Käse und ein Ei.", "Then I eat bread with cheese and an egg."],
+    ["Um sieben Uhr gehe ich zur Bushaltestelle.", "At seven o'clock I go to the bus stop."],
+    ["Der Bus kommt um zehn nach sieben.", "The bus comes at ten past seven."],
+    ["Ich fahre zehn Minuten bis zur Arbeit.", "I ride for ten minutes to work."],
+    ["Meine Arbeit beginnt um halb acht.", "My work starts at half past seven."],
+    ["Am Abend bin ich oft müde, aber glücklich.", "In the evening I am often tired, but happy."]],
+  g:{"stehe@1":["aufstehen","to get up (stehe … auf = I get up)"], "auf@1":["aufstehen","part of “aufstehen” (to get up)"],
+     "zur":["zu der","to the"], "nach@5":["nach","past (in times: zehn nach sieben = 7:10)"], "halb":["halb","half; halb acht = 7:30 (half an hour before eight)"],
+     "Am":["an dem","in the / on the (am Abend = in the evening)"], "Jeden":["jeder","every"]},
+  q:[["When does Ahmad get up?", ["At six o'clock","At seven o'clock","At half past seven"], 0, "“Ich stehe um sechs Uhr auf.”"],
+     ["What does he drink in the morning?", ["Tea with milk","Coffee","Orange juice"], 0, "“Zuerst trinke ich einen Tee mit Milch.”"],
+     ["When does his work start?", ["7:30","8:30","7:00"], 0, "“halb acht” means half an hour before eight: 7:30."]] },
+
+{ id:"r-supermarkt", lvl:"A1", icon:"🛒", title:"Im Supermarkt", en:"At the supermarket",
+  s:[
+    ["Heute ist Samstag.", "Today is Saturday."],
+    ["Maria geht in den Supermarkt.", "Maria goes to the supermarket."],
+    ["Sie braucht Äpfel, Reis und Milch.", "She needs apples, rice and milk."],
+    ["Die Äpfel kosten zwei Euro das Kilo.", "The apples cost two euros per kilo."],
+    ["Maria nimmt ein Kilo Äpfel und eine Packung Reis.", "Maria takes a kilo of apples and a pack of rice."],
+    ["Aber wo ist die Milch?", "But where is the milk?"],
+    ["Sie fragt einen Mitarbeiter: „Entschuldigung, wo finde ich die Milch?“", "She asks an employee: “Excuse me, where can I find the milk?”"],
+    ["„Die Milch ist dort hinten, neben dem Käse“, sagt er.", "“The milk is back there, next to the cheese,” he says."],
+    ["An der Kasse bezahlt Maria mit Karte.", "At the checkout Maria pays by card."],
+    ["Alles zusammen kostet acht Euro fünfzig.", "Everything together costs eight euros fifty."]],
+  g:{"das@3":["das Kilo","per (zwei Euro das Kilo = two euros per kilo)"], "nimmt":["nehmen","takes"], "hinten":["hinten","at the back (dort hinten = back there)"],
+     "Kasse":["die Kasse","checkout, till"], "mit@8":["mit","with; mit Karte = by card"]},
+  q:[["What day is it?", ["Saturday","Sunday","Monday"], 0, "“Heute ist Samstag.”"],
+     ["Where is the milk?", ["Next to the cheese","Next to the apples","At the checkout"], 0, "“neben dem Käse” = next to the cheese."],
+     ["How does Maria pay?", ["By card","In cash","She doesn't pay"], 0, "“Maria bezahlt mit Karte.”"]] },
+
+{ id:"r-familie", lvl:"A1", icon:"👨‍👩‍👧‍👦", title:"Meine Familie", en:"My family",
+  s:[
+    ["Das ist meine Familie.", "This is my family."],
+    ["Mein Vater heißt Imran. Er ist Ingenieur.", "My father is called Imran. He is an engineer."],
+    ["Meine Mutter heißt Sara. Sie ist Lehrerin.", "My mother is called Sara. She is a teacher."],
+    ["Ich habe einen Bruder und eine Schwester.", "I have a brother and a sister."],
+    ["Mein Bruder ist zwölf Jahre alt und spielt gern Fußball.", "My brother is twelve years old and likes playing football."],
+    ["Meine Schwester ist schon zwanzig. Sie studiert Medizin in Leipzig.", "My sister is already twenty. She studies medicine in Leipzig."],
+    ["Wir haben auch eine Katze. Sie heißt Mimi.", "We also have a cat. She is called Mimi."],
+    ["Am Sonntag kochen wir zusammen und essen zu Hause.", "On Sunday we cook together and eat at home."],
+    ["Ich liebe meine Familie sehr.", "I love my family very much."]],
+  g:{"gern":["gern","gladly; spielt gern = likes to play"], "Hause":["zu Hause","at home"], "zu@7":["zu Hause","at home"], "Am":["an dem","on (am Sonntag = on Sunday)"],
+     "schon":["schon","already"]},
+  q:[["What is the father's job?", ["Engineer","Teacher","Doctor"], 0, "“Er ist Ingenieur.”"],
+     ["How old is the brother?", ["12","20","10"], 0, "“Mein Bruder ist zwölf Jahre alt.”"],
+     ["What does the sister study?", ["Medicine","German","Engineering"], 0, "“Sie studiert Medizin.”"]] },
+
+{ id:"r-cafe", lvl:"A1", icon:"☕", title:"Im Café", en:"In the café",
+  s:[
+    ["Lena und Tom treffen sich in einem Café.", "Lena and Tom meet in a café."],
+    ["Der Kellner kommt und fragt: „Was möchten Sie trinken?“", "The waiter comes and asks: “What would you like to drink?”"],
+    ["Lena möchte einen Kaffee mit Zucker.", "Lena would like a coffee with sugar."],
+    ["Tom nimmt eine Cola und ein Stück Kuchen.", "Tom has a cola and a piece of cake."],
+    ["Der Kuchen ist sehr lecker.", "The cake is very tasty."],
+    ["Sie sprechen über ihre Woche und lachen viel.", "They talk about their week and laugh a lot."],
+    ["Nach einer Stunde sagt Tom: „Wir möchten bitte zahlen.“", "After an hour Tom says: “We would like to pay, please.”"],
+    ["Zusammen kostet es elf Euro. Tom gibt dem Kellner zwölf Euro.", "Together it costs eleven euros. Tom gives the waiter twelve euros."],
+    ["„Stimmt so“, sagt er.", "“Keep the change,” he says."]],
+  g:{"treffen@0":["sich treffen","to meet (each other)"], "sich@0":["sich treffen","part of “sich treffen” (to meet each other)"], "möchten":["möchten","would like"],
+     "möchte":["möchten","would like"], "nimmt":["nehmen","takes / has (food or drink)"], "Stimmt@8":["Stimmt so!","Keep the change! (when paying)"], "so@8":["Stimmt so!","Keep the change!"],
+     "gibt":["geben","gives"], "zahlen":["zahlen","to pay"]},
+  q:[["What does Lena drink?", ["Coffee with sugar","A cola","Tea"], 0, "“Lena möchte einen Kaffee mit Zucker.”"],
+     ["How much does everything cost?", ["11 euros","12 euros","10 euros"], 0, "“Zusammen kostet es elf Euro.” Tom gives 12 with the tip."],
+     ["What does “Stimmt so” mean?", ["Keep the change","That's wrong","The bill, please"], 0, "You say “Stimmt so” when the rest of the money is a tip."]] },
+
+{ id:"r-arzt", lvl:"A2", icon:"🩺", title:"Beim Arzt", en:"At the doctor's",
+  s:[
+    ["Seit drei Tagen hat Ali Kopfschmerzen und Fieber.", "Ali has had a headache and a fever for three days."],
+    ["Am Montagmorgen ruft er in der Arztpraxis an.", "On Monday morning he calls the doctor's surgery."],
+    ["Die Frau am Empfang sagt: „Sie können um elf Uhr kommen.“", "The woman at reception says: “You can come at eleven o'clock.”"],
+    ["In der Praxis muss Ali seine Versichertenkarte zeigen.", "At the surgery Ali has to show his health insurance card."],
+    ["Dann wartet er eine halbe Stunde im Wartezimmer.", "Then he waits half an hour in the waiting room."],
+    ["Die Ärztin untersucht ihn und hört seine Lunge ab.", "The doctor examines him and listens to his lungs."],
+    ["„Sie haben eine Grippe“, sagt sie. „Sie müssen sich ausruhen und viel trinken.“", "“You have the flu,” she says. “You must rest and drink a lot.”"],
+    ["Sie schreibt ihm ein Rezept und eine Krankmeldung für eine Woche.", "She writes him a prescription and a sick note for one week."],
+    ["Danach geht Ali in die Apotheke und holt seine Medikamente.", "Afterwards Ali goes to the pharmacy and picks up his medicine."],
+    ["Zu Hause legt er sich ins Bett und schläft sofort ein.", "At home he lies down in bed and falls asleep straight away."]],
+  g:{"Seit":["seit","for / since (seit drei Tagen = for three days, and still now)"], "ruft@1":["anrufen","to call (ruft … an = calls)"], "an@1":["anrufen","part of “anrufen” (to phone)"],
+     "Empfang":["der Empfang","reception (desk)"], "Versichertenkarte":["die Versichertenkarte","health insurance card"],
+     "hört@5":["abhören","to listen to (with a stethoscope)"], "ab@5":["abhören","part of “abhören” (to listen to)"], "ausruhen":["sich ausruhen","to rest"],
+     "sich@6":["sich ausruhen","part of “sich ausruhen” (to rest)"], "Rezept":["das Rezept","prescription (also: recipe)"], "Krankmeldung":["die Krankmeldung","sick note for your employer"],
+     "holt":["holen","picks up, fetches"], "legt@9":["sich legen","to lie down"], "sich@9":["sich legen","part of “sich legen” (to lie down)"], "schläft@9":["einschlafen","to fall asleep"],
+     "ein@9":["einschlafen","part of “einschlafen” (to fall asleep)"], "Hause":["zu Hause","at home"], "ins":["in das","into the"]},
+  q:[["How long has Ali been ill?", ["Three days","One week","One day"], 0, "“Seit drei Tagen” = for three days."],
+     ["What does the doctor say he has?", ["The flu","A broken arm","Nothing"], 0, "“Sie haben eine Grippe.”"],
+     ["Where does he get his medicine?", ["At the pharmacy","At the surgery","At the supermarket"], 0, "“Ali geht in die Apotheke.”"]] },
+
+{ id:"r-zug", lvl:"A2", icon:"🚆", title:"Mit dem Zug nach Berlin", en:"By train to Berlin",
+  s:[
+    ["Am Freitag fährt Sophie mit dem Zug nach Berlin.", "On Friday Sophie travels to Berlin by train."],
+    ["Sie hat die Fahrkarte schon online gekauft.", "She has already bought the ticket online."],
+    ["Der Zug soll um 9:15 Uhr abfahren, aber er hat zwanzig Minuten Verspätung.", "The train is supposed to leave at 9:15, but it is twenty minutes late."],
+    ["Sophie kauft sich am Bahnhof einen Kaffee und wartet am Gleis.", "Sophie buys herself a coffee at the station and waits on the platform."],
+    ["Endlich kommt der Zug. Sophie steigt ein und sucht ihren Platz.", "Finally the train comes. Sophie gets on and looks for her seat."],
+    ["Neben ihr sitzt eine ältere Frau aus Dresden.", "Next to her sits an older woman from Dresden."],
+    ["Die beiden unterhalten sich über Bücher und Reisen.", "The two of them chat about books and travelling."],
+    ["Die Fahrt dauert fast drei Stunden, aber die Zeit vergeht schnell.", "The journey takes almost three hours, but the time passes quickly."],
+    ["In Berlin steigt Sophie aus.", "In Berlin Sophie gets off."],
+    ["Ihr Freund wartet schon am Gleis und winkt ihr zu.", "Her boyfriend is already waiting on the platform and waves to her."]],
+  g:{"soll":["sollen","is supposed to"], "abfahren":["abfahren","to depart, to leave"], "Verspätung":["die Verspätung","delay (Verspätung haben = to be late)"],
+     "Gleis":["das Gleis","platform, track"], "steigt@4":["einsteigen","to get on (a train/bus)"], "ein@4":["einsteigen","part of “einsteigen” (to get on)"],
+     "unterhalten":["sich unterhalten","to chat, to talk"], "sich@6":["sich unterhalten","part of “sich unterhalten” (to chat)"], "vergeht":["vergehen","passes (time)"],
+     "steigt@8":["aussteigen","to get off"], "aus@8":["aussteigen","part of “aussteigen” (to get off)"], "winkt":["zuwinken","to wave to someone"], "zu@9":["zuwinken","part of “zuwinken” (to wave to)"],
+     "Freund":["der Freund","friend; also boyfriend"], "beiden":["die beiden","the two (of them)"]},
+  q:[["How late is the train?", ["20 minutes","It is on time","Two hours"], 0, "“er hat zwanzig Minuten Verspätung”"],
+     ["Who sits next to Sophie?", ["An older woman","Her boyfriend","A child"], 0, "“Neben ihr sitzt eine ältere Frau aus Dresden.”"],
+     ["How long is the journey?", ["Almost three hours","One hour","Five hours"], 0, "“Die Fahrt dauert fast drei Stunden.”"]] },
+
+{ id:"r-party", lvl:"A2", icon:"🎉", title:"Die Geburtstagsparty", en:"The birthday party",
+  s:[
+    ["Nächsten Samstag wird Jonas dreißig Jahre alt.", "Next Saturday Jonas turns thirty."],
+    ["Er möchte eine Party machen und lädt zwanzig Freunde ein.", "He wants to have a party and invites twenty friends."],
+    ["Seine Wohnung ist zu klein, deshalb feiert er im Garten seiner Eltern.", "His flat is too small, so he celebrates in his parents' garden."],
+    ["Am Freitag kauft er Getränke, Obst und Salat.", "On Friday he buys drinks, fruit and salad."],
+    ["Seine Schwester backt einen großen Schokoladenkuchen.", "His sister bakes a big chocolate cake."],
+    ["Am Samstag ist das Wetter leider schlecht. Es regnet den ganzen Nachmittag.", "On Saturday the weather is unfortunately bad. It rains the whole afternoon."],
+    ["Aber Jonas hat Glück: Sein Vater hat ein großes Zelt aufgebaut.", "But Jonas is lucky: his father has put up a big tent."],
+    ["Die Gäste bringen Geschenke mit und singen „Zum Geburtstag viel Glück“.", "The guests bring presents and sing “Happy birthday to you”."],
+    ["Sie tanzen, essen und lachen bis Mitternacht.", "They dance, eat and laugh until midnight."],
+    ["Am Ende sagt Jonas: „Das war der schönste Geburtstag meines Lebens!“", "At the end Jonas says: “That was the best birthday of my life!”"]],
+  g:{"wird@0":["werden","becomes; turns (… Jahre alt werden = to turn … years old)"], "lädt@1":["einladen","to invite"], "ein@1":["einladen","part of “einladen” (to invite)"],
+     "deshalb":["deshalb","that's why, so"], "Glück@6":["Glück haben","to be lucky"], "aufgebaut":["aufbauen","to put up, to set up"], "bringen@7":["mitbringen","to bring (along)"],
+     "mit@7":["mitbringen","part of “mitbringen” (to bring along)"], "Glück@7":["Zum Geburtstag viel Glück","Happy birthday (the birthday song)"], "schönste":["schön","most beautiful, best"],
+     "meines":["mein","of my"], "Lebens":["das Leben","life (meines Lebens = of my life)"], "ganzen":["ganz","whole, entire"]},
+  q:[["How old does Jonas turn?", ["30","20","40"], 0, "“wird Jonas dreißig Jahre alt”"],
+     ["Where does he celebrate?", ["In his parents' garden","In his flat","In a restaurant"], 0, "“im Garten seiner Eltern”"],
+     ["Why is the tent useful?", ["It rains","It is very hot","There are too many guests"], 0, "“Es regnet den ganzen Nachmittag.”"]] },
+
+{ id:"r-kurs", lvl:"A2", icon:"🏫", title:"Mein erster Deutschkurs", en:"My first German course",
+  s:[
+    ["Vor zwei Monaten bin ich nach Deutschland gekommen.", "I came to Germany two months ago."],
+    ["Seit einer Woche besuche ich einen Deutschkurs an der Volkshochschule.", "For a week I have been going to a German course at the adult education centre."],
+    ["Der Kurs findet von Montag bis Freitag statt, jeden Tag von neun bis zwölf Uhr.", "The course takes place from Monday to Friday, every day from nine to twelve."],
+    ["In meiner Klasse sind sechzehn Leute aus elf Ländern.", "There are sixteen people from eleven countries in my class."],
+    ["Unsere Lehrerin heißt Frau Schulz. Sie ist sehr geduldig und erklärt alles gut.", "Our teacher is called Ms Schulz. She is very patient and explains everything well."],
+    ["Am Anfang habe ich fast nichts verstanden.", "At the beginning I understood almost nothing."],
+    ["Jetzt kann ich schon einfache Gespräche führen.", "Now I can already have simple conversations."],
+    ["Die Grammatik finde ich schwer, besonders die Artikel der, die und das.", "I find grammar difficult, especially the articles der, die and das."],
+    ["Nach dem Unterricht lerne ich jeden Tag eine Stunde mit einer App.", "After class I study with an app for an hour every day."],
+    ["Mein Ziel ist die B1-Prüfung im Sommer.", "My goal is the B1 exam in the summer."]],
+  g:{"Vor@0":["vor","ago (vor zwei Monaten = two months ago)"], "gekommen":["kommen","come (bin … gekommen = came)"], "Seit":["seit","for / since (and still now)"],
+     "Volkshochschule":["die Volkshochschule","adult education centre (VHS)"], "findet@2":["stattfinden","to take place"], "statt@2":["stattfinden","part of “stattfinden” (to take place)"],
+     "verstanden":["verstehen","understood"], "führen@6":["Gespräche führen","to have conversations"], "Unterricht":["der Unterricht","lessons, class"], "B1-Prüfung":["die B1-Prüfung","the B1 exam"]},
+  q:[["When did the writer come to Germany?", ["Two months ago","One week ago","Last year"], 0, "“Vor zwei Monaten” = two months ago."],
+     ["How many people are in the class?", ["16","11","12"], 0, "“sechzehn Leute aus elf Ländern”"],
+     ["What does the writer find difficult?", ["The articles","Listening","The teacher"], 0, "“besonders die Artikel der, die und das”"]] },
+
+{ id:"r-wohnung", lvl:"B1", icon:"🏠", title:"Die Wohnungssuche", en:"Looking for a flat",
+  s:[
+    ["Wer in einer deutschen Großstadt eine Wohnung sucht, braucht oft viel Geduld.", "Anyone looking for a flat in a big German city often needs a lot of patience."],
+    ["Auch Daniel sucht schon seit drei Monaten eine Zweizimmerwohnung in Leipzig.", "Daniel too has been looking for a two-room flat in Leipzig for three months."],
+    ["Jeden Tag schaut er auf Immobilienportalen nach neuen Anzeigen.", "Every day he checks property websites for new adverts."],
+    ["Wenn ihm eine Wohnung gefällt, schreibt er sofort eine Nachricht an den Vermieter.", "When he likes a flat, he immediately writes a message to the landlord."],
+    ["Leider bekommt er nur selten eine Antwort, weil sich so viele Leute bewerben.", "Unfortunately he rarely gets an answer, because so many people apply."],
+    ["Letzte Woche wurde er endlich zu einer Besichtigung eingeladen.", "Last week he was finally invited to a viewing."],
+    ["Die Wohnung war hell, ruhig und nur zehn Minuten vom Zentrum entfernt.", "The flat was bright, quiet and only ten minutes from the centre."],
+    ["Die Kaltmiete beträgt 520 Euro, dazu kommen etwa 130 Euro Nebenkosten.", "The basic rent is 520 euros, plus about 130 euros in extra costs."],
+    ["Der Vermieter wollte eine Gehaltsabrechnung, eine Schufa-Auskunft und eine Kopie des Ausweises sehen.", "The landlord wanted to see a payslip, a credit report (Schufa) and a copy of his ID."],
+    ["Daniel hatte alle Unterlagen dabei und machte einen guten Eindruck.", "Daniel had all the documents with him and made a good impression."],
+    ["Zwei Tage später rief der Vermieter an: Daniel hat die Wohnung bekommen!", "Two days later the landlord called: Daniel has got the flat!"],
+    ["Jetzt muss er nur noch den Mietvertrag unterschreiben und den Umzug planen.", "Now he only has to sign the rental contract and plan the move."]],
+  g:{"Wer@0":["wer","anyone who, whoever"], "Geduld":["die Geduld","patience"], "schaut@2":["nachschauen","to check, to look for"], "nach@2":["nachschauen","part of “nachschauen” (to check)"],
+     "Immobilienportalen":["das Immobilienportal","property website"], "Anzeigen":["die Anzeige","advert, listing"], "gefällt":["gefallen","pleases (ihm gefällt … = he likes …)"],
+     "Vermieter":["der Vermieter","landlord"], "bewerben":["sich bewerben","to apply"], "sich@4":["sich bewerben","part of “sich bewerben” (to apply)"],
+     "wurde@5":["werden","was (passive: wurde … eingeladen = was invited)"], "eingeladen":["einladen","invited"], "Besichtigung":["die Besichtigung","viewing (of a flat)"],
+     "entfernt":["entfernt","away (zehn Minuten entfernt = ten minutes away)"], "Kaltmiete":["die Kaltmiete","basic rent without heating and other costs"], "beträgt":["betragen","amounts to, is"],
+     "dazu@7":["dazu kommen","in addition there are, plus"], "kommen@7":["dazu kommen","in addition there are, plus"], "Nebenkosten":["die Nebenkosten","extra costs (heating, water, rubbish …)"],
+     "Gehaltsabrechnung":["die Gehaltsabrechnung","payslip"], "Schufa-Auskunft":["die Schufa-Auskunft","credit report from the SCHUFA agency"], "Ausweises":["der Ausweis","ID card"],
+     "Unterlagen":["die Unterlagen","documents, papers"], "dabei@9":["dabeihaben","to have with you"], "Eindruck":["der Eindruck","impression"], "rief@10":["anrufen","called (on the phone)"],
+     "an@10":["anrufen","part of “anrufen” (to phone)"], "Mietvertrag":["der Mietvertrag","rental contract"], "Umzug":["der Umzug","move (to a new home)"], "noch@11":["nur noch","only … still (left to do)"]},
+  q:[["How long has Daniel been looking for a flat?", ["Three months","Three weeks","One year"], 0, "“seit drei Monaten”"],
+     ["What are “Nebenkosten”?", ["Extra costs like heating and water","The deposit","The landlord's fee"], 0, "Nebenkosten = costs on top of the basic rent (Kaltmiete)."],
+     ["What does Daniel still have to do?", ["Sign the contract and plan the move","Find another flat","Go to a second viewing"], 0, "“den Mietvertrag unterschreiben und den Umzug planen”"]] },
+
+{ id:"r-muell", lvl:"B1", icon:"♻️", title:"Mülltrennung in Deutschland", en:"Separating rubbish in Germany",
+  s:[
+    ["Wer nach Deutschland zieht, merkt schnell: Hier wird der Müll genau getrennt.", "Anyone who moves to Germany soon notices: here rubbish is carefully separated."],
+    ["In vielen Häusern gibt es mehrere Tonnen in verschiedenen Farben.", "In many buildings there are several bins in different colours."],
+    ["In die blaue Tonne kommen Papier und Pappe, zum Beispiel Zeitungen und Kartons.", "Paper and cardboard go in the blue bin, for example newspapers and boxes."],
+    ["Verpackungen aus Plastik oder Metall gehören in die gelbe Tonne oder in den gelben Sack.", "Packaging made of plastic or metal belongs in the yellow bin or the yellow bag."],
+    ["Für Essensreste gibt es die Biotonne, die oft braun ist.", "For food scraps there is the organic waste bin, which is often brown."],
+    ["Alles andere landet im Restmüll, also meistens in der grauen oder schwarzen Tonne.", "Everything else ends up in the general waste, usually the grey or black bin."],
+    ["Glas wird nicht zu Hause gesammelt, sondern in Containern auf der Straße.", "Glass is not collected at home, but in containers on the street."],
+    ["Dabei muss man auf die Farbe achten: Weißglas, Grünglas und Braunglas werden getrennt.", "You have to pay attention to the colour: clear, green and brown glass are kept separate."],
+    ["Für viele Plastikflaschen und Dosen bezahlt man im Supermarkt ein Pfand von 25 Cent.", "For many plastic bottles and cans you pay a deposit of 25 cents at the supermarket."],
+    ["Wenn man die leeren Flaschen zurückbringt, bekommt man das Geld wieder.", "When you bring the empty bottles back, you get the money back."],
+    ["Am Anfang finden viele Menschen das System kompliziert.", "At first many people find the system complicated."],
+    ["Aber nach ein paar Wochen wird die Mülltrennung für die meisten zur Gewohnheit.", "But after a few weeks separating rubbish becomes a habit for most people."]],
+  g:{"Grünglas":["das Grünglas","green glass"], "Braunglas":["das Braunglas","brown glass"], "Plastikflaschen":["die Plastikflasche","plastic bottle"], "Wer@0":["wer","anyone who"], "zieht@0":["ziehen","moves (to live somewhere)"], "merkt":["merken","notices"], "wird@0":["werden","is (passive: wird … getrennt = is separated)"],
+     "getrennt":["trennen","separated"], "Tonnen":["die Tonne","(rubbish) bin"], "Tonne":["die Tonne","(rubbish) bin"], "Pappe":["die Pappe","cardboard"],
+     "gehören":["gehören","belong"], "Sack":["der Sack","sack, bag"], "Essensreste":["der Essensrest","food scraps"], "Biotonne":["die Biotonne","bin for food and garden waste"],
+     "landet":["landen","ends up"], "Restmüll":["der Restmüll","general waste"], "gesammelt":["sammeln","collected"], "sondern":["sondern","but (rather) — after nicht"],
+     "achten":["achten auf","to pay attention to"], "Weißglas":["das Weißglas","clear glass"], "Pfand":["das Pfand","deposit (on bottles and cans)"],
+     "zurückbringt":["zurückbringen","to bring back"], "wieder@9":["wiederbekommen","back (das Geld wiederbekommen = to get the money back)"],
+     "zur@11":["zur Gewohnheit werden","to become a habit"], "Gewohnheit":["die Gewohnheit","habit"], "wird@11":["werden","becomes"], "paar":["ein paar","a few"]},
+  q:[["What goes in the blue bin?", ["Paper and cardboard","Plastic packaging","Food scraps"], 0, "“In die blaue Tonne kommen Papier und Pappe.”"],
+     ["How much is the deposit on many plastic bottles?", ["25 cents","8 cents","1 euro"], 0, "“ein Pfand von 25 Cent”"],
+     ["Where is glass collected?", ["In containers on the street","In the yellow bin","In the brown bin"], 0, "“in Containern auf der Straße”"]] },
+
+{ id:"r-gespraech", lvl:"B1", icon:"💼", title:"Das Vorstellungsgespräch", en:"The job interview",
+  s:[
+    ["Nach vielen Bewerbungen hat Amira endlich eine Einladung zu einem Vorstellungsgespräch bekommen.", "After many applications Amira has finally received an invitation to a job interview."],
+    ["Die Stelle als Bürokauffrau in einer Logistikfirma interessiert sie sehr.", "She is very interested in the job as an office administrator at a logistics company."],
+    ["Am Abend vorher informiert sie sich im Internet über das Unternehmen.", "The evening before, she reads up on the company on the internet."],
+    ["Außerdem überlegt sie sich Antworten auf typische Fragen, zum Beispiel: „Warum möchten Sie bei uns arbeiten?“", "She also thinks of answers to typical questions, for example: “Why would you like to work for us?”"],
+    ["Am nächsten Morgen zieht sie eine Bluse und eine dunkle Hose an.", "The next morning she puts on a blouse and dark trousers."],
+    ["Sie kommt zehn Minuten zu früh, denn Pünktlichkeit ist in Deutschland sehr wichtig.", "She arrives ten minutes early, because punctuality is very important in Germany."],
+    ["Das Gespräch führen der Abteilungsleiter und eine Mitarbeiterin aus der Personalabteilung.", "The interview is held by the head of department and a woman from the HR department."],
+    ["Zuerst soll Amira etwas über sich und ihre bisherigen Erfahrungen erzählen.", "First Amira is asked to tell them something about herself and her experience so far."],
+    ["Danach fragen sie nach ihren Stärken und Schwächen.", "After that they ask about her strengths and weaknesses."],
+    ["Am Ende darf Amira selbst Fragen stellen, zum Beispiel zu den Arbeitszeiten.", "At the end Amira may ask questions herself, for example about the working hours."],
+    ["Eine Woche später bekommt sie eine E-Mail mit einer Zusage.", "A week later she gets an email with a job offer."],
+    ["Amira ist überglücklich: Am Ersten des nächsten Monats fängt sie an.", "Amira is overjoyed: she starts on the first of next month."]],
+  g:{"Logistikfirma":["die Logistikfirma","logistics company"], "Bewerbungen":["die Bewerbung","job application"], "Vorstellungsgespräch":["das Vorstellungsgespräch","job interview"], "Stelle":["die Stelle","job, position"],
+     "Bürokauffrau":["die Bürokauffrau","(trained) office administrator"], "informiert@2":["sich informieren","to find out, to read up"], "sich@2":["sich informieren","part of “sich informieren” (to find out)"],
+     "überlegt@3":["sich überlegen","to think about, to work out"], "sich@3":["sich überlegen","part of “sich überlegen”"], "zieht@4":["anziehen","to put on (clothes)"],
+     "an@4":["anziehen","part of “anziehen” (to put on)"], "denn":["denn","because"], "Pünktlichkeit":["die Pünktlichkeit","punctuality"], "führen@6":["ein Gespräch führen","to hold a conversation/interview"],
+     "Abteilungsleiter":["der Abteilungsleiter","head of department"], "Personalabteilung":["die Personalabteilung","HR (human resources) department"], "soll@7":["sollen","is supposed to, is asked to"],
+     "bisherigen":["bisherig","previous, so far"], "Erfahrungen":["die Erfahrung","experience"], "fragen@8":["fragen nach","to ask about"], "Stärken":["die Stärke","strength"],
+     "Schwächen":["die Schwäche","weakness"], "stellen@9":["Fragen stellen","to ask questions"], "Zusage":["die Zusage","yes, acceptance; here: job offer"],
+     "überglücklich":["überglücklich","overjoyed"], "Ersten":["der Erste","the first (day of the month)"], "fängt@11":["anfangen","to start"], "an@11":["anfangen","part of “anfangen” (to start)"]},
+  q:[["What job does Amira apply for?", ["Office administrator","Teacher","Driver"], 0, "“die Stelle als Bürokauffrau”"],
+     ["Why does she arrive early?", ["Punctuality is very important","Her bus was early","She wanted a coffee"], 0, "“denn Pünktlichkeit ist in Deutschland sehr wichtig”"],
+     ["What does “Zusage” mean here?", ["A job offer","A rejection","A second interview"], 0, "eine Zusage = a yes; the opposite is eine Absage."]] },
+
+{ id:"r-ostsee", lvl:"B1", icon:"🌊", title:"Ein Wochenende an der Ostsee", en:"A weekend at the Baltic Sea",
+  s:[
+    ["Im Sommer wollten Karim und seine Frau Nadia endlich einmal Urlaub machen.", "In summer Karim and his wife Nadia finally wanted to go on holiday."],
+    ["Weil sie nicht viel Geld ausgeben wollten, entschieden sie sich für ein Wochenende an der Ostsee.", "Because they didn't want to spend much money, they decided on a weekend at the Baltic Sea."],
+    ["Sie buchten ein kleines Zimmer in einer Pension in Warnemünde.", "They booked a small room in a guesthouse in Warnemünde."],
+    ["Am Freitagnachmittag fuhren sie mit dem Regionalzug los, was mit dem Deutschlandticket nichts extra kostete.", "On Friday afternoon they set off on the regional train, which cost nothing extra with the Deutschlandticket."],
+    ["Als sie ankamen, schien die Sonne und der Strand war voller Menschen.", "When they arrived, the sun was shining and the beach was full of people."],
+    ["Am Samstag liehen sie sich Fahrräder aus und fuhren an der Küste entlang.", "On Saturday they hired bikes and rode along the coast."],
+    ["Mittags aßen sie frischen Fisch in einem Restaurant am Hafen.", "At lunchtime they ate fresh fish in a restaurant at the harbour."],
+    ["Am Nachmittag wurde das Wetter plötzlich schlechter und es fing an zu regnen.", "In the afternoon the weather suddenly got worse and it started to rain."],
+    ["Sie wollten deshalb ein Museum besuchen, aber es hatte leider schon geschlossen.", "So they wanted to visit a museum, but unfortunately it had already closed."],
+    ["Stattdessen setzten sie sich in ein gemütliches Café und tranken heiße Schokolade.", "Instead they sat down in a cosy café and drank hot chocolate."],
+    ["Am Sonntag war das Wetter wieder schön, und sie gingen lange am Strand spazieren.", "On Sunday the weather was nice again, and they went for a long walk on the beach."],
+    ["Auf der Rückfahrt sagte Nadia: „Das machen wir nächstes Jahr wieder!“", "On the way back Nadia said: “Let's do that again next year!”"]],
+  g:{"Regionalzug":["der Regionalzug","regional train"], "wollten":["wollen","wanted"], "Urlaub":["der Urlaub","holiday (Urlaub machen = to go on holiday)"], "ausgeben":["ausgeben","to spend (money)"], "entschieden@1":["sich entscheiden","decided"],
+     "sich@1":["sich entscheiden für","part of “sich entscheiden für” (to decide on)"], "Pension":["die Pension","guesthouse, B&B"], "buchten":["buchen","booked"],
+     "fuhren@3":["losfahren","set off"], "los@3":["losfahren","part of “losfahren” (to set off)"], "kostete":["kosten","cost"], "Als":["als","when (one time in the past)"],
+     "ankamen":["ankommen","arrived"], "schien":["scheinen","was shining"], "voller":["voll","full of"], "liehen@5":["sich ausleihen","hired, borrowed"], "sich@5":["sich ausleihen","part of “sich ausleihen” (to hire)"],
+     "aus@5":["sich ausleihen","part of “sich ausleihen” (to hire)"], "fuhren@5":["entlangfahren","rode along"], "entlang":["entlang","along"], "aßen":["essen","ate"], "Hafen":["der Hafen","harbour, port"],
+     "wurde@7":["werden","became, got"], "fing@7":["anfangen","started"], "an@7":["anfangen","part of “anfangen” (to start)"], "geschlossen":["schließen","closed"],
+     "Stattdessen":["stattdessen","instead"], "setzten@9":["sich setzen","sat down"], "sich@9":["sich setzen","part of “sich setzen” (to sit down)"], "gemütliches":["gemütlich","cosy"],
+     "tranken":["trinken","drank"], "gingen@10":["spazieren gehen","went for a walk"], "spazieren":["spazieren gehen","to go for a walk"], "Rückfahrt":["die Rückfahrt","return journey"],
+     "einmal@0":["endlich einmal","finally (for once)"]},
+  q:[["Why did they choose the Baltic Sea?", ["They didn't want to spend much money","Their family lives there","It was a work trip"], 0, "“Weil sie nicht viel Geld ausgeben wollten …”"],
+     ["What did they do on Saturday morning?", ["They hired bikes and rode along the coast","They went to Berlin","They stayed in their room"], 0, "“liehen sie sich Fahrräder aus und fuhren an der Küste entlang”"],
+     ["What happened in the afternoon?", ["It started to rain","They missed the train","The sun came out"], 0, "“es fing an zu regnen”"]] },
+];
+
+/* Exam practice stories (A1/A2) in typical exam text types: emails, ads, forms, signs, messages, notices, dialogues.
+   Same format as content/reading.js, plus:
+   type: the exam text type shown on the card · tip: a short exam tip · dlg: true = a dialogue (each line on its own line)
+   Questions with options ["Richtig","Falsch"] keep that order (like in the exam). */
+Object.assign(READING_NAMES, {Anna:"a woman's name", "Köln":"Cologne, a city in western Germany", Omar:"a man's name", Nowak:"a Polish family name",
+  Piotr:"a Polish man's name", Polen:"Poland", Lisa:"a woman's name", Yilmaz:"a Turkish family name", Fatima:"a woman's name", Khan:"a family name",
+  Pakistan:"Pakistan", Lahore:"a city in Pakistan", Urdu:"Urdu, a language of Pakistan and India", Hoffmann:"a family name", Hamid:"a man's name",
+  Rahimi:"a family name", Elena:"a woman's name", Sandra:"a woman's name", "Müller":"a family name (Müller = miller)", Paul:"a man's name"});
+READING.push(
+{ id:"x-email-anna", lvl:"A1", icon:"✉️", type:"E-Mail", title:"Eine E-Mail von Anna", en:"An email from Anna",
+  tip:"Exam-style text: a short personal email. When you read it, check: who writes, why, and what should the reader do?",
+  s:[
+    ["Liebe Maria,", "Dear Maria,"],
+    ["wie geht es dir? Ich habe eine neue Wohnung in Köln!", "how are you? I have a new flat in Cologne!"],
+    ["Die Wohnung hat zwei Zimmer, eine Küche und einen Balkon.", "The flat has two rooms, a kitchen and a balcony."],
+    ["Am Samstag mache ich eine kleine Party. Kannst du kommen?", "On Saturday I'm having a small party. Can you come?"],
+    ["Die Party beginnt um 19 Uhr.", "The party starts at 7 pm."],
+    ["Meine Adresse ist Bergstraße 12. Ich wohne im dritten Stock.", "My address is Bergstraße 12. I live on the third floor."],
+    ["Bitte bring etwas zu trinken mit. Für das Essen sorge ich.", "Please bring something to drink. I'll take care of the food."],
+    ["Bitte antworte bis Donnerstag.", "Please reply by Thursday."],
+    ["Viele Grüße, deine Anna", "Best wishes, Anna"]],
+  g:{"Liebe@0":["lieb","Dear (in letters: Liebe … to a woman, Lieber … to a man)"], "dir":["du","you (wie geht es dir? = how are you?)"], "Kannst":["können","can (du kannst = you can)"],
+     "Bergstraße":["die Bergstraße","a street name (Berg = mountain, Straße = street)"], "dritten":["dritte","third"], "Stock":["der Stock","floor of a building (im dritten Stock = on the third floor)"],
+     "bring@6":["mitbringen","to bring along (bring … mit = bring along!)"], "mit@6":["mitbringen","part of “mitbringen” (to bring along)"], "sorge":["sorgen für","to take care of"],
+     "antworte":["antworten","reply! (command to a friend)"], "bis@7":["bis","by, until"], "Grüße":["der Gruß","greeting (Viele Grüße = best wishes)"], "deine":["dein","your (to a friend)"]},
+  q:[["Richtig oder falsch? Anna wohnt jetzt in Köln.", ["Richtig","Falsch"], 0, "“Ich habe eine neue Wohnung in Köln!”"],
+     ["Richtig oder falsch? Maria soll Essen mitbringen.", ["Richtig","Falsch"], 1, "Maria should bring something to drink. Anna makes the food: “Für das Essen sorge ich.”"],
+     ["Bis wann soll Maria antworten?", ["Bis Donnerstag","Bis Samstag","Bis 19 Uhr"], 0, "“Bitte antworte bis Donnerstag.”"]] },
+
+{ id:"x-anzeigen", lvl:"A1", icon:"📋", type:"Anzeigen", title:"Kleine Anzeigen", en:"Small ads",
+  tip:"Exam-style text: short ads. In the reading part you often choose the ad that fits a person. Check price, day and what exactly is offered.",
+  s:[
+    ["Omar sucht ein Fahrrad und einen Tisch für seine Wohnung.", "Omar is looking for a bike and a table for his flat."],
+    ["Er liest die Anzeigen in der Zeitung.", "He reads the ads in the newspaper."],
+    ["Anzeige 1: Verkaufe Damenfahrrad, rot, 3 Jahre alt, 80 Euro.", "Ad 1: For sale: women's bike, red, 3 years old, 80 euros."],
+    ["Anzeige 2: Herrenfahrrad, fast neu, nur 120 Euro. Anrufen bitte nur abends.", "Ad 2: Men's bike, almost new, only 120 euros. Please only call in the evening."],
+    ["Anzeige 3: Wir ziehen um! Tisch und vier Stühle zu verschenken. Nur am Wochenende abholen.", "Ad 3: We are moving! Table and four chairs free to a good home. Collection at the weekend only."],
+    ["Omar braucht ein Fahrrad für Männer. Er nimmt Anzeige 2.", "Omar needs a men's bike. He chooses ad 2."],
+    ["Er ruft am Abend an und fragt: „Ist das Fahrrad noch da?“", "He calls in the evening and asks: “Is the bike still available?”"],
+    ["Den Tisch holt er am Samstag ab. Er kostet nichts!", "He picks up the table on Saturday. It costs nothing!"]],
+  g:{"Anzeigen":["die Anzeige","ad, advert"], "Anzeige":["die Anzeige","ad, advert"], "Verkaufe":["verkaufen","(I) sell — in ads: “for sale”"], "Damenfahrrad":["das Damenfahrrad","women's bike"],
+     "Herrenfahrrad":["das Herrenfahrrad","men's bike"], "Anrufen":["anrufen","to call (Anrufen bitte nur abends = please only call in the evening)"], "abends":["abends","in the evening(s)"],
+     "ziehen@4":["umziehen","to move (home)"], "um@4":["umziehen","part of “umziehen” (to move home)"], "Stühle":["der Stuhl","chair"], "verschenken":["verschenken","to give away; zu verschenken = free"],
+     "abholen":["abholen","to pick up, to collect"], "nimmt":["nehmen","takes, chooses"], "ruft@6":["anrufen","calls (on the phone)"], "an@6":["anrufen","part of “anrufen” (to phone)"],
+     "da@6":["noch da sein","to be still there, still available"], "holt@7":["abholen","picks up"], "ab@7":["abholen","part of “abholen” (to pick up)"]},
+  q:[["Richtig oder falsch? Das Fahrrad in Anzeige 1 ist für Frauen.", ["Richtig","Falsch"], 0, "“Damenfahrrad” = a bike for women."],
+     ["Wann kann man bei Anzeige 2 anrufen?", ["Am Abend","Am Morgen","Den ganzen Tag"], 0, "“Anrufen bitte nur abends.”"],
+     ["Richtig oder falsch? Der Tisch kostet 50 Euro.", ["Richtig","Falsch"], 1, "“zu verschenken” means it is free."]] },
+
+{ id:"x-formular", lvl:"A1", icon:"🗂️", type:"Formular", title:"Das Formular", en:"The form",
+  tip:"Exam-style task: in the A1 writing part you often fill in a form. Learn the words: Vorname, Familienname, Geburtsdatum, Adresse, Familienstand (ledig, verheiratet).",
+  s:[
+    ["Herr Nowak ist neu in Chemnitz.", "Mr Nowak is new in Chemnitz."],
+    ["Er muss seine Wohnung beim Bürgeramt anmelden.", "He has to register his flat at the citizens' office."],
+    ["Die Frau am Schalter gibt ihm ein Formular.", "The woman at the counter gives him a form."],
+    ["Er schreibt seinen Familiennamen: Nowak, und seinen Vornamen: Piotr.", "He writes his surname: Nowak, and his first name: Piotr."],
+    ["Dann schreibt er sein Geburtsdatum: 14. März 1995.", "Then he writes his date of birth: 14 March 1995."],
+    ["Er kommt aus Polen und ist ledig.", "He comes from Poland and is single."],
+    ["Seine neue Adresse ist Lindenstraße 5 in Chemnitz.", "His new address is Lindenstraße 5 in Chemnitz."],
+    ["Zum Schluss unterschreibt er das Formular.", "Finally he signs the form."],
+    ["„Danke, das ist alles“, sagt die Frau. „Hier ist Ihre Meldebescheinigung.“", "“Thank you, that's all,” says the woman. “Here is your registration certificate.”"]],
+  g:{"anmelden":["anmelden","to register (your address)"], "Bürgeramt":["das Bürgeramt","citizens' office (local government office)"], "Schalter":["der Schalter","counter (in an office)"],
+     "gibt":["geben","gives"], "Familiennamen":["der Familienname","surname, family name"], "Vornamen":["der Vorname","first name"], "Geburtsdatum":["das Geburtsdatum","date of birth"],
+     "ledig":["ledig","single (not married)"], "Lindenstraße":["die Lindenstraße","a street name (Linde = lime tree)"], "Zum@7":["zum Schluss","finally, at the end"], "Schluss":["zum Schluss","finally, at the end"],
+     "unterschreibt":["unterschreiben","signs"], "Meldebescheinigung":["die Meldebescheinigung","registration certificate (proof of your address)"], "Ihre":["Ihr","your (polite form)"]},
+  q:[["Richtig oder falsch? Herr Nowak ist verheiratet.", ["Richtig","Falsch"], 1, "“ledig” means single, not married."],
+     ["Woher kommt Herr Nowak?", ["Aus Polen","Aus Chemnitz","Aus Österreich"], 0, "“Er kommt aus Polen.”"],
+     ["Was macht er zum Schluss?", ["Er unterschreibt das Formular","Er bezahlt 20 Euro","Er ruft an"], 0, "“Zum Schluss unterschreibt er das Formular.”"]] },
+
+{ id:"x-schilder", lvl:"A1", icon:"🪧", type:"Schilder", title:"Schilder in der Stadt", en:"Signs in town",
+  tip:"Exam-style text: signs and notices. In the reading part you read short signs and decide if a sentence is richtig or falsch.",
+  s:[
+    ["Lisa geht am Montag in die Stadt.", "Lisa goes into town on Monday."],
+    ["An der Bäckerei steht: „Montag Ruhetag“.", "On the bakery door it says: “Closed on Mondays”."],
+    ["Schade! Sie geht weiter zur Apotheke.", "What a pity! She walks on to the pharmacy."],
+    ["Dort steht: „Öffnungszeiten: Mo–Fr 8–18 Uhr, Sa 8–13 Uhr“.", "There it says: “Opening hours: Mon–Fri 8 am–6 pm, Sat 8 am–1 pm”."],
+    ["Die Apotheke ist offen. Lisa kauft Tabletten gegen Kopfschmerzen.", "The pharmacy is open. Lisa buys headache tablets."],
+    ["Danach möchte sie in den Park. Am Eingang steht: „Hunde bitte an die Leine“.", "After that she wants to go to the park. At the entrance it says: “Dogs on a lead, please”."],
+    ["Lisa hat einen Hund. Sie nimmt ihn an die Leine.", "Lisa has a dog. She puts him on the lead."],
+    ["Am Ausgang sieht sie noch ein Schild: „Rauchen verboten“.", "At the exit she sees another sign: “No smoking”."]],
+  g:{"steht@1":["stehen","it says (An … steht: = On … it says:)"], "steht@3":["stehen","it says"], "steht@5":["stehen","it says"], "Ruhetag":["der Ruhetag","closing day (the shop is closed)"],
+     "Schade":["schade","what a pity"], "weiter":["weitergehen","to walk on"], "Öffnungszeiten":["die Öffnungszeiten","opening hours"], "Mo":["Mo.","Montag (Monday)"], "Fr":["Fr.","Freitag (Friday)"],
+     "Sa":["Sa.","Samstag (Saturday)"], "offen":["offen","open"], "gegen@4":["gegen","against; Tabletten gegen Kopfschmerzen = headache tablets"], "möchte@5":["möchten","would like (to go)"],
+     "Eingang":["der Eingang","entrance"], "Leine":["die Leine","lead, leash"], "nimmt@6":["nehmen","takes (an die Leine nehmen = put on the lead)"], "Ausgang":["der Ausgang","exit"],
+     "noch@7":["noch ein","another, one more"], "Schild":["das Schild","sign"], "Rauchen":["das Rauchen","smoking"], "verboten":["verboten","forbidden, not allowed"]},
+  q:[["Richtig oder falsch? Die Bäckerei ist am Montag geschlossen.", ["Richtig","Falsch"], 0, "“Montag Ruhetag” means closed on Monday."],
+     ["Richtig oder falsch? Die Apotheke ist am Samstag bis 18 Uhr offen.", ["Richtig","Falsch"], 1, "On Saturday only until 1 pm: “Sa 8–13 Uhr”."],
+     ["Was bedeutet „Rauchen verboten“?", ["You must not smoke here","You can smoke here","Smoking area"], 0, "verboten = not allowed."]] },
+
+{ id:"x-nachricht", lvl:"A1", icon:"📞", type:"Telefonnachricht", title:"Eine Nachricht vom Zahnarzt", en:"A message from the dentist",
+  tip:"Exam-style text: a phone message. In the listening part you hear messages like this. Listen for the day, the time and what you should do.",
+  s:[
+    ["Herr Yilmaz hört eine Nachricht auf seinem Handy.", "Mr Yilmaz listens to a message on his mobile phone."],
+    ["„Guten Tag, Herr Yilmaz, hier ist die Zahnarztpraxis Dr. Klein.", "“Hello Mr Yilmaz, this is Dr Klein's dental practice."],
+    ["Sie haben am Dienstag um 10 Uhr einen Termin.", "You have an appointment on Tuesday at 10 o'clock."],
+    ["Leider ist Dr. Klein am Dienstag krank.", "Unfortunately Dr Klein is ill on Tuesday."],
+    ["Können Sie am Donnerstag um 15 Uhr kommen?", "Can you come on Thursday at 3 pm?"],
+    ["Bitte rufen Sie uns zurück. Unsere Nummer ist 0371 223344.", "Please call us back. Our number is 0371 223344."],
+    ["Vielen Dank und auf Wiederhören!“", "Thank you very much and goodbye!”"],
+    ["Herr Yilmaz ruft sofort zurück. Donnerstag passt gut.", "Mr Yilmaz calls back straight away. Thursday suits him well."]],
+  g:{"Handy":["das Handy","mobile phone"], "Zahnarztpraxis":["die Zahnarztpraxis","dentist's practice"], "Dr":["Dr.","Doktor (title)"], "Klein":["Dr. Klein","the dentist's name (klein also means “small”)"],
+     "Termin":["der Termin","appointment"], "rufen@5":["zurückrufen","to call back"], "zurück@5":["zurückrufen","part of “zurückrufen” (to call back)"], "uns":["uns","us"],
+     "Wiederhören":["auf Wiederhören","goodbye (on the phone)"], "ruft@7":["zurückrufen","calls back"], "zurück@7":["zurückrufen","part of “zurückrufen” (to call back)"], "passt":["passen","suits, is convenient"]},
+  q:[["Richtig oder falsch? Der Termin am Dienstag findet statt.", ["Richtig","Falsch"], 1, "The dentist is ill on Tuesday, so the appointment is moved."],
+     ["Wann ist der neue Termin?", ["Donnerstag, 15 Uhr","Dienstag, 10 Uhr","Donnerstag, 10 Uhr"], 0, "“Können Sie am Donnerstag um 15 Uhr kommen?”"],
+     ["Was soll Herr Yilmaz machen?", ["Zurückrufen","Eine E-Mail schreiben","Am Dienstag kommen"], 0, "“Bitte rufen Sie uns zurück.”"]] },
+
+{ id:"x-vorstellen", lvl:"A1", icon:"🙋‍♀️", type:"Sich vorstellen", title:"Sich vorstellen", en:"Introducing yourself",
+  tip:"Exam-style task: in the A1 speaking part you introduce yourself: Name, Alter, Land, Wohnort, Sprachen, Beruf, Hobby. Use this text as a model for your own.",
+  s:[
+    ["Hallo! Ich möchte mich kurz vorstellen.", "Hello! I would like to introduce myself briefly."],
+    ["Mein Name ist Fatima Khan. Ich bin 29 Jahre alt.", "My name is Fatima Khan. I am 29 years old."],
+    ["Ich komme aus Pakistan, aus Lahore.", "I come from Pakistan, from Lahore."],
+    ["Jetzt wohne ich in Dresden.", "Now I live in Dresden."],
+    ["Ich spreche Urdu, Englisch und ein bisschen Deutsch.", "I speak Urdu, English and a little German."],
+    ["Von Beruf bin ich Krankenschwester, aber im Moment lerne ich Deutsch.", "I am a nurse by profession, but at the moment I am learning German."],
+    ["Ich bin verheiratet und habe eine Tochter.", "I am married and have a daughter."],
+    ["Meine Hobbys sind Kochen und Lesen.", "My hobbies are cooking and reading."],
+    ["Ich freue mich, Sie kennenzulernen.", "I'm pleased to meet you."]],
+  g:{"mich@0":["sich vorstellen","part of “sich vorstellen” (to introduce yourself)"], "vorstellen":["sich vorstellen","to introduce yourself"], "kurz":["kurz","briefly, short"],
+     "bisschen":["ein bisschen","a little"], "Von@5":["von Beruf","by profession"], "Beruf":["von Beruf","by profession (Von Beruf bin ich … = I am a … by profession)"],
+     "Krankenschwester":["die Krankenschwester","nurse (official job title today: Pflegefachfrau)"], "Moment":["im Moment","at the moment"], "verheiratet":["verheiratet","married"],
+     "Hobbys":["das Hobby","hobby"], "Kochen":["das Kochen","cooking"], "Lesen":["das Lesen","reading"], "freue":["sich freuen","to be pleased"], "mich@8":["sich freuen","part of “sich freuen”"],
+     "kennenzulernen":["kennenlernen","to get to know (Ich freue mich, Sie kennenzulernen = Nice to meet you)"]},
+  q:[["Richtig oder falsch? Fatima wohnt in Lahore.", ["Richtig","Falsch"], 1, "She comes from Lahore, but now she lives in Dresden."],
+     ["Welche Sprachen spricht Fatima?", ["Urdu, Englisch und ein bisschen Deutsch","Nur Deutsch","Urdu und Arabisch"], 0, "“Ich spreche Urdu, Englisch und ein bisschen Deutsch.”"],
+     ["Was ist Fatima von Beruf?", ["Krankenschwester","Lehrerin","Ärztin"], 0, "“Von Beruf bin ich Krankenschwester.”"]] },
+
+{ id:"x-absage", lvl:"A2", icon:"📧", type:"Formelle E-Mail", title:"Eine Absage per E-Mail", en:"Cancelling by email",
+  tip:"Exam-style task: in the A2 writing part you often write a short email, e.g. to cancel or move an appointment. Include: a greeting, the reason, a request or question, a closing.",
+  s:[
+    ["Sehr geehrte Frau Hoffmann,", "Dear Ms Hoffmann,"],
+    ["leider kann ich am Mittwoch nicht zum Deutschkurs kommen.", "unfortunately I can't come to the German course on Wednesday."],
+    ["Mein Sohn ist krank und ich muss mit ihm zum Kinderarzt gehen.", "My son is ill and I have to take him to the children's doctor."],
+    ["Könnten Sie mir bitte die Hausaufgaben per E-Mail schicken?", "Could you please send me the homework by email?"],
+    ["Ich möchte den Test am Freitag nicht verpassen.", "I don't want to miss the test on Friday."],
+    ["Findet der Test wieder in Raum 12 statt?", "Will the test take place in room 12 again?"],
+    ["Vielen Dank für Ihre Hilfe.", "Thank you very much for your help."],
+    ["Mit freundlichen Grüßen", "Kind regards"],
+    ["Hamid Rahimi", "Hamid Rahimi"]],
+  g:{"Sehr@0":["Sehr geehrte …","Dear … (formal letter)"], "geehrte":["Sehr geehrte …","Dear … (formal: Sehr geehrte Frau …, Sehr geehrter Herr …)"], "Kinderarzt":["der Kinderarzt","children's doctor"],
+     "Könnten":["können","could (polite)"], "Hausaufgaben":["die Hausaufgabe","homework"], "per":["per E-Mail","by email"], "schicken":["schicken","to send"], "verpassen":["verpassen","to miss"],
+     "Findet@5":["stattfinden","to take place"], "statt@5":["stattfinden","part of “stattfinden” (to take place)"], "Raum":["der Raum","room"], "Ihre":["Ihr","your (polite form)"],
+     "freundlichen":["Mit freundlichen Grüßen","Kind regards (formal closing)"], "Grüßen":["Mit freundlichen Grüßen","Kind regards (formal closing)"]},
+  q:[["Richtig oder falsch? Hamid ist krank.", ["Richtig","Falsch"], 1, "His son is ill: “Mein Sohn ist krank.”"],
+     ["Was möchte Hamid von Frau Hoffmann?", ["Die Hausaufgaben per E-Mail","Einen neuen Kurs","Einen Termin beim Arzt"], 0, "“Könnten Sie mir bitte die Hausaufgaben per E-Mail schicken?”"],
+     ["Wie endet ein formeller Brief?", ["Mit freundlichen Grüßen","Viele Grüße, dein …","Tschüss!"], 0, "“Mit freundlichen Grüßen” is the formal closing; “Viele Grüße” is for friends."]] },
+
+{ id:"x-aushang", lvl:"A2", icon:"📌", type:"Aushang", title:"Ein Aushang im Haus", en:"A notice in the building",
+  tip:"Exam-style text: a notice (Aushang). Look for dates, times and places, and for what people must do.",
+  s:[
+    ["Liebe Mieterinnen und Mieter,", "Dear tenants,"],
+    ["am Dienstag, dem 12. März, wird von 8 bis 14 Uhr das Wasser abgestellt.", "on Tuesday, 12 March, the water will be turned off from 8 am to 2 pm."],
+    ["Ein Handwerker repariert die Leitungen im Keller.", "A plumber is repairing the pipes in the basement."],
+    ["Bitte füllen Sie vorher genug Wasser in Flaschen ab.", "Please fill enough water into bottles beforehand."],
+    ["Außerdem möchten wir Sie zur Hausversammlung einladen.", "We would also like to invite you to the residents' meeting."],
+    ["Sie findet am Freitag um 18 Uhr im Gemeinschaftsraum statt.", "It takes place on Friday at 6 pm in the common room."],
+    ["Wir sprechen über die neuen Fahrradständer und die Reinigung des Treppenhauses.", "We will talk about the new bike racks and the cleaning of the stairwell."],
+    ["Bei Fragen erreichen Sie uns von Montag bis Freitag unter 0371 778899.", "If you have questions, you can reach us Monday to Friday on 0371 778899."],
+    ["Ihre Hausverwaltung", "Your property management"]],
+  g:{"Liebe@0":["lieb","Dear"], "Mieterinnen":["die Mieterin","tenant (woman)"], "Mieter":["der Mieter","tenant"], "dem@1":["dem","the (in dates: am Dienstag, dem 12. März)"],
+     "wird@1":["werden","will be (wird … abgestellt = will be turned off)"], "abgestellt":["abstellen","turned off (water, electricity)"], "Handwerker":["der Handwerker","tradesman (plumber, electrician …)"],
+     "Leitungen":["die Leitung","pipe"], "Keller":["der Keller","cellar, basement"], "füllen@3":["abfüllen","to fill (into bottles)"], "ab@3":["abfüllen","part of “abfüllen” (to fill into bottles)"],
+     "vorher":["vorher","beforehand"], "Hausversammlung":["die Hausversammlung","residents' meeting"], "einladen":["einladen","to invite"], "findet@5":["stattfinden","takes place"],
+     "statt@5":["stattfinden","part of “stattfinden” (to take place)"], "Gemeinschaftsraum":["der Gemeinschaftsraum","common room"], "Fahrradständer":["der Fahrradständer","bike rack"],
+     "Reinigung":["die Reinigung","cleaning"], "Treppenhauses":["das Treppenhaus","stairwell"], "Bei@7":["bei Fragen","if you have questions"], "erreichen":["erreichen","to reach (contact)"],
+     "unter@7":["unter","on (a phone number)"], "Hausverwaltung":["die Hausverwaltung","property management"], "Ihre":["Ihr","your (polite form)"]},
+  q:[["Richtig oder falsch? Am 12. März gibt es den ganzen Tag kein Wasser.", ["Richtig","Falsch"], 1, "Only from 8 am to 2 pm: “von 8 bis 14 Uhr”."],
+     ["Wo ist die Hausversammlung?", ["Im Gemeinschaftsraum","Im Keller","Im Treppenhaus"], 0, "“im Gemeinschaftsraum”"],
+     ["Richtig oder falsch? Man kann die Hausverwaltung am Wochenende anrufen.", ["Richtig","Falsch"], 1, "Only “von Montag bis Freitag”."]] },
+
+{ id:"x-kurse", lvl:"A2", icon:"🗓️", type:"Kursprogramm", title:"Kurse an der Volkshochschule", en:"Courses at the adult education centre",
+  tip:"Exam-style text: an overview of several offers. In the reading part you match a person to the right offer. Check days, times and prices.",
+  s:[
+    ["Elena möchte im Herbst einen Kurs an der Volkshochschule machen.", "Elena would like to do a course at the adult education centre in the autumn."],
+    ["Sie arbeitet von Montag bis Freitag bis 17 Uhr und hat nur abends oder am Wochenende Zeit.", "She works Monday to Friday until 5 pm and only has time in the evenings or at the weekend."],
+    ["Im Programmheft findet sie drei interessante Angebote.", "In the programme booklet she finds three interesting offers."],
+    ["Kurs A: Kochen aus aller Welt, dienstags von 10 bis 13 Uhr, 60 Euro.", "Course A: Cooking from around the world, Tuesdays 10 am–1 pm, 60 euros."],
+    ["Kurs B: Fotografieren für Anfänger, samstags von 14 bis 17 Uhr, 45 Euro.", "Course B: Photography for beginners, Saturdays 2–5 pm, 45 euros."],
+    ["Kurs C: Computerkurs Excel, mittwochs von 18 bis 20 Uhr, 80 Euro.", "Course C: Computer course Excel, Wednesdays 6–8 pm, 80 euros."],
+    ["Kurs A passt nicht, weil sie dienstags arbeiten muss.", "Course A doesn't work, because she has to work on Tuesdays."],
+    ["Sie interessiert sich für Fotos, aber sie braucht Excel auch für ihre Arbeit.", "She is interested in photos, but she also needs Excel for her work."],
+    ["Am Ende meldet sie sich für Kurs C an. Die Anmeldung macht sie online.", "In the end she signs up for course C. She registers online."]],
+  g:{"Herbst":["der Herbst","autumn"], "Volkshochschule":["die Volkshochschule","adult education centre (VHS)"], "abends":["abends","in the evenings"], "Programmheft":["das Programmheft","programme booklet"],
+     "Angebote":["das Angebot","offer"], "A":["Kurs A","course A"], "B":["Kurs B","course B"], "C":["Kurs C","course C"], "aller@3":["aus aller Welt","from all over the world"],
+     "dienstags":["dienstags","on Tuesdays"], "samstags":["samstags","on Saturdays"], "mittwochs":["mittwochs","on Wednesdays"], "Fotografieren":["das Fotografieren","taking photos, photography"],
+     "Anfänger":["der Anfänger","beginner"], "Computerkurs":["der Computerkurs","computer course"], "Excel":["Excel","a spreadsheet program"], "passt@6":["passen","suits, works (for her)"],
+     "interessiert@7":["sich interessieren für","to be interested in"], "sich@7":["sich interessieren für","part of “sich interessieren für”"], "meldet@8":["sich anmelden","to sign up, to register"],
+     "sich@8":["sich anmelden","part of “sich anmelden” (to sign up)"], "an@8":["sich anmelden","part of “sich anmelden” (to sign up)"], "Anmeldung":["die Anmeldung","registration"]},
+  q:[["Richtig oder falsch? Elena hat am Dienstagvormittag Zeit.", ["Richtig","Falsch"], 1, "She works Monday to Friday until 5 pm."],
+     ["Welcher Kurs ist am Wochenende?", ["Kurs B","Kurs A","Kurs C"], 0, "Kurs B is “samstags” (on Saturdays)."],
+     ["Warum wählt Elena Kurs C?", ["Sie braucht Excel für die Arbeit","Er ist am billigsten","Er ist am Vormittag"], 0, "“sie braucht Excel auch für ihre Arbeit”"]] },
+
+{ id:"x-termin", lvl:"A2", icon:"☎️", type:"Telefongespräch", dlg:true, title:"Einen Termin vereinbaren", en:"Making an appointment",
+  tip:"Exam-style situation: making an appointment on the phone (listening and speaking). Useful phrases: Ich hätte gern einen Termin. · Montag ist schlecht. · Mittwoch passt mir gut.",
+  s:[
+    ["Sandra Müller ruft beim Arzt an.", "Sandra Müller phones the doctor's surgery."],
+    ["„Praxis Dr. Berg, guten Morgen. Was kann ich für Sie tun?“", "“Dr Berg's surgery, good morning. What can I do for you?”"],
+    ["„Guten Morgen, hier spricht Sandra Müller. Ich hätte gern einen Termin.“", "“Good morning, this is Sandra Müller. I'd like an appointment, please.”"],
+    ["„Sind Sie schon Patientin bei uns?“", "“Are you already a patient here?”"],
+    ["„Ja, ich war im Januar schon einmal da.“", "“Yes, I was here once in January.”"],
+    ["„Was für Beschwerden haben Sie denn?“", "“What problems do you have?”"],
+    ["„Ich habe seit einer Woche Rückenschmerzen.“", "“I've had back pain for a week.”"],
+    ["„Wir hätten am Montag um 8:30 Uhr oder am Mittwoch um 16 Uhr einen Termin frei.“", "“We have a free appointment on Monday at 8:30 or on Wednesday at 4 pm.”"],
+    ["„Montag ist schlecht, da arbeite ich. Mittwoch passt mir gut.“", "“Monday is bad, I'm working then. Wednesday suits me well.”"],
+    ["„Gut, dann Mittwoch um 16 Uhr. Bitte bringen Sie Ihre Versichertenkarte mit.“", "“Fine, Wednesday at 4 pm then. Please bring your health insurance card.”"],
+    ["„Vielen Dank. Auf Wiederhören!“", "“Thank you very much. Goodbye!”"]],
+  g:{"ruft@0":["anrufen","to phone"], "an@0":["anrufen","part of “anrufen” (to phone)"], "Praxis":["die Praxis","(doctor's) surgery, practice"], "Dr":["Dr.","Doktor (title)"],
+     "Berg":["Dr. Berg","the doctor's name (Berg also means “mountain”)"], "spricht@2":["sprechen","hier spricht … = this is … (on the phone)"], "hätte@2":["hätte gern","I'd like (polite)"],
+     "gern@2":["hätte gern","I'd like (polite)"], "Patientin":["die Patientin","patient (woman)"], "einmal@4":["schon einmal","once before"], "da@4":["da sein","to be there"],
+     "Beschwerden":["die Beschwerden","health problems, symptoms"], "denn@5":["denn","(a softening word in questions; no translation)"], "seit@6":["seit","for / since (and still now)"],
+     "Rückenschmerzen":["die Rückenschmerzen","back pain"], "hätten@7":["haben","would have; here: we have (polite)"], "frei@7":["frei","free, available"], "da@8":["da","then, at that time"],
+     "passt@8":["passen","suits"], "mir@8":["mir","me (Mittwoch passt mir = Wednesday suits me)"], "bringen@9":["mitbringen","to bring (along)"], "mit@9":["mitbringen","part of “mitbringen” (to bring along)"],
+     "Ihre":["Ihr","your (polite form)"], "Versichertenkarte":["die Versichertenkarte","health insurance card"], "Wiederhören":["auf Wiederhören","goodbye (on the phone)"]},
+  q:[["Richtig oder falsch? Sandra ist zum ersten Mal bei Dr. Berg.", ["Richtig","Falsch"], 1, "She was there in January: “ich war im Januar schon einmal da”."],
+     ["Was hat Sandra?", ["Rückenschmerzen","Kopfschmerzen","Fieber"], 0, "“Ich habe seit einer Woche Rückenschmerzen.”"],
+     ["Wann ist der Termin?", ["Mittwoch, 16 Uhr","Montag, 8:30 Uhr","Mittwoch, 8:30 Uhr"], 0, "Monday doesn't suit her, so she takes Wednesday at 4 pm."]] },
+
+{ id:"x-weg", lvl:"A2", icon:"🧭", type:"Wegbeschreibung", dlg:true, title:"Der Weg zum Bahnhof", en:"The way to the station",
+  tip:"Exam-style situation: asking for and understanding directions. Learn: geradeaus, links, rechts, an der Ampel, die zweite Straße, gegenüber von.",
+  s:[
+    ["Ein Tourist steht auf dem Marktplatz und fragt eine Frau nach dem Weg.", "A tourist is standing on the market square and asks a woman for directions."],
+    ["„Entschuldigung, wie komme ich zum Bahnhof?“", "“Excuse me, how do I get to the station?”"],
+    ["„Das ist nicht weit. Gehen Sie hier geradeaus bis zur Ampel.", "“It's not far. Go straight ahead here as far as the traffic lights."],
+    ["An der Ampel gehen Sie nach links in die Goethestraße.", "At the traffic lights turn left into Goethestraße."],
+    ["Dann nehmen Sie die zweite Straße rechts.", "Then take the second street on the right."],
+    ["Der Bahnhof ist auf der linken Seite, gegenüber vom Kino.“", "The station is on the left, opposite the cinema.”"],
+    ["„Wie lange brauche ich zu Fuß?“", "“How long does it take on foot?”"],
+    ["„Ungefähr zehn Minuten. Sie können auch den Bus Nummer 5 nehmen.“", "“About ten minutes. You can also take bus number 5.”"],
+    ["„Vielen Dank für Ihre Hilfe!“ – „Gern geschehen!“", "“Thank you very much for your help!” – “You're welcome!”"]],
+  g:{"Tourist":["der Tourist","tourist"], "Marktplatz":["der Marktplatz","market square"], "fragt@0":["nach dem Weg fragen","to ask for directions"], "Weg":["der Weg","way (nach dem Weg fragen = to ask the way)"],
+     "weit":["weit","far"], "geradeaus":["geradeaus","straight ahead"], "Ampel":["die Ampel","traffic lights"], "links":["nach links","(to the) left"], "Goethestraße":["die Goethestraße","a street name (after the writer Goethe)"],
+     "zweite":["zweite","second"], "rechts":["rechts","(on the) right"], "linken":["link","left (auf der linken Seite = on the left)"], "Seite":["die Seite","side"],
+     "gegenüber":["gegenüber von","opposite"], "vom@5":["von dem","(opposite) the"], "brauche@6":["brauchen","need; here: how long does it take me"], "Fuß":["zu Fuß","on foot"], "zu@6":["zu Fuß","on foot"],
+     "Ungefähr":["ungefähr","about, approximately"], "Ihre":["Ihr","your (polite form)"], "Gern@8":["Gern geschehen!","You're welcome!"], "geschehen":["Gern geschehen!","You're welcome!"]},
+  q:[["Wo steht der Tourist am Anfang?", ["Auf dem Marktplatz","Am Bahnhof","Vor dem Kino"], 0, "“Ein Tourist steht auf dem Marktplatz.”"],
+     ["Richtig oder falsch? An der Ampel geht man nach rechts.", ["Richtig","Falsch"], 1, "“An der Ampel gehen Sie nach links.”"],
+     ["Wie lange dauert der Weg zu Fuß?", ["Ungefähr zehn Minuten","Eine Stunde","Fünf Minuten"], 0, "“Ungefähr zehn Minuten.”"]] },
+
+{ id:"x-wochenende", lvl:"A2", icon:"📅", type:"Erzählen (Perfekt)", title:"Mein Wochenende", en:"My weekend",
+  tip:"Exam-style task: in A2 speaking and writing you often tell about your weekend or a trip. Use the Perfekt: haben/sein + past participle (habe gekauft, bin gegangen).",
+  s:[
+    ["Am letzten Wochenende habe ich viel erlebt.", "Last weekend I did a lot."],
+    ["Am Samstagmorgen bin ich früh aufgestanden und habe auf dem Markt eingekauft.", "On Saturday morning I got up early and went shopping at the market."],
+    ["Danach habe ich meine Wohnung geputzt und Wäsche gewaschen.", "After that I cleaned my flat and did the washing."],
+    ["Am Nachmittag hat mich mein Freund Paul besucht.", "In the afternoon my friend Paul visited me."],
+    ["Wir sind zusammen ins Kino gegangen und haben einen lustigen Film gesehen.", "We went to the cinema together and saw a funny film."],
+    ["Am Abend haben wir Pizza bestellt und lange geredet.", "In the evening we ordered pizza and talked for a long time."],
+    ["Am Sonntag habe ich lange geschlafen.", "On Sunday I slept for a long time."],
+    ["Mittags habe ich mit meiner Familie in Pakistan telefoniert.", "At lunchtime I phoned my family in Pakistan."],
+    ["Am Nachmittag bin ich im Park spazieren gegangen, weil das Wetter so schön war.", "In the afternoon I went for a walk in the park, because the weather was so nice."],
+    ["Am Abend habe ich noch eine Stunde Deutsch gelernt. Es war ein schönes Wochenende!", "In the evening I studied German for another hour. It was a lovely weekend!"]],
+  g:{"letzten":["letzte","last"], "erlebt":["erleben","experienced (viel erlebt = did a lot)"], "aufgestanden":["aufstehen","got up (bin … aufgestanden)"], "Markt":["der Markt","market"],
+     "eingekauft":["einkaufen","went shopping (habe … eingekauft)"], "geputzt":["putzen","cleaned"], "Wäsche":["die Wäsche","laundry, washing"], "gewaschen":["waschen","washed"],
+     "besucht":["besuchen","visited"], "gegangen":["gehen","went (sind … gegangen)"], "lustigen":["lustig","funny"], "gesehen":["sehen","saw, seen"], "bestellt":["bestellen","ordered"],
+     "geredet":["reden","talked"], "geschlafen":["schlafen","slept"], "Mittags":["mittags","at lunchtime"], "telefoniert":["telefonieren","phoned"], "spazieren@8":["spazieren gehen","to go for a walk"],
+     "noch@9":["noch","another, more (noch eine Stunde = another hour)"], "gelernt":["lernen","studied, learned"]},
+  q:[["Richtig oder falsch? Am Samstag ist der Erzähler lange im Bett geblieben.", ["Richtig","Falsch"], 1, "On Saturday he got up early; he slept long on Sunday."],
+     ["Was haben Paul und der Erzähler gemacht?", ["Sie sind ins Kino gegangen","Sie haben gekocht","Sie sind Fahrrad gefahren"], 0, "“Wir sind zusammen ins Kino gegangen.”"],
+     ["Welche Zeitform benutzt der Text meistens?", ["Perfekt (habe … gemacht)","Präsens","Futur"], 0, "To talk about the past in everyday German you mostly use the Perfekt: habe eingekauft, bin gegangen."]] }
+);
+
 // Deutsch Daily — accounts and online progress (Firebase Auth + Firestore over REST, no SDK)
 "use strict";
 const FIREBASE = {
@@ -4243,7 +4837,7 @@ function fsRead(f){ if (!f) return null; if ("stringValue" in f) return f.string
 function summary(){ const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum / ST.quiz.taken) : 0; const ai = appInfo();
   return {name: SES.name || "", email: SES.email || "", words: learnedCount(), quizzes: ST.quiz.taken, avg, best: ST.quiz.best || 0,
     streak: streak(), days: ST.days.length, xp: xpTotal(), weekXp: xpWeek(), last: new Date(), app: (ai ? ai.versionName : "web") + " · content v" + APP.contentVersion,
-    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp})}; }
+    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read})}; }
 async function cloudPush(keepalive){ if (!cloudOn() || !SES) return;
   CLOUD.saving = true; CLOUD.dirty = false; updateSavedLine();
   try{ const f = {}; const s = summary(); for (const k in s) f[k] = fsVal(s[k]);
@@ -4266,6 +4860,8 @@ function mergeCloud(c){ if (!c) return false; let changed = false;
   if (c.quiz && (c.quiz.taken || 0) > (ST.quiz.taken || 0)){ ST.quiz = Object.assign({}, c.quiz); changed = true; }
   if (c.quiz && (c.quiz.best || 0) > (ST.quiz.best || 0)){ ST.quiz.best = c.quiz.best; changed = true; }
   for (const d of (c.days || [])) if (!ST.days.includes(d)){ ST.days.push(d); changed = true; }
+  ST.read = ST.read || {};
+  for (const [k, v] of Object.entries(c.read || {})) if (!ST.read[k]){ ST.read[k] = v; changed = true; }
   if (c.xp){ if ((c.xp.base || 0) > (ST.xp.base || 0)){ ST.xp.base = c.xp.base; changed = true; }
     for (const [d, n] of Object.entries(c.xp.days || {})) if (n > (ST.xp.days[d] || 0)){ ST.xp.days[d] = n; changed = true; } }
   if (changed){ ST.days.sort(); try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
@@ -4470,6 +5066,234 @@ function vLeaderboard(){
 function cloudInit(){ sesLoad(); if (!cloudOn() || !SES) return; CLOUD.lastSync = Date.now();
   token().then(() => SES.provider !== "google" && !SES.verified ? refreshUser() : null).catch(() => {}).then(syncNow); }
 
+/* ---------- Offline German–English dictionary ----------
+   Data: android/assets/dict/de-<letter>.json, en-<letter>.json (built by scripts/dict/build_dict.py)
+   de file: {e: {normKey: [[word, pos, genders, senses, freqRank], …]}, f: {baseWord: "form1 form2 …"}}
+   en file: {englishTerm: [germanWord, …]}
+   Sources: Wiktionary via kaikki.org/wiktextract and german-nouns (German Wiktionary), CC BY-SA 4.0 */
+const DICT_POS = {n:"noun", v:"verb", a:"adjective", d:"adverb", r:"reflexive verb", i:"interjection", ph:"phrase", pr:"pronoun",
+  p:"preposition", pv:"proverb", pp:"prepositional phrase", c:"conjunction", pn:"proper noun", q:"number", dt:"determiner",
+  ct:"contraction", x:"auxiliary verb", ar:"article", pt:"particle", po:"postposition"};
+const DICT_ART = {m:"der", f:"die", n:"das", pl:"die"};
+const DICT_CACHE = {}, DICT_FORMS = {};
+const dictNorm = s => String(s).toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss")
+  .normalize("NFKD").replace(/[̀-ͯ]/g, "").trim().replace(/\s+/g, " ");
+const dictLetter = k => /^[a-z]/.test(k) ? k[0] : "0";
+const dictAvailable = () => native ? !!native.dictLoad : true;
+async function dictFile(name){
+  if (name in DICT_CACHE) return DICT_CACHE[name];
+  let d = {};
+  try {
+    if (native && native.dictLoad){ const s = native.dictLoad(name); d = s ? JSON.parse(s) : {}; }
+    else { const r = await fetch("dict/" + name); d = r.ok ? await r.json() : {}; }
+  } catch(e){ d = {}; }
+  return DICT_CACHE[name] = d; }
+async function dictDe(letter){ const d = await dictFile(`de-${letter}.json`);
+  if (!DICT_FORMS[letter]){ const m = new Map();                           // form -> [base words]
+    for (const [base, fs] of Object.entries(d.f || {})) for (const f of fs.split(" ")){ const a = m.get(f); if (a) a.push(base); else m.set(f, [base]); }
+    DICT_FORMS[letter] = m; }
+  return d; }
+async function dictRecords(word){ const k = dictNorm(word), d = await dictDe(dictLetter(k));   // records whose headword is `word`
+  return ((d.e || {})[k] || []).filter(r => r[0].toLowerCase() === word.toLowerCase()); }
+
+let DICT_Q = "", DICT_TIMER = 0, DICT_SEQ = 0;
+async function dictSearch(q){
+  const raw = q.trim(), n = dictNorm(raw); if (!n) return null;
+  const upper = /^[A-ZÄÖÜ]/.test(raw), out = {app: [], de: [], en: [], q: raw};
+  // 1) the app's own words
+  const strip = s => dictNorm(s).replace(/^(der|die|das|sich) /, "");
+  const qEn = n.replace(/^(to|a|an|the) /, "");
+  const scored = [];
+  for (const w of WORDS){ const de = strip(w.de); let s = -1;
+    if (de === n) s = 0; else if (de.startsWith(n) && n.length >= 2) s = 2 + de.length / 100;
+    else if (qEn.length >= 2 && w.en.toLowerCase().replace(/\([^)]*\)/g, "").split(/[,;/]/).some(x => x.trim().replace(/^(to|a|an|the) /, "") === qEn)) s = 1;
+    if (s >= 0) scored.push([s, w]); }
+  out.app = scored.sort((a, b) => a[0] - b[0]).slice(0, 6).map(x => x[1]);
+  // 2) German → English: exact word, inflected forms → base word, then words starting with the text
+  const d = await dictDe(dictLetter(n)); const seen = new Set();
+  const add = (r, how) => { const key = r[0] + "|" + r[1]; if (seen.has(key)) return; seen.add(key); out.de.push({r, how}); };
+  const pri = r => (r[0] === raw ? 0 : 1);
+  const posOrder = r => (upper ? (r[1] === "n" || r[1] === "pn" ? 0 : 1) : (r[1] === "n" || r[1] === "pn" ? 1 : 0));
+  let hits = ((d.e || {})[n] || []).map(r => ({r, how: ""}));
+  for (const base of (DICT_FORMS[dictLetter(n)].get(n) || []).slice(0, 1)) for (const r of await dictRecords(base)) hits.push({r, how: base});
+  hits.sort((a, b) => pri(a.r) - pri(b.r) || (a.r[4] || 99999) - (b.r[4] || 99999) || posOrder(a.r) - posOrder(b.r));
+  hits.forEach(h => add(h.r, h.how));
+  // the app's own card for the base word too (ging → gehen, Häuser → Haus, Straßen → Straße)
+  for (const h of hits.slice(0, 3)) for (const w of rdApp(h.r[0])) if (!out.app.includes(w)) out.app.unshift(w);
+  if (n.length >= 2){ const pre = [];
+    for (const [k, rs] of Object.entries(d.e || {})) if (k !== n && k.startsWith(n)) for (const r of rs) pre.push(r);
+    pre.sort((a, b) => (a[4] || 99999) - (b[4] || 99999) || a[0].length - b[0].length).slice(0, 12).forEach(r => add(r, ""));
+  }
+  // 3) English → German
+  if (/^[a-z][a-z' -]*$/.test(qEn)){ const e = await dictFile(`en-${dictLetter(qEn)}.json`);
+    let words = e[qEn] || [];
+    // guess from a partial English word only if nothing else was found
+    if (!words.length && qEn.length >= 3 && !out.de.length && !out.app.length){ const k = Object.keys(e).filter(t => t.startsWith(qEn)).sort((a, b) => a.length - b.length)[0]; if (k){ words = e[k]; out.enTerm = k; } }
+    for (const w of words.slice(0, 8)) for (const r of await dictRecords(w)) out.en.push({r, how: ""});
+    if (/^to /.test(n)) out.en.sort((a, b) => (a.r[1] === "v" ? 0 : 1) - (b.r[1] === "v" ? 0 : 1));
+  }
+  return out; }
+
+function dictGenders(r){ const g = r[2]; if (!g || !g.length) return "";
+  return g.map(([gd, pl]) => gd === "pl" ? `<div class="dGen"><span class="g-die"><span class="art">die</span> ${esc(r[0])}</span> <small>plural only</small></div>`
+    : `<div class="dGen"><span class="g-${DICT_ART[gd]}"><span class="art">${DICT_ART[gd]}</span> ${esc(r[0])}</span>${pl ? ` <small>· plural: die ${esc(pl)}</small>` : ` <small>· no plural</small>`}</div>`).join(""); }
+function dictCard({r, how}){ const art = r[1] === "n" && r[2] && r[2][0] ? DICT_ART[r[2][0][0]] : "";
+  const head = r[1] === "n" && r[2] && r[2].length ? dictGenders(r) : `<div class="dGen"><b>${esc(r[0])}</b></div>`;
+  return `<div class="dcard ${art && r[2][0][0] !== "pl" ? "b-" + art : ""}"><div class="row" style="align-items:flex-start"><div class="grow">
+      <div class="typ">${DICT_POS[r[1]] || ""}${how ? ` · <i>${esc(DICT_Q)}</i> is a form of <b>${esc(r[0])}</b>` : ""}</div>${head}</div>
+      <button class="spk" onclick="speakDe('${esc(r[0]).replace(/'/g, "\\'")}')" aria-label="Listen">🔊</button></div>
+    ${r[5] ? `<div class="dWarn">⚠️ Offensive word. Don't use it; it is listed so you can understand it.</div>` : ""}
+    <ol class="dSenses">${r[3].map(s => `<li>${esc(s)}</li>`).join("")}</ol></div>`; }
+function dictAppCard(w){ const learned = isLearned(w.id);
+  return `<div class="wcard dApp ${w.type==="n"&&w.pl!=="PL"?"b-"+w.art:""}" data-id="${esc(w.id)}"><div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${TYPE[w.type]} · ${esc(CAT[w.cat].name)}</span>${bmBtn(w.id)}</div>
+    <div class="row"><div class="wde grow">${gw(w)}</div><button class="spk" onclick="speakDe('${esc(w.de).replace(/'/g, "\\'")}')" aria-label="Listen">🔊</button></div>
+    ${w.type==="n"?`<div class="wpl">${w.pl==="PL"?"Only used in the plural":w.pl==="–"?"Plural: usually no plural":"Plural: die "+esc(w.pl)}</div>`:""}
+    <div class="wen">${esc(w.en)}</div><div class="wex"><div class="a">${esc(w.ex)}</div><div class="b">${esc(w.exEn)}</div></div>
+    <button class="btn ${learned ? "learned" : "gold"} full" onclick="dictLearn(this)">${learned ? "Learned ✓" : "Mark as learned"}</button></div>`; }
+function dictLearn(btn){ const id = btn.closest(".wcard").dataset.id;
+  if (isLearned(id)){ delete ST.learned[id]; addXP(-XP.word); save(); btn.className = "btn gold full"; btn.textContent = "Mark as learned"; toast("Moved back to new words"); return; }
+  ST.learned[id] = Date.now(); addXP(XP.word); markDay(); save(); SFX.pop();
+  btn.className = "btn learned full"; btn.innerHTML = `Learned ✓<span class="plusOne">+1 ⭐</span>`; }
+async function dictRun(q){ const seq = ++DICT_SEQ; DICT_Q = q.trim(); cur().q = q;
+  const box = $("#dres"); if (!box) return;
+  if (!DICT_Q){ box.innerHTML = dictHint(); return; }
+  const res = await dictSearch(q); if (seq !== DICT_SEQ || !$("#dres")) return;
+  let h = "";
+  if (res.app.length) h += `<div class="sec">In the app</div>` + res.app.map(dictAppCard).join("");
+  if (res.de.length) h += `<div class="sec">Dictionary</div>` + res.de.slice(0, 15).map(dictCard).join("");
+  if (res.en.length) h += `<div class="sec">English → German${res.enTerm ? ` · “${esc(res.enTerm)}”` : ""}</div>` + res.en.slice(0, 10).map(dictCard).join("");
+  box.innerHTML = h || `<div class="empty"><div class="e">🔍</div>No results for “${esc(DICT_Q)}”.<br>Check the spelling, or try the base form (e.g. <i>gehen</i> instead of <i>ging</i>).</div>`;
+  box.insertAdjacentHTML("beforeend", dictCredit()); }
+function dictInput(el){ clearTimeout(DICT_TIMER); const v = el.value; $("#dclr").style.display = v ? "" : "none"; DICT_TIMER = setTimeout(() => dictRun(v), 160); }
+function dictClear(){ const i = $("#dq"); i.value = ""; dictInput(i); i.focus(); }
+const dictHint = () => `<div class="tip"><b>Search in German or English</b>Try <span class="link" onclick="dictTry('ging')">ging</span>, <span class="link" onclick="dictTry('Häuser')">Häuser</span>, <span class="link" onclick="dictTry('strasse')">strasse</span> or <span class="link" onclick="dictTry('house')">house</span>. Works without internet. You can type ä ö ü ß as ae oe ue ss.</div>` + dictCredit();
+function dictTry(q){ const i = $("#dq"); i.value = q; dictInput(i); }
+const dictCredit = () => `<p class="dCredit">Dictionary data: <span class="link" onclick="dictAbout()">Wiktionary contributors · CC BY-SA 4.0</span></p>`;
+function dictAbout(){ openSheet(`<h3>Dictionary data</h3>
+  <p class="sub" style="margin-top:8px">The offline dictionary is built from:</p>
+  <ul class="dSrc"><li><b>English Wiktionary</b> (German entries), extracted by <i>wiktextract</i> and published by kaikki.org: English meanings, word types and word forms.</li>
+  <li><b>German Wiktionary</b>, via the <i>german-nouns</i> list by Gregor Weichbrodt: articles and plurals of nouns.</li>
+  <li><b>Wiktionary frequency list</b> (TV and movie subtitles): which words come first.</li></ul>
+  <p class="sub">By the contributors to Wiktionary. Licence: <span class="link" onclick="openUrl('https://creativecommons.org/licenses/by-sa/4.0/')">CC BY-SA 4.0</span>. The data was selected, shortened and reformatted for this app. Meanings come from a volunteer dictionary, so they can contain mistakes.</p>
+  <button class="btn ghost full" style="margin-top:14px" onclick="closeSheet()">Close</button>`); }
+function vDict(c){
+  const head = header("📖 Dictionary", "German ⇄ English · works offline");
+  if (!dictAvailable()) return head + `<div class="wrap"><div class="empty"><div class="e">📖</div>The offline dictionary needs the newest version of the app.</div>
+    <button class="btn gold full" onclick="native.checkUpdates()">Check for app update</button></div>`;
+  setTimeout(() => { const i = $("#dq"); if (!i) return; if (c.q){ i.value = c.q; dictInput(i); } else i.focus(); }, 30);
+  return head + `<div class="wrap"><div class="dSearch"><span>🔍</span><input id="dq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
+    placeholder="Search any word… (ging, Häuser, house)" oninput="dictInput(this)" onkeydown="if(event.key==='Enter')this.blur()"><button id="dclr" class="dClr" style="display:none" onclick="dictClear()" aria-label="Clear">✕</button></div>
+    <div id="dres">${dictHint()}</div></div>`; }
+const dictBar = () => `<div class="dictBar" onclick="go('dict')" role="button"><span>🔍</span><span class="grow">Dictionary: search any word…</span><span class="dOff">offline</span></div>`;
+
+/* ---------- German text-to-speech ---------- */
+function speakDe(text){
+  if (native && native.speak){ native.speak(text); return; }
+  if (window.speechSynthesis && window.SpeechSynthesisUtterance){ const u = new SpeechSynthesisUtterance(text); u.lang = "de-DE"; u.rate = .9;
+    speechSynthesis.cancel(); speechSynthesis.speak(u); return; }
+  toast(native ? "Update the app to hear words" : "Speech isn't available here"); }
+window.onTtsError = msg => toast(msg || "German voice not available on this phone");
+
+/* ---------- Reading: short stories, tap any word for its meaning ----------
+   Stories: content/reading.js (READING). Word lookup order: the story's own note → the app's words → offline dictionary. */
+const RD_LV = ["A1", "A2", "B1"];
+const RD = Object.fromEntries(READING.map(r => [r.id, r]));
+const RD_TOKEN = /[A-Za-zÄÖÜäöüßéè0-9]+(?:-[A-Za-zÄÖÜäöüßéè0-9]+)*/g;
+const rdDone = id => !!(ST.read && ST.read[id]);
+
+function readingCard(){ const done = READING.filter(r => rdDone(r.id)).length;
+  return `<div class="sec">Reading</div><div class="card rdEntry" onclick="go('reading')" style="cursor:pointer"><div class="row"><div class="ico">📰</div><div class="grow">
+    <div style="font-weight:800">Short stories</div><div class="sub">${READING.length} stories · A1–B1 · tap any word to see its meaning${done ? ` · ${done} read` : ""}</div></div><span class="chev">›</span></div></div>`; }
+
+function vReading(){ const done = READING.filter(r => rdDone(r.id)).length;
+  return header("📰 Reading", `${READING.length} short stories · ${done} read`) + `<div class="wrap">
+    <div class="tip"><b>How it works</b>Tap any word to see what it means. Use 🔊 Read aloud to hear the story, and Show English for the translation.</div>
+    ${RD_LV.map(lv => { const list = READING.filter(r => r.lvl === lv); if (!list.length) return "";
+      return `<div class="sec">${lv}</div>` + list.map(r => { const d = ST.read[r.id];
+        return `<div class="card rdItem" onclick="go('story',{id:'${r.id}'})"><div class="row"><div class="rdIco">${r.icon}</div><div class="grow">
+          <div class="t">${esc(r.title)}</div><div class="sub">${esc(r.en)} · ${r.s.length} sentences</div>${r.type ? `<span class="rdType">📝 Exam practice · ${esc(r.type)}</span>` : ""}</div>
+          ${d ? `<span class="rdDone">✓ ${d.score}/${r.q.length}</span>` : `<span class="chev">›</span>`}</div></div>`; }).join(""); }).join("")}</div>`; }
+
+function rdTokens(text, si){ let out = "", last = 0;
+  text.replace(RD_TOKEN, (m, off) => { out += esc(text.slice(last, off));
+    out += /^\d+$/.test(m) ? esc(m) : `<span class="tw" data-s="${si}" onclick="rdTap(this)">${esc(m)}</span>`; last = off + m.length; return m; });
+  return out + esc(text.slice(last)); }
+
+function vStory(c){ const r = RD[c.id]; if (!r) return header("Reading") + `<div class="wrap"><div class="empty">Story not found.</div></div>`;
+  c.ans = c.ans || {}; c.order = c.order || r.q.map(q => q[1][0] === "Richtig" ? q[1].map((_, i) => i) : shuffle(q[1].map((_, i) => i)));
+  const showEn = !!c.en;
+  // English off: the story is one flowing text. English on: each sentence with its translation below.
+  const sents = showEn
+    ? r.s.map(([de, en], i) => `<div class="rsent"><span class="rde">${rdTokens(de, i)}</span><div class="ren">${esc(en)}</div></div>`).join("")
+    : `<p class="rflow">${r.s.map(([de], i) => rdTokens(de, i)).join(r.dlg || i0(r) ? "<br>" : " ")}</p>`;
+  const quiz = r.q.map((q, qi) => { const a = c.ans[qi];
+    return `<div class="rq"><div class="rqQ">${qi + 1}. ${esc(q[0])}</div>${c.order[qi].map(oi => {
+      const cls = a === undefined ? "" : oi === q[2] ? "ok" : oi === a ? "bad" : "dim";
+      return `<button class="rqO ${cls}" ${a !== undefined ? "disabled" : ""} onclick="rdAns(${qi},${oi})">${esc(q[1][oi])}</button>`; }).join("")}
+      ${a !== undefined ? `<div class="rqWhy ${a === q[2] ? "ok" : "bad"}"><b>${a === q[2] ? "Correct!" : "Not quite."}</b> ${esc(q[3])}</div>` : ""}</div>`; }).join("");
+  const answered = Object.keys(c.ans).length === r.q.length, score = r.q.filter((q, qi) => c.ans[qi] === q[2]).length;
+  const prev = ST.read[r.id];
+  return header(r.title, `${r.lvl} · ${esc(r.en)}`) + `<div class="wrap">
+    <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn ghost small grow" onclick="speakDe(RD['${r.id}'].s.map(x=>x[0]).join(' '))">🔊 Read aloud</button>
+      <button class="btn ${showEn ? "" : "ghost"} small grow" onclick="cur().en=!cur().en;render()">${showEn ? "Hide" : "Show"} English</button></div>
+    ${r.tip ? `<div class="tip rdTip"><b>📝 Exam practice · ${esc(r.type)}</b>${esc(r.tip)}</div>` : ""}
+    <div class="card rdText">${sents}</div>
+    <div class="sec">Check your understanding</div>${quiz}
+    ${answered ? `<div class="card rdEnd"><div class="rdScore">${score} / ${r.q.length} correct</div>
+      ${prev ? `<div class="sub">You read this story before. Points are only given the first time.</div>` : `<div class="sub">Well done! You earn <b>+${rdPoints(score)} points</b>.</div>`}
+      <button class="btn gold full" style="margin-top:12px" onclick="rdFinish()">${prev ? "Back to stories" : "Finish story"}</button></div>` : ""}
+    <p class="dCredit">Stories written for Deutsch Daily.</p></div>`; }
+// emails, notices and letters keep their line breaks (greeting and closing on their own lines)
+const i0 = r => /^(E-Mail|Formelle E-Mail|Aushang)$/.test(r.type || "");
+const rdPoints = score => XP.quiz + score * XP.correct;
+function rdAns(qi, oi){ const c = cur(), r = RD[c.id]; if (c.ans[qi] !== undefined) return;
+  c.ans[qi] = oi; if (oi === r.q[qi][2]) SFX.right(); else SFX.wrong();
+  const y = window.scrollY; render(); window.scrollTo(0, y); }
+function rdFinish(){ const c = cur(), r = RD[c.id];
+  if (!ST.read[r.id]){ const score = r.q.filter((q, qi) => c.ans[qi] === q[2]).length;
+    ST.read[r.id] = {at: Date.now(), score}; addXP(rdPoints(score)); markDay(); save(); SFX.celebrate(); toast(`+${rdPoints(score)} points 🎉`); }
+  back(); }
+
+/* tap a word */
+function rdApp(word){ const n = dictNorm(word), out = [];
+  for (const w of WORDS){ const de = dictNorm(w.de).replace(/^(sich) /, ""), pl = w.type === "n" && w.pl && !/^(–|PL)$/.test(w.pl) ? dictNorm(w.pl) : "";
+    if (de === n || pl === n) out.push(w); }
+  return out; }
+async function rdDict(word){   // exact dictionary entries, or the base word for an inflected form
+  if (!dictAvailable()) return [];
+  const n = dictNorm(word), d = await dictDe(dictLetter(n));
+  let hits = ((d.e || {})[n] || []).map(r => ({r, how: ""}));
+  const base = (DICT_FORMS[dictLetter(n)].get(n) || [])[0];
+  if (base) for (const r of await dictRecords(base)) hits.push({r, how: base});
+  const upper = /^[A-ZÄÖÜ]/.test(word);
+  hits.sort((a, b) => (a.r[0] === word ? 0 : 1) - (b.r[0] === word ? 0 : 1) || (a.r[4] || 99999) - (b.r[4] || 99999)
+    || ((a.r[1] === "n") === upper ? 0 : 1) - ((b.r[1] === "n") === upper ? 0 : 1) || (a.r[1] === "x" ? 1 : 0) - (b.r[1] === "x" ? 1 : 0));
+  return hits; }
+async function rdTap(el){ const word = el.textContent, si = +el.dataset.s, r = RD[cur().id];
+  document.querySelectorAll(".tw.on").forEach(e => e.classList.remove("on")); el.classList.add("on");
+  const note = (r && (r.g[`${word}@${si}`] || r.g[word] || r.g[word.toLowerCase()] || r.g[word[0].toUpperCase() + word.slice(1)]))
+    || READING_COMMON[word] || READING_COMMON[word.toLowerCase()]
+    || (READING_NAMES[word] ? [word, READING_NAMES[word]] : null);
+  // a note's base word (aufstehen for "stehe … auf") is what the cards should show, if it is a single word
+  const nb = note ? note[0].replace(/^(der|die|das|sich) /, "") : "";
+  const useBase = nb && !/\s/.test(nb) && nb.toLowerCase() !== word.toLowerCase();
+  let app = useBase ? rdApp(nb) : [], dict = [];
+  if (useBase){ dict = (await dictRecords(nb)).map(r => ({r, how: ""})); }
+  if (!app.length && !dict.length){
+    app = rdApp(word); dict = await rdDict(word);
+    if (!app.length) for (const h of dict.slice(0, 2)) app = app.concat(rdApp(h.r[0]).filter(w => !app.includes(w))); }
+  DICT_Q = word;
+  const appHtml = app.slice(0, 2).map(w => { const learned = isLearned(w.id);
+    return `<div class="wcard rdApp ${w.type==="n"&&w.pl!=="PL"?"b-"+w.art:""}" data-id="${esc(w.id)}"><div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${TYPE[w.type]} · in the app</span>${bmBtn(w.id)}</div>
+      <div class="wde">${gw(w)}</div>${w.type==="n"&&w.pl&&!/^(–|PL)$/.test(w.pl)?`<div class="wpl">Plural: die ${esc(w.pl)}</div>`:""}<div class="wen">${esc(w.en)}</div>
+      <button class="btn ${learned ? "learned" : "gold"} full small" onclick="dictLearn(this)">${learned ? "Learned ✓" : "Mark as learned"}</button></div>`; }).join("");
+  const dictHtml = dict.slice(0, app.length ? 1 : 2).map(dictCard).join("");
+  openSheet(`<div class="row" style="align-items:center"><h3 class="grow rdWord">${esc(word)}</h3><button class="spk" onclick="speakDe('${esc(word).replace(/'/g, "\\'")}')" aria-label="Listen">🔊</button></div>
+    ${note ? `<div class="rdNote"><div class="typ">In this sentence</div><b>${esc(note[0])}</b> — ${esc(note[1])}</div>` : ""}
+    ${appHtml}${dictHtml}
+    ${!note && !app.length && !dict.length ? `<div class="empty" style="padding:14px 0">${dictAvailable() ? "No dictionary entry for this word." : "Update the app to see dictionary meanings for every word."}</div>` : ""}
+    ${dictAvailable() ? `<button class="btn ghost full" style="margin-top:10px" onclick="closeSheet();go('dict',{q:'${esc(word).replace(/'/g, "\\'")}'})">Search in dictionary ›</button>` : ""}`); }
+
 // Deutsch Daily — app logic
 "use strict";
 const APP = {name:"Deutsch Daily", contentVersion: CONTENT_VERSION, contentDate: CONTENT_DATE,
@@ -4484,7 +5308,7 @@ const native = window.AndroidApp || null;
 const KEY = "dd_state_v1";
 const DEFAULTS = {settings:{sound:true, volume:"medium", vibrate:true, daily:10, qlen:10, colors:true,
   theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true}, learned:{}, bookmarks:{}, saved:[], wrong:[],
-  quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}};
+  quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}, read:{}};
 let ST;
 function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ ST = {}; }
   for (const k in DEFAULTS) if (ST[k] === undefined) ST[k] = JSON.parse(JSON.stringify(DEFAULTS[k]));
@@ -4721,7 +5545,7 @@ function section(){ for (let i = STACK.length - 1; i >= 0; i--){ const s = STACK
   return cur().tab === "quiz" ? "quiz" : "home"; }
 
 function render(scrollTop){ const c = cur(); const app = $("#app");
-  const R = {admin:vAdmin, leaderboard:vLeaderboard, home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
+  const R = {admin:vAdmin, leaderboard:vLeaderboard, dict:vDict, reading:vReading, story:vStory, home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
     lesson:vLesson, quizhub:vQuizHub, settings:vSettings, quiz:vQuiz, result:vResult}[c.s];
   app.innerHTML = R(c);
   const noNav = c.s === "quiz" || c.s === "result";
@@ -4751,10 +5575,10 @@ function todayCard(){ const ids = todayWords(); const done = ids.filter(isLearne
     <button class="btn gold full" onclick="go('today')">${done >= ids.length && ids.length ? "Review today's words" : done ? "Continue" : "Start learning"}</button></div>`; }
 function learnTab(){
   const total = WORDS.length, n = learnedCount();
-  let h = lbCard() + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() +
+  let h = dictBar() + lbCard() + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() +
     `<div class="card" onclick="navTo('words')" style="cursor:pointer"><div class="row"><div class="ico">📚</div><div class="grow"><div style="font-weight:800">All words & categories</div>
     <div class="sub">${n} of ${total} learned · ${CATEGORIES.length} categories</div><div class="bar" style="margin-top:8px"><i style="width:${n*100/total}%"></i></div></div><span class="chev">›</span></div></div>`;
-  h += `<div class="sec">Grammar</div>` + groupCards();
+  h += readingCard() + `<div class="sec">Grammar</div>` + groupCards();
   return h; }
 function groupCards(){ return GRAMMAR_GROUPS.map(g => { const av = g.topics.filter(t => hasLesson(t.id)).length;
   return `<div class="card" style="cursor:pointer;padding:6px 16px" onclick="go('group',{id:'${g.id}'})"><div class="list"><div class="item" style="border:0">
@@ -5075,12 +5899,13 @@ function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.rou
     <div class="setBlock"><button class="btn ghost full" onclick="checkUpdates()">Check for updates</button></div>
     <div class="set"><div class="l"><b>Contact</b></div><span class="link" onclick="openUrl('mailto:${APP.email}')">${APP.email}</span></div>
     <div class="set"><div class="l"><b>Developer</b><span>${APP.dev}</span></div><span class="link" onclick="openUrl('${APP.linkedin}')">${ICON.linkedin} LinkedIn</span></div>
+    <div class="set"><div class="l"><b>Dictionary data</b><span>Wiktionary · CC BY-SA 4.0</span></div><span class="link" onclick="dictAbout()">Details</span></div>
     <div class="set"><div class="l"><b>Source code</b><span>Open source on GitHub</span></div><span class="link" onclick="openUrl('${APP.github}')">${ICON.github} GitHub</span></div>
   </div><p class="sub" style="text-align:center;margin:18px 0 6px">Made with ❤️ in Chemnitz</p></div>`; }
 function confirmReset(){ openSheet(`<h3>Reset all progress?</h3><p class="sub">Learned words, quiz stats, saved questions and wrong answers will be deleted. Your settings and bookmarked words stay. This cannot be undone.</p>
   <button class="btn full" style="margin-top:16px;background:var(--bad);color:#fff" onclick="doReset()">Yes, reset everything</button>
   <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`); }
-function doReset(){ Object.assign(ST, {learned:{}, saved:[], wrong:[], quiz:{taken:0, pctSum:0}, days:[], today:null}); save(); closeSheet(); toast("Progress reset"); render(); }
+function doReset(){ Object.assign(ST, {learned:{}, saved:[], wrong:[], quiz:{taken:0, pctSum:0}, days:[], today:null, read:{}}); save(); closeSheet(); toast("Progress reset"); render(); }
 function openUrl(u){ if (native && native.openUrl){ try{ native.openUrl(u); return; }catch(e){} } if (u.startsWith("mailto:")) location.href = u; else window.open(u, "_blank"); }
 function checkUpdates(){ if (native && native.checkUpdates){ try{ native.checkUpdates(); toast("Checking for updates…"); return; }catch(e){} } toast("You have the latest version"); }
 

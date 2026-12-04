@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Reading section test: every word in every story must find a meaning (story note, app word or dictionary)."""
+import asyncio, functools, http.server, threading, pathlib, json
+from playwright.async_api import async_playwright
+ROOT = pathlib.Path(__file__).resolve().parent.parent; SHOTS = ROOT / "shots"
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 8766), functools.partial(Q, directory=str(ROOT / "build")))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+COV = """async () => { const miss = {}; let total = 0;
+  for (const r of READING) for (let si = 0; si < r.s.length; si++) for (const m of r.s[si][0].matchAll(RD_TOKEN)) { const w = m[0]; if (/^\\d+$/.test(w)) continue; total++;
+    const note = r.g[w + "@" + si] || r.g[w] || r.g[w.toLowerCase()] || r.g[w[0].toUpperCase() + w.slice(1)] || READING_COMMON[w] || READING_COMMON[w.toLowerCase()] || READING_NAMES[w];
+    if (note || rdApp(w).length || (await rdDict(w)).length) continue;
+    (miss[r.id] = miss[r.id] || []).push(w); }
+  return {total, miss}; }"""
+async def main():
+    fails = []
+    def check(n, c): print(("✓ " if c else "✗ ") + n); c or fails.append(n)
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+        pg = await (await b.new_context(viewport={"width": 393, "height": 852}, device_scale_factor=2)).new_page()
+        errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        await pg.goto("http://127.0.0.1:8766/index.html")
+        await pg.evaluate("localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'light'}})); location.reload()")
+        await pg.wait_for_timeout(600)
+        cov = await pg.evaluate(COV)
+        nmiss = sum(len(v) for v in cov["miss"].values())
+        print("words:", cov["total"], "without meaning:", nmiss, json.dumps(cov["miss"], ensure_ascii=False))
+        check("every word has a meaning", nmiss == 0)
+        # structure checks
+        bad = await pg.evaluate("READING.filter(r => !r.s.every(x => x.length===2 && x[0] && x[1]) || r.q.length!==3 || !r.q.every(q => (q[1].length===3 || (q[1].length===2 && q[1][0]==='Richtig')) && q[2] >= 0 && q[2] < q[1].length)).map(r=>r.id)")
+        check("all stories well-formed", not bad)
+        check("home shows reading card", await pg.locator(".rdEntry").count() == 1)
+        await pg.locator(".rdEntry").click(); await pg.wait_for_timeout(300)
+        await pg.screenshot(path=str(SHOTS / "r1_list.png"))
+        await pg.locator(".rdItem", has_text="Mein Morgen").click(); await pg.wait_for_timeout(300)
+        await pg.screenshot(path=str(SHOTS / "r2_story.png"))
+        await pg.locator(".tw", has_text="stehe").first.click(); await pg.wait_for_timeout(500)
+        txt = await pg.locator(".sheet").inner_text()
+        check("tap 'stehe' → aufstehen note", "aufstehen" in txt)
+        check("tap 'stehe' → no 'stehen' card", "\nstehen\n" not in txt)
+        await pg.screenshot(path=str(SHOTS / "r3_tap_stehe.png"))
+        await pg.evaluate("closeSheet()"); await pg.wait_for_timeout(200)
+        await pg.locator(".tw", has_text="Milch").first.click(); await pg.wait_for_timeout(500)
+        txt = await pg.locator(".sheet").inner_text()
+        check("tap 'Milch' → app card with Mark as learned", "Mark as learned" in txt)
+        await pg.screenshot(path=str(SHOTS / "r4_tap_app.png"))
+        await pg.evaluate("closeSheet()"); await pg.wait_for_timeout(200)
+        check("story is one flowing text, no per-sentence buttons", await pg.locator(".rflow").count() == 1 and await pg.locator(".rsBtn").count() == 0)
+        await pg.locator("button", has_text="Show English").click(); await pg.wait_for_timeout(200)
+        check("Show English shows a translation under each sentence", await pg.locator(".ren").count() == 9)
+        await pg.screenshot(path=str(SHOTS / "r7_english.png"))
+        await pg.locator("button", has_text="Hide English").click(); await pg.wait_for_timeout(200)
+        # answer quiz correctly
+        for qi in range(3):
+            await pg.evaluate(f"rdAns({qi}, RD[cur().id].q[{qi}][2])"); await pg.wait_for_timeout(100)
+        await pg.locator(".rdEnd").scroll_into_view_if_needed(); await pg.screenshot(path=str(SHOTS / "r5_quiz.png"))
+        x0 = await pg.evaluate("xpTotal()")
+        await pg.locator(".rdEnd .btn").click(); await pg.wait_for_timeout(300)
+        check("finishing gives 50 points once", await pg.evaluate("xpTotal()") - x0 == 50 and await pg.evaluate("ST.read['r-morgen'].score") == 3)
+        check("list shows ✓ 3/3", await pg.locator(".rdDone", has_text="3/3").count() == 1)
+        # B1 story tap on separable verb
+        await pg.evaluate("go('story',{id:'r-ostsee'})"); await pg.wait_for_timeout(300)
+        await pg.locator(".tw[data-s='5']", has_text="liehen").click(); await pg.wait_for_timeout(500)
+        check("tap 'liehen' → sich ausleihen", "ausleihen" in await pg.locator(".sheet").inner_text())
+        await pg.screenshot(path=str(SHOTS / "r6_b1.png"))
+        # exam stories
+        check("24 stories, 10 A1 + 10 A2 + 4 B1", await pg.evaluate("[READING.length, READING.filter(r=>r.lvl==='A1').length, READING.filter(r=>r.lvl==='A2').length]") == [24, 10, 10])
+        await pg.evaluate("closeSheet(); go('reading')"); await pg.wait_for_timeout(400)
+        check("exam label on cards", await pg.locator(".rdType").count() == 12)
+        await pg.locator(".rdItem", has_text="Kleine Anzeigen").scroll_into_view_if_needed(); await pg.screenshot(path=str(SHOTS / "r8_list_exam.png"))
+        await pg.evaluate("go('story',{id:'x-termin'})"); await pg.wait_for_timeout(300)
+        check("dialogue on separate lines", await pg.locator(".rflow br").count() == 10)
+        check("exam tip shown", await pg.locator(".rdTip").count() == 1)
+        await pg.screenshot(path=str(SHOTS / "r9_dialog.png"))
+        await pg.evaluate("go('story',{id:'x-email-anna'})"); await pg.wait_for_timeout(300)
+        check("Richtig/Falsch keep order", await pg.evaluate("[...document.querySelectorAll('.rq')[0].querySelectorAll('.rqO')].map(b=>b.textContent).join('|')") == "Richtig|Falsch")
+        await pg.locator(".rq").first.scroll_into_view_if_needed(); await pg.screenshot(path=str(SHOTS / "r10_email.png"))
+        check("no JS errors", not errs); errs and print(errs[:3])
+        await b.close()
+    print("FAILED:", fails) if fails else print("ALL PASSED")
+asyncio.run(main())

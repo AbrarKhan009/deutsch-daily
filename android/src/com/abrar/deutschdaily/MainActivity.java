@@ -9,6 +9,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
 import android.view.View;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
@@ -25,6 +26,7 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -34,6 +36,8 @@ public class MainActivity extends Activity {
     WebView web;
     int loadedContentVersion = 0;
     SharedPreferences prefs;
+    TextToSpeech tts; boolean ttsReady = false; String ttsPending = null;
+    static final Pattern DICT_FILE = Pattern.compile("^(de|en)-[a-z0]\\.json$");
 
     @Override
     protected void onCreate(Bundle b) {
@@ -281,6 +285,46 @@ public class MainActivity extends Activity {
         });
     }
 
+    /* ---------- offline dictionary + German speech ---------- */
+    String readDict(String name) {
+        if (name == null || !DICT_FILE.matcher(name).matches()) return "";
+        try (InputStream in = getAssets().open("dict/" + name)) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[65536]; int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            return out.toString("UTF-8");
+        } catch (Exception e) { return ""; }
+    }
+    void speakGerman(final String text) {
+        if (text == null || text.trim().isEmpty()) return;
+        if (tts == null) {
+            ttsPending = text;
+            tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
+                public void onInit(int status) {
+                    if (status != TextToSpeech.SUCCESS) { ttsError("Text-to-speech is not available on this phone"); return; }
+                    int r = tts.setLanguage(Locale.GERMANY);
+                    if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+                        ttsError("German voice not installed. Add it in your phone's Settings → Text-to-speech."); return; }
+                    tts.setSpeechRate(0.9f); ttsReady = true;
+                    if (ttsPending != null) { say(ttsPending); ttsPending = null; }
+                }
+            });
+            return;
+        }
+        if (ttsReady) say(text); else ttsPending = text;
+    }
+    @SuppressWarnings("deprecation")
+    void say(String text) {
+        if (Build.VERSION.SDK_INT >= 21) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "dd");
+        else tts.speak(text, TextToSpeech.QUEUE_FLUSH, null);
+    }
+    void ttsError(String msg) {
+        js("window.onTtsError && window.onTtsError(" + JSONObject.quote(msg) + ")");
+        if (tts != null) { tts.shutdown(); tts = null; ttsReady = false; }
+    }
+    @Override
+    protected void onDestroy() { if (tts != null) tts.shutdown(); super.onDestroy(); }
+
     /* ---------- JavaScript bridge: window.AndroidApp ---------- */
     class Bridge {
         @JavascriptInterface public void setDark(final boolean dark) {
@@ -299,6 +343,10 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() { public void run() { loadContent(); } });
         }
         @JavascriptInterface public void openUrl(String url) { openExternal(url); }
+        @JavascriptInterface public String dictLoad(String name) { return readDict(name); }
+        @JavascriptInterface public void speak(final String text) {
+            runOnUiThread(new Runnable() { public void run() { speakGerman(text); } });
+        }
         @JavascriptInterface public void googleSignIn(final String clientId, final String redirect) {
             runOnUiThread(new Runnable() { public void run() { startGoogleSignIn(clientId, redirect); } });
         }

@@ -1,0 +1,15 @@
+Deutsch Daily – offline German–English dictionary data (files de-*.json and en-*.json in this folder)
+
+Licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Built by scripts/dict/build_dict.py from:
+  * English Wiktionary, German entries (English meanings, word types, inflected forms), by the contributors
+    to Wiktionary, extracted by wiktextract and published by kaikki.org (https://kaikki.org/dictionary/German/),
+    taken from the npm packages @langle/de-en and @langle/de (CC BY-SA 4.0).
+  * German Wiktionary (articles and plurals of nouns), by the contributors to the German Wiktionary,
+    compiled as "german-nouns" by Gregor Weichbrodt (https://github.com/gambolputty/german-nouns, CC BY-SA 4.0).
+  * Wiktionary:Frequency lists/German/TV and movie subtitles (2009), by Matthias Buchmeier (CC BY-SA 3.0),
+    used only to order the results.
+Changes: entries were selected, shortened (at most 5 meanings, long meanings cut), merged and reformatted.
+These files may be reused under the same licence (CC BY-SA 4.0) with the attribution above.

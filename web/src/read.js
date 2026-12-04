@@ -1,0 +1,99 @@
+/* ---------- Reading: short stories, tap any word for its meaning ----------
+   Stories: content/reading.js (READING). Word lookup order: the story's own note → the app's words → offline dictionary. */
+const RD_LV = ["A1", "A2", "B1"];
+const RD = Object.fromEntries(READING.map(r => [r.id, r]));
+const RD_TOKEN = /[A-Za-zÄÖÜäöüßéè0-9]+(?:-[A-Za-zÄÖÜäöüßéè0-9]+)*/g;
+const rdDone = id => !!(ST.read && ST.read[id]);
+
+function readingCard(){ const done = READING.filter(r => rdDone(r.id)).length;
+  return `<div class="sec">Reading</div><div class="card rdEntry" onclick="go('reading')" style="cursor:pointer"><div class="row"><div class="ico">📰</div><div class="grow">
+    <div style="font-weight:800">Short stories</div><div class="sub">${READING.length} stories · A1–B1 · tap any word to see its meaning${done ? ` · ${done} read` : ""}</div></div><span class="chev">›</span></div></div>`; }
+
+function vReading(){ const done = READING.filter(r => rdDone(r.id)).length;
+  return header("📰 Reading", `${READING.length} short stories · ${done} read`) + `<div class="wrap">
+    <div class="tip"><b>How it works</b>Tap any word to see what it means. Use 🔊 Read aloud to hear the story, and Show English for the translation.</div>
+    ${RD_LV.map(lv => { const list = READING.filter(r => r.lvl === lv); if (!list.length) return "";
+      return `<div class="sec">${lv}</div>` + list.map(r => { const d = ST.read[r.id];
+        return `<div class="card rdItem" onclick="go('story',{id:'${r.id}'})"><div class="row"><div class="rdIco">${r.icon}</div><div class="grow">
+          <div class="t">${esc(r.title)}</div><div class="sub">${esc(r.en)} · ${r.s.length} sentences</div>${r.type ? `<span class="rdType">📝 Exam practice · ${esc(r.type)}</span>` : ""}</div>
+          ${d ? `<span class="rdDone">✓ ${d.score}/${r.q.length}</span>` : `<span class="chev">›</span>`}</div></div>`; }).join(""); }).join("")}</div>`; }
+
+function rdTokens(text, si){ let out = "", last = 0;
+  text.replace(RD_TOKEN, (m, off) => { out += esc(text.slice(last, off));
+    out += /^\d+$/.test(m) ? esc(m) : `<span class="tw" data-s="${si}" onclick="rdTap(this)">${esc(m)}</span>`; last = off + m.length; return m; });
+  return out + esc(text.slice(last)); }
+
+function vStory(c){ const r = RD[c.id]; if (!r) return header("Reading") + `<div class="wrap"><div class="empty">Story not found.</div></div>`;
+  c.ans = c.ans || {}; c.order = c.order || r.q.map(q => q[1][0] === "Richtig" ? q[1].map((_, i) => i) : shuffle(q[1].map((_, i) => i)));
+  const showEn = !!c.en;
+  // English off: the story is one flowing text. English on: each sentence with its translation below.
+  const sents = showEn
+    ? r.s.map(([de, en], i) => `<div class="rsent"><span class="rde">${rdTokens(de, i)}</span><div class="ren">${esc(en)}</div></div>`).join("")
+    : `<p class="rflow">${r.s.map(([de], i) => rdTokens(de, i)).join(r.dlg || i0(r) ? "<br>" : " ")}</p>`;
+  const quiz = r.q.map((q, qi) => { const a = c.ans[qi];
+    return `<div class="rq"><div class="rqQ">${qi + 1}. ${esc(q[0])}</div>${c.order[qi].map(oi => {
+      const cls = a === undefined ? "" : oi === q[2] ? "ok" : oi === a ? "bad" : "dim";
+      return `<button class="rqO ${cls}" ${a !== undefined ? "disabled" : ""} onclick="rdAns(${qi},${oi})">${esc(q[1][oi])}</button>`; }).join("")}
+      ${a !== undefined ? `<div class="rqWhy ${a === q[2] ? "ok" : "bad"}"><b>${a === q[2] ? "Correct!" : "Not quite."}</b> ${esc(q[3])}</div>` : ""}</div>`; }).join("");
+  const answered = Object.keys(c.ans).length === r.q.length, score = r.q.filter((q, qi) => c.ans[qi] === q[2]).length;
+  const prev = ST.read[r.id];
+  return header(r.title, `${r.lvl} · ${esc(r.en)}`) + `<div class="wrap">
+    <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn ghost small grow" onclick="speakDe(RD['${r.id}'].s.map(x=>x[0]).join(' '))">🔊 Read aloud</button>
+      <button class="btn ${showEn ? "" : "ghost"} small grow" onclick="cur().en=!cur().en;render()">${showEn ? "Hide" : "Show"} English</button></div>
+    ${r.tip ? `<div class="tip rdTip"><b>📝 Exam practice · ${esc(r.type)}</b>${esc(r.tip)}</div>` : ""}
+    <div class="card rdText">${sents}</div>
+    <div class="sec">Check your understanding</div>${quiz}
+    ${answered ? `<div class="card rdEnd"><div class="rdScore">${score} / ${r.q.length} correct</div>
+      ${prev ? `<div class="sub">You read this story before. Points are only given the first time.</div>` : `<div class="sub">Well done! You earn <b>+${rdPoints(score)} points</b>.</div>`}
+      <button class="btn gold full" style="margin-top:12px" onclick="rdFinish()">${prev ? "Back to stories" : "Finish story"}</button></div>` : ""}
+    <p class="dCredit">Stories written for Deutsch Daily.</p></div>`; }
+// emails, notices and letters keep their line breaks (greeting and closing on their own lines)
+const i0 = r => /^(E-Mail|Formelle E-Mail|Aushang)$/.test(r.type || "");
+const rdPoints = score => XP.quiz + score * XP.correct;
+function rdAns(qi, oi){ const c = cur(), r = RD[c.id]; if (c.ans[qi] !== undefined) return;
+  c.ans[qi] = oi; if (oi === r.q[qi][2]) SFX.right(); else SFX.wrong();
+  const y = window.scrollY; render(); window.scrollTo(0, y); }
+function rdFinish(){ const c = cur(), r = RD[c.id];
+  if (!ST.read[r.id]){ const score = r.q.filter((q, qi) => c.ans[qi] === q[2]).length;
+    ST.read[r.id] = {at: Date.now(), score}; addXP(rdPoints(score)); markDay(); save(); SFX.celebrate(); toast(`+${rdPoints(score)} points 🎉`); }
+  back(); }
+
+/* tap a word */
+function rdApp(word){ const n = dictNorm(word), out = [];
+  for (const w of WORDS){ const de = dictNorm(w.de).replace(/^(sich) /, ""), pl = w.type === "n" && w.pl && !/^(–|PL)$/.test(w.pl) ? dictNorm(w.pl) : "";
+    if (de === n || pl === n) out.push(w); }
+  return out; }
+async function rdDict(word){   // exact dictionary entries, or the base word for an inflected form
+  if (!dictAvailable()) return [];
+  const n = dictNorm(word), d = await dictDe(dictLetter(n));
+  let hits = ((d.e || {})[n] || []).map(r => ({r, how: ""}));
+  const base = (DICT_FORMS[dictLetter(n)].get(n) || [])[0];
+  if (base) for (const r of await dictRecords(base)) hits.push({r, how: base});
+  const upper = /^[A-ZÄÖÜ]/.test(word);
+  hits.sort((a, b) => (a.r[0] === word ? 0 : 1) - (b.r[0] === word ? 0 : 1) || (a.r[4] || 99999) - (b.r[4] || 99999)
+    || ((a.r[1] === "n") === upper ? 0 : 1) - ((b.r[1] === "n") === upper ? 0 : 1) || (a.r[1] === "x" ? 1 : 0) - (b.r[1] === "x" ? 1 : 0));
+  return hits; }
+async function rdTap(el){ const word = el.textContent, si = +el.dataset.s, r = RD[cur().id];
+  document.querySelectorAll(".tw.on").forEach(e => e.classList.remove("on")); el.classList.add("on");
+  const note = (r && (r.g[`${word}@${si}`] || r.g[word] || r.g[word.toLowerCase()] || r.g[word[0].toUpperCase() + word.slice(1)]))
+    || READING_COMMON[word] || READING_COMMON[word.toLowerCase()]
+    || (READING_NAMES[word] ? [word, READING_NAMES[word]] : null);
+  // a note's base word (aufstehen for "stehe … auf") is what the cards should show, if it is a single word
+  const nb = note ? note[0].replace(/^(der|die|das|sich) /, "") : "";
+  const useBase = nb && !/\s/.test(nb) && nb.toLowerCase() !== word.toLowerCase();
+  let app = useBase ? rdApp(nb) : [], dict = [];
+  if (useBase){ dict = (await dictRecords(nb)).map(r => ({r, how: ""})); }
+  if (!app.length && !dict.length){
+    app = rdApp(word); dict = await rdDict(word);
+    if (!app.length) for (const h of dict.slice(0, 2)) app = app.concat(rdApp(h.r[0]).filter(w => !app.includes(w))); }
+  DICT_Q = word;
+  const appHtml = app.slice(0, 2).map(w => { const learned = isLearned(w.id);
+    return `<div class="wcard rdApp ${w.type==="n"&&w.pl!=="PL"?"b-"+w.art:""}" data-id="${esc(w.id)}"><div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${TYPE[w.type]} · in the app</span>${bmBtn(w.id)}</div>
+      <div class="wde">${gw(w)}</div>${w.type==="n"&&w.pl&&!/^(–|PL)$/.test(w.pl)?`<div class="wpl">Plural: die ${esc(w.pl)}</div>`:""}<div class="wen">${esc(w.en)}</div>
+      <button class="btn ${learned ? "learned" : "gold"} full small" onclick="dictLearn(this)">${learned ? "Learned ✓" : "Mark as learned"}</button></div>`; }).join("");
+  const dictHtml = dict.slice(0, app.length ? 1 : 2).map(dictCard).join("");
+  openSheet(`<div class="row" style="align-items:center"><h3 class="grow rdWord">${esc(word)}</h3><button class="spk" onclick="speakDe('${esc(word).replace(/'/g, "\\'")}')" aria-label="Listen">🔊</button></div>
+    ${note ? `<div class="rdNote"><div class="typ">In this sentence</div><b>${esc(note[0])}</b> — ${esc(note[1])}</div>` : ""}
+    ${appHtml}${dictHtml}
+    ${!note && !app.length && !dict.length ? `<div class="empty" style="padding:14px 0">${dictAvailable() ? "No dictionary entry for this word." : "Update the app to see dictionary meanings for every word."}</div>` : ""}
+    ${dictAvailable() ? `<button class="btn ghost full" style="margin-top:10px" onclick="closeSheet();go('dict',{q:'${esc(word).replace(/'/g, "\\'")}'})">Search in dictionary ›</button>` : ""}`); }
