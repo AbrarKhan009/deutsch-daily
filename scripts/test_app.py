@@ -11,7 +11,7 @@ async def main():
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(500)
         res = await pg.evaluate("""() => { const probs = [];
-          const runs = [['article'],['vocab'],['meaning'],['opp'],['gap'],['conj'],['mixed']];
+          const runs = [['article'],['vocab'],['meaning'],['opp'],['gap'],['conj'],['mixed'],['pics'],['picword'],['wordpic'],['piclisten']];
           GRAMMAR_GROUPS.forEach(g => runs.push(['group', g.id]));
           Object.keys(LESSONS).forEach(id => runs.push(['lesson', id]));
           CATEGORIES.forEach(c => runs.push(['cat', c.id]));

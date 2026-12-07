@@ -260,7 +260,7 @@ function render(scrollTop){ const c = cur(); const app = $("#app");
   nav.innerHTML = [["home","Home"],["words","Words"],["grammar","Grammar"],["quiz","Quiz"],["settings","Settings"]].map(([k,l]) =>
     `<button class="${sec===k?"on":""}" onclick="navTo('${k==="quiz"?"quizhub":k}')"><span class="pill">${ICON[k]}</span>${l}</button>`).join("");
   if (scrollTop) window.scrollTo(0, 0);
-  if (c.s === "quiz") startTimer(); else { stopTimer(); flushUpdates(); }
+  if (c.s === "quiz"){ startTimer(); picAutoSay(); } else { stopTimer(); flushUpdates(); }
   if (c.after){ const f = c.after; c.after = null; f(); } }
 const header = (title, sub) => `<div class="top"><div class="hdr"><button class="iconBtn" onclick="appBack()" aria-label="Back">${ICON.back}</button><h2>${esc(title)}</h2></div>${sub?`<div class="sub" style="padding-left:48px">${sub}</div>`:""}</div>`;
 
@@ -449,6 +449,7 @@ function startQuiz(type, id){ const n = S().qlen; let qs = [], title = "Quiz";
   else if (type === "opp"){ title = "Opposites"; qs = shuffle(WORDS.filter(w => w.rel.startsWith("≠"))).slice(0, n).map(qOpp); }
   else if (type === "gap"){ title = "Fill the gap"; qs = shuffle(WORDS).map(qGap).filter(Boolean).slice(0, n); }
   else if (type === "conj"){ title = "Conjugation quiz"; const all = []; REG_VERBS.forEach(v => PERSONS.forEach((p, i) => all.push([v, i]))); qs = shuffle(all).slice(0, n).map(([v, i]) => qConj(v, i)); }
+  else if (["pics","picword","wordpic","piclisten"].includes(type)){ title = "Picture quiz"; qs = picQs(type, n); }
   else if (type === "lesson"){ title = LESSON_TOPICS[id].title; qs = lessonQs(id); }
   else if (type === "group"){ const g = GRAMMAR_GROUPS.find(x => x.id === id); title = g.name + " · mix";
     qs = shuffle(g.topics.filter(t => hasLesson(t.id)).flatMap(t => lessonQs(t.id))).slice(0, Math.max(n, 5)); }
@@ -470,8 +471,8 @@ function vQuiz(){ const q = QZ.qs[QZ.i]; const saved = ST.saved.some(x => x.key 
     <div class="qprog"><div class="bar"><i style="width:${QZ.i*100/QZ.qs.length}%"></i></div></div><div class="qcount">${QZ.i+1}/${QZ.qs.length}</div>
     <button class="iconBtn star ${saved?"on":""}" onclick="toggleSave(this)" aria-label="Save question">${ICON.star}</button></div>
     ${S().timer ? `<div class="timer" id="timer"><span class="tclock">⏱</span><div class="tbar"><i id="tbar"></i></div><b id="tsec">${timeLimit()}</b></div>` : ""}
-    <div class="qcard"><div class="qsub">${esc(q.sub)}</div><div class="qq">${qq}</div>${q.hint?`<div class="qhint">${esc(q.hint)}</div>`:'<div class="qhint"></div>'}</div>
-    <div class="opts ${isArt && q.options.length===3 && !q.lesson ? "artOpts":""}">${q.options.map((o, i) => `<button class="opt o-${esc(o.toLowerCase())}" data-i="${i}" onclick="answer(${i})">${esc(o)}</button>`).join("")}</div>
+    <div class="qcard"><div class="qsub">${esc(q.sub)}</div>${isPicQ(q) ? picQuestion(q) : `<div class="qq">${qq}</div>`}${q.hint?`<div class="qhint">${esc(q.hint)}</div>`:'<div class="qhint"></div>'}</div>
+    <div class="opts ${isArt && q.options.length===3 && !q.lesson ? "artOpts":""}${picOpts(q) ? "picOpts" : ""}">${q.options.map((o, i) => `<button class="opt o-${esc(o.toLowerCase())}" data-i="${i}" onclick="answer(${i})">${esc(o)}</button>`).join("")}</div>
     <div class="fb" id="fb"></div>`; }
 function answer(i){ if (QZ.answered) return; QZ.answered = true; stopTimer();
   const q = QZ.qs[QZ.i], timeout = i < 0, pick = timeout ? null : q.options[i], ok = !timeout && pick === q.a;
@@ -482,8 +483,8 @@ function answer(i){ if (QZ.answered) return; QZ.answered = true; stopTimer();
   save();
   const fb = $("#fb"); fb.className = "fb " + (ok ? "good" : "wrong");
   const title = ok ? "✓ Correct!" : timeout ? "⏰ Time's up!" : "✗ Wrong";
-  fb.innerHTML = `<div class="ttl">${title}</div>
-    <div class="ans">${ok ? `Your answer: <b>${esc(pick)}</b>` : `Your answer: <b style="color:var(--bad)">${timeout ? "— (no answer)" : esc(pick)}</b><br>Correct answer: <b style="color:var(--ok)">${esc(q.a)}</b>`}</div>
+  fb.innerHTML = `<div class="ttl">${title}${isPicQ(q) && canSpeak() ? `<button class="spk" style="margin-left:auto" onclick="speakDe(QZ.qs[QZ.i].kind === 'pw' ? QZ.qs[QZ.i].a : QZ.qs[QZ.i].q)" aria-label="Listen">🔊</button>` : ""}</div>
+    <div class="ans">${ok ? `Your answer: <b>${esc(optText(q, pick))}</b>` : `Your answer: <b style="color:var(--bad)">${timeout ? "— (no answer)" : esc(optText(q, pick))}</b><br>Correct answer: <b style="color:var(--ok)">${esc(optText(q, q.a))}</b>`}</div>
     ${q.full ? `<div class="sent"><div class="de">${esc(q.full)}</div>${q.tr ? `<div class="en">🇬🇧 ${esc(q.tr)}</div>` : ""}</div>` : ""}
     <div class="why">${esc(q.explain)}</div>
     <button class="btn full" onclick="nextQ()">${QZ.i + 1 < QZ.qs.length ? "Next" : "See result"}</button>`;
@@ -543,6 +544,7 @@ function quizHubBody(){
   return examCard() + lbCard() + `<div class="sigCard" onclick="startQuiz('article')" style="margin-top:12px"><div class="arts"><span class="c-der">der</span><span class="c-die">die</span><span class="c-das">das</span></div>
       <div style="font-weight:800;margin-top:4px">Article quiz</div><div class="sub">The #1 skill in German — guess the gender of each noun</div></div>
     <div class="card list" style="padding:4px 16px">
+      ${row("🖼️","Picture quiz","See it, read it or hear it","picPicker()")}
       ${row("🎲","Mixed quiz","Words + grammar + verbs","startQuiz('mixed')")}
       ${row("📚","Vocabulary quiz","Meanings, opposites, fill the gap","startQuiz('vocab')")}
       ${row("🔤","Word meanings","German → English and English → German","startQuiz('meaning')")}

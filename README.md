@@ -181,3 +181,9 @@ Home → **Exam preparation** (also on the Quiz tab) with levels **A1 · A2 · B
 - **Schreiben**: a form to fill in (checked automatically) and email/SMS/forum tasks with a word counter, model answer, translation and self-check list. Texts are saved on the phone only.
 - **Sprechen**: exam-style cards (introduce yourself, ask questions, plan together, presentation) with example answers and 🔊.
 - 36 exercises in `web/src/content/exam.js` (all original); screens in `web/src/exam.js`; progress `ST.exam` is synced online. Test: `scripts/test_exam.py`.
+
+## Picture quiz (content v22+)
+Quiz → **Picture quiz**: picture → word, word → picture, listen → picture, or a mix of all three.
+- 165 nouns from the app's vocabulary, each matched by hand with an emoji in `web/src/content/pics.js`. Words with the same `#group` are never options in the same question, because their pictures could be confused.
+- Emoji the phone can't display are left out automatically. Listening uses the phone's German voice and is hidden if the phone has no speech.
+- Screens and questions in `web/src/pics.js`. Test: `scripts/test_pics.py`.

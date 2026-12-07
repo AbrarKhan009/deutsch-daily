@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="21">
+<meta name="content-version" content="22">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -376,13 +376,21 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .exPhr{display:flex;flex-wrap:wrap;gap:8px} .exPhr span{background:var(--card2);border-radius:999px;padding:7px 12px;font-size:.88rem;font-weight:600;cursor:pointer}
 .exCard{padding:14px 16px} .exPrompt{font-weight:800;font-size:1.1rem}
 .exSample{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);gap:10px;align-items:flex-start}
+/* picture quiz */
+.picBig{font-size:6.6rem;line-height:1.15;text-align:center;margin:12px 0 0}
+.picListen{text-align:center;margin:14px 0 4px}
+.spk.big{width:104px;height:104px;font-size:3rem;margin-bottom:12px}
+#picWord{min-height:1.8em;font-size:1.05rem} #picWord .link{font-size:.9rem}
+.picOpts{display:grid;grid-template-columns:1fr 1fr}
+.picOpts .opt{text-align:center;font-size:4.2rem;line-height:1.2;padding:14px 0}
+@media (max-height:640px){.picBig{font-size:4.4rem;margin-top:4px}.spk.big{width:72px;height:72px;font-size:2.1rem;margin-bottom:6px}.picOpts .opt{font-size:3.2rem;padding:8px 0}}
 
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const CONTENT_VERSION = 21, CONTENT_DATE = "2026-12-04";
+const CONTENT_VERSION = 22, CONTENT_DATE = "2026-12-07";
 const LOGO_SVG = `<defs>
   <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>
@@ -5109,6 +5117,178 @@ Object.assign(READING_COMMON, {
   Klassenlehrerin:["die Klassenlehrerin","class teacher (woman)"], "Gesprächstermin":["der Gesprächstermin","appointment for a talk"], Kurstag:["der Kurstag","course day"],
   Kursraum:["der Kursraum","classroom"], "Grillplätze":["der Grillplatz","barbecue area"], Freizeitangebote:["das Freizeitangebot","leisure activity"]});
 
+// Deutsch Daily — picture quiz: one emoji per word, matched by hand
+// Format per line: emoji article word #group …   (article + word must exist exactly once as a noun in the vocabulary)
+// Words that share a #group are never shown as options in the same question, because their pictures could be confused.
+// Left out on purpose: general words (das Obst, das Tier) and words whose picture is not clear (die Jacke, die Straßenbahn).
+const PICTURES = `
+🍞 das Brot #bread
+🧀 der Käse
+🥛 die Milch
+☕ der Kaffee #cup
+🍵 der Tee #cup
+🍎 der Apfel
+🍌 die Banane
+🥔 die Kartoffel
+🥚 das Ei
+🍚 der Reis
+🍗 das Hähnchen #meat
+🥩 das Fleisch #meat
+🐟 der Fisch
+🍲 die Suppe
+🍰 der Kuchen
+🍅 die Tomate
+🥒 die Gurke
+🧅 die Zwiebel
+🧄 der Knoblauch
+🥕 die Karotte
+🥗 der Salat
+🌽 der Mais
+🍊 die Orange
+🍋 die Zitrone
+🍓 die Erdbeere
+🍇 die Traube
+🍐 die Birne
+🍒 die Kirsche
+🍉 die Wassermelone
+🥭 die Mango
+🥜 die Nuss
+🍯 der Honig
+🍫 die Schokolade
+🍦 das Eis
+🍪 der Keks
+🍕 die Pizza
+🍟 die Pommes
+🥪 das Sandwich #bread
+🧈 die Butter
+🧂 das Salz
+🥄 der Löffel
+🔪 das Messer
+🐕 der Hund
+🐈 die Katze
+🐦 der Vogel #bird
+🐎 das Pferd
+🐄 die Kuh
+🐑 das Schaf #goat
+🐐 die Ziege #goat
+🐔 das Huhn #bird #meat
+🦆 die Ente #bird
+🐖 das Schwein
+🐇 das Kaninchen
+🐻 der Bär
+🦁 der Löwe
+🐅 der Tiger
+🐘 der Elefant
+🐒 der Affe
+🦒 die Giraffe
+🐫 das Kamel
+🐝 die Biene
+🕷️ die Spinne
+🦋 der Schmetterling
+👁️ das Auge
+👂 das Ohr
+👃 die Nase
+👄 der Mund #mouth
+👅 die Zunge #mouth
+🦷 der Zahn #mouth
+🦵 das Bein #leg
+🦶 der Fuß #leg
+✋ die Hand #hand
+👍 der Daumen #hand
+💪 der Arm #hand
+❤️ das Herz
+👖 die Hose
+👕 das T-Shirt
+👗 das Kleid
+🧥 der Mantel
+🧦 die Socke
+🧣 der Schal
+🧤 der Handschuh
+👟 der Turnschuh
+👢 der Stiefel
+👡 die Sandale
+🎩 der Hut
+👜 die Handtasche
+🎒 der Rucksack
+👓 die Brille #glasses
+🕶️ die Sonnenbrille #glasses
+💍 der Ring
+🏠 das Haus #building
+🛏️ das Bett
+🚪 die Tür
+🛋️ das Sofa
+🪑 der Stuhl
+🚿 die Dusche
+🚽 die Toilette
+📺 der Fernseher
+🔑 der Schlüssel
+⏰ der Wecker #clock
+⌚ die Uhr #clock
+☂️ der Regenschirm
+🕯️ die Kerze
+✂️ die Schere
+🧻 das Toilettenpapier
+🧼 die Seife
+🔋 die Batterie
+🎁 das Geschenk
+📕 das Buch
+✏️ der Bleistift
+📏 das Lineal
+📰 die Zeitung
+✉️ der Brief
+📦 das Paket
+📷 die Kamera
+🗑️ der Mülleimer
+🧺 der Korb
+🛒 der Einkaufswagen
+🌡️ das Thermometer
+💊 die Tablette
+📅 der Kalender
+🧳 der Koffer
+⛺ das Zelt
+💻 der Laptop
+📱 das Handy #phone
+☎️ das Telefon #phone
+🖨️ der Drucker
+🎧 der Kopfhörer
+📻 das Radio
+💳 die Kreditkarte
+🚗 das Auto #car
+🚕 das Taxi #car
+🚑 der Krankenwagen #car
+🚌 der Bus
+🚆 der Zug
+🚲 das Fahrrad
+🏍️ das Motorrad
+🚢 das Schiff
+✈️ das Flugzeug
+🚦 die Ampel
+☀️ die Sonne
+🌧️ der Regen #cloud
+☁️ die Wolke #cloud
+❄️ der Schnee
+🌳 der Baum #tree
+🌷 die Blume
+⛰️ der Berg
+🏝️ die Insel #tree
+🌙 der Mond #moon
+⭐ der Stern
+🔥 das Feuer
+🌍 die Erde
+🏥 das Krankenhaus #building
+⛪ die Kirche #building
+🕌 die Moschee #building
+🏭 die Fabrik #building
+🏟️ das Stadion #building
+🌉 die Brücke #moon
+⚽ der Fußball
+🏀 der Basketball
+🏐 der Volleyball
+🎸 die Gitarre
+🎹 das Klavier
+👶 das Baby
+`;
+
 // Deutsch Daily — accounts and online progress (Firebase Auth + Firestore over REST, no SDK)
 "use strict";
 const FIREBASE = {
@@ -5749,6 +5929,53 @@ function vExSpeak(c){ const [, x] = exFind(c.lv, c.id); if (!x) return header("E
     <button class="btn gold full" onclick="exDoneTask(20)">${prev ? "Back" : "I've practised — +20 points"}</button>
     <p class="dCredit">In the exam you speak with a partner and examiners. Practise with a friend if you can.</p></div>`; }
 
+/* ---------- Picture quiz ----------
+   Three question kinds built from content/pics.js:
+   pw = picture → word, wp = word → picture, lp = listen → picture */
+const PIC_ALL = PICTURES.trim().split("\n").map(l => { const [e, art, ...r] = l.trim().split(" ");
+  const de = r.filter(x => !x.startsWith("#")).join(" ");
+  return {e, name: art + " " + de, groups: r.filter(x => x.startsWith("#")), w: WORDS.find(w => w.type === "n" && w.art === art && w.de === de)}; });
+const PIC_NAME = {}; PIC_ALL.forEach(p => PIC_NAME[p.e] = p.name);
+// Older phones don't have every emoji: draw each one and leave out those that look like the "missing character" box (or nothing)
+let PIC_LIST = null;
+function pics(){ if (PIC_LIST) return PIC_LIST;
+  let ok = () => true;
+  try{ const c = document.createElement("canvas"); c.width = c.height = 32; const x = c.getContext("2d", {willReadFrequently:true});
+    const draw = s => { x.clearRect(0, 0, 32, 32); x.font = "22px sans-serif"; x.textBaseline = "top"; x.fillText(s, 2, 4); return x.getImageData(0, 0, 32, 32).data.join(); };
+    const blank = draw(""), box = draw("\u{10FFFD}"); ok = e => { const d = draw(e.replace("️", "")), v = draw(e); return d !== blank && d !== box && v !== blank && v !== box; };
+  }catch(e){}
+  return PIC_LIST = PIC_ALL.filter(p => p.w && ok(p.e)); }
+const canSpeak = () => native ? !!native.speak : !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+function picOthers(p, n){ const out = [];
+  for (const x of shuffle(pics())){ if (x === p || [p, ...out].some(y => y.groups.some(g => x.groups.includes(g)) || sameMeaning(x.w.en, y.w.en))) continue;
+    out.push(x); if (out.length >= n) break; }
+  return out; }
+function qPic(p, kind){ const all = shuffle([p, ...picOthers(p, 3)]), w = p.w, word = kind === "pw";
+  return withEx(w, {key: kind + ":" + w.id, kind, sub: {pw:"What is this in German?", wp:"Which picture is it?", lp:"Listen and choose the picture"}[kind],
+    q: word ? p.e : label(w), options: all.map(x => word ? label(x.w) : x.e), a: word ? label(w) : p.e,
+    explain: `${label(w)} = ${w.en}.${w.pl !== "–" && w.pl !== "PL" ? ` Plural: die ${w.pl}.` : ""}`}); }
+function picQs(type, n){ const kinds = {picword:["pw"], wordpic:["wp"], piclisten:["lp"]}[type] || (canSpeak() ? ["pw", "wp", "lp"] : ["pw", "wp"]);
+  return shuffle(pics()).slice(0, n).map((p, i) => qPic(p, kinds[i % kinds.length])); }
+
+/* ---------- display (used by the quiz screen in app.js) ---------- */
+const isPicQ = q => q.kind === "pw" || q.kind === "wp" || q.kind === "lp";
+const picOpts = q => q.kind === "wp" || q.kind === "lp";
+const optText = (q, o) => picOpts(q) && PIC_NAME[o] ? o + " " + PIC_NAME[o] : o;    // in the answer box also name the picture
+const picSay = () => speakDe(QZ.qs[QZ.i].q);
+function picQuestion(q){
+  if (q.kind === "pw") return `<div class="picBig">${esc(q.q)}</div>`;
+  if (q.kind === "lp") return `<div class="picListen"><button class="spk big" onclick="picSay()" aria-label="Listen again">🔊</button>
+    <div id="picWord"><span class="link" onclick="picReveal()">Can't hear it? Show the word</span></div></div>`;
+  return `<div class="qq">${esc(q.q)}</div>`; }
+function picReveal(){ const b = $("#picWord"); if (b) b.innerHTML = `<b>${esc(QZ.qs[QZ.i].q)}</b>`; }
+function picAutoSay(){ if (QZ.qs[QZ.i].kind !== "lp" || QZ.said === QZ.i) return; QZ.said = QZ.i; if (canSpeak()) picSay(); else picReveal(); }
+function picPicker(){ const row = (ico, t, d, type) => `<div class="item" onclick="closeSheet();startQuiz('${type}')"><div class="ico">${ico}</div><div class="grow"><div class="t">${t}</div><div class="d">${d}</div></div><span class="chev">›</span></div>`;
+  openSheet(`<h3>🖼️ Picture quiz</h3><p class="sub">${pics().length} everyday words with pictures</p><div class="list" style="margin-top:10px">
+    ${row("🎲", "Mix all", "A bit of everything", "pics")}
+    ${row("🔑", "Picture → word", "See a picture, choose the German word", "picword")}
+    ${row("🔤", "Word → picture", "Read the word, choose the picture", "wordpic")}
+    ${canSpeak() ? row("🔊", "Listen → picture", "Hear the word, choose the picture", "piclisten") : ""}</div>`); }
+
 // Deutsch Daily — app logic
 "use strict";
 const APP = {name:"Deutsch Daily", contentVersion: CONTENT_VERSION, contentDate: CONTENT_DATE,
@@ -6011,7 +6238,7 @@ function render(scrollTop){ const c = cur(); const app = $("#app");
   nav.innerHTML = [["home","Home"],["words","Words"],["grammar","Grammar"],["quiz","Quiz"],["settings","Settings"]].map(([k,l]) =>
     `<button class="${sec===k?"on":""}" onclick="navTo('${k==="quiz"?"quizhub":k}')"><span class="pill">${ICON[k]}</span>${l}</button>`).join("");
   if (scrollTop) window.scrollTo(0, 0);
-  if (c.s === "quiz") startTimer(); else { stopTimer(); flushUpdates(); }
+  if (c.s === "quiz"){ startTimer(); picAutoSay(); } else { stopTimer(); flushUpdates(); }
   if (c.after){ const f = c.after; c.after = null; f(); } }
 const header = (title, sub) => `<div class="top"><div class="hdr"><button class="iconBtn" onclick="appBack()" aria-label="Back">${ICON.back}</button><h2>${esc(title)}</h2></div>${sub?`<div class="sub" style="padding-left:48px">${sub}</div>`:""}</div>`;
 
@@ -6200,6 +6427,7 @@ function startQuiz(type, id){ const n = S().qlen; let qs = [], title = "Quiz";
   else if (type === "opp"){ title = "Opposites"; qs = shuffle(WORDS.filter(w => w.rel.startsWith("≠"))).slice(0, n).map(qOpp); }
   else if (type === "gap"){ title = "Fill the gap"; qs = shuffle(WORDS).map(qGap).filter(Boolean).slice(0, n); }
   else if (type === "conj"){ title = "Conjugation quiz"; const all = []; REG_VERBS.forEach(v => PERSONS.forEach((p, i) => all.push([v, i]))); qs = shuffle(all).slice(0, n).map(([v, i]) => qConj(v, i)); }
+  else if (["pics","picword","wordpic","piclisten"].includes(type)){ title = "Picture quiz"; qs = picQs(type, n); }
   else if (type === "lesson"){ title = LESSON_TOPICS[id].title; qs = lessonQs(id); }
   else if (type === "group"){ const g = GRAMMAR_GROUPS.find(x => x.id === id); title = g.name + " · mix";
     qs = shuffle(g.topics.filter(t => hasLesson(t.id)).flatMap(t => lessonQs(t.id))).slice(0, Math.max(n, 5)); }
@@ -6221,8 +6449,8 @@ function vQuiz(){ const q = QZ.qs[QZ.i]; const saved = ST.saved.some(x => x.key 
     <div class="qprog"><div class="bar"><i style="width:${QZ.i*100/QZ.qs.length}%"></i></div></div><div class="qcount">${QZ.i+1}/${QZ.qs.length}</div>
     <button class="iconBtn star ${saved?"on":""}" onclick="toggleSave(this)" aria-label="Save question">${ICON.star}</button></div>
     ${S().timer ? `<div class="timer" id="timer"><span class="tclock">⏱</span><div class="tbar"><i id="tbar"></i></div><b id="tsec">${timeLimit()}</b></div>` : ""}
-    <div class="qcard"><div class="qsub">${esc(q.sub)}</div><div class="qq">${qq}</div>${q.hint?`<div class="qhint">${esc(q.hint)}</div>`:'<div class="qhint"></div>'}</div>
-    <div class="opts ${isArt && q.options.length===3 && !q.lesson ? "artOpts":""}">${q.options.map((o, i) => `<button class="opt o-${esc(o.toLowerCase())}" data-i="${i}" onclick="answer(${i})">${esc(o)}</button>`).join("")}</div>
+    <div class="qcard"><div class="qsub">${esc(q.sub)}</div>${isPicQ(q) ? picQuestion(q) : `<div class="qq">${qq}</div>`}${q.hint?`<div class="qhint">${esc(q.hint)}</div>`:'<div class="qhint"></div>'}</div>
+    <div class="opts ${isArt && q.options.length===3 && !q.lesson ? "artOpts":""}${picOpts(q) ? "picOpts" : ""}">${q.options.map((o, i) => `<button class="opt o-${esc(o.toLowerCase())}" data-i="${i}" onclick="answer(${i})">${esc(o)}</button>`).join("")}</div>
     <div class="fb" id="fb"></div>`; }
 function answer(i){ if (QZ.answered) return; QZ.answered = true; stopTimer();
   const q = QZ.qs[QZ.i], timeout = i < 0, pick = timeout ? null : q.options[i], ok = !timeout && pick === q.a;
@@ -6233,8 +6461,8 @@ function answer(i){ if (QZ.answered) return; QZ.answered = true; stopTimer();
   save();
   const fb = $("#fb"); fb.className = "fb " + (ok ? "good" : "wrong");
   const title = ok ? "✓ Correct!" : timeout ? "⏰ Time's up!" : "✗ Wrong";
-  fb.innerHTML = `<div class="ttl">${title}</div>
-    <div class="ans">${ok ? `Your answer: <b>${esc(pick)}</b>` : `Your answer: <b style="color:var(--bad)">${timeout ? "— (no answer)" : esc(pick)}</b><br>Correct answer: <b style="color:var(--ok)">${esc(q.a)}</b>`}</div>
+  fb.innerHTML = `<div class="ttl">${title}${isPicQ(q) && canSpeak() ? `<button class="spk" style="margin-left:auto" onclick="speakDe(QZ.qs[QZ.i].kind === 'pw' ? QZ.qs[QZ.i].a : QZ.qs[QZ.i].q)" aria-label="Listen">🔊</button>` : ""}</div>
+    <div class="ans">${ok ? `Your answer: <b>${esc(optText(q, pick))}</b>` : `Your answer: <b style="color:var(--bad)">${timeout ? "— (no answer)" : esc(optText(q, pick))}</b><br>Correct answer: <b style="color:var(--ok)">${esc(optText(q, q.a))}</b>`}</div>
     ${q.full ? `<div class="sent"><div class="de">${esc(q.full)}</div>${q.tr ? `<div class="en">🇬🇧 ${esc(q.tr)}</div>` : ""}</div>` : ""}
     <div class="why">${esc(q.explain)}</div>
     <button class="btn full" onclick="nextQ()">${QZ.i + 1 < QZ.qs.length ? "Next" : "See result"}</button>`;
@@ -6294,6 +6522,7 @@ function quizHubBody(){
   return examCard() + lbCard() + `<div class="sigCard" onclick="startQuiz('article')" style="margin-top:12px"><div class="arts"><span class="c-der">der</span><span class="c-die">die</span><span class="c-das">das</span></div>
       <div style="font-weight:800;margin-top:4px">Article quiz</div><div class="sub">The #1 skill in German — guess the gender of each noun</div></div>
     <div class="card list" style="padding:4px 16px">
+      ${row("🖼️","Picture quiz","See it, read it or hear it","picPicker()")}
       ${row("🎲","Mixed quiz","Words + grammar + verbs","startQuiz('mixed')")}
       ${row("📚","Vocabulary quiz","Meanings, opposites, fill the gap","startQuiz('vocab')")}
       ${row("🔤","Word meanings","German → English and English → German","startQuiz('meaning')")}

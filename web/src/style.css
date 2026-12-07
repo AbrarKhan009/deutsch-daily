@@ -362,3 +362,11 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .exPhr{display:flex;flex-wrap:wrap;gap:8px} .exPhr span{background:var(--card2);border-radius:999px;padding:7px 12px;font-size:.88rem;font-weight:600;cursor:pointer}
 .exCard{padding:14px 16px} .exPrompt{font-weight:800;font-size:1.1rem}
 .exSample{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);gap:10px;align-items:flex-start}
+/* picture quiz */
+.picBig{font-size:6.6rem;line-height:1.15;text-align:center;margin:12px 0 0}
+.picListen{text-align:center;margin:14px 0 4px}
+.spk.big{width:104px;height:104px;font-size:3rem;margin-bottom:12px}
+#picWord{min-height:1.8em;font-size:1.05rem} #picWord .link{font-size:.9rem}
+.picOpts{display:grid;grid-template-columns:1fr 1fr}
+.picOpts .opt{text-align:center;font-size:4.2rem;line-height:1.2;padding:14px 0}
+@media (max-height:640px){.picBig{font-size:4.4rem;margin-top:4px}.spk.big{width:72px;height:72px;font-size:2.1rem;margin-bottom:6px}.picOpts .opt{font-size:3.2rem;padding:8px 0}}
