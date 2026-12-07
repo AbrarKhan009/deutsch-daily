@@ -9,11 +9,13 @@ const FIREBASE = {
 const ADMIN_EMAILS = ["engrabrar1990@gmail.com", "engr.abrar096@gmail.com"];
 const USERNAME_DOMAIN = "users.deutschdaily.app";
 const SESSION_KEY = "dd_session_v1";
-const cloudOn = () => !!(FIREBASE.apiKey && FIREBASE.projectId);
+// Accounts exist only inside the Android app. The browser version never shows a sign-in form or keeps a session.
+const cloudOn = () => !!(native && FIREBASE.apiKey && FIREBASE.projectId);
 
 /* ---------- session ---------- */
 let SES = null, CLOUD = {saving:false, lastSaved:0, error:"", timer:null, dirty:false};
-function sesLoad(){ try{ SES = JSON.parse(localStorage.getItem(SESSION_KEY)) || null; }catch(e){ SES = null; } }
+function sesLoad(){ if (!native){ SES = null; sesSave(); return; }   // browser: also removes a session from before sign-in was app-only
+  try{ SES = JSON.parse(localStorage.getItem(SESSION_KEY)) || null; }catch(e){ SES = null; } }
 function sesSave(){ try{ if (SES) localStorage.setItem(SESSION_KEY, JSON.stringify(SES)); else localStorage.removeItem(SESSION_KEY); }catch(e){} }
 const isUsernameEmail = e => (e || "").endsWith("@" + USERNAME_DOMAIN);
 const shownId = () => !SES ? "" : isUsernameEmail(SES.email) ? "@" + SES.email.split("@")[0] : SES.email;
@@ -110,7 +112,7 @@ function toAuthEmail(id){ id = id.trim(); if (id.includes("@")) return id.toLowe
   if (!/^[a-zA-Z0-9._-]{3,20}$/.test(id)) throw new Error("A username needs 3–20 letters, numbers, dots, dashes or underscores.");
   return id.toLowerCase() + "@" + USERNAME_DOMAIN; }
 let AUTH_TAB = "in";
-function authSheet(tab){ AUTH_TAB = tab || AUTH_TAB;
+function authSheet(tab){ if (!cloudOn()) return; AUTH_TAB = tab || AUTH_TAB;
   const google = native && native.googleSignIn && FIREBASE.webClientId;
   openSheet(`<h3>${AUTH_TAB === "up" ? "Create account" : "Sign in"}</h3>
     <p class="sub" style="margin:2px 0 12px">Save your progress online and continue on any phone.</p>
@@ -172,7 +174,9 @@ async function resendVerify(){ try{ await idt("accounts:sendOobCode", {requestTy
 async function checkVerified(){ try{ SES.exp = 0; await token(); await refreshUser(); toast(SES.verified ? "Email verified ✓" : "Not verified yet — open the link in the email first"); render(); }catch(e){ toast(e.message); } }
 
 /* ---------- Settings: account card ---------- */
-function accountSection(){ if (!cloudOn()) return "";
+function accountSection(){
+  if (!native) return `<div class="sec" style="margin-top:8px">Your progress</div><div class="card"><div class="row"><div class="ico">💾</div><div class="grow"><div style="font-weight:800">Saved in this browser</div><div class="sub">Online saving and the leaderboard are available in the Android app.</div></div></div></div>`;
+  if (!cloudOn()) return "";
   if (!SES) return `<div class="sec" style="margin-top:8px">Account</div><div class="card">
     <div class="row"><div class="ico">☁️</div><div class="grow"><div style="font-weight:800">Save your progress online</div><div class="sub">Sign in to keep your words and scores safe and use them on another phone.</div></div></div>
     <button class="btn full" style="margin-top:12px" onclick="authSheet('in')">Sign in</button>
@@ -263,6 +267,7 @@ function setLbTab(t){ LB.tab = t; render(); }
 function vLeaderboard(){
   const head = header("🏆 Leaderboard", LB.tab === "week" ? "This week · starts again every Monday" : "All-time points");
   const how = `<div class="tip"><b>How to earn points</b>Each correct quiz answer: +${XP.correct} · finish a quiz: +${XP.quiz} · all answers right: +${XP.perfect} bonus · learn a word: +${XP.word}</div>`;
+  if (!cloudOn()) return head + `<div class="wrap"><div class="empty"><div class="e">🏆</div>The leaderboard is available in the Android app.</div></div>`;
   if (!SES) return head + `<div class="wrap"><div class="empty"><div class="e">🏆</div>Sign in to join the leaderboard and compete with other learners.</div>
     <button class="btn full" onclick="authSheet('in')">Sign in</button><button class="btn ghost full" style="margin-top:8px" onclick="authSheet('up')">Create account</button>${how}</div>`;
   if (!LB.list && !LB.loading && !LB.error) setTimeout(loadBoard, 0);
