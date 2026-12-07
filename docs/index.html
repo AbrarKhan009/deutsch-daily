@@ -79,7 +79,7 @@ footer a{font-weight:700;text-decoration:none;color:var(--text)}
       <a class="btn p" href="download/DeutschDaily.apk" data-goatcounter-click="download-apk" data-goatcounter-title="Download APK"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.86 3.22a11.4 11.4 0 0 0-9.84 0L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>Download for Android</a>
       <a class="btn s" href="app/" data-goatcounter-click="try-browser">Try it in your browser →</a>
     </div>
-    <div class="small">Android 5.0+ · about 130 KB · <span id="ver">latest version</span></div>
+    <div class="small">Android 5.0+ · about 2.7 MB · <span id="ver">latest version</span></div>
   </div>
   <div class="phones">
     <div class="phone ph1"><img src="img/words.jpg" alt="Vocabulary cards with article colours"></div>
@@ -116,7 +116,7 @@ footer a{font-weight:700;text-decoration:none;color:var(--text)}
 
 <section style="padding-top:20px"><div class="w">
   <h2>Updates without the Play Store</h2>
-  <p class="sub">New words and lessons arrive automatically. Your progress stays on your phone.</p>
+  <p class="sub">New words and lessons arrive automatically. Your progress is kept with every update.</p>
   <div class="flow">
     <div class="st"><b>App opens</b><span>It quietly checks <code>version.json</code> on this site.</span></div>
     <div class="st"><b>New content?</b><span>The new lessons are downloaded and checked before they're saved.</span></div>
@@ -132,9 +132,9 @@ footer a{font-weight:700;text-decoration:none;color:var(--text)}
     <tr><td>App</td><td>Single-page app in plain HTML, CSS and JavaScript — no frameworks</td></tr>
     <tr><td>Android</td><td>Lightweight Java WebView shell, built without Gradle (aapt, javac, dx, apksigner)</td></tr>
     <tr><td>Sounds</td><td>Generated live with the Web Audio API — no audio files</td></tr>
-    <tr><td>Storage</td><td>Progress saved on the device (localStorage) — no account needed</td></tr>
+    <tr><td>Storage</td><td>Progress is saved on your device. An account is optional (Android app only); if you sign in, your progress is also saved online with Google Firebase</td></tr>
     <tr><td>Hosting & updates</td><td>GitHub Pages with over-the-air content updates</td></tr>
-    <tr><td>Privacy</td><td>Optional anonymous counts via GoatCounter — no cookies, no personal data</td></tr>
+    <tr><td>Privacy</td><td>Visits and app opens are counted with GoatCounter, without cookies (you can turn this off in the app). If you create an account, your name, email or username and learning progress are stored. <a href="privacy/">Read the privacy page</a></td></tr>
   </table>
 </div></section>
 
@@ -148,7 +148,7 @@ footer a{font-weight:700;text-decoration:none;color:var(--text)}
 
 <footer><div class="w row">
   <div>© 2026 <b style="color:var(--text)">Muhammad Abrar Khan</b> · Deutsch Daily</div>
-  <div style="display:flex;gap:18px"><a href="https://www.linkedin.com/in/abrar-khan-35b456b0">LinkedIn</a><a href="https://github.com/AbrarKhan009">GitHub</a><a href="mailto:engr.abrar096@gmail.com">Contact</a></div>
+  <div style="display:flex;gap:18px;flex-wrap:wrap"><a href="https://www.linkedin.com/in/abrar-khan-35b456b0">LinkedIn</a><a href="https://github.com/AbrarKhan009">GitHub</a><a href="privacy/">Privacy</a><a href="mailto:engr.abrar096@gmail.com">Contact</a></div>
 </div></footer>
 <script>
 fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(v=>{document.getElementById("ver").textContent="version "+v.apk.name+" · content v"+v.content.version}).catch(()=>{});
