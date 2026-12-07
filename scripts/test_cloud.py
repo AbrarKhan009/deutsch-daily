@@ -52,8 +52,9 @@ async def main():
     def check(name, cond): print(("✓ " if cond else "✗ ") + name); cond or fails.append(name)
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
-        async def phone(native=False):
+        async def phone(native=False, web=False):
             ctx = await b.new_context(viewport={"width": 393, "height": 852}, device_scale_factor=2)
+            if not native and not web: await ctx.add_init_script("window.AndroidApp={setDark(){},appInfo(){return JSON.stringify({versionName:'1.0.0',versionCode:1})},checkUpdates(){},reloadApp(){},openUrl(){}};")   # older APK without Google sign-in
             if native: await ctx.add_init_script("window.__g=[];window.AndroidApp={setDark(){},appInfo(){return JSON.stringify({versionName:'1.1.0',versionCode:4})},checkUpdates(){},reloadApp(){},openUrl(){},googleSignIn(c,r){__g.push([c,r])}};")
             await ctx.route("**/*", handle); pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
             await pg.goto(URL); await pg.evaluate(CFG + "render()"); await pg.wait_for_timeout(300); return pg, errs
@@ -123,6 +124,13 @@ async def main():
         await pg4.evaluate("onGoogleToken('google-id-token')"); await pg4.wait_for_timeout(1500)
         check("Google sign-in → verified admin immediately", await pg4.locator("text=Learner progress").count() == 1)
         check("no JS errors on Google phone", not errs4)
+        # ---- browser version: no sign-in at all
+        pg5, errs5 = await phone(web=True)
+        await pg5.evaluate("localStorage.setItem('dd_session_v1', JSON.stringify({uid:'u1'})); location.reload()"); await pg5.wait_for_timeout(800)
+        check("browser: old session removed", await pg5.evaluate("SES === null && localStorage.getItem('dd_session_v1') === null"))
+        await pg5.evaluate("navTo('settings'); authSheet('in')"); await pg5.wait_for_timeout(300)
+        check("browser: no password field or sign-in button", await pg5.locator("input[type=password]").count() == 0 and await pg5.get_by_role("button", name="Sign in", exact=True).count() == 0)
+        check("no JS errors in browser version", not errs5)
         await b.close()
     print("\n" + ("ALL PASSED" if not fails else "FAILED: " + ", ".join(fails))); raise SystemExit(1 if fails else 0)
 asyncio.run(main())

@@ -32,6 +32,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
         ctx = await b.new_context(viewport={"width": 393, "height": 852}, device_scale_factor=2)
+        await ctx.add_init_script("window.AndroidApp={setDark(){},appInfo(){return JSON.stringify({versionName:'1.2.0',versionCode:5})},checkUpdates(){},reloadApp(){},openUrl(){}};")   # accounts are app-only
         await ctx.route("**/*", handle); pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(URL)
         # old user from before the leaderboard: 21 learned words, 3 quizzes
