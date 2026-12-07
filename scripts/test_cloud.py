@@ -51,7 +51,7 @@ async def main():
     fails = []
     def check(name, cond): print(("✓ " if cond else "✗ ") + name); cond or fails.append(name)
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+        b = await p.chromium.launch(channel="chrome", args=["--no-sandbox"])
         async def phone(native=False, web=False):
             ctx = await b.new_context(viewport={"width": 393, "height": 852}, device_scale_factor=2)
             if not native and not web: await ctx.add_init_script("window.AndroidApp={setDark(){},appInfo(){return JSON.stringify({versionName:'1.0.0',versionCode:1})},checkUpdates(){},reloadApp(){},openUrl(){}};")   # older APK without Google sign-in
