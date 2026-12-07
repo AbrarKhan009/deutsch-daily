@@ -17,11 +17,11 @@ async function dictFile(name){
   let d = {};
   try {
     if (native && native.dictLoad){ const s = native.dictLoad(name); d = s ? JSON.parse(s) : {}; }
-    else { const r = await fetch("dict/" + name); d = r.ok ? await r.json() : {}; }
-  } catch(e){ d = {}; }
+    else { const r = await fetch("dict/" + name); if (!r.ok && r.status !== 404) throw new Error("HTTP " + r.status); d = r.ok ? await r.json() : {}; }
+  } catch(e){ d = {}; if (!native) return d; }   // browser: connection problem, so try again next time
   return DICT_CACHE[name] = d; }
 async function dictDe(letter){ const d = await dictFile(`de-${letter}.json`);
-  if (!DICT_FORMS[letter]){ const m = new Map();                           // form -> [base words]
+  if (!DICT_FORMS[letter] || DICT_FORMS[letter].src !== d){ const m = new Map(); m.src = d;                           // form -> [base words]
     for (const [base, fs] of Object.entries(d.f || {})) for (const f of fs.split(" ")){ const a = m.get(f); if (a) a.push(base); else m.set(f, [base]); }
     DICT_FORMS[letter] = m; }
   return d; }
@@ -98,7 +98,7 @@ async function dictRun(q){ const seq = ++DICT_SEQ; DICT_Q = q.trim(); cur().q = 
   box.insertAdjacentHTML("beforeend", dictCredit()); }
 function dictInput(el){ clearTimeout(DICT_TIMER); const v = el.value; $("#dclr").style.display = v ? "" : "none"; DICT_TIMER = setTimeout(() => dictRun(v), 160); }
 function dictClear(){ const i = $("#dq"); i.value = ""; dictInput(i); i.focus(); }
-const dictHint = () => `<div class="tip"><b>Search in German or English</b>Try <span class="link" onclick="dictTry('ging')">ging</span>, <span class="link" onclick="dictTry('Häuser')">Häuser</span>, <span class="link" onclick="dictTry('strasse')">strasse</span> or <span class="link" onclick="dictTry('house')">house</span>. Works without internet. You can type ä ö ü ß as ae oe ue ss.</div>` + dictCredit();
+const dictHint = () => `<div class="tip"><b>Search in German or English</b>Try <span class="link" onclick="dictTry('ging')">ging</span>, <span class="link" onclick="dictTry('Häuser')">Häuser</span>, <span class="link" onclick="dictTry('strasse')">strasse</span> or <span class="link" onclick="dictTry('house')">house</span>.${native ? " Works without internet." : ""} You can type ä ö ü ß as ae oe ue ss.</div>` + dictCredit();
 function dictTry(q){ const i = $("#dq"); i.value = q; dictInput(i); }
 const dictCredit = () => `<p class="dCredit">Dictionary data: <span class="link" onclick="dictAbout()">Wiktionary contributors · CC BY-SA 4.0</span></p>`;
 function dictAbout(){ openSheet(`<h3>Dictionary data</h3>
@@ -109,14 +109,14 @@ function dictAbout(){ openSheet(`<h3>Dictionary data</h3>
   <p class="sub">By the contributors to Wiktionary. Licence: <span class="link" onclick="openUrl('https://creativecommons.org/licenses/by-sa/4.0/')">CC BY-SA 4.0</span>. The data was selected, shortened and reformatted for this app. Meanings come from a volunteer dictionary, so they can contain mistakes.</p>
   <button class="btn ghost full" style="margin-top:14px" onclick="closeSheet()">Close</button>`); }
 function vDict(c){
-  const head = header("📖 Dictionary", "German ⇄ English · works offline");
+  const head = header("📖 Dictionary", "German ⇄ English" + (native ? " · works offline" : ""));
   if (!dictAvailable()) return head + `<div class="wrap"><div class="empty"><div class="e">📖</div>The offline dictionary needs the newest version of the app.</div>
     <button class="btn gold full" onclick="native.checkUpdates()">Check for app update</button></div>`;
   setTimeout(() => { const i = $("#dq"); if (!i) return; if (c.q){ i.value = c.q; dictInput(i); } else i.focus(); }, 30);
   return head + `<div class="wrap"><div class="dSearch"><span>🔍</span><input id="dq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
     placeholder="Search any word… (ging, Häuser, house)" oninput="dictInput(this)" onkeydown="if(event.key==='Enter')this.blur()"><button id="dclr" class="dClr" style="display:none" onclick="dictClear()" aria-label="Clear">✕</button></div>
     <div id="dres">${dictHint()}</div></div>`; }
-const dictBar = () => `<div class="dictBar" onclick="go('dict')" role="button"><span>🔍</span><span class="grow">Dictionary: search any word…</span><span class="dOff">offline</span></div>`;
+const dictBar = () => `<div class="dictBar" onclick="go('dict')" role="button"><span>🔍</span><span class="grow">Dictionary: search any word…</span>${native ? `<span class="dOff">offline</span>` : ""}</div>`;
 
 /* ---------- German text-to-speech ---------- */
 function speakDe(text){

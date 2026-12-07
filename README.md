@@ -127,6 +127,7 @@ node scripts/check_content.js
 # 2a. Content-only update: bump "content.version" in release.json
 python3 scripts/build_web.py
 cp build/index.html docs/app/index.html          # + update docs/version.json
+cp android/assets/dict/* docs/app/dict/          # only if the dictionary changed (browser version)
 
 # 2b. App update: bump "apk.code" and "apk.name" in release.json
 DD_KEYSTORE=/path/outside/repo/deutschdaily.jks DD_KS_PASS=*** ./android/build.sh
