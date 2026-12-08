@@ -168,7 +168,7 @@ READING.push(
      "Angebot":["das Angebot","offer"], "Eröffnung":["die Eröffnung","opening"], "anmeldet":["sich anmelden","signs up"], "Anmeldegebühr":["die Anmeldegebühr","joining fee"], "trainiert":["trainieren","trains"],
      "kostenlos":["kostenlos","free (of charge)"], "kostenloses":["kostenlos","free"], "Probetraining":["das Probetraining","trial workout"], "Kommen@11":["vorbeikommen","to come by (kommen … vorbei)"],
      "vorbei@11":["vorbeikommen","part of “vorbeikommen” (to come by)"], "freuen":["sich freuen auf","to look forward to"],
-     "Einführung":["die Einführung","introduction"], "persönlichen":["persönlich","personal"], "passt":["passen","to suit, to fit"], "Studierende":["der/die Studierende","student"],
+     "Einführung":["die Einführung","introduction"], "Saunabesuch":["der Saunabesuch","visit to the sauna"], "persönlichen":["persönlich","personal"], "passt":["passen","to suit, to fit"], "Studierende":["der/die Studierende","student"],
      "damit":["damit","so that"], "Beleg":["der Beleg","proof, receipt"], "studieren":["studieren","to study (at university)"], "Führerschein":["der Führerschein","driving licence"],
      "Besondere":["das Besondere","the special thing"], "gratis":["gratis","free (= kostenlos)"]},
   q:[["Richtig oder falsch? Am Sonntag ist das Fitnessstudio geschlossen.", RD_RF, 1, "Falsch: “am Wochenende von 8 bis 20 Uhr” – so it's open on Sunday."],

@@ -23,6 +23,13 @@ function rdTokens(text, si){ let out = "", last = 0;
     out += /^\d+$/.test(m) ? esc(m) : `<span class="tw" data-s="${si}" onclick="rdTap(this)">${esc(m)}</span>`; last = off + m.length; return m; });
   return out + esc(text.slice(last)); }
 
+// Explanations mix English and German: German quotes (“…”) are tappable, plus words the story notes on purpose
+function rdWhy(text, si, r){ return text.split(/(“[^”]*”)/).map(part => {
+    if (part.startsWith("“")) return "“" + rdTokens(part.slice(1, -1), si) + "”";
+    let out = "", last = 0;
+    part.replace(RD_TOKEN, (m, off) => { out += esc(part.slice(last, off));
+      out += r.g[m] && !/^\d+$/.test(m) ? `<span class="tw" data-s="${si}" onclick="rdTap(this)">${esc(m)}</span>` : esc(m); last = off + m.length; return m; });
+    return out + esc(part.slice(last)); }).join(""); }
 function vStory(c){ const r = RD[c.id]; if (!r) return header("Reading") + `<div class="wrap"><div class="empty">Story not found.</div></div>`;
   c.ans = c.ans || {}; c.order = c.order || r.q.map(q => q[1][0] === "Richtig" ? q[1].map((_, i) => i) : shuffle(q[1].map((_, i) => i)));
   const showEn = !!c.en;
@@ -33,8 +40,10 @@ function vStory(c){ const r = RD[c.id]; if (!r) return header("Reading") + `<div
   const quiz = r.q.map((q, qi) => { const a = c.ans[qi];
     return `<div class="rq"><div class="rqQ">${qi + 1}. ${r.hard ? rdTokens(q[0], 100 + qi) : esc(q[0])}</div>${c.order[qi].map(oi => {
       const cls = a === undefined ? "" : oi === q[2] ? "ok" : oi === a ? "bad" : "dim";
+      // once answered, German options become tappable words (a disabled button would swallow the taps)
+      if (a !== undefined && r.hard) return `<div class="rqO ${cls}">${rdTokens(q[1][oi], 200 + qi * 10 + oi)}</div>`;
       return `<button class="rqO ${cls}" ${a !== undefined ? "disabled" : ""} onclick="rdAns(${qi},${oi})">${esc(q[1][oi])}</button>`; }).join("")}
-      ${a !== undefined ? `<div class="rqWhy ${a === q[2] ? "ok" : "bad"}"><b>${a === q[2] ? "Correct!" : "Not quite."}</b> ${esc(q[3])}</div>` : ""}</div>`; }).join("");
+      ${a !== undefined ? `<div class="rqWhy ${a === q[2] ? "ok" : "bad"}"><b>${a === q[2] ? "Correct!" : "Not quite."}</b> ${r.hard ? rdWhy(q[3], 300 + qi, r) : esc(q[3])}</div>` : ""}</div>`; }).join("");
   const answered = Object.keys(c.ans).length === r.q.length, score = r.q.filter((q, qi) => c.ans[qi] === q[2]).length;
   const prev = ST.read[r.id];
   return header(r.title, `${r.lvl} · ${esc(r.en)}`) + `<div class="wrap">
@@ -88,7 +97,8 @@ async function rdTap(el){ const word = el.textContent, si = +el.dataset.s, r = R
     if (!app.length) for (const h of dict.slice(0, 2)) app = app.concat(rdApp(h.r[0]).filter(w => !app.includes(w))); }
   DICT_Q = word;
   // words that are not app words get their own "save" star, with the meaning and the sentence they came from
-  const sentence = si >= 100 ? [r.q[si - 100][0], ""] : r.s[si];
+  const q = si >= 100 ? r.q[si >= 300 ? si - 300 : si >= 200 ? Math.floor((si - 200) / 10) : si - 100] : null;
+  const sentence = !q ? r.s[si] : si >= 300 ? [q[1][q[2]], ""] : si >= 200 ? [q[1][(si - 200) % 10], ""] : [q[0], ""];
   const meaning = note ? note[1] : dict.length ? dict[0].r[3].slice(0, 2).join("; ") : "";
   RD_TAP = (note || dict.length) && !app.length ? {w: word, base: note ? note[0] : dict[0].r[0], en: meaning, de: sentence[0], deEn: sentence[1], story: r.id} : null;
   const appHtml = app.slice(0, 2).map(w => { const learned = isLearned(w.id);

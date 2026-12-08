@@ -5,10 +5,16 @@
     "notes": "New: 📰 Reading with 24 short stories incl. A1/A2 exam practice (tap any word to see its meaning) and an offline German–English dictionary with 🔊 pronunciation."
   },
   "content": {
-    "version": 23,
+    "version": 24,
     "date": "2026-12-08",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 24,
+        "notes": [
+          "Exam-training stories: after answering, tap any word in the answers or the explanation to see its meaning and bookmark it"
+        ]
+      },
       {
         "version": 23,
         "notes": [

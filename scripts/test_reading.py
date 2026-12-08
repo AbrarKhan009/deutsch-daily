@@ -16,6 +16,13 @@ COV = """async () => { const miss = {}; let total = 0;
     const note = r.g[w + "@" + si] || r.g[w] || r.g[w.toLowerCase()] || r.g[w[0].toUpperCase() + w.slice(1)] || READING_COMMON[w] || READING_COMMON[w.toLowerCase()] || READING_NAMES[w];
     if (note || rdApp(w).length || (await rdDict(w)).length) continue;
     (miss[r.id + ":q"] = miss[r.id + ":q"] || []).push(w); }
+  // answer options and the German quotes in explanations are tappable too once answered
+  for (const r of READING) if (r.hard) for (let qi = 0; qi < r.q.length; qi++) {
+    const texts = r.q[qi][1].map((o, oi) => [o, 200 + qi * 10 + oi]).concat((r.q[qi][3].match(/“[^”]*”/g) || []).map(x => [x, 300 + qi]));
+    for (const [txt, si] of texts) for (const m of txt.matchAll(RD_TOKEN)) { const w = m[0]; if (/^\\d+$/.test(w) || w === "Richtig" || w === "Falsch") continue; total++;
+      const note = r.g[w + "@" + si] || r.g[w] || r.g[w.toLowerCase()] || r.g[w[0].toUpperCase() + w.slice(1)] || READING_COMMON[w] || READING_COMMON[w.toLowerCase()] || READING_NAMES[w];
+      if (note || rdApp(w).length || (await rdDict(w)).length) continue;
+      (miss[r.id + ":opt"] = miss[r.id + ":opt"] || []).push(w); } }
   return {total, miss}; }"""
 async def main():
     fails = []
