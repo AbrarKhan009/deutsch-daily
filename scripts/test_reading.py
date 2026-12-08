@@ -12,6 +12,10 @@ COV = """async () => { const miss = {}; let total = 0;
     const note = r.g[w + "@" + si] || r.g[w] || r.g[w.toLowerCase()] || r.g[w[0].toUpperCase() + w.slice(1)] || READING_COMMON[w] || READING_COMMON[w.toLowerCase()] || READING_NAMES[w];
     if (note || rdApp(w).length || (await rdDict(w)).length) continue;
     (miss[r.id] = miss[r.id] || []).push(w); }
+  for (const r of READING) if (r.hard) for (let qi = 0; qi < r.q.length; qi++) for (const m of r.q[qi][0].matchAll(RD_TOKEN)) { const w = m[0], si = 100 + qi; if (/^\\d+$/.test(w)) continue; total++;
+    const note = r.g[w + "@" + si] || r.g[w] || r.g[w.toLowerCase()] || r.g[w[0].toUpperCase() + w.slice(1)] || READING_COMMON[w] || READING_COMMON[w.toLowerCase()] || READING_NAMES[w];
+    if (note || rdApp(w).length || (await rdDict(w)).length) continue;
+    (miss[r.id + ":q"] = miss[r.id + ":q"] || []).push(w); }
   return {total, miss}; }"""
 async def main():
     fails = []
@@ -28,7 +32,7 @@ async def main():
         print("words:", cov["total"], "without meaning:", nmiss, json.dumps(cov["miss"], ensure_ascii=False))
         check("every word has a meaning", nmiss == 0)
         # structure checks
-        bad = await pg.evaluate("READING.filter(r => !r.s.every(x => x.length===2 && x[0] && x[1]) || r.q.length!==3 || !r.q.every(q => (q[1].length===3 || (q[1].length===2 && q[1][0]==='Richtig')) && q[2] >= 0 && q[2] < q[1].length)).map(r=>r.id)")
+        bad = await pg.evaluate("READING.filter(r => !r.s.every(x => x.length===2 && x[0] && x[1]) || r.q.length!==(r.hard?6:3) || !r.q.every(q => (q[1].length===3 || (q[1].length===2 && q[1][0]==='Richtig')) && q[2] >= 0 && q[2] < q[1].length)).map(r=>r.id)")
         check("all stories well-formed", not bad)
         check("home shows reading card", await pg.locator(".rdEntry").count() == 1)
         await pg.locator(".rdEntry").click(); await pg.wait_for_timeout(300)
@@ -65,9 +69,9 @@ async def main():
         check("tap 'liehen' → sich ausleihen", "ausleihen" in await pg.locator(".sheet").inner_text())
         await pg.screenshot(path=str(SHOTS / "r6_b1.png"))
         # exam stories
-        check("24 stories, 10 A1 + 10 A2 + 4 B1", await pg.evaluate("[READING.length, READING.filter(r=>r.lvl==='A1').length, READING.filter(r=>r.lvl==='A2').length]") == [24, 10, 10])
+        check("60 stories: 14 A1 + 27 A2 + 19 B1, 36 with 6 German questions", await pg.evaluate("[READING.length, READING.filter(r=>r.lvl==='A1').length, READING.filter(r=>r.lvl==='A2').length, READING.filter(r=>r.hard).length]") == [60, 14, 27, 36] and await pg.evaluate("READING.filter(r=>r.lvl==='B1').length") == 19)
         await pg.evaluate("closeSheet(); go('reading')"); await pg.wait_for_timeout(400)
-        check("exam label on cards", await pg.locator(".rdType").count() == 12)
+        check("exam labels on cards", await pg.locator(".rdType").count() == 48 and await pg.locator(".rdType", has_text="Exam training").count() == 36)
         await pg.locator(".rdItem", has_text="Kleine Anzeigen").scroll_into_view_if_needed(); await pg.screenshot(path=str(SHOTS / "r8_list_exam.png"))
         await pg.evaluate("go('story',{id:'x-termin'})"); await pg.wait_for_timeout(300)
         check("dialogue on separate lines", await pg.locator(".rflow br").count() == 10)
@@ -76,6 +80,22 @@ async def main():
         await pg.evaluate("go('story',{id:'x-email-anna'})"); await pg.wait_for_timeout(300)
         check("Richtig/Falsch keep order", await pg.evaluate("[...document.querySelectorAll('.rq')[0].querySelectorAll('.rqO')].map(b=>b.textContent).join('|')") == "Richtig|Falsch")
         await pg.locator(".rq").first.scroll_into_view_if_needed(); await pg.screenshot(path=str(SHOTS / "r10_email.png"))
+        # harder exam training story: German questions with tappable words
+        await pg.evaluate("closeSheet(); go('story',{id:'t-postkarte'})"); await pg.wait_for_timeout(300)
+        check("training story: 6 questions, words in questions tappable", await pg.locator(".rq").count() == 6 and await pg.locator(".rqQ .tw").count() > 10)
+        await pg.locator(".rqQ .tw", has_text="langweilig").click(); await pg.wait_for_timeout(500)
+        check("tap 'langweilig' in a question → boring", "boring" in await pg.locator(".sheet").inner_text())
+        await pg.screenshot(path=str(SHOTS / "r11_train_tap.png"))
+        await pg.evaluate("closeSheet()"); await pg.wait_for_timeout(200)
+        await pg.evaluate("rdAns(2, 0)"); await pg.wait_for_timeout(150)
+        await pg.locator(".rq").nth(2).scroll_into_view_if_needed(); await pg.screenshot(path=str(SHOTS / "r12_train_answer.png"))
+        for qi in range(6):
+            await pg.evaluate(f"rdAns({qi}, RD[cur().id].q[{qi}][2])"); await pg.wait_for_timeout(60)
+        x0 = await pg.evaluate("xpTotal()")
+        await pg.locator(".rdEnd .btn").click(); await pg.wait_for_timeout(300)
+        check("training story: 6/6 gives 80 points", await pg.evaluate("xpTotal()") - x0 == 80)
+        await pg.evaluate("go('reading')"); await pg.wait_for_timeout(300)
+        await pg.locator(".rdItem", has_text="Die Mittagskarte").scroll_into_view_if_needed(); await pg.screenshot(path=str(SHOTS / "r13_list_train.png"))
         check("no JS errors", not errs); errs and print(errs[:3])
         await b.close()
     print("FAILED:", fails) if fails else print("ALL PASSED")

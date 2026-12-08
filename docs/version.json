@@ -2,14 +2,23 @@
   "apk": {
     "code": 5,
     "name": "1.2.0",
-    "notes": "New: 📰 Reading with 24 short stories incl. A1/A2 exam practice (tap any word to see its meaning) and an offline German–English dictionary with 🔊 pronunciation.",
-    "url": "https://abrarkhan009.github.io/deutsch-daily/download/DeutschDaily.apk"
+    "notes": "New: 📰 Reading with 24 short stories incl. A1/A2 exam practice (tap any word to see its meaning) and an offline German–English dictionary with 🔊 pronunciation."
   },
   "content": {
-    "version": 22,
-    "date": "2026-12-07",
+    "version": 23,
+    "date": "2026-12-08",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 23,
+        "notes": [
+          "📖 36 new reading stories: harder exam training with 6 questions in German, plus 24 longer A2 and B1 stories",
+          "🔤 466 new words and 6 new categories: Exam Words, Countries, Cooking, Holidays, Media, Nature",
+          "⭐ Save any word from a story to your bookmarks, with its meaning and sentence",
+          "🖼️ Picture quiz: 265 pictures, and pictures you got right are skipped (you can turn this off)",
+          "↩️ Back and the bottom menu now bring you to the same place you left"
+        ]
+      },
       {
         "version": 22,
         "notes": [

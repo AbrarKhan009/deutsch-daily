@@ -16,7 +16,7 @@ const PICTURES = `
 🍗 das Hähnchen #meat
 🥩 das Fleisch #meat
 🐟 der Fisch
-🍲 die Suppe
+🍲 die Suppe #soup
 🍰 der Kuchen
 🍅 die Tomate
 🥒 die Gurke
@@ -79,17 +79,17 @@ const PICTURES = `
 💪 der Arm #hand
 ❤️ das Herz
 👖 die Hose
-👕 das T-Shirt
+👕 das T-Shirt #shirt
 👗 das Kleid
 🧥 der Mantel
 🧦 die Socke
 🧣 der Schal
 🧤 der Handschuh
-👟 der Turnschuh
-👢 der Stiefel
-👡 die Sandale
+👟 der Turnschuh #shoe
+👢 der Stiefel #shoe
+👡 die Sandale #shoe
 🎩 der Hut
-👜 die Handtasche
+👜 die Handtasche #bag
 🎒 der Rucksack
 👓 die Brille #glasses
 🕶️ die Sonnenbrille #glasses
@@ -111,23 +111,23 @@ const PICTURES = `
 🧻 das Toilettenpapier
 🧼 die Seife
 🔋 die Batterie
-🎁 das Geschenk
+🎁 das Geschenk #party
 📕 das Buch
-✏️ der Bleistift
+✏️ der Bleistift #pen
 📏 das Lineal
 📰 die Zeitung
-✉️ der Brief
-📦 das Paket
+✉️ der Brief #post
+📦 das Paket #post
 📷 die Kamera
 🗑️ der Mülleimer
 🧺 der Korb
 🛒 der Einkaufswagen
-🌡️ das Thermometer
+🌡️ das Thermometer #fever
 💊 die Tablette
 📅 der Kalender
 🧳 der Koffer
-⛺ das Zelt
-💻 der Laptop
+⛺ das Zelt #tent
+💻 der Laptop #computer
 📱 das Handy #phone
 ☎️ das Telefon #phone
 🖨️ der Drucker
@@ -137,11 +137,11 @@ const PICTURES = `
 🚗 das Auto #car
 🚕 das Taxi #car
 🚑 der Krankenwagen #car
-🚌 der Bus
+🚌 der Bus #bus
 🚆 der Zug
 🚲 das Fahrrad
 🏍️ das Motorrad
-🚢 das Schiff
+🚢 das Schiff #ship
 ✈️ das Flugzeug
 🚦 die Ampel
 ☀️ die Sonne
@@ -149,9 +149,9 @@ const PICTURES = `
 ☁️ die Wolke #cloud
 ❄️ der Schnee
 🌳 der Baum #tree
-🌷 die Blume
+🌷 die Blume #plant
 ⛰️ der Berg
-🏝️ die Insel #tree
+🏝️ die Insel #tree #sea
 🌙 der Mond #moon
 ⭐ der Stern
 🔥 das Feuer
@@ -168,4 +168,104 @@ const PICTURES = `
 🎸 die Gitarre
 🎹 das Klavier
 👶 das Baby
+💰 das Geld
+🖊️ der Stift #pen
+📄 das Papier
+🎉 die Party #party
+🎂 der Geburtstag #party
+💒 die Hochzeit #party
+🪟 das Fenster
+🪞 der Spiegel
+🔔 die Klingel
+📫 der Briefkasten #post
+👨‍👩‍👧 die Familie
+👩 die Frau
+👨 der Mann #man
+👦 der Junge #kid
+👧 das Mädchen #kid
+👴 der Opa #old
+👵 die Oma #old
+💧 das Wasser
+🧃 der Saft
+🫑 die Paprika
+🫘 die Bohne
+🍝 die Nudel
+🥣 die Schüssel #soup
+🥫 die Dose
+🛍️ die Tüte #bag
+👔 das Hemd #shirt
+👞 der Schuh #shoe
+🧾 die Rechnung
+🏪 der Supermarkt #building
+🏬 das Kaufhaus #building
+🪪 der Ausweis
+✍️ die Unterschrift
+👮 der Polizist #man
+🧑‍🍳 der Koch #man
+👨‍🔧 der Mechaniker #man
+👨‍💻 der Programmierer #man #computer
+👨‍⚕️ der Arzt #man
+👨‍🏫 der Lehrer #man
+🧰 das Werkzeug
+🏨 das Hotel #building
+🛃 der Zoll
+🏕️ der Campingplatz #tent
+🎫 die Fahrkarte
+🚇 die U-Bahn #train
+⛴️ die Fähre #ship
+🚚 der Lkw #car
+🚏 die Haltestelle #bus
+🚉 der Bahnhof #train
+⛽ die Tankstelle
+🅿️ der Parkplatz
+🚧 die Baustelle
+🛞 der Reifen
+🛣️ die Autobahn
+🚶 der Fußgänger
+🩹 das Pflaster
+🤒 das Fieber #fever
+💉 die Spritze
+🤧 die Erkältung #fever
+🐭 die Maus
+🐸 der Frosch
+🐍 die Schlange
+🦊 der Fuchs
+🐺 der Wolf
+🐢 die Schildkröte
+🐬 der Delfin #sea
+🐳 der Wal #sea
+🐜 die Ameise
+🐓 der Hahn #bird
+🦉 die Eule #bird
+🌊 das Meer #sea
+🌲 der Wald #tree
+🏖️ der Strand #sea
+🌈 der Regenbogen
+⚡ der Blitz #cloud
+⛈️ das Gewitter #cloud
+🧹 der Besen
+🪣 der Eimer
+🔨 der Hammer
+🪜 die Leiter
+🖥️ der Computer #computer
+⌨️ die Tastatur #computer
+🎤 das Mikrofon
+🦽 der Rollstuhl
+🧠 das Gehirn
+🪥 die Zahnbürste
+🚰 der Wasserhahn
+🪴 die Pflanze #plant
+🍁 das Blatt #plant
+🗼 der Turm
+🏰 die Burg
+⛲ der Brunnen
+🏫 die Schule #building
+🏦 die Bank #building
+🏛️ das Museum #building
+🏢 das Büro #building
+🎓 der Abschluss
+📚 die Bibliothek
+🎬 der Film
+🎨 die Farbe
+♟️ das Schach
 `;

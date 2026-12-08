@@ -29,7 +29,7 @@
 | | |
 |---|---|
 | 🎨 **der · die · das colours** | Every noun is colour-coded by gender (der = blue, die = red, das = green) everywhere in the app |
-| 📚 **Vocabulary** | Everyday words in categories (Daily Life, Food, Shopping, Bureaucracy/Behörde …) with article, plural, example sentence and translation |
+| 📚 **Vocabulary** | 3,405 words in 44 categories (Daily Life, Food, Shopping, Bureaucracy/Behörde …) with article, plural, example sentence and translation |
 | 🎯 **Today's words** | Daily goal (5–20 words), cards slide away when learned, streak counter, learned list with undo, search |
 | 🧩 **Grammar lessons** | "When to use", forms table, examples, a *Remember* tip and the most common mistake — then a 5-question quiz |
 | ✅ **Quizzes that teach** | Article quiz, meanings DE↔EN, opposites, fill-the-gap, conjugation, grammar — each answer shows *your answer / correct answer / why* |
@@ -166,10 +166,10 @@ A search bar on Home ("Dictionary: search any word…") opens a German ⇄ Engli
 - **Licence and attribution:** the dictionary data is CC BY-SA 4.0. It comes from English Wiktionary (German entries) via wiktextract/kaikki.org (packaged as @langle/de-en and @langle/de), German Wiktionary nouns via *german-nouns* by Gregor Weichbrodt, and the Wiktionary German frequency list (CC BY-SA 3.0, ordering only). By the contributors to Wiktionary. See `android/assets/dict/LICENSE.txt`. The app shows this under Settings → About → Dictionary data.
 
 ## Reading (content v20+)
-Home → **Reading** opens 24 short original stories written for Deutsch Daily: 12 general stories (`web/src/content/reading.js`) and 12 A1/A2 exam-practice texts (`web/src/content/reading_exam.js`: email, ads, form, signs, phone message, introducing yourself, formal email, notice, course list, phone appointment, directions, weekend in the Perfekt) with an exam tip and Richtig/Falsch questions.
+Home → **Reading** opens 60 original stories written for Deutsch Daily: 12 general stories (`web/src/content/reading.js`) and 12 A1/A2 exam-practice texts (`web/src/content/reading_exam.js`: email, ads, form, signs, phone message, introducing yourself, formal email, notice, course list, phone appointment, directions, weekend in the Perfekt) with an exam tip and Richtig/Falsch questions. 36 more are harder exam training (`reading_train.js`, `reading_a2.js`, `reading_b1.js`): one-page A2/B1 texts with 6 questions in German whose answers use synonyms, like the real exam. Any story word can be saved to Bookmarks with its meaning and sentence.
 - Tap any word: the sheet shows the story's own note first (separable verbs like *stehe … auf* → aufstehen, idioms like *Stimmt so*), then the app word with **Mark as learned**, then the offline dictionary. Common words (articles, sein/haben, his/her) have notes in `READING_COMMON`; names and places in `READING_NAMES`.
 - 🔊 reads a sentence or the whole story; **EN** shows the English translation of a sentence.
-- Three comprehension questions per story; finishing a story the first time gives points (+20, +10 per correct answer). Read stories are saved online with the rest of the progress.
+- Three questions per story (six in the exam-training stories); finishing a story the first time gives points (+20, +10 per correct answer). Read stories are saved online with the rest of the progress.
 - Test: `scripts/test_reading.py` checks that every word in every story finds a meaning.
 - Dictionary safety: the source data lost Wiktionary's "offensive" labels, so `build_dict.py` marks a list of known slurs with a warning (and keeps them out of English search) and drops two entries.
 

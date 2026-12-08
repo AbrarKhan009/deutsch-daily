@@ -20,11 +20,15 @@ function picOthers(p, n){ const out = [];
     out.push(x); if (out.length >= n) break; }
   return out; }
 function qPic(p, kind){ const all = shuffle([p, ...picOthers(p, 3)]), w = p.w, word = kind === "pw";
-  return withEx(w, {key: kind + ":" + w.id, kind, sub: {pw:"What is this in German?", wp:"Which picture is it?", lp:"Listen and choose the picture"}[kind],
+  return withEx(w, {key: kind + ":" + w.id, kind, wid: w.id, sub: {pw:"What is this in German?", wp:"Which picture is it?", lp:"Listen and choose the picture"}[kind],
     q: word ? p.e : label(w), options: all.map(x => word ? label(x.w) : x.e), a: word ? label(w) : p.e,
     explain: `${label(w)} = ${w.en}.${w.pl !== "–" && w.pl !== "PL" ? ` Plural: die ${w.pl}.` : ""}`}); }
+// Pictures answered correctly once are skipped (setting “picSkip”, on by default), so the quiz keeps showing new ones
+const picDone = p => !!(ST.picOk && ST.picOk[p.w.id]);
+const picPool = () => S().picSkip ? pics().filter(p => !picDone(p)) : pics();
+function picMark(q){ if (!q.wid) return; ST.picOk = ST.picOk || {}; if (!ST.picOk[q.wid]) ST.picOk[q.wid] = Date.now(); }
 function picQs(type, n){ const kinds = {picword:["pw"], wordpic:["wp"], piclisten:["lp"]}[type] || (canSpeak() ? ["pw", "wp", "lp"] : ["pw", "wp"]);
-  return shuffle(pics()).slice(0, n).map((p, i) => qPic(p, kinds[i % kinds.length])); }
+  return shuffle(picPool()).slice(0, n).map((p, i) => qPic(p, kinds[i % kinds.length])); }
 
 /* ---------- display (used by the quiz screen in app.js) ---------- */
 const isPicQ = q => q.kind === "pw" || q.kind === "wp" || q.kind === "lp";
@@ -38,9 +42,22 @@ function picQuestion(q){
   return `<div class="qq">${esc(q.q)}</div>`; }
 function picReveal(){ const b = $("#picWord"); if (b) b.innerHTML = `<b>${esc(QZ.qs[QZ.i].q)}</b>`; }
 function picAutoSay(){ if (QZ.qs[QZ.i].kind !== "lp" || QZ.said === QZ.i) return; QZ.said = QZ.i; if (canSpeak()) picSay(); else picReveal(); }
+let PIC_CLEAR = false;
 function picPicker(){ const row = (ico, t, d, type) => `<div class="item" onclick="closeSheet();startQuiz('${type}')"><div class="ico">${ico}</div><div class="grow"><div class="t">${t}</div><div class="d">${d}</div></div><span class="chev">›</span></div>`;
-  openSheet(`<h3>🖼️ Picture quiz</h3><p class="sub">${pics().length} everyday words with pictures</p><div class="list" style="margin-top:10px">
+  const all = pics().length, done = pics().filter(picDone).length, left = picPool().length;
+  PIC_CLEAR = false;
+  openSheet(`<h3>🖼️ Picture quiz</h3><p class="sub">${all} everyday words with pictures${done ? ` · <b>${done} right ✓</b>` : ""}</p>
+    <div class="bar" style="margin:8px 0 4px"><i style="width:${done * 100 / all}%"></i></div>
+    <div class="set picSkip"><div class="l"><b>Skip pictures I got right</b><span>${S().picSkip ? `${left} pictures left to learn` : "All pictures can come again"}</span></div>
+      <button class="sw ${S().picSkip ? "on" : ""}" onclick="picSkipToggle()" aria-label="Skip pictures I got right"></button></div>
+    ${left ? `<div class="list" style="margin-top:6px">
     ${row("🎲", "Mix all", "A bit of everything", "pics")}
     ${row("🔑", "Picture → word", "See a picture, choose the German word", "picword")}
     ${row("🔤", "Word → picture", "Read the word, choose the picture", "wordpic")}
-    ${canSpeak() ? row("🔊", "Listen → picture", "Hear the word, choose the picture", "piclisten") : ""}</div>`); }
+    ${canSpeak() ? row("🔊", "Listen → picture", "Hear the word, choose the picture", "piclisten") : ""}</div>`
+    : `<div class="empty" style="padding:16px 0"><div class="e">🎉</div>You got all ${all} pictures right! Start again, or turn off “Skip pictures I got right” to practise them all.</div>`}
+    ${done ? `<button class="btn ghost full" id="picClr" style="margin-top:10px" onclick="picClear()">Start again – show all pictures as new</button>` : ""}`); }
+function picSkipToggle(){ S().picSkip = !S().picSkip; save(); picPicker(); }
+function picClear(){ const b = $("#picClr");
+  if (!PIC_CLEAR){ PIC_CLEAR = true; if (b){ b.textContent = "Tap again to clear your ✓ for all pictures"; b.classList.add("warn"); } return; }
+  ST.picOk = {}; save(); toast("Pictures start again"); picPicker(); }

@@ -11,8 +11,8 @@ const native = window.AndroidApp || null;
 /* ---------- storage ---------- */
 const KEY = "dd_state_v1";
 const DEFAULTS = {settings:{sound:true, volume:"medium", vibrate:true, daily:10, qlen:10, colors:true,
-  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true, examLv:"A1"}, learned:{}, bookmarks:{}, saved:[], wrong:[],
-  quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}, read:{}, exam:{}, exText:{}};
+  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true, examLv:"A1", picSkip:true}, learned:{}, bookmarks:{}, saved:[], wrong:[],
+  quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}, read:{}, exam:{}, exText:{}, picOk:{}, storyWords:{}};
 let ST;
 function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ ST = {}; }
   for (const k in DEFAULTS) if (ST[k] === undefined) ST[k] = JSON.parse(JSON.stringify(DEFAULTS[k]));
@@ -233,9 +233,17 @@ function catProgress(c){ const n = c.words.filter(isLearned).length; return {n, 
 /* ---------- router ---------- */
 let STACK = [{s:"home", tab:"learn"}];
 const cur = () => STACK[STACK.length - 1];
-function go(s, p={}){ STACK.push(Object.assign({s}, p)); render(true); }
-function back(){ if (STACK.length > 1){ STACK.pop(); render(true); return true; } return false; }
-function navTo(root){ STACK = root === "home" ? [{s:"home", tab:"learn"}] : [{s:"home", tab:"learn"}, {s:root}]; render(true); }
+// Each screen remembers how far down it was scrolled, and each bottom-nav section keeps its own screens,
+// so Back and switching sections bring you to the same place you left.
+const NAV_KEEP = {};
+function go(s, p={}){ cur().y = window.scrollY; STACK.push(Object.assign({s}, p)); render(true); }
+function restoreView(){ const y = cur().y || 0; render(); window.scrollTo(0, y); setTimeout(() => window.scrollTo(0, y), 80); }
+function back(){ if (STACK.length > 1){ STACK.pop(); restoreView(); return true; } return false; }
+function navTo(root){ const from = section(), to = root === "quizhub" ? "quiz" : root;
+  cur().y = window.scrollY;
+  if (from !== to){ NAV_KEEP[from] = STACK.filter(x => x.s !== "quiz" && x.s !== "result");   // a running quiz is not kept
+    const saved = NAV_KEEP[to]; if (saved && saved.length){ STACK = saved; restoreView(); return; } }
+  STACK = root === "home" ? [{s:"home", tab:"learn"}] : [{s:"home", tab:"learn"}, {s:root}]; render(true); }   // tapping the open section again goes to its start
 window.appBack = function(){
   if (sheetOpen){ closeSheet(); return true; }
   if (cur().s === "quiz"){ quitQuiz(); return true; }
@@ -305,7 +313,7 @@ function wordsBody(){
       <span class="lvl">${w.lvl}</span>${isLearned(w.id)?' <span title="learned">✅</span>':""}${bmBtn(w.id)}</div></div>`).join("")}</div>`; }
   return todayCard() +
     `<div class="card" style="cursor:pointer" onclick="go('learned')"><div class="row"><div class="ico">✅</div><div class="grow"><div style="font-weight:800">Learned words</div><div class="sub">${learnedCount()} words · review quiz & undo</div></div><span class="chev">›</span></div></div>
-    <div class="card" style="cursor:pointer" onclick="go('bookmarks')"><div class="row"><div class="ico">⭐</div><div class="grow"><div style="font-weight:800">Bookmarked words</div><div class="sub">${bmIds().length} words · your favourites</div></div><span class="chev">›</span></div></div>
+    <div class="card" style="cursor:pointer" onclick="go('bookmarks')"><div class="row"><div class="ico">⭐</div><div class="grow"><div style="font-weight:800">Bookmarked words</div><div class="sub">${bmCount()} words · your favourites</div></div><span class="chev">›</span></div></div>
     <div class="sec">Categories</div><div class="catGrid">${CATEGORIES.map(c => { const p = catProgress(c);
       return `<div class="cat" onclick="go('category',{id:'${c.id}'})"><div class="e">${c.icon}</div><div class="n">${c.name}</div><div class="g">${c.de} · ${p.n}/${p.t}</div><div class="bar"><i style="width:${p.p}%"></i></div></div>`; }).join("")}</div>`; }
 function doSearch(){ $("#wordsBody").innerHTML = wordsBody(); }
@@ -360,11 +368,12 @@ function toggleBm(btn){ const id = btn.dataset.bm;
   if (isBm(id)){ delete ST.bookmarks[id]; toast("Bookmark removed"); } else { ST.bookmarks[id] = Date.now(); toast("Word bookmarked ⭐"); SFX.pop(); }
   save(); document.querySelectorAll(`[data-bm="${CSS.escape(id)}"]`).forEach(b => b.classList.toggle("on", isBm(id)));
   if (cur().s === "bookmarks" && !isBm(id)) render(); }
-function vBookmarks(){ const ids = bmIds();
-  if (!ids.length) return header("Bookmarked words") + `<div class="wrap"><div class="empty"><div class="e">⭐</div>No bookmarked words yet.<br>Tap the star on any word card to save it here.</div></div>`;
-  return header("Bookmarked words", `${ids.length} word${ids.length===1?"":"s"}`) + `<div class="wrap">
-    <button class="btn full" style="margin-bottom:12px" onclick="startQuiz('bookmarks')" ${ids.length<4?"disabled":""}>Quiz my bookmarks${ids.length<4?" (needs 4 words)":""}</button>
-    ${ids.map(id => bmCard(W[id])).join("")}</div>`; }
+function vBookmarks(){ const ids = bmIds(), sw = swList(), n = ids.length + sw.length;
+  if (!n) return header("Bookmarked words") + `<div class="wrap"><div class="empty"><div class="e">⭐</div>No bookmarked words yet.<br>Tap the star on any word card – or on any word in a story – to save it here.</div></div>`;
+  return header("Bookmarked words", `${n} word${n===1?"":"s"}`) + `<div class="wrap">
+    ${ids.length ? `<button class="btn full" style="margin-bottom:12px" onclick="startQuiz('bookmarks')" ${ids.length<4?"disabled":""}>Quiz my bookmarks${ids.length<4?" (needs 4 words)":""}</button>
+    ${ids.map(id => bmCard(W[id])).join("")}` : ""}
+    ${sw.length ? `<div class="sec">From the stories</div>${sw.map(swCard).join("")}` : ""}</div>`; }
 function bmCard(w){ const g = w.type === "n" ? (w.pl === "PL" ? " · plural only" : ` · ${GENDER[w.art]}`) : "";
   return `<div class="wcard ${w.type==="n"&&w.pl!=="PL"?"b-"+w.art:""}"><div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${TYPE[w.type]}${g} · ${esc(CAT[w.cat].name)}</span>${bmBtn(w.id)}</div>
     <div class="wde">${gw(w)}</div>${w.type==="n"?`<div class="wpl">${w.pl==="PL"?"Only used in the plural":w.pl==="–"?"Plural: usually no plural":"Plural: die "+esc(w.pl)}</div>`:""}
@@ -478,7 +487,7 @@ function answer(i){ if (QZ.answered) return; QZ.answered = true; stopTimer();
   const q = QZ.qs[QZ.i], timeout = i < 0, pick = timeout ? null : q.options[i], ok = !timeout && pick === q.a;
   document.querySelectorAll(".opt").forEach((b, j) => { const o = q.options[j];
     if (o === q.a) b.classList.add("ok"); else if (j === i) b.classList.add("bad"); else b.classList.add("dim"); });
-  if (ok){ QZ.score++; SFX.right(); const k = ST.wrong.findIndex(x => x.key === q.key); if (k >= 0) ST.wrong.splice(k, 1); }
+  if (ok){ QZ.score++; SFX.right(); if (isPicQ(q)) picMark(q); const k = ST.wrong.findIndex(x => x.key === q.key); if (k >= 0) ST.wrong.splice(k, 1); }
   else { if (timeout) SFX.timeUp(); else SFX.wrong(); if (!ST.wrong.some(x => x.key === q.key)) ST.wrong.unshift(stripQ(q)); }
   save();
   const fb = $("#fb"); fb.className = "fb " + (ok ? "good" : "wrong");
@@ -515,9 +524,9 @@ function nextQ(){ QZ.i++; QZ.answered = false; if (QZ.i < QZ.qs.length){ render(
 function toggleSave(btn){ const q = QZ.qs[QZ.i]; const k = ST.saved.findIndex(x => x.key === q.key);
   if (k >= 0){ ST.saved.splice(k, 1); btn.classList.remove("on"); toast("Removed from Saved"); }
   else { ST.saved.unshift(stripQ(q)); btn.classList.add("on"); toast("Saved ⭐"); } save(); }
-function quitQuiz(){ if (QZ && QZ.i > 0 && !confirmQuit()) return; STACK.pop(); render(true); }
+function quitQuiz(){ if (QZ && QZ.i > 0 && !confirmQuit()) return; STACK.pop(); restoreView(); }
 function confirmQuit(){ openSheet(`<h3>Leave the quiz?</h3><p class="sub">Your progress in this quiz will be lost.</p>
-  <button class="btn full" style="margin-top:16px" onclick="closeSheet();STACK.pop();render(true)">Leave quiz</button>
+  <button class="btn full" style="margin-top:16px" onclick="closeSheet();STACK.pop();restoreView()">Leave quiz</button>
   <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Keep going</button>`); return false; }
 function finishQuiz(){ const pct = Math.round(QZ.score*100/QZ.qs.length);
   ST.quiz.taken++; ST.quiz.pctSum += pct; ST.quiz.best = Math.max(ST.quiz.best || 0, pct); addXP(quizXP()); markDay(); save();
@@ -562,7 +571,7 @@ function groupPicker(gid){ const g = GRAMMAR_GROUPS.find(x => x.id === gid);
     ${g.topics.map(t => hasLesson(t.id) ? `<div class="item" onclick="closeSheet();startQuiz('lesson','${t.id}')"><div class="ico">📝</div><div class="grow"><div class="t">${esc(t.title)}</div><div class="d">${esc(t.ex)}</div></div><span class="chev">›</span></div>`
       : `<div class="item dis"><div class="ico">🔒</div><div class="grow"><div class="t">${esc(t.title)}</div><div class="d">Coming soon</div></div></div>`).join("")}</div>`); }
 function qListTab(kind){ const L = ST[kind];
-  if (kind === "saved"){ const n = bmIds().length;
+  if (kind === "saved"){ const n = bmCount();
     const bmRow = `<div class="card" style="cursor:pointer;margin-top:12px" onclick="go('bookmarks')"><div class="row"><div class="ico">⭐</div><div class="grow"><div style="font-weight:800">Bookmarked words</div><div class="sub">${n} word${n===1?"":"s"}${n>=4?" · tap to review or quiz":""}</div></div><span class="chev">›</span></div></div>
       <div class="sec">Saved questions</div>`;
     if (!L.length) return bmRow + `<div class="empty" style="padding-top:16px"><div class="e">❔</div>No saved questions yet.<br>Tap the star during a quiz to save one.</div>`;
@@ -611,7 +620,7 @@ function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.rou
 function confirmReset(){ openSheet(`<h3>Reset all progress?</h3><p class="sub">Learned words, quiz stats, saved questions and wrong answers will be deleted. Your settings and bookmarked words stay. This cannot be undone.</p>
   <button class="btn full" style="margin-top:16px;background:var(--bad);color:#fff" onclick="doReset()">Yes, reset everything</button>
   <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`); }
-function doReset(){ Object.assign(ST, {learned:{}, saved:[], wrong:[], quiz:{taken:0, pctSum:0}, days:[], today:null, read:{}, exam:{}}); save(); closeSheet(); toast("Progress reset"); render(); }
+function doReset(){ Object.assign(ST, {learned:{}, saved:[], wrong:[], quiz:{taken:0, pctSum:0}, days:[], today:null, read:{}, exam:{}, picOk:{}}); save(); closeSheet(); toast("Progress reset"); render(); }
 function openUrl(u){ if (native && native.openUrl){ try{ native.openUrl(u); return; }catch(e){} } if (u.startsWith("mailto:")) location.href = u; else window.open(u, "_blank"); }
 function checkUpdates(){ if (native && native.checkUpdates){ try{ native.checkUpdates(); toast("Checking for updates…"); return; }catch(e){} } toast("You have the latest version"); }
 

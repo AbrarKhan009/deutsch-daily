@@ -15,7 +15,7 @@ function vReading(){ const done = READING.filter(r => rdDone(r.id)).length;
     ${RD_LV.map(lv => { const list = READING.filter(r => r.lvl === lv); if (!list.length) return "";
       return `<div class="sec">${lv}</div>` + list.map(r => { const d = ST.read[r.id];
         return `<div class="card rdItem" onclick="go('story',{id:'${r.id}'})"><div class="row"><div class="rdIco">${r.icon}</div><div class="grow">
-          <div class="t">${esc(r.title)}</div><div class="sub">${esc(r.en)} · ${r.s.length} sentences</div>${r.type ? `<span class="rdType">📝 Exam practice · ${esc(r.type)}</span>` : ""}</div>
+          <div class="t">${esc(r.title)}</div><div class="sub">${esc(r.en)} · ${r.s.length} sentences</div>${r.type ? `<span class="rdType">${r.hard ? `🎯 Exam training · ${r.q.length} Fragen` : "📝 Exam practice"} · ${esc(r.type)}</span>` : ""}</div>
           ${d ? `<span class="rdDone">✓ ${d.score}/${r.q.length}</span>` : `<span class="chev">›</span>`}</div></div>`; }).join(""); }).join("")}</div>`; }
 
 function rdTokens(text, si){ let out = "", last = 0;
@@ -31,7 +31,7 @@ function vStory(c){ const r = RD[c.id]; if (!r) return header("Reading") + `<div
     ? r.s.map(([de, en], i) => `<div class="rsent"><span class="rde">${rdTokens(de, i)}</span><div class="ren">${esc(en)}</div></div>`).join("")
     : `<p class="rflow">${r.s.map(([de], i) => rdTokens(de, i)).join(r.dlg || i0(r) ? "<br>" : " ")}</p>`;
   const quiz = r.q.map((q, qi) => { const a = c.ans[qi];
-    return `<div class="rq"><div class="rqQ">${qi + 1}. ${esc(q[0])}</div>${c.order[qi].map(oi => {
+    return `<div class="rq"><div class="rqQ">${qi + 1}. ${r.hard ? rdTokens(q[0], 100 + qi) : esc(q[0])}</div>${c.order[qi].map(oi => {
       const cls = a === undefined ? "" : oi === q[2] ? "ok" : oi === a ? "bad" : "dim";
       return `<button class="rqO ${cls}" ${a !== undefined ? "disabled" : ""} onclick="rdAns(${qi},${oi})">${esc(q[1][oi])}</button>`; }).join("")}
       ${a !== undefined ? `<div class="rqWhy ${a === q[2] ? "ok" : "bad"}"><b>${a === q[2] ? "Correct!" : "Not quite."}</b> ${esc(q[3])}</div>` : ""}</div>`; }).join("");
@@ -40,15 +40,15 @@ function vStory(c){ const r = RD[c.id]; if (!r) return header("Reading") + `<div
   return header(r.title, `${r.lvl} · ${esc(r.en)}`) + `<div class="wrap">
     <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn ghost small grow" onclick="speakDe(RD['${r.id}'].s.map(x=>x[0]).join(' '))">🔊 Read aloud</button>
       <button class="btn ${showEn ? "" : "ghost"} small grow" onclick="cur().en=!cur().en;render()">${showEn ? "Hide" : "Show"} English</button></div>
-    ${r.tip ? `<div class="tip rdTip"><b>📝 Exam practice · ${esc(r.type)}</b>${esc(r.tip)}</div>` : ""}
+    ${r.tip ? `<div class="tip rdTip"><b>${r.hard ? "🎯 Exam training" : "📝 Exam practice"} · ${esc(r.type)}</b>${esc(r.tip)}</div>` : ""}
     <div class="card rdText">${sents}</div>
-    <div class="sec">Check your understanding</div>${quiz}
+    <div class="sec">${r.hard ? "Fragen zum Text · tap a word for its meaning" : "Check your understanding"}</div>${quiz}
     ${answered ? `<div class="card rdEnd"><div class="rdScore">${score} / ${r.q.length} correct</div>
       ${prev ? `<div class="sub">You read this story before. Points are only given the first time.</div>` : `<div class="sub">Well done! You earn <b>+${rdPoints(score)} points</b>.</div>`}
       <button class="btn gold full" style="margin-top:12px" onclick="rdFinish()">${prev ? "Back to stories" : "Finish story"}</button></div>` : ""}
     <p class="dCredit">Stories written for Deutsch Daily.</p></div>`; }
 // emails, notices and letters keep their line breaks (greeting and closing on their own lines)
-const i0 = r => /^(E-Mail|Formelle E-Mail|Aushang)$/.test(r.type || "");
+const i0 = r => /^(E-Mail|Formelle E-Mail|Aushang|SMS|Postkarte|Speisekarte|Elternbrief|Hausordnung|Leserbrief)$/.test(r.type || "");
 const rdPoints = score => XP.quiz + score * XP.correct;
 function rdAns(qi, oi){ const c = cur(), r = RD[c.id]; if (c.ans[qi] !== undefined) return;
   c.ans[qi] = oi; if (oi === r.q[qi][2]) SFX.right(); else SFX.wrong();
@@ -87,6 +87,10 @@ async function rdTap(el){ const word = el.textContent, si = +el.dataset.s, r = R
     app = rdApp(word); dict = await rdDict(word);
     if (!app.length) for (const h of dict.slice(0, 2)) app = app.concat(rdApp(h.r[0]).filter(w => !app.includes(w))); }
   DICT_Q = word;
+  // words that are not app words get their own "save" star, with the meaning and the sentence they came from
+  const sentence = si >= 100 ? [r.q[si - 100][0], ""] : r.s[si];
+  const meaning = note ? note[1] : dict.length ? dict[0].r[3].slice(0, 2).join("; ") : "";
+  RD_TAP = (note || dict.length) && !app.length ? {w: word, base: note ? note[0] : dict[0].r[0], en: meaning, de: sentence[0], deEn: sentence[1], story: r.id} : null;
   const appHtml = app.slice(0, 2).map(w => { const learned = isLearned(w.id);
     return `<div class="wcard rdApp ${w.type==="n"&&w.pl!=="PL"?"b-"+w.art:""}" data-id="${esc(w.id)}"><div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${TYPE[w.type]} · in the app</span>${bmBtn(w.id)}</div>
       <div class="wde">${gw(w)}</div>${w.type==="n"&&w.pl&&!/^(–|PL)$/.test(w.pl)?`<div class="wpl">Plural: die ${esc(w.pl)}</div>`:""}<div class="wen">${esc(w.en)}</div>
@@ -95,5 +99,28 @@ async function rdTap(el){ const word = el.textContent, si = +el.dataset.s, r = R
   openSheet(`<div class="row" style="align-items:center"><h3 class="grow rdWord">${esc(word)}</h3><button class="spk" onclick="speakDe('${esc(word).replace(/'/g, "\\'")}')" aria-label="Listen">🔊</button></div>
     ${note ? `<div class="rdNote"><div class="typ">In this sentence</div><b>${esc(note[0])}</b> — ${esc(note[1])}</div>` : ""}
     ${appHtml}${dictHtml}
+    ${RD_TAP ? `<button class="btn ghost full swBtn ${swHas(RD_TAP) ? "on" : ""}" style="margin-top:10px" onclick="swToggle(this)">${swHas(RD_TAP) ? "⭐ Saved in your bookmarks" : "☆ Save to my bookmarks"}</button>` : ""}
     ${!note && !app.length && !dict.length ? `<div class="empty" style="padding:14px 0">${dictAvailable() ? "No dictionary entry for this word." : "Update the app to see dictionary meanings for every word."}</div>` : ""}
     ${dictAvailable() ? `<button class="btn ghost full" style="margin-top:10px" onclick="closeSheet();go('dict',{q:'${esc(word).replace(/'/g, "\\'")}'})">Search in dictionary ›</button>` : ""}`); }
+
+/* ---------- story words saved to bookmarks (words that are not app words) ---------- */
+let RD_TAP = null;
+const swKey = x => dictNorm(x.base);
+const swHas = x => !!(ST.storyWords && ST.storyWords[swKey(x)]);
+const swList = () => Object.entries(ST.storyWords || {}).sort((a, b) => b[1].at - a[1].at);
+const bmCount = () => bmIds().length + swList().length;
+function swToggle(btn){ const x = RD_TAP; if (!x) return; ST.storyWords = ST.storyWords || {};
+  const k = swKey(x);
+  if (ST.storyWords[k]){ delete ST.storyWords[k]; toast("Bookmark removed"); }
+  else { ST.storyWords[k] = Object.assign({at: Date.now()}, x); toast("Word bookmarked ⭐"); SFX.pop(); }
+  save(); const on = !!ST.storyWords[k];
+  btn.classList.toggle("on", on); btn.textContent = on ? "⭐ Saved in your bookmarks" : "☆ Save to my bookmarks"; }
+function swRemove(k){ delete ST.storyWords[k]; save(); toast("Bookmark removed"); render(); }
+function swCard([k, x]){ const st = RD[x.story];
+  return `<div class="wcard swCard"><div class="wtop"><span class="typ">From the story${st ? ` · ${esc(st.title)}` : ""}</span>
+      <button class="bm on" onclick="swRemove('${esc(k).replace(/'/g, "\\'")}')" aria-label="Remove bookmark">${ICON.star}</button></div>
+    <div class="row"><div class="wde grow">${esc(x.base)}</div><button class="spk" onclick="speakDe('${esc(x.base).replace(/'/g, "\\'")}')" aria-label="Listen">🔊</button></div>
+    ${x.w && x.w.toLowerCase() !== x.base.toLowerCase().replace(/^(der|die|das|sich) /, "") ? `<div class="wpl">In the story: <b>${esc(x.w)}</b></div>` : ""}
+    <div class="wen">${esc(x.en)}</div>
+    ${x.de ? `<div class="wex"><div class="a">${esc(x.de)}</div>${x.deEn ? `<div class="b">${esc(x.deEn)}</div>` : ""}</div>` : ""}
+    ${st ? `<button class="btn ghost small" style="margin-top:8px" onclick="go('story',{id:'${x.story}'})">Open the story ›</button>` : ""}</div>`; }
