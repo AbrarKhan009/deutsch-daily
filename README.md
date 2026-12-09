@@ -157,6 +157,10 @@ Signed-in learners earn points (correct quiz answer +10, finished quiz +20, perf
 Each learner writes only their own entry in the Firestore collection `leaderboard/{uid}` (name, points, words, streak — no email).
 Learners can hide themselves in Settings → Account. The rules are in `firebase/firestore.rules`.
 
+## Pronunciation (app 1.3.0+)
+
+Every word card has 🔊 for the word (nouns with their article) and for the example sentence. Settings → Pronunciation lists the phone's German text-to-speech voices (`AndroidApp.ttsVoices()`) with a ▶ sample each; the chosen voice and speed are passed with every `AndroidApp.speakWith(text, voice, rate)`. Android does not expose a voice's gender, so the learner picks by listening. Older apps fall back to `speak(text)`.
+
 ## Offline dictionary (app 1.2.0+)
 A search bar on Home ("Dictionary: search any word…") opens a German ⇄ English dictionary that works without internet.
 - About 42,000 German entries with English meanings and word types; nouns show der/die/das and the plural (e.g. *der Leiter* · *die Leiter*).

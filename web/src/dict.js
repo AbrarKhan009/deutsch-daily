@@ -120,8 +120,36 @@ const dictBar = () => `<div class="dictBar" onclick="go('dict')" role="button"><
 
 /* ---------- German text-to-speech ---------- */
 function speakDe(text){
+  if (native && native.speakWith){ native.speakWith(text, S().voice || "", +S().rate || 0.9); return; }
   if (native && native.speak){ native.speak(text); return; }
-  if (window.speechSynthesis && window.SpeechSynthesisUtterance){ const u = new SpeechSynthesisUtterance(text); u.lang = "de-DE"; u.rate = .9;
+  if (window.speechSynthesis && window.SpeechSynthesisUtterance){ const u = new SpeechSynthesisUtterance(text); u.lang = "de-DE"; u.rate = +S().rate || .9;
     speechSynthesis.cancel(); speechSynthesis.speak(u); return; }
   toast(native ? "Update the app to hear words" : "Speech isn't available here"); }
 window.onTtsError = msg => toast(msg || "German voice not available on this phone");
+
+/* ---------- choosing the German voice (needs app 1.3.0: AndroidApp.ttsVoices / speakWith) ----------
+   Android does not say whether a voice is male or female, so the person listens (▶) and picks. */
+let VOICES = null, VOICE_TRIES = 0;
+const VOICE_SAMPLE = "Guten Tag! Ich heiße Max. Ich spreche Deutsch.";
+function voiceList(){ if (!(native && native.ttsVoices)) return null;
+  try { const v = JSON.parse(native.ttsVoices() || "[]"); return v.length ? v : null; } catch (e) { return null; } }
+function voiceLabel(){ if (!S().voice) return "Phone default";
+  const v = VOICES || voiceList() || [], i = v.findIndex(x => x.name === S().voice); return i >= 0 ? "Voice " + (i + 1) : "Chosen voice"; }
+function voiceSheet(){
+  if (!(native && native.ttsVoices)) { openSheet(`<h3>🗣️ Voice</h3><p class="sub">${native ? "Update the app (version 1.3.0 or newer) to choose a voice. Settings → About → Check for updates." : "Choosing a voice works in the Android app."}</p>`); return; }
+  VOICES = voiceList();
+  if (!VOICES){ openSheet(`<h3>🗣️ Voice</h3><p class="sub">Loading the German voices on your phone…</p>`);
+    if (VOICE_TRIES++ < 12) setTimeout(() => { if ($(".sheet")) voiceSheet(); }, 450);
+    else $(".sheet .sub").textContent = "No German voices found. Install one in your phone's Settings → Text-to-speech, then try again.";
+    return; }
+  VOICE_TRIES = 0;
+  const row = (name, label, sub) => { const on = (S().voice || "") === name;
+    return `<div class="item voiceRow ${on ? "on" : ""}"><button class="spk" onclick="voiceTry('${esc(name)}')" aria-label="Listen to ${esc(label)}">▶</button>
+      <div class="grow" style="cursor:pointer" onclick="voicePick('${esc(name)}')"><div class="t">${esc(label)}${on ? " ✓" : ""}</div><div class="d">${sub}</div></div>
+      <button class="btn small ${on ? "" : "ghost"}" onclick="voicePick('${esc(name)}')">${on ? "Chosen" : "Use"}</button></div>`; };
+  openSheet(`<h3>🗣️ Choose a voice</h3><p class="sub">Tap ▶ to listen. Android doesn't say which voices are male or female, so pick the one that sounds clearest to you.</p>
+    <div class="list" style="margin-top:10px">${row("", "Phone default", "The voice your phone normally uses")}
+    ${VOICES.map((v, i) => row(v.name, "Voice " + (i + 1), `${v.local ? "Works offline" : "Needs internet"} · <span style="opacity:.7">${esc(v.name)}</span>`)).join("")}</div>
+    ${native.ttsSettings ? `<button class="btn ghost full" style="margin-top:12px" onclick="native.ttsSettings()">More voices: phone text-to-speech settings ›</button>` : ""}`); }
+function voiceTry(name){ native.speakWith(VOICE_SAMPLE, name, +S().rate || 0.9); }
+function voicePick(name){ S().voice = name; save(); voiceTry(name); voiceSheet(); if (cur().s === "settings") render(); }

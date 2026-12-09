@@ -1,14 +1,21 @@
 {
   "apk": {
-    "code": 5,
-    "name": "1.2.0",
-    "notes": "New: 📰 Reading with 24 short stories incl. A1/A2 exam practice (tap any word to see its meaning) and an offline German–English dictionary with 🔊 pronunciation."
+    "code": 6,
+    "name": "1.3.0",
+    "notes": "New: 🗣️ choose the German voice (male or female) and the speaking speed in Settings → Pronunciation, and 🔊 on every word card."
   },
   "content": {
-    "version": 26,
+    "version": 27,
     "date": "2026-12-09",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 27,
+        "notes": [
+          "🔊 Listen button on every word card – for the word and the example sentence",
+          "🗣️ New app 1.3.0: choose the German voice and the speaking speed in Settings → Pronunciation"
+        ]
+      },
       {
         "version": 26,
         "notes": [

@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import android.view.View;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
@@ -18,6 +19,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
@@ -37,6 +39,7 @@ public class MainActivity extends Activity {
     int loadedContentVersion = 0;
     SharedPreferences prefs;
     TextToSpeech tts; boolean ttsReady = false; String ttsPending = null;
+    String ttsVoice = ""; float ttsRate = 0.9f;   // chosen in Settings → Pronunciation
     static final Pattern DICT_FILE = Pattern.compile("^(de|en)-[a-z0]\\.json$");
 
     @Override
@@ -297,8 +300,13 @@ public class MainActivity extends Activity {
     }
     void speakGerman(final String text) {
         if (text == null || text.trim().isEmpty()) return;
+        if (tts == null) { initTts(text); return; }
+        if (ttsReady) say(text); else ttsPending = text;
+    }
+    /** Starts the speech engine; speaks `first` when ready (null = just get ready, e.g. to list voices). */
+    void initTts(final String first) {
         if (tts == null) {
-            ttsPending = text;
+            ttsPending = first;
             tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
                 public void onInit(int status) {
                     if (status != TextToSpeech.SUCCESS) { ttsError("Text-to-speech is not available on this phone"); return; }
@@ -309,12 +317,35 @@ public class MainActivity extends Activity {
                     if (ttsPending != null) { say(ttsPending); ttsPending = null; }
                 }
             });
-            return;
         }
-        if (ttsReady) say(text); else ttsPending = text;
+        if (first != null) ttsPending = first;
+    }
+    /** German voices installed on this phone, as JSON: [{name, local}] sorted by name ("" while the engine starts). */
+    String germanVoices() {
+        if (!ttsReady || tts == null) { runOnUiThread(new Runnable() { public void run() { initTts(null); } }); return ""; }
+        try {
+            java.util.TreeMap<String, Boolean> m = new java.util.TreeMap<>();
+            for (Voice v : tts.getVoices()) {
+                if (v == null || v.getLocale() == null || !"de".equals(v.getLocale().getLanguage())) continue;
+                if (v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+                m.put(v.getName(), !v.isNetworkConnectionRequired());
+            }
+            JSONArray a = new JSONArray();
+            for (java.util.Map.Entry<String, Boolean> e : m.entrySet()) { JSONObject o = new JSONObject(); o.put("name", e.getKey()); o.put("local", e.getValue()); a.put(o); }
+            return a.toString();
+        } catch (Exception e) { return "[]"; }
+    }
+    void applyVoice() {
+        boolean set = false;
+        if (ttsVoice != null && !ttsVoice.isEmpty()) {
+            try { for (Voice v : tts.getVoices()) if (ttsVoice.equals(v.getName())) { set = tts.setVoice(v) == TextToSpeech.SUCCESS; break; } } catch (Exception e) { }
+        }
+        if (!set) tts.setLanguage(Locale.GERMANY);
+        tts.setSpeechRate(ttsRate);
     }
     @SuppressWarnings("deprecation")
     void say(String text) {
+        applyVoice();
         if (Build.VERSION.SDK_INT >= 21) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "dd");
         else tts.speak(text, TextToSpeech.QUEUE_FLUSH, null);
     }
@@ -346,6 +377,15 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String dictLoad(String name) { return readDict(name); }
         @JavascriptInterface public void speak(final String text) {
             runOnUiThread(new Runnable() { public void run() { speakGerman(text); } });
+        }
+        @JavascriptInterface public void speakWith(final String text, final String voice, final float rate) {
+            runOnUiThread(new Runnable() { public void run() {
+                ttsVoice = voice == null ? "" : voice; ttsRate = (rate >= 0.5f && rate <= 1.5f) ? rate : 0.9f; speakGerman(text); } });
+        }
+        @JavascriptInterface public String ttsVoices() { return germanVoices(); }
+        @JavascriptInterface public void ttsSettings() {
+            runOnUiThread(new Runnable() { public void run() {
+                try { startActivity(new Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { } } });
         }
         @JavascriptInterface public void googleSignIn(final String clientId, final String redirect) {
             runOnUiThread(new Runnable() { public void run() { startGoogleSignIn(clientId, redirect); } });

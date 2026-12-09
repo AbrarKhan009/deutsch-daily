@@ -11,7 +11,7 @@ const native = window.AndroidApp || null;
 /* ---------- storage ---------- */
 const KEY = "dd_state_v1";
 const DEFAULTS = {settings:{sound:true, volume:"medium", vibrate:true, daily:10, qlen:10, colors:true,
-  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true, examLv:"A1", picSkip:true}, learned:{}, bookmarks:{}, saved:[], wrong:[],
+  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true, examLv:"A1", picSkip:true, voice:"", rate:0.9}, learned:{}, bookmarks:{}, saved:[], wrong:[],
   quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}, read:{}, exam:{}, exText:{}, picOk:{}, storyWords:{}};
 let ST;
 function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ ST = {}; }
@@ -321,9 +321,9 @@ function doSearch(){ $("#wordsBody").innerHTML = wordsBody(); }
 function wordCard(w, cls=""){ const g = w.type === "n" ? (w.pl === "PL" ? " · plural only" : ` · ${GENDER[w.art]}`) : "";
   return `<div class="wcard ${w.type==="n"&&w.pl!=="PL"?"b-"+w.art:""} ${cls}" data-id="${esc(w.id)}">
     <div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${TYPE[w.type]}${g}</span>${bmBtn(w.id)}</div>
-    <div class="wde">${gw(w)}</div>${w.type==="n"?`<div class="wpl">${w.pl==="PL"?"Only used in the plural":w.pl==="–"?"Plural: usually no plural":"Plural: die "+esc(w.pl)}</div>`:""}
+    ${wdeRow(w)}${w.type==="n"?`<div class="wpl">${w.pl==="PL"?"Only used in the plural":w.pl==="–"?"Plural: usually no plural":"Plural: die "+esc(w.pl)}</div>`:""}
     <div class="wen">${esc(w.en)}</div>
-    <div class="wex"><div class="a">${esc(w.ex)}</div><div class="b">${esc(w.exEn)}</div></div>${relHtml(w)}
+    ${wexBox(w)}${relHtml(w)}
     <button class="btn full" onclick="learnWord(this)">✓ Mark as learned</button></div>`; }
 function cardList(ids, doneHtml){ const un = ids.filter(id => !isLearned(id));
   if (!un.length) return doneHtml;
@@ -395,9 +395,14 @@ function vBookmarks(c){ const ids = bmIds(), sw = swList(), n = ids.length + sw.
     ${swPick.length ? `<div class="sec">From the stories · ${swPick.length}</div>${swPick.map(swCard).join("")}` : ""}
     ${!pick.length && !swPick.length ? `<div class="empty"><div class="e">⭐</div>No ${label} bookmarked yet.</div>` : ""}</div>`; }
 function bmCard(w){ const g = w.type === "n" ? (w.pl === "PL" ? " · plural only" : ` · ${GENDER[w.art]}`) : "";
-  return `<div class="wcard ${w.type==="n"&&w.pl!=="PL"?"b-"+w.art:""}"><div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${TYPE[w.type]}${g} · ${esc(CAT[w.cat].name)}</span>${bmBtn(w.id)}</div>
-    <div class="wde">${gw(w)}</div>${w.type==="n"?`<div class="wpl">${w.pl==="PL"?"Only used in the plural":w.pl==="–"?"Plural: usually no plural":"Plural: die "+esc(w.pl)}</div>`:""}
-    <div class="wen">${esc(w.en)}</div><div class="wex"><div class="a">${esc(w.ex)}</div><div class="b">${esc(w.exEn)}</div></div>${relHtml(w)}</div>`; }
+  return `<div class="wcard ${w.type==="n"&&w.pl!=="PL"?"b-"+w.art:""}" data-id="${esc(w.id)}"><div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${TYPE[w.type]}${g} · ${esc(CAT[w.cat].name)}</span>${bmBtn(w.id)}</div>
+    ${wdeRow(w)}${w.type==="n"?`<div class="wpl">${w.pl==="PL"?"Only used in the plural":w.pl==="–"?"Plural: usually no plural":"Plural: die "+esc(w.pl)}</div>`:""}
+    <div class="wen">${esc(w.en)}</div>${wexBox(w)}${relHtml(w)}</div>`; }
+// 🔊 on every word card: the word (nouns with their article) and the example sentence
+const spokenWord = w => w.type === "n" ? (w.pl === "PL" ? "die " : w.art + " ") + w.de : w.de;
+function wdeRow(w){ return canSpeak() ? `<div class="row wdeRow"><div class="wde grow">${gw(w)}</div><button class="spk" onclick="speakW(this,'w')" aria-label="Listen to the word">🔊</button></div>` : `<div class="wde">${gw(w)}</div>`; }
+function wexBox(w){ return `<div class="wex">${canSpeak() ? `<button class="spk spkS" onclick="speakW(this,'ex')" aria-label="Listen to the example">🔊</button>` : ""}<div class="a">${esc(w.ex)}</div><div class="b">${esc(w.exEn)}</div></div>`; }
+function speakW(el, part){ const card = el.closest("[data-id]"), w = card && W[card.dataset.id]; if (w) speakDe(part === "ex" ? w.ex : spokenWord(w)); }
 function unlearn(id){ delete ST.learned[id]; addXP(-XP.word); save(); toast("Moved back to new words"); render(); }
 
 /* ---------- GRAMMAR ---------- */
@@ -615,6 +620,9 @@ function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.rou
   return `<div class="top"><h1>Settings</h1></div><div class="wrap">${accountSection()}
   <div class="sec" style="margin-top:8px">Sound & feedback</div><div class="card" style="padding:4px 16px">
     <div class="set"><div class="l" style="cursor:pointer" onclick="${S().sound ? "packSheet()" : "toast('Turn on sound effects first')"}"><b>Sound effects</b><span>${S().sound ? `Style: ${esc(curPack().name)} · <u>change</u> ›` : "Off"}</span></div><button class="sw ${S().sound?"on":""}" onclick="setS('sound',!S().sound)" aria-label="Sound effects"></button></div>${seg("volume","Volume",[["low","Low"],["medium","Medium"],["high","High"]])}${sw("vibrate","Vibrate on wrong answer","")}</div>
+  <div class="sec">Pronunciation</div><div class="card" style="padding:4px 16px">
+    <div class="set"><div class="l" style="cursor:pointer" onclick="voiceSheet()"><b>Voice</b><span>${esc(voiceLabel())} · <u>change</u> ›</span></div></div>
+    ${seg("rate","Speaking speed",[[0.7,"Slow"],[0.9,"Normal"],[1.05,"Fast"]])}</div>
   <div class="sec">Learning</div><div class="card" style="padding:4px 16px">
     ${seg("daily","Daily new words",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]])}${seg("qlen","Quiz length",[[5,"5"],[10,"10"],[20,"20"]])}
     ${sw("timer","Question timer",`${timeLimit()} seconds per question, with ticking sound`)}${S().timer ? seg("timerSecs","Time per question",TIME_OPTIONS.map(n => [n, n + " s"])) : ""}${sw("colors","Show article colours",'<span class="c-der">der</span> · <span class="c-die">die</span> · <span class="c-das">das</span>')}</div>
