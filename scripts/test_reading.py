@@ -89,6 +89,7 @@ async def main():
         await pg.locator(".rq").first.scroll_into_view_if_needed(); await pg.screenshot(path=str(SHOTS / "r10_email.png"))
         # harder exam training story: German questions with tappable words
         await pg.evaluate("closeSheet(); go('story',{id:'t-postkarte'})"); await pg.wait_for_timeout(300)
+        check("training story: no tip box at the start", await pg.locator(".rdTip").count() == 0)
         check("training story: 6 questions, words in questions tappable", await pg.locator(".rq").count() == 6 and await pg.locator(".rqQ .tw").count() > 10)
         await pg.locator(".rqQ .tw", has_text="langweilig").click(); await pg.wait_for_timeout(500)
         check("tap 'langweilig' in a question → boring", "boring" in await pg.locator(".sheet").inner_text())

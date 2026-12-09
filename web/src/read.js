@@ -49,7 +49,7 @@ function vStory(c){ const r = RD[c.id]; if (!r) return header("Reading") + `<div
   return header(r.title, `${r.lvl} · ${esc(r.en)}`) + `<div class="wrap">
     <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn ghost small grow" onclick="speakDe(RD['${r.id}'].s.map(x=>x[0]).join(' '))">🔊 Read aloud</button>
       <button class="btn ${showEn ? "" : "ghost"} small grow" onclick="cur().en=!cur().en;render()">${showEn ? "Hide" : "Show"} English</button></div>
-    ${r.tip ? `<div class="tip rdTip"><b>${r.hard ? "🎯 Exam training" : "📝 Exam practice"} · ${esc(r.type)}</b>${esc(r.tip)}</div>` : ""}
+    ${r.tip && !r.hard ? `<div class="tip rdTip"><b>${r.hard ? "🎯 Exam training" : "📝 Exam practice"} · ${esc(r.type)}</b>${esc(r.tip)}</div>` : ""}
     <div class="card rdText">${sents}</div>
     <div class="sec">${r.hard ? "Fragen zum Text · tap a word for its meaning" : "Check your understanding"}</div>${quiz}
     ${answered ? `<div class="card rdEnd"><div class="rdScore">${score} / ${r.q.length} correct</div>
