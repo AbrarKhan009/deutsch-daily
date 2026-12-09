@@ -368,12 +368,32 @@ function toggleBm(btn){ const id = btn.dataset.bm;
   if (isBm(id)){ delete ST.bookmarks[id]; toast("Bookmark removed"); } else { ST.bookmarks[id] = Date.now(); toast("Word bookmarked ⭐"); SFX.pop(); }
   save(); document.querySelectorAll(`[data-bm="${CSS.escape(id)}"]`).forEach(b => b.classList.toggle("on", isBm(id)));
   if (cur().s === "bookmarks" && !isBm(id)) render(); }
-function vBookmarks(){ const ids = bmIds(), sw = swList(), n = ids.length + sw.length;
+// Bookmarks: filter by level (A1/A2/B1) and by word type; with "All types" the list is grouped by type
+const BM_TYPES = [["n","Nouns"],["v","Verbs"],["a","Adjectives"],["d","Adverbs"],["p","Phrases"],["o","Small words"],["s","From stories"]];
+const bmType = w => ["n","v","a","d","p"].includes(w.type) ? w.type : "o";
+let BM_SEL = null;
+function bmSet(k, v){ const c = cur(); c[k] = v; if (k === "lv") c.ty = "all"; render(); }
+function vBookmarks(c){ const ids = bmIds(), sw = swList(), n = ids.length + sw.length;
   if (!n) return header("Bookmarked words") + `<div class="wrap"><div class="empty"><div class="e">⭐</div>No bookmarked words yet.<br>Tap the star on any word card – or on any word in a story – to save it here.</div></div>`;
+  const lv = c.lv || "all", ty = c.ty || "all";
+  const inLv = ids.filter(id => lv === "all" || W[id].lvl === lv), swLv = lv === "all" ? sw : [];
+  const count = k => k === "s" ? swLv.length : inLv.filter(id => bmType(W[id]) === k).length;
+  const lvCount = l => l === "all" ? n : ids.filter(id => W[id].lvl === l).length;
+  const pick = ty === "all" ? inLv : ty === "s" ? [] : inLv.filter(id => bmType(W[id]) === ty);
+  const swPick = ty === "all" || ty === "s" ? swLv : [];
+  BM_SEL = pick;
+  const tyName = (BM_TYPES.find(x => x[0] === ty) || [0, ""])[1];
+  const segBtn = (v, l) => `<button class="${lv === v ? "on" : ""}" onclick="bmSet('lv','${v}')">${l}<span class="bmN">${lvCount(v)}</span></button>`;
+  const chip = (k, l, cnt) => `<button class="${ty === k ? "on" : ""}" onclick="bmSet('ty','${k}')">${l} · ${cnt}</button>`;
+  const groups = ty === "all" ? BM_TYPES.filter(([k]) => k !== "s").map(([k, l]) => [l, pick.filter(id => bmType(W[id]) === k)]).filter(g => g[1].length) : [[null, pick]];
+  const label = `${lv === "all" ? "" : lv + " "}${ty === "all" ? "words" : tyName.toLowerCase()}`;
   return header("Bookmarked words", `${n} word${n===1?"":"s"}`) + `<div class="wrap">
-    ${ids.length ? `<button class="btn full" style="margin-bottom:12px" onclick="startQuiz('bookmarks')" ${ids.length<4?"disabled":""}>Quiz my bookmarks${ids.length<4?" (needs 4 words)":""}</button>
-    ${ids.map(id => bmCard(W[id])).join("")}` : ""}
-    ${sw.length ? `<div class="sec">From the stories</div>${sw.map(swCard).join("")}` : ""}</div>`; }
+    <div class="seg bmLv">${segBtn("all", "All")}${segBtn("A1", "A1")}${segBtn("A2", "A2")}${segBtn("B1", "B1")}</div>
+    <div class="chips bmTy">${chip("all", "All types", inLv.length + swLv.length)}${BM_TYPES.filter(([k]) => count(k)).map(([k, l]) => chip(k, l, count(k))).join("")}</div>
+    ${pick.length ? `<button class="btn full" style="margin-bottom:12px" onclick="startQuiz('bookmarks')" ${pick.length<4?"disabled":""}>Quiz ${pick.length === ids.length ? "my bookmarks" : `these ${pick.length} ${label}`}${pick.length<4?" (needs 4 words)":""}</button>` : ""}
+    ${groups.map(([l, g]) => (l ? `<div class="sec">${l} · ${g.length}</div>` : "") + g.map(id => bmCard(W[id])).join("")).join("")}
+    ${swPick.length ? `<div class="sec">From the stories · ${swPick.length}</div>${swPick.map(swCard).join("")}` : ""}
+    ${!pick.length && !swPick.length ? `<div class="empty"><div class="e">⭐</div>No ${label} bookmarked yet.</div>` : ""}</div>`; }
 function bmCard(w){ const g = w.type === "n" ? (w.pl === "PL" ? " · plural only" : ` · ${GENDER[w.art]}`) : "";
   return `<div class="wcard ${w.type==="n"&&w.pl!=="PL"?"b-"+w.art:""}"><div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${TYPE[w.type]}${g} · ${esc(CAT[w.cat].name)}</span>${bmBtn(w.id)}</div>
     <div class="wde">${gw(w)}</div>${w.type==="n"?`<div class="wpl">${w.pl==="PL"?"Only used in the plural":w.pl==="–"?"Plural: usually no plural":"Plural: die "+esc(w.pl)}</div>`:""}
@@ -464,7 +484,7 @@ function startQuiz(type, id){ const n = S().qlen; let qs = [], title = "Quiz";
     qs = shuffle(g.topics.filter(t => hasLesson(t.id)).flatMap(t => lessonQs(t.id))).slice(0, Math.max(n, 5)); }
   else if (type === "cat"){ title = CAT[id].name; qs = vocabQs(CAT[id].words.map(i => W[i]), n); }
   else if (type === "today"){ title = "Today's words"; qs = vocabQs(todayWords().map(i => W[i]), n); }
-  else if (type === "bookmarks"){ title = "My bookmarks"; qs = vocabQs(bmIds().map(i => W[i]), n); }
+  else if (type === "bookmarks"){ const sel = (BM_SEL && BM_SEL.length >= 4 ? BM_SEL : bmIds()).filter(i => W[i]); title = "My bookmarks"; qs = vocabQs(sel.map(i => W[i]), n); }
   else if (type === "learned"){ title = "Review"; qs = vocabQs(Object.keys(ST.learned).filter(i => W[i]).map(i => W[i]), n); }
   else if (type === "mixed"){ title = "Mixed quiz"; const g = Object.keys(LESSONS).flatMap(lessonQs);
     const cj = shuffle(REG_VERBS).slice(0, 2).map(v => qConj(v, Math.floor(Math.random()*PERSONS.length)));

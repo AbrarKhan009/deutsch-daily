@@ -372,3 +372,4 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .picOpts .opt{text-align:center;font-size:4.2rem;line-height:1.2;padding:14px 0}
 .picSkip{padding:10px 0;border-bottom:1px solid var(--line)} .btn.warn{color:var(--die);border-color:var(--die)}
 @media (max-height:640px){.picBig{font-size:4.4rem;margin-top:4px}.spk.big{width:72px;height:72px;font-size:2.1rem;margin-bottom:6px}.picOpts .opt{font-size:3.2rem;padding:8px 0}}
+.bmLv{margin:0 0 4px} .bmLv .bmN{display:block;font-size:.72rem;font-weight:600;opacity:.75} .bmTy{margin:10px 0 14px}
