@@ -1,0 +1,104 @@
+/* ---------- TRICKS & TIPPS ---------- */
+const TRICK = {}, ALL_TRICKS = [];
+TRICK_GROUPS.forEach(g => g.tricks.forEach(t => { t.group = g; TRICK[t.id] = t; ALL_TRICKS.push(t); }));
+let DE2ID = null;
+const deId = s => { if (!DE2ID){ DE2ID = {}; WORDS.forEach(w => { const k = (w.type === "n" ? w.art + " " : "") + w.de; DE2ID[k] = DE2ID[k] || w.id; }); } return DE2ID[s]; };
+const tBest = id => (ST.tricks || {})[id];
+const tDone = id => tBest(id) !== undefined;
+const plain = s => String(s).replace(/<[^>]+>/g, "").replace(/\s*→\s*/g, ", ").replace(/·/g, ",");
+function tSay(el){ speakDe(el.dataset.say); }
+const tSpk = text => canSpeak() ? `<button class="spk tSpk" data-say="${esc(plain(text))}" onclick="event.stopPropagation();tSay(this)" aria-label="Listen">🔊</button>` : "";
+const tCol = c => c === "gold" ? "gold" : c;
+
+function tipOfDay(){ const d = Math.floor(Date.now() / 864e5); return ALL_TRICKS[d % ALL_TRICKS.length]; }
+function tipCard(){ const t = tipOfDay();
+  return `<div class="tipDay" onclick="go('trick',{id:'${t.id}'})" role="button"><div class="tdK">💡 Tipp des Tages</div>
+    <div class="tdH">${t.tip[0]}</div><div class="tdEx">${esc(t.tip[1])}</div><div class="tdGo">Open trick ›</div></div>`; }
+function tricksEntry(){ const n = ALL_TRICKS.filter(t => tDone(t.id)).length;
+  return `<div class="card" onclick="go('tricks')" style="cursor:pointer"><div class="row"><div class="ico">💡</div><div class="grow"><div style="font-weight:800">Tricks &amp; Tipps</div>
+    <div class="sub">${n} of ${ALL_TRICKS.length} tricks done · short rules + quick quiz</div><div class="bar" style="margin-top:8px"><i style="width:${n*100/ALL_TRICKS.length}%"></i></div></div><span class="chev">›</span></div></div>`; }
+
+function vTricks(){
+  return header("Tricks & Tipps", "Short rules that help you learn faster") + `<div class="wrap">${tipCard()}<div class="sec">All tricks</div>
+    ${TRICK_GROUPS.map(g => { const n = g.tricks.filter(t => tDone(t.id)).length;
+      return `<div class="card tGrp" onclick="go('tgroup',{id:'${g.id}'})"><div class="row"><div class="ico">${g.icon}</div><div class="grow"><div style="font-weight:800">${esc(g.name)}</div><div class="sub">${esc(g.sub)}</div></div>
+        <span class="tCnt ${n === g.tricks.length ? "all" : ""}">${n}/${g.tricks.length}</span></div></div>`; }).join("")}
+    <p class="sub" style="text-align:center">Each trick: a few short cards, then a quick quiz.</p></div>`; }
+
+function vTGroup(c){ const g = TRICK_GROUPS.find(x => x.id === c.id);
+  return header(g.icon + " " + g.name, esc(g.sub)) + `<div class="wrap"><div class="card list" style="padding:4px 16px">${g.tricks.map((t, i) => { const b = tBest(t.id);
+    return `<div class="item" onclick="go('trick',{id:'${t.id}'})"><div class="tNum ${b !== undefined ? "done" : ""}">${b !== undefined ? "✓" : i + 1}</div><div class="grow"><div class="t">${esc(t.title)}</div>
+      <div class="d">${t.cards.length} card${t.cards.length > 1 ? "s" : ""}${b !== undefined ? ` · best quiz ${b}%` : ""}</div></div><span class="chev">›</span></div>`; }).join("")}</div>
+    <button class="btn full" onclick="startQuiz('trickgrp','${g.id}')">Mixed quiz: all ${esc(g.name)}</button></div>`; }
+
+function vTrick(c){ const t = TRICK[c.id], k = Math.min(c.card || 0, t.cards.length - 1), last = k === t.cards.length - 1;
+  const idx = t.group.tricks.indexOf(t);
+  return header(t.title, `${esc(t.group.name)} · trick ${idx + 1} of ${t.group.tricks.length}`) + `<div class="wrap" style="padding-bottom:110px">
+    <div class="tCard" id="tCard">${tCard(t.cards[k])}</div>
+    ${t.cards.length > 1 ? `<div class="tDots">${t.cards.map((_, i) => `<i class="${i === k ? "on" : ""}" onclick="tGo(${i})"></i>`).join("")}</div>` : ""}</div>
+    <div class="sticky"><div class="row" style="gap:10px">${k > 0 ? `<button class="btn ghost" onclick="tGo(${k - 1})">‹ Back</button>` : ""}
+    ${last ? `<button class="btn full grow" onclick="startQuiz('trick','${t.id}')">Start quiz${tBest(t.id) !== undefined ? ` · best ${tBest(t.id)}%` : ""}</button>`
+           : `<button class="btn full grow" onclick="tGo(${k + 1})">Next card ›</button>`}</div></div>`; }
+function tGo(i){ const c = cur(), t = TRICK[c.id]; if (i < 0 || i >= t.cards.length) return; c.card = i; render(true); }
+function tSwipe(){ const el = $("#tCard"); if (!el || el.dataset.sw) return; el.dataset.sw = 1; let x0 = null, y0 = 0;
+  el.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
+  el.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) tGo((cur().card || 0) + (dx < 0 ? 1 : -1)); }); }
+
+function tWordRow([art, a, b, en]){ const de = a + (b ? `<span class="hl">${esc(b)}</span>` : ""), full = `${art} ${a}${b}`, id = deId(full);
+  return `<div class="tWord"><span class="grow"><b class="c-${art}">${art}</b> <b>${de}</b><span class="tEn">${esc(en)}</span></span>${tSpk(full)}${id ? bmBtn(id) : ""}</div>`; }
+const tEx = ([de, en]) => `<div class="tEx"><div class="grow"><div class="a">${de}</div>${en ? `<div class="b">${esc(en)}</div>` : ""}</div>${tSpk(de)}</div>`;
+function tCard(d){ let h = `<h2 class="tH">${d.h}</h2>`;
+  if (d.sub) h += `<p class="tSub">${d.sub}</p>`;
+  if (d.chips) h += `<div class="tChips">${d.chips.map(([s, c]) => `<span class="tChip t-${tCol(c)}">${esc(s)}</span>`).join("")}</div>`;
+  if (d.pics) h += `<div class="tPics">${d.pics.map(p => `<div class="tPic t-${tCol(p.col)}"><div class="pi">${p.icon}</div><b>${esc(p.label)}</b><span class="tEn">${esc(p.q)}</span><div class="pw">${esc(p.word)}</div><div class="px">${p.ex[0]}</div>${tSpk(p.ex[0])}</div>`).join("")}</div>`;
+  if (d.words) h += `<div class="tBox">${d.words.map(tWordRow).join("")}</div>`;
+  if (d.groups) h += d.groups.map(g => `<div class="tGroup t-${g.col}"><div class="gt">${esc(g.title)}</div><div class="tChips">${g.words.map(w => `<span class="tChip t-${g.col}">${esc(w)}</span>`).join("")}</div>
+    ${tEx(g.ex)}${g.tip ? `<div class="tEn" style="margin-top:6px">${g.tip}</div>` : ""}</div>`).join("");
+  if (d.table) h += `<div class="tBox tTable">${d.table.map(([l, r, c]) => `<div><span class="tEn">${esc(l)} =</span> <b class="c-${c === "gold" ? "die" : c}">${esc(r)}</b></div>`).join("")}</div>`;
+  if (d.rows) h += `<div class="tBox">${d.rows.map(r => { const de = r.pre && r.de.startsWith(r.pre) ? `<span class="tPre">${esc(r.pre)}</span>${esc(r.de.slice(r.pre.length))}` : r.de;
+    return `<div class="tRow"><div class="row"><b class="grow tRde">${de}</b>${tSpk(r.de)}</div>
+      <div class="row"><span class="tEn grow">${r.pre && !r.badge ? esc(r.pre) + " · " : ""}${esc(r.en)}</span>${r.badge ? `<span class="tBadge ${r.badge}">${r.badge === "t" ? "trennbar" : "untrennbar"}</span>` : ""}</div>
+      ${r.ex ? tEx(r.ex) : ""}</div>`; }).join("")}${d.rows.some(r => r.badge) ? `<div class="tEn" style="padding-top:8px"><b class="c-der">trennbar</b> = the prefix moves to the end · <b class="c-die">untrennbar</b> = it stays</div>` : ""}</div>`;
+  if (d.pairs) h += d.pairs.map(p => `<div class="tGroup t-${p.col}"><div class="row" style="gap:10px;align-items:baseline"><b class="tPw">${esc(p.w)}</b><span class="tEn grow" style="color:var(--text);font-weight:600">${esc(p.d)}</span></div>${tEx(p.ex)}</div>`).join("");
+  if (d.ex) h += `<div class="tBox">${d.ex.map(tEx).join("")}</div>`;
+  if (d.warn) h += `<div class="tWarn">⚠️ ${d.warn}</div>`;
+  if (d.note) h += `<div class="tNote">💡 ${d.note}</div>`;
+  return h; }
+
+/* quiz questions */
+const ART3 = ["der","die","das"];
+function fillGap(q, a){ const parts = a.split(" … "); let i = 0; return q.includes("___") ? q.replace(/___/g, () => parts[Math.min(i++, parts.length - 1)]).replace(/\s+([.,!?])/g, "$1") : ""; }
+function trickQs(t, n){ const Q = t.quiz || {}, out = [];
+  (Q.qs || []).forEach((x, i) => { const opts = [x.a, ...x.o]; const art = opts.length === 3 && opts.every(o => ART3.includes(o));
+    out.push({key:`tr:${t.id}:${i}`, kind: art ? "art" : "mc", sub:t.title, q:x.q, options:art ? ART3.slice() : shuffle(opts), a:x.a, explain:x.x, full:fillGap(x.q, x.a), tr:x.t || ""}); });
+  (Q.build || []).forEach((b, i) => { const tiles = b.w.split("|");
+    out.push({key:`trb:${t.id}:${i}`, kind:"build", sub:"Build the sentence", q:b.en, options:shuffle(tiles), a:tiles.join(" "), alt:b.alt || [], explain:b.x, full:tiles.join(" "), tr:b.en}); });
+  if (Q.gen){ const re = new RegExp(Q.gen.re), art = Q.gen.art, skip = Q.gen.skip || [];
+    const nouns = WORDS.filter(w => w.type === "n" && w.pl !== "PL" && !/\s/.test(w.de));
+    const hit = shuffle(nouns.filter(w => re.test(w.de) && w.art === art && !skip.includes(w.de)));
+    const ruleish = /(ung|heit|keit|schaft|tion|tät|chen|lein|ment|um|ling|ismus|ig|ist|in|e)$/;
+    const other = nouns.filter(w => w.art !== art && !ruleish.test(w.de));
+    const want = Math.max(0, (n || 10) - out.length);
+    hit.slice(0, want).forEach((w, i) => { const end = w.de.match(re)[1];
+      if (i % 2 === 0 || other.length < 3) out.push({key:`tra:${w.id}`, kind:"art", sub:t.title, q:w.de, hint:w.en, options:ART3.slice(), a:art,
+        explain:`It ends in -${end}, so it is ${art}: ${art} ${w.de}.`, full:`${art} ${w.de}`, tr:w.en});
+      else { const ds = shuffle(other).slice(0, 3);
+        out.push({key:`trw:${t.id}:${w.id}`, kind:"mc", sub:t.title, q:`Which word is “${art}”?`, options:shuffle([w.de, ...ds.map(x => x.de)]), a:w.de,
+          explain:`${w.de} ends in -${end} → ${art} ${w.de}. The others: ${ds.map(x => x.art + " " + x.de).join(", ")}.`, full:`${art} ${w.de}`, tr:w.en}); } }); }
+  return out; }
+function trickGroupQs(g, n){ return shuffle(g.tricks.flatMap(t => trickQs(t, 6))).slice(0, Math.max(n, 10)); }
+
+/* sentence builder (quiz kind "build") */
+function buildView(q){ if (QZ.pickFor !== QZ.i){ QZ.pickFor = QZ.i; QZ.pick = []; }
+  return `<div class="qcard"><div class="qsub">${esc(q.sub)}</div><div class="qq bEn">“${esc(q.q)}”</div></div>
+    <div class="bWrap"><div class="bAns" id="bAns"></div><div class="bPool" id="bPool"></div>
+    <button class="btn full" id="bCheck" onclick="bCheck()" disabled>Check</button></div><div class="fb" id="fb"></div>`; }
+function bDraw(){ const q = QZ.qs[QZ.i], P = QZ.pick, done = QZ.answered;
+  const a = $("#bAns"), p = $("#bPool"), b = $("#bCheck"); if (!a) return;
+  a.innerHTML = P.length ? P.map((ti, k) => `<button class="tile" ${done ? "disabled" : ""} onclick="bTap(${k},1)">${esc(q.options[ti])}</button>`).join("") : `<span class="bPh">Tap the words below in the right order</span>`;
+  p.innerHTML = q.options.map((o, i) => `<button class="tile ${P.includes(i) ? "used" : ""}" ${P.includes(i) || done ? "disabled" : ""} onclick="bTap(${i},0)">${esc(o)}</button>`).join("");
+  b.disabled = P.length !== q.options.length; b.style.display = done ? "none" : ""; }
+function bTap(i, fromAns){ if (QZ.answered) return; if (fromAns) QZ.pick.splice(i, 1); else if (!QZ.pick.includes(i)) QZ.pick.push(i); SFX.pop && SFX.pop(); bDraw(); }
+function bCheck(){ const q = QZ.qs[QZ.i]; if (QZ.pick.length !== q.options.length) return; const s = QZ.pick.map(i => q.options[i]).join(" ");
+  answer(s); }

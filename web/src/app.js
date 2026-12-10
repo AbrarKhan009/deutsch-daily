@@ -12,7 +12,7 @@ const native = window.AndroidApp || null;
 const KEY = "dd_state_v1";
 const DEFAULTS = {settings:{sound:true, volume:"medium", vibrate:true, daily:10, qlen:10, colors:true,
   theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true, examLv:"A1", picSkip:true, voice:"", rate:0.9}, learned:{}, bookmarks:{}, saved:[], wrong:[],
-  quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}, read:{}, exam:{}, exText:{}, picOk:{}, storyWords:{}};
+  quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}, read:{}, exam:{}, exText:{}, picOk:{}, storyWords:{}, tricks:{}};
 let ST;
 function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ ST = {}; }
   for (const k in DEFAULTS) if (ST[k] === undefined) ST[k] = JSON.parse(JSON.stringify(DEFAULTS[k]));
@@ -252,12 +252,12 @@ window.appBack = function(){
   return false; };
 function section(){ for (let i = STACK.length - 1; i >= 0; i--){ const s = STACK[i].s;
     if (["words","category","today","learned","bookmarks"].includes(s)) return "words";
-    if (["grammar","group","lesson"].includes(s)) return "grammar";
+    if (["grammar","group","lesson","tricks","tgroup","trick"].includes(s)) return "grammar";
     if (s === "quizhub") return "quiz"; if (s === "settings" || s === "admin") return "settings"; }
   return cur().tab === "quiz" ? "quiz" : "home"; }
 
 function render(scrollTop){ const c = cur(); const app = $("#app");
-  const R = {admin:vAdmin, leaderboard:vLeaderboard, dict:vDict, reading:vReading, story:vStory, exam:vExam, exset:vExSet, exwrite:vExWrite, exspeak:vExSpeak, home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
+  const R = {tricks:vTricks, tgroup:vTGroup, trick:vTrick, admin:vAdmin, leaderboard:vLeaderboard, dict:vDict, reading:vReading, story:vStory, exam:vExam, exset:vExSet, exwrite:vExWrite, exspeak:vExSpeak, home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
     lesson:vLesson, quizhub:vQuizHub, settings:vSettings, quiz:vQuiz, result:vResult}[c.s];
   app.innerHTML = R(c);
   const noNav = c.s === "quiz" || c.s === "result";
@@ -268,7 +268,8 @@ function render(scrollTop){ const c = cur(); const app = $("#app");
   nav.innerHTML = [["home","Home"],["words","Words"],["grammar","Grammar"],["quiz","Quiz"],["settings","Settings"]].map(([k,l]) =>
     `<button class="${sec===k?"on":""}" onclick="navTo('${k==="quiz"?"quizhub":k}')"><span class="pill">${ICON[k]}</span>${l}</button>`).join("");
   if (scrollTop) window.scrollTo(0, 0);
-  if (c.s === "quiz"){ startTimer(); picAutoSay(); } else { stopTimer(); flushUpdates(); }
+  if (c.s === "quiz"){ startTimer(); picAutoSay(); if (QZ.qs[QZ.i].kind === "build") bDraw(); } else { stopTimer(); flushUpdates(); }
+  if (c.s === "trick") tSwipe();
   if (c.after){ const f = c.after; c.after = null; f(); } }
 const header = (title, sub) => `<div class="top"><div class="hdr"><button class="iconBtn" onclick="appBack()" aria-label="Back">${ICON.back}</button><h2>${esc(title)}</h2></div>${sub?`<div class="sub" style="padding-left:48px">${sub}</div>`:""}</div>`;
 
@@ -287,10 +288,10 @@ function todayCard(){ const ids = todayWords(); const done = ids.filter(isLearne
     <button class="btn gold full" onclick="go('today')">${done >= ids.length && ids.length ? "Review today's words" : done ? "Continue" : "Start learning"}</button></div>`; }
 function learnTab(){
   const total = WORDS.length, n = learnedCount();
-  let h = dictBar() + examCard() + lbCard() + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() +
+  let h = dictBar() + tipCard() + examCard() + lbCard() + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() +
     `<div class="card" onclick="navTo('words')" style="cursor:pointer"><div class="row"><div class="ico">📚</div><div class="grow"><div style="font-weight:800">All words & categories</div>
     <div class="sub">${n} of ${total} learned · ${CATEGORIES.length} categories</div><div class="bar" style="margin-top:8px"><i style="width:${n*100/total}%"></i></div></div><span class="chev">›</span></div></div>`;
-  h += readingCard() + `<div class="sec">Grammar</div>` + groupCards();
+  h += readingCard() + `<div class="sec">Grammar</div>` + tricksEntry() + groupCards();
   return h; }
 function groupCards(){ return GRAMMAR_GROUPS.map(g => { const av = g.topics.filter(t => hasLesson(t.id)).length;
   return `<div class="card" style="cursor:pointer;padding:6px 16px" onclick="go('group',{id:'${g.id}'})"><div class="list"><div class="item" style="border:0">
@@ -406,7 +407,7 @@ function speakW(el, part){ const card = el.closest("[data-id]"), w = card && W[c
 function unlearn(id){ delete ST.learned[id]; addXP(-XP.word); save(); toast("Moved back to new words"); render(); }
 
 /* ---------- GRAMMAR ---------- */
-function vGrammar(){ return `<div class="top"><h1>Grammar</h1><div class="sub">Clear rules with examples, then a short quiz</div></div><div class="wrap">${groupCards()}</div>`; }
+function vGrammar(){ return `<div class="top"><h1>Grammar</h1><div class="sub">Clear rules with examples, then a short quiz</div></div><div class="wrap">${tricksEntry()}${groupCards()}</div>`; }
 function vGroup(c){ const g = GRAMMAR_GROUPS.find(x => x.id === c.id);
   return header(g.name, `${g.topics.length} topics`) + `<div class="wrap"><div class="card list" style="padding:4px 16px">${g.topics.map(t => hasLesson(t.id)
     ? `<div class="item" onclick="go('lesson',{id:'${t.id}'})"><div class="grow"><div class="t">${esc(t.title)}</div><div class="gEx">${esc(t.ex)}</div></div><span class="chev">›</span></div>`
@@ -485,6 +486,8 @@ function startQuiz(type, id){ const n = S().qlen; let qs = [], title = "Quiz";
   else if (type === "conj"){ title = "Conjugation quiz"; const all = []; REG_VERBS.forEach(v => PERSONS.forEach((p, i) => all.push([v, i]))); qs = shuffle(all).slice(0, n).map(([v, i]) => qConj(v, i)); }
   else if (["pics","picword","wordpic","piclisten"].includes(type)){ title = "Picture quiz"; qs = picQs(type, n); }
   else if (type === "lesson"){ title = LESSON_TOPICS[id].title; qs = lessonQs(id); }
+  else if (type === "trick"){ title = TRICK[id].title; qs = trickQs(TRICK[id], n); }
+  else if (type === "trickgrp"){ const g = TRICK_GROUPS.find(x => x.id === id); title = g.name + " · mix"; qs = trickGroupQs(g, n); }
   else if (type === "group"){ const g = GRAMMAR_GROUPS.find(x => x.id === id); title = g.name + " · mix";
     qs = shuffle(g.topics.filter(t => hasLesson(t.id)).flatMap(t => lessonQs(t.id))).slice(0, Math.max(n, 5)); }
   else if (type === "cat"){ title = CAT[id].name; qs = vocabQs(CAT[id].words.map(i => W[i]), n); }
@@ -505,11 +508,11 @@ function vQuiz(){ const q = QZ.qs[QZ.i]; const saved = ST.saved.some(x => x.key 
     <div class="qprog"><div class="bar"><i style="width:${QZ.i*100/QZ.qs.length}%"></i></div></div><div class="qcount">${QZ.i+1}/${QZ.qs.length}</div>
     <button class="iconBtn star ${saved?"on":""}" onclick="toggleSave(this)" aria-label="Save question">${ICON.star}</button></div>
     ${S().timer ? `<div class="timer" id="timer"><span class="tclock">⏱</span><div class="tbar"><i id="tbar"></i></div><b id="tsec">${timeLimit()}</b></div>` : ""}
-    <div class="qcard"><div class="qsub">${esc(q.sub)}</div>${isPicQ(q) ? picQuestion(q) : `<div class="qq">${qq}</div>`}${q.hint?`<div class="qhint">${esc(q.hint)}</div>`:'<div class="qhint"></div>'}</div>
+    ${q.kind === "build" ? buildView(q) : `<div class="qcard"><div class="qsub">${esc(q.sub)}</div>${isPicQ(q) ? picQuestion(q) : `<div class="qq">${qq}</div>`}${q.hint?`<div class="qhint">${esc(q.hint)}</div>`:'<div class="qhint"></div>'}</div>
     <div class="opts ${isArt && q.options.length===3 && !q.lesson ? "artOpts":""}${picOpts(q) ? "picOpts" : ""}">${q.options.map((o, i) => `<button class="opt o-${esc(o.toLowerCase())}" data-i="${i}" onclick="answer(${i})">${esc(o)}</button>`).join("")}</div>
-    <div class="fb" id="fb"></div>`; }
+    <div class="fb" id="fb"></div>`}`; }
 function answer(i){ if (QZ.answered) return; QZ.answered = true; stopTimer();
-  const q = QZ.qs[QZ.i], timeout = i < 0, pick = timeout ? null : q.options[i], ok = !timeout && pick === q.a;
+  const q = QZ.qs[QZ.i], timeout = i < 0, pick = timeout ? null : typeof i === "string" ? i : q.options[i], ok = !timeout && (pick === q.a || (q.alt || []).includes(pick));
   document.querySelectorAll(".opt").forEach((b, j) => { const o = q.options[j];
     if (o === q.a) b.classList.add("ok"); else if (j === i) b.classList.add("bad"); else b.classList.add("dim"); });
   if (ok){ QZ.score++; SFX.right(); if (isPicQ(q)) picMark(q); const k = ST.wrong.findIndex(x => x.key === q.key); if (k >= 0) ST.wrong.splice(k, 1); }
@@ -522,6 +525,7 @@ function answer(i){ if (QZ.answered) return; QZ.answered = true; stopTimer();
     ${q.full ? `<div class="sent"><div class="de">${esc(q.full)}</div>${q.tr ? `<div class="en">🇬🇧 ${esc(q.tr)}</div>` : ""}</div>` : ""}
     <div class="why">${esc(q.explain)}</div>
     <button class="btn full" onclick="nextQ()">${QZ.i + 1 < QZ.qs.length ? "Next" : "See result"}</button>`;
+  if (q.kind === "build"){ bDraw(); const ba = $("#bAns"); if (ba) ba.classList.add(ok ? "ok" : "bad"); }
   requestAnimationFrame(() => fb.classList.add("show")); }
 /* ---------- question timer ---------- */
 const TIME_OPTIONS = [5, 10, 15, 20, 30];
@@ -544,7 +548,7 @@ function tickTimer(){ if (!TMR) return; const now = performance.now();
     else if (sec <= softWin() && sec > 0) SFX.tick(); }
   box.classList.toggle("low", sec <= softWin());
   if (left <= 0) answer(-1); }
-const stripQ = q => ({key:q.key, kind:q.kind, sub:q.sub, q:q.q, hint:q.hint||"", options:q.options.slice(), a:q.a, explain:q.explain, lesson:q.lesson||null, full:q.full||"", tr:q.tr||""});
+const stripQ = q => ({key:q.key, kind:q.kind, sub:q.sub, q:q.q, hint:q.hint||"", options:q.options.slice(), a:q.a, explain:q.explain, lesson:q.lesson||null, full:q.full||"", tr:q.tr||"", alt:q.alt||[]});
 function nextQ(){ QZ.i++; QZ.answered = false; if (QZ.i < QZ.qs.length){ render(true); return; } finishQuiz(); }
 function toggleSave(btn){ const q = QZ.qs[QZ.i]; const k = ST.saved.findIndex(x => x.key === q.key);
   if (k >= 0){ ST.saved.splice(k, 1); btn.classList.remove("on"); toast("Removed from Saved"); }
@@ -554,7 +558,7 @@ function confirmQuit(){ openSheet(`<h3>Leave the quiz?</h3><p class="sub">Your p
   <button class="btn full" style="margin-top:16px" onclick="closeSheet();STACK.pop();restoreView()">Leave quiz</button>
   <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Keep going</button>`); return false; }
 function finishQuiz(){ const pct = Math.round(QZ.score*100/QZ.qs.length);
-  ST.quiz.taken++; ST.quiz.pctSum += pct; ST.quiz.best = Math.max(ST.quiz.best || 0, pct); addXP(quizXP()); markDay(); save();
+  ST.quiz.taken++; ST.quiz.pctSum += pct; if (QZ.type === "trick"){ ST.tricks = ST.tricks || {}; ST.tricks[QZ.id] = Math.max(ST.tricks[QZ.id] || 0, pct); } ST.quiz.best = Math.max(ST.quiz.best || 0, pct); addXP(quizXP()); markDay(); save();
   STACK[STACK.length-1] = {s:"result", pct, xp: quizXP(), perfect: QZ.score === QZ.qs.length}; render(true);
   setTimeout(() => { const r = $(".bigRing"); if (r) r.style.setProperty("--p", pct); }, 60);
   if (pct >= 70){ SFX.celebrate(); confetti(); } else if (pct >= 40) SFX.done(); else SFX.soft(); }
@@ -648,7 +652,7 @@ function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.rou
 function confirmReset(){ openSheet(`<h3>Reset all progress?</h3><p class="sub">Learned words, quiz stats, saved questions and wrong answers will be deleted. Your settings and bookmarked words stay. This cannot be undone.</p>
   <button class="btn full" style="margin-top:16px;background:var(--bad);color:#fff" onclick="doReset()">Yes, reset everything</button>
   <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`); }
-function doReset(){ Object.assign(ST, {learned:{}, saved:[], wrong:[], quiz:{taken:0, pctSum:0}, days:[], today:null, read:{}, exam:{}, picOk:{}}); save(); closeSheet(); toast("Progress reset"); render(); }
+function doReset(){ Object.assign(ST, {learned:{}, saved:[], wrong:[], quiz:{taken:0, pctSum:0}, days:[], today:null, read:{}, exam:{}, picOk:{}, tricks:{}}); save(); closeSheet(); toast("Progress reset"); render(); }
 function openUrl(u){ if (native && native.openUrl){ try{ native.openUrl(u); return; }catch(e){} } if (u.startsWith("mailto:")) location.href = u; else window.open(u, "_blank"); }
 function checkUpdates(){ if (native && native.checkUpdates){ try{ native.checkUpdates(); toast("Checking for updates…"); return; }catch(e){} } toast("You have the latest version"); }
 

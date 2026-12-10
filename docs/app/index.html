@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="27">
+<meta name="content-version" content="28">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -390,12 +390,85 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .wdeRow{align-items:center;gap:10px} .wex{position:relative} .wex .spkS{float:right;width:34px;height:34px;font-size:.9rem;margin:-2px -4px 4px 8px}
 .voiceRow{display:flex;align-items:center;gap:12px} .voiceRow.on{background:var(--goldSoft)}
 
+/* ---------- Tricks & Tipps ---------- */
+.tipDay{background:#1C2132;color:#fff;border-radius:var(--r);padding:16px;margin:12px 0;cursor:pointer;box-shadow:var(--shadow)}
+html.dark .tipDay{background:#283041}
+.tipDay .tdK{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#F2B705}
+.tipDay .tdH{font-size:1.05rem;font-weight:700;line-height:1.4;margin-top:6px}
+.tipDay .tdH .c-der{color:#79A5F2}.tipDay .tdH .c-die{color:#EE8394}.tipDay .tdH .c-das{color:#5CC48F}
+.tipDay .tdEx{font-size:.9rem;color:#C9CDD8;margin-top:4px}
+.tipDay .tdGo{font-size:.85rem;font-weight:800;color:#F2B705;margin-top:10px}
+.tGrp{cursor:pointer}
+.tCnt{font-size:.8rem;font-weight:800;color:var(--muted);background:var(--card2);border-radius:999px;padding:4px 10px}
+.tCnt.all{background:var(--okSoft);color:var(--ok)}
+.tNum{width:30px;height:30px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-weight:800;font-size:.85rem;flex:none;color:var(--muted)}
+.tNum.done{background:var(--ok);color:#fff}
+.tCard{display:flex;flex-direction:column;gap:12px;touch-action:pan-y}
+.tH{font-size:1.4rem;font-weight:800;line-height:1.25;margin:4px 0 0;letter-spacing:-.02em}
+.tArt{display:inline-block;border-radius:10px;padding:0 10px;color:#fff}
+.tArt.der{background:var(--der)}.tArt.die{background:var(--die)}.tArt.das{background:var(--das)}
+html.dark .tArt{color:#161B26}
+.tSub{margin:0;color:var(--muted);font-size:.95rem;line-height:1.45}
+.tChips{display:flex;flex-wrap:wrap;gap:6px}
+.tChip{border-radius:10px;padding:4px 10px;font-weight:800;font-size:.85rem}
+.t-gold.tChip{background:var(--goldSoft);color:#8A6400} html.dark .t-gold.tChip{color:var(--gold)}
+.t-der.tChip{background:var(--derSoft);color:var(--der)}.t-die.tChip{background:var(--dieSoft);color:var(--die)}.t-das.tChip{background:var(--dasSoft);color:var(--das)}
+.tBox{background:var(--card);border-radius:var(--r);padding:6px 14px;box-shadow:var(--shadow)}
+.tWord{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:1.05rem}
+.tWord:last-child,.tRow:last-child,.tBox>.tEx:last-child{border-bottom:0}
+.tWord .bm{width:34px;height:34px}
+.tEn{display:block;font-size:.85rem;color:var(--muted);font-weight:500;line-height:1.4}
+.hl{background:#FFE58A;border-radius:5px;padding:0 2px;color:#141722}
+.spk.tSpk{width:34px;height:34px;flex:none;font-size:.95rem}
+.tGroup{background:var(--card);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow);border-left:5px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.tGroup.t-der{border-left-color:var(--der)}.tGroup.t-die{border-left-color:var(--die)}.tGroup.t-das{border-left-color:var(--das)}
+.tGroup .gt{font-weight:800}
+.tGroup.t-der .gt,.tGroup.t-der .tPw{color:var(--der)}.tGroup.t-die .gt,.tGroup.t-die .tPw{color:var(--die)}.tGroup.t-das .gt,.tGroup.t-das .tPw{color:var(--das)}
+.tPw{font-size:1.25rem;font-weight:800;white-space:nowrap}
+.tEx{display:flex;align-items:center;gap:8px;padding:6px 0}
+.tBox>.tEx{border-bottom:1px solid var(--line);padding:9px 0}
+.tEx .a{font-size:1rem;line-height:1.45}.tEx .b{font-size:.82rem;color:var(--muted);margin-top:2px}
+.tEx u{text-decoration-thickness:3px;text-underline-offset:3px;font-weight:800}
+.tRow{padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.tRde{font-size:1.1rem}
+.tPre{color:#E07A00}
+.tBadge{font-size:.7rem;font-weight:800;border-radius:8px;padding:2px 8px;flex:none}
+.tBadge.t{background:var(--derSoft);color:var(--der)}.tBadge.u{background:var(--dieSoft);color:var(--die)}
+.tTable{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:12px 14px}
+.tTable b{font-size:1.1rem}
+.tPics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tPic{background:var(--card);border-radius:var(--r);padding:14px 10px;box-shadow:var(--shadow);text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;border-top:5px solid var(--line)}
+.tPic .pi{font-size:2.2rem}.tPic .pw{font-size:2rem;font-weight:800}.tPic .px{font-size:.9rem}
+.tPic.t-gold{border-top-color:#C2410C}.tPic.t-gold .pw{color:#C2410C}
+.tPic.t-der{border-top-color:#7C3AED}.tPic.t-der .pw{color:#7C3AED}
+html.dark .tPic.t-gold .pw{color:#FB923C} html.dark .tPic.t-der .pw{color:#A78BFA}
+.tWarn{background:var(--goldSoft);border-radius:14px;padding:11px 13px;font-size:.9rem;line-height:1.45}
+.tNote{background:var(--card2);border-radius:14px;padding:11px 13px;font-size:.9rem;line-height:1.45;color:var(--text)}
+.tDots{display:flex;gap:7px;justify-content:center;margin:16px 0 4px}
+.tDots i{width:8px;height:8px;border-radius:4px;background:var(--line);cursor:pointer}
+.tDots i.on{width:22px;background:var(--ink)}
+/* sentence builder */
+.bEn{font-size:1.15rem!important}
+.bWrap{padding:0 18px;display:flex;flex-direction:column;gap:14px}
+.bAns{min-height:110px;border:2px dashed var(--line);border-radius:16px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;background:var(--card)}
+.bAns.ok{border-style:solid;border-color:var(--ok);background:var(--okSoft)}
+.bAns.bad{border-style:solid;border-color:var(--bad);background:var(--badSoft)}
+.bPh{color:var(--muted);font-size:.9rem;padding:8px}
+.bPool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{border:2px solid var(--line);border-bottom-width:4px;background:var(--card);border-radius:12px;padding:9px 13px;font-size:1.05rem;font-weight:700;cursor:pointer}
+.tile:active{transform:translateY(1px)}
+.tile.used{background:var(--card2);color:transparent;border-color:var(--card2)}
+.btn:disabled{opacity:.45}
+.tTable>div{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.tTable .tEn{display:inline}
+.tWord .hl{padding:0 1px;margin-left:1px}
+
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const CONTENT_VERSION = 27, CONTENT_DATE = "2026-12-09";
+const CONTENT_VERSION = 28, CONTENT_DATE = "2026-12-10";
 const LOGO_SVG = `<defs>
   <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>
@@ -7142,6 +7215,335 @@ const PICTURES = `
 ♟️ das Schach
 `;
 
+/* Tricks & Tipps – short rule cards + quick quizzes.
+   Card fields (all optional): h (title, may contain <b>), sub, chips [[text, der|die|das|gold]], words [[art, start, ending, en]],
+   groups [{col, title, words, ex:[de, en], tip}], pics [{icon, label, q, word, col, ex:[de, en]}], table [[left, right, col]],
+   rows [{de, pre, en, badge, ex:[de, en]}], pairs [{w, col, d, ex:[de, en]}], ex [[de, en]], warn, note.
+   Quiz: gen {re, art} builds article questions from the app's own nouns; qs [{q, a, o:[wrong…], x, t}] ("___" = gap);
+   build [{en, w:"tile|tile|…", alt:[…], x}] = tap the words into the right order. */
+const TRICK_GROUPS = [
+{id:"art", icon:"🎨", name:"Artikel-Tricks", sub:"der, die or das – look at the word", tricks:[
+ {id:"art1", title:"Endings that are always die", tip:["Nouns ending in -ung, -heit, -keit, -schaft, -tion or -tät are always <b class='c-die'>die</b>.", "die Zeitung · die Freiheit · die Möglichkeit"],
+  cards:[
+   {h:"These endings are always <span class='tArt die'>die</span>", chips:[["-ung","gold"],["-heit","gold"],["-keit","gold"],["-schaft","gold"],["-tion","gold"],["-tät","gold"]],
+    words:[["die","Zeit","ung","newspaper"],["die","Gesund","heit","health"],["die","Möglich","keit","possibility"],["die","Freund","schaft","friendship"],["die","Informa","tion","information"],["die","Universi","tät","university"]],
+    warn:"<b>Careful:</b> in <b>der Sprung</b> (jump) the “-ung” is part of the word, not an ending. Real endings like these are always die."},
+   {h:"Bonus: the plural is easy too", sub:"All these nouns make the plural with <b>-en</b>.",
+    words:[["die","Zeitung","en","newspapers"],["die","Möglichkeit","en","possibilities"],["die","Information","en","pieces of information"],["die","Universität","en","universities"]],
+    note:"So you learn two things at once: the article (die) and the plural (-en)."}],
+  quiz:{gen:{re:"(ung|heit|keit|schaft|tion|tät)$", art:"die"}}},
+ {id:"art2", title:"Endings that are always das", tip:["Small things with <b>-chen</b> or <b>-lein</b> are always <b class='c-das'>das</b> – even das Mädchen.", "das Brötchen · das Mädchen"],
+  cards:[
+   {h:"-chen and -lein → always <span class='tArt das'>das</span>", sub:"-chen and -lein make a word “small”. Small things are always neuter.",
+    chips:[["-chen","gold"],["-lein","gold"]],
+    words:[["das","Mäd","chen","girl"],["das","Bröt","chen","bread roll"],["das","Häus","chen","little house"],["das","Büch","lein","little book"]],
+    warn:"<b>das Mädchen</b> is neuter even though it is a girl – the ending wins. But <b>der Kuchen</b> (cake) is not a “small” word: -chen is not an ending there."},
+   {h:"Foreign words with -ment and -um", sub:"Words like these are usually <b class='c-das'>das</b>.", chips:[["-ment","gold"],["-um","gold"]],
+    words:[["das","Doku","ment","document"],["das","Instru","ment","instrument"],["das","Muse","um","museum"],["das","Zentr","um","centre"],["das","Dat","um","date"]],
+    warn:"Exceptions: <b>der Moment</b>. Short German words with -um are often der: <b>der Baum, der Traum, der Raum</b>."}],
+  quiz:{gen:{re:"(chen|lein|ment|um)$", art:"das", skip:["Kuchen","Knochen","Moment","Baum","Traum","Raum","Zeitraum","Reichtum"]}}},
+ {id:"art3", title:"Days, months, seasons → der", tip:["Days, months and seasons are <b class='c-der'>der</b>.", "der Montag · der Mai · der Winter – but das Frühjahr!"],
+  cards:[
+   {h:"Days, months and seasons → <span class='tArt der'>der</span>", chips:[["📅 days","der"],["🗓️ months","der"],["❄️ seasons","der"]],
+    words:[["der","Montag","","Monday"],["der","Mai","","May"],["der","Winter","","winter"],["der","Sommer","","summer"]],
+    warn:"One exception: <b>das Frühjahr</b> (spring). But <b>der Frühling</b> (also spring) is der."},
+   {h:"More der groups", sub:"Times of day and the compass directions are der too.",
+    words:[["der","Morgen","","morning"],["der","Abend","","evening"],["der","Norden","","north"],["der","Süden","","south"]],
+    warn:"Watch out: <b>die Nacht</b> (night) is feminine."}],
+  quiz:{qs:[
+   {q:"___ Dienstag", a:"der", o:["die","das"], x:"Days are always der: der Dienstag."},
+   {q:"___ Januar", a:"der", o:["die","das"], x:"Months are always der: der Januar."},
+   {q:"___ Herbst", a:"der", o:["die","das"], x:"Seasons are der: der Herbst (autumn)."},
+   {q:"___ Frühjahr", a:"das", o:["der","die"], x:"The exception: das Frühjahr (spring). der Frühling also means spring."},
+   {q:"___ Nacht", a:"die", o:["der","das"], x:"die Nacht is feminine – an exception among the times of day."},
+   {q:"___ Abend", a:"der", o:["die","das"], x:"Times of day are der: der Morgen, der Mittag, der Abend."},
+   {q:"___ Osten", a:"der", o:["die","das"], x:"Compass directions are der: der Norden, der Süden, der Osten, der Westen."},
+   {q:"___ Samstag", a:"der", o:["die","das"], x:"Days are always der: der Samstag."}]}},
+ {id:"art4", title:"Endings that are always der", tip:["Nouns ending in <b>-ling</b> or <b>-ismus</b> are always <b class='c-der'>der</b>.", "der Frühling · der Tourismus"],
+  cards:[
+   {h:"These endings → <span class='tArt der'>der</span>", chips:[["-ling","gold"],["-ismus","gold"],["-ig","gold"]],
+    words:[["der","Früh","ling","spring"],["der","Schmetter","ling","butterfly"],["der","Touris","mus","tourism"],["der","Hon","ig","honey"],["der","Kön","ig","king"]],
+    note:"These are reliable at A1–B1 level."},
+   {h:"People with -ist → <span class='tArt der'>der</span>", sub:"A man doing a job or activity with -ist is der. The woman adds -in and becomes die.",
+    words:[["der","Tour","ist","tourist"],["der","Poliz","ist","police officer"],["der","Journal","ist","journalist"],["die","Touristin","","tourist (woman)"]],
+    warn:"Only for people: <b>die Frist</b> (deadline) is not a person, so it is die."}],
+  quiz:{gen:{re:"(ling|ismus|ig)$", art:"der"}, qs:[
+   {q:"___ Polizist", a:"der", o:["die","das"], x:"People with -ist are der: der Polizist. A woman: die Polizistin."},
+   {q:"___ Touristin", a:"die", o:["der","das"], x:"-in makes the female form, and that is always die."}]}},
+ {id:"art5", title:"Compound words: the last word decides", tip:["In a long word, the <b>last</b> word decides the article.", "das Haus + die Tür = die Haustür"],
+  cards:[
+   {h:"The last word decides", sub:"German glues words together. Only the last part counts for the article.",
+    rows:[{de:"die Haustür", pre:"das Haus + die Tür", en:"front door"},{de:"der Handschuh", pre:"die Hand + der Schuh", en:"glove"},
+     {de:"der Bahnhof", pre:"die Bahn + der Hof", en:"train station"},{de:"das Schlafzimmer", pre:"schlafen + das Zimmer", en:"bedroom"}],
+    note:"Tip: when you don't know a long word, look for the last word you do know."}],
+  quiz:{qs:[
+   {q:"___ Kühlschrank (fridge)", a:"der", o:["die","das"], x:"kühl + der Schrank → der Kühlschrank."},
+   {q:"___ Kinderzimmer", a:"das", o:["der","die"], x:"die Kinder + das Zimmer → das Kinderzimmer."},
+   {q:"___ Bushaltestelle", a:"die", o:["der","das"], x:"der Bus + die Haltestelle → die Bushaltestelle."},
+   {q:"___ Wochenende", a:"das", o:["der","die"], x:"die Woche + das Ende → das Wochenende."},
+   {q:"___ Geburtstag", a:"der", o:["die","das"], x:"die Geburt + der Tag → der Geburtstag."},
+   {q:"___ Handtasche", a:"die", o:["der","das"], x:"die Hand + die Tasche → die Handtasche."},
+   {q:"___ Zahnarzt", a:"der", o:["die","das"], x:"der Zahn + der Arzt → der Zahnarzt."},
+   {q:"___ Hausaufgabe", a:"die", o:["der","das"], x:"das Haus + die Aufgabe → die Hausaufgabe. The last word decides."}]}},
+ {id:"art6", title:"Women and plurals → die", tip:["Every plural is <b class='c-die'>die</b>, and every female form with <b>-in</b> is die.", "der Lehrer → die Lehrerin → die Lehrer"],
+  cards:[
+   {h:"Female forms with -in → <span class='tArt die'>die</span>",
+    rows:[{de:"der Lehrer → die Lehrerin", en:"teacher"},{de:"der Arzt → die Ärztin", en:"doctor"},{de:"der Freund → die Freundin", en:"friend"},{de:"der Koch → die Köchin", en:"cook"}],
+    note:"Often the vowel gets an umlaut: Arzt → Ärztin, Koch → Köchin."},
+   {h:"Every plural → <span class='tArt die'>die</span>", sub:"No matter if the word is der, die or das – in the plural it is always die.",
+    rows:[{de:"der Tisch → die Tische", en:"tables"},{de:"das Kind → die Kinder", en:"children"},{de:"die Frau → die Frauen", en:"women"}],
+    warn:"So always learn a noun with its article <b>and</b> its plural: das Kind, die Kinder."}],
+  quiz:{qs:[
+   {q:"___ Ärztin", a:"die", o:["der","das"], x:"-in = female form = die."},
+   {q:"___ Kinder", a:"die", o:["der","das"], x:"Kinder is plural (das Kind → die Kinder). Plural is always die."},
+   {q:"___ Bücher", a:"die", o:["der","das"], x:"Plural of das Buch → die Bücher."},
+   {q:"___ Verkäuferin", a:"die", o:["der","das"], x:"der Verkäufer → die Verkäuferin."},
+   {q:"___ Kind", a:"das", o:["der","die"], x:"Singular: das Kind. Only the plural (die Kinder) is die."},
+   {q:"___ Freundinnen", a:"die", o:["der","das"], x:"Plural of die Freundin → die Freundinnen."}]}}]},
+
+{id:"kon", icon:"🔗", name:"Konnektoren & Satzbau", sub:"where the verb goes after weil, deshalb…", tricks:[
+ {id:"kon1", title:"Where does the verb go?", tip:["After <b>weil, dass, wenn, ob</b> the verb jumps to the end.", "…, weil ich in Deutschland arbeiten möchte."],
+  cards:[
+   {h:"Where does the verb go?", groups:[
+     {col:"die", title:"① Verb jumps to the END", words:["weil","dass","wenn","ob","als","obwohl","damit","bevor","nachdem","während"], ex:["Ich lerne Deutsch, <b>weil</b> ich in Deutschland arbeiten <u>möchte</u>.","I learn German because I want to work in Germany."]},
+     {col:"das", title:"② Nothing changes", words:["und","aber","oder","denn","sondern"], ex:["Ich bleibe zu Hause, <b>denn</b> ich <u>bin</u> krank.","I'm staying at home because I'm ill."], tip:"Memory trick: <b>ADUSO</b> – aber, denn, und, sondern, oder"},
+     {col:"der", title:"③ Verb comes RIGHT AFTER", words:["deshalb","deswegen","darum","trotzdem","dann"], ex:["Es regnet, <b>deshalb</b> <u>nehme</u> ich einen Regenschirm.","It's raining, so I'm taking an umbrella."]}]},
+   {h:"① Verb to the end", sub:"In these sentences the conjugated verb is the very last word.",
+    ex:[["Ich denke, <b>dass</b> das Wetter morgen schön <u>ist</u>.","I think that the weather will be nice tomorrow."],["Ich weiß nicht, <b>ob</b> er heute <u>kommt</u>.","I don't know whether he is coming today."],
+     ["Ich lerne fleißig, <b>damit</b> ich die Prüfung <u>bestehe</u>.","I study hard so that I pass the exam."],["Ich gehe spazieren, <b>obwohl</b> es <u>regnet</u>.","I go for a walk although it's raining."]],
+    warn:"With two verbs, the conjugated one goes last: …, weil ich arbeiten <b>muss</b>. · …, weil ich gearbeitet <b>habe</b>."},
+   {h:"② and ③ side by side", sub:"denn and weil mean the same – but the word order is different.",
+    ex:[["Ich bleibe zu Hause, <b>denn</b> ich bin krank.","② nothing changes"],["Ich bleibe zu Hause, <b>weil</b> ich krank bin.","① verb to the end"],
+     ["Ich bin müde, <b>trotzdem</b> gehe ich zur Arbeit.","③ verb right after trotzdem"],["Ich möchte keinen Tee, <b>sondern</b> Kaffee.","sondern = but rather (after nicht / kein)"]]}],
+  quiz:{qs:[
+   {q:"Ich lerne Deutsch, weil ich in Deutschland ___.", a:"arbeiten möchte", o:["möchte arbeiten","arbeite möchte"], x:"weil sends the conjugated verb (möchte) to the very end.", t:"I learn German because I want to work in Germany."},
+   {q:"Es regnet, ___ ich einen Regenschirm.", a:"deshalb nehme", o:["deshalb ich nehme","weil nehme"], x:"After deshalb the verb comes right after: deshalb nehme ich…", t:"It's raining, so I'm taking an umbrella."},
+   {q:"Which sentence is correct?", a:"Ich bleibe zu Hause, denn ich bin krank.", o:["Ich bleibe zu Hause, denn bin ich krank.","Ich bleibe zu Hause, denn ich krank bin."], x:"denn is an ADUSO word – the word order does not change."},
+   {q:"Which word sends the verb to the end?", a:"weil", o:["aber","deshalb","und"], x:"weil, dass, wenn, ob, obwohl … send the verb to the end."},
+   {q:"Which word puts the verb right after it?", a:"trotzdem", o:["obwohl","denn","dass"], x:"trotzdem, deshalb, darum, dann: the verb comes right after them."},
+   {q:"Ich möchte keinen Tee, ___ Kaffee.", a:"sondern", o:["aber","oder"], x:"After a negation (kein / nicht), “but rather” is sondern.", t:"I don't want tea, but coffee."},
+   {q:"Ich weiß nicht, ___ er heute kommt.", a:"ob", o:["dass","wenn"], x:"ob = whether. It introduces a hidden yes/no question.", t:"I don't know whether he is coming today."}],
+   build:[
+   {en:"I'm staying at home because I am ill.", w:"Ich|bleibe|zu Hause,|weil|ich|krank|bin.", x:"weil sends the verb (bin) to the end."},
+   {en:"I think that the weather will be nice tomorrow.", w:"Ich|denke,|dass|das Wetter|morgen|schön|ist.", alt:["Ich denke, dass morgen das Wetter schön ist."], x:"dass sends the verb (ist) to the end."},
+   {en:"It's raining, so I'm taking an umbrella.", w:"Es|regnet,|deshalb|nehme|ich|einen Regenschirm.", x:"After deshalb comes the verb (nehme), then the subject (ich)."},
+   {en:"I am tired, but I have to work.", w:"Ich|bin|müde,|aber|ich|muss|arbeiten.", x:"aber changes nothing: ich muss arbeiten."},
+   {en:"I am tired, but I still go to work.", w:"Ich|bin|müde,|trotzdem|gehe|ich|zur Arbeit.", x:"After trotzdem the verb (gehe) comes right after."}]}},
+ {id:"kon2", title:"The verb is always second", tip:["In a normal sentence the verb is always in <b>position 2</b>.", "Heute gehe ich ins Kino."],
+  cards:[
+   {h:"The verb is always in position 2", sub:"Position 1 can be anything – but the verb stays second.",
+    ex:[["Ich <u>gehe</u> heute ins Kino.","position 1 = ich"],["Heute <u>gehe</u> ich ins Kino.","position 1 = heute"],["Ins Kino <u>gehe</u> ich heute.","position 1 = ins Kino"]],
+    note:"When something else stands first, the subject (ich) moves behind the verb."},
+   {h:"Verb, comma, verb", sub:"If a sentence starts with weil, wenn, als, obwohl…, the whole part counts as position 1. So the next word is the verb.",
+    ex:[["<b>Wenn</b> ich Zeit <u>habe</u>, <u>besuche</u> ich dich.","If I have time, I'll visit you."],["<b>Als</b> ich ein Kind <u>war</u>, <u>spielte</u> ich viel Fußball.","When I was a child, I played a lot of football."],
+     ["<b>Obwohl</b> es <u>regnet</u>, <u>gehe</u> ich spazieren.","Although it's raining, I go for a walk."]],
+    warn:"Easy check: two verbs meet at the comma – habe<b>,</b> besuche."}],
+  quiz:{qs:[
+   {q:"Heute ___ ins Kino.", a:"gehe ich", o:["ich gehe","gehen ich"], x:"heute is position 1, so the verb (gehe) comes next, then ich."},
+   {q:"Wenn ich Zeit habe, ___ dich.", a:"besuche ich", o:["ich besuche","ich dich besuche"], x:"After the wenn-part comes the verb: …, besuche ich dich."},
+   {q:"Am Wochenende ___ meine Eltern.", a:"besuche ich", o:["ich besuche","besuchen ich"], x:"Am Wochenende is position 1 → verb second → subject after."},
+   {q:"Obwohl es regnet, ___ spazieren.", a:"gehe ich", o:["ich gehe","ich gehe ich"], x:"The obwohl-part is position 1, so the verb comes right after the comma."}],
+   build:[
+   {en:"Today I am going to the cinema.", w:"Heute|gehe|ich|ins Kino.", x:"Heute = position 1, gehe = position 2."},
+   {en:"When I have time, I visit you.", w:"Wenn|ich|Zeit|habe,|besuche|ich|dich.", x:"Verb, comma, verb: habe, besuche."},
+   {en:"Although it's raining, I go for a walk.", w:"Obwohl|es|regnet,|gehe|ich|spazieren.", x:"Verb, comma, verb: regnet, gehe."},
+   {en:"Before I go to bed, I eat something.", w:"Bevor|ich|ins Bett|gehe,|esse|ich|etwas.", x:"Verb, comma, verb: gehe, esse."}]}},
+ {id:"kon3", title:"Two-part connectors (B1)", tip:["<b>weder … noch</b> = neither … nor.", "Ich trinke weder Kaffee noch Tee."],
+  cards:[
+   {h:"Two-part connectors", sub:"These come in pairs. Learn them as one unit.",
+    pairs:[{w:"entweder … oder", col:"der", d:"either … or", ex:["Wir fahren <b>entweder</b> mit dem Zug <b>oder</b> mit dem Bus.","We go either by train or by bus."]},
+     {w:"sowohl … als auch", col:"das", d:"both … and", ex:["Sie spricht <b>sowohl</b> Englisch <b>als auch</b> Deutsch.","She speaks both English and German."]},
+     {w:"weder … noch", col:"die", d:"neither … nor", ex:["Ich trinke <b>weder</b> Kaffee <b>noch</b> Tee.","I drink neither coffee nor tea."]}]},
+   {h:"Two more for the B1 exam",
+    pairs:[{w:"nicht nur … sondern auch", col:"der", d:"not only … but also", ex:["Er ist <b>nicht nur</b> nett, <b>sondern auch</b> klug.","He is not only nice but also clever."]},
+     {w:"zwar … aber", col:"das", d:"it's true that … but", ex:["Die Wohnung ist <b>zwar</b> klein, <b>aber</b> sehr gemütlich.","The flat is small, it's true, but very cosy."]}],
+    note:"Great for the writing exam – they make your sentences sound like B1."}],
+  quiz:{qs:[
+   {q:"Ich trinke weder Kaffee ___ Tee.", a:"noch", o:["oder","als auch"], x:"weder … noch = neither … nor."},
+   {q:"Sie spricht sowohl Englisch ___ Deutsch.", a:"als auch", o:["noch","oder"], x:"sowohl … als auch = both … and."},
+   {q:"Wir fahren entweder mit dem Zug ___ mit dem Bus.", a:"oder", o:["noch","sondern auch"], x:"entweder … oder = either … or."},
+   {q:"Er ist nicht nur nett, ___ klug.", a:"sondern auch", o:["aber auch","oder auch"], x:"nicht nur … sondern auch = not only … but also."},
+   {q:"Die Wohnung ist zwar klein, ___ sehr gemütlich.", a:"aber", o:["sondern","noch"], x:"zwar … aber = it's true that … but."},
+   {q:"“I have neither time nor money.”", a:"Ich habe weder Zeit noch Geld.", o:["Ich habe entweder Zeit oder Geld.","Ich habe sowohl Zeit als auch Geld."], x:"neither … nor = weder … noch."}]}}]},
+
+{id:"kurz", icon:"📍", name:"Kurzformen", sub:"im/ins, am/ans, zum/zur, beim, vom", tricks:[
+ {id:"kurz1", title:"im or ins? Ask Wo? or Wohin?", tip:["Going in (<b>Wohin?</b>) → <b>ins</b>. Already inside (<b>Wo?</b>) → <b>im</b>.", "Ich gehe ins Kino. · Ich bin im Kino."],
+  cards:[
+   {h:"Ask one question: Wo? or Wohin?",
+    pics:[{icon:"🚶‍♂️🎬", label:"Going in", q:"Wohin? – where to?", word:"ins", col:"gold", ex:["Ich gehe <b>ins</b> Kino.","I'm going to the cinema."]},
+     {icon:"🍿🎬", label:"Already inside", q:"Wo? – where?", word:"im", col:"der", ex:["Ich bin <b>im</b> Kino.","I'm at the cinema."]}],
+    table:[["in + dem","im","der"],["in + das","ins","das"],["an + dem","am","der"],["an + das","ans","das"]],
+    note:"Wohin? = movement → accusative (das). Wo? = place → dative (dem)."},
+   {h:"Time: am, im, um", sub:"The same short forms are used for time.",
+    rows:[{de:"am Montag · am Wochenende", en:"days and the weekend → am"},{de:"im Mai · im Sommer", en:"months and seasons → im"},{de:"um 8 Uhr", en:"clock times → um"}],
+    ex:[["Wir treffen uns <b>am</b> Montag <b>um</b> 8 Uhr.","We meet on Monday at 8 o'clock."],["<b>Im</b> Sommer fahre ich nach Italien.","In summer I'm going to Italy."]]}],
+  quiz:{qs:[
+   {q:"Ich gehe ___ Kino.", a:"ins", o:["im"], x:"Wohin? (movement) → in + das = ins.", t:"I'm going to the cinema."},
+   {q:"Ich bin ___ Kino.", a:"im", o:["ins"], x:"Wo? (place) → in + dem = im.", t:"I'm at the cinema."},
+   {q:"Das Bild hängt ___ der Wand.", a:"an", o:["am","ans"], x:"die Wand is feminine: an der Wand. No short form for der.", t:"The picture is hanging on the wall."},
+   {q:"Wir fahren am Wochenende ___ Meer.", a:"ans", o:["am"], x:"Wohin? → an + das Meer = ans Meer.", t:"We're going to the sea at the weekend."},
+   {q:"Wir sind ___ Meer.", a:"am", o:["ans"], x:"Wo? → an + dem Meer = am Meer.", t:"We are at the sea."},
+   {q:"Wir treffen uns ___ Montag.", a:"am", o:["im","um"], x:"Days → am: am Montag."},
+   {q:"___ Sommer fahre ich nach Italien.", a:"Im", o:["Am","Um"], x:"Seasons and months → im: im Sommer."},
+   {q:"Der Kurs beginnt ___ 9 Uhr.", a:"um", o:["am","im"], x:"Clock times → um: um 9 Uhr."}]}},
+ {id:"kurz2", title:"zum or zur? beim and vom", tip:["<b>zu</b> + der/das → <b>zum</b>, zu + die → <b>zur</b>. Only die is different!", "zum Arzt · zur Arbeit"],
+  cards:[
+   {h:"zum or zur? Look at the article", sub:"zu always takes the dative.",
+    table:[["zu + dem (der)","zum","der"],["zu + dem (das)","zum","das"],["zu + der (die)","zur","die"]],
+    rows:[{de:"zum Arzt", en:"der Arzt"},{de:"zum Rathaus", en:"das Rathaus"},{de:"zur Arbeit", en:"die Arbeit"},{de:"zur Schule", en:"die Schule"}],
+    note:"Only die is different!"},
+   {h:"Where to, where, where from", sub:"Three short forms for one trip.",
+    rows:[{de:"Ich gehe zum Arzt.", en:"Wohin? → zu + dem = zum"},{de:"Ich bin beim Arzt.", en:"Wo? → bei + dem = beim"},{de:"Ich komme vom Arzt.", en:"Woher? → von + dem = vom"}],
+    warn:"Home is special: Ich gehe <b>nach Hause</b> (Wohin?). Ich bin <b>zu Hause</b> (Wo?)."}],
+  quiz:{qs:[
+   {q:"Wir fahren ___ Bahnhof.", a:"zum", o:["zur"], x:"der Bahnhof → zu + dem = zum.", t:"We're driving to the station."},
+   {q:"Sie geht ___ Schule.", a:"zur", o:["zum"], x:"die Schule → zu + der = zur.", t:"She goes to school."},
+   {q:"Ich gehe ___ Post.", a:"zur", o:["zum"], x:"die Post → zur Post."},
+   {q:"Ich bringe das Formular ___ Rathaus.", a:"zum", o:["zur"], x:"das Rathaus → zu + dem = zum."},
+   {q:"Ich bin ___ Arzt.", a:"beim", o:["zum","vom"], x:"Wo? → bei + dem = beim.", t:"I'm at the doctor's."},
+   {q:"Ich komme gerade ___ Arzt.", a:"vom", o:["beim","zum"], x:"Woher? → von + dem = vom.", t:"I've just come from the doctor's."},
+   {q:"Ich gehe jetzt ___ Hause.", a:"nach", o:["zu"], x:"Going home (Wohin?) = nach Hause.", t:"I'm going home now."},
+   {q:"Ich bin ___ Hause.", a:"zu", o:["nach"], x:"Being at home (Wo?) = zu Hause.", t:"I'm at home."}]}}]},
+
+{id:"fam", icon:"🧩", name:"Verb-Familien", sub:"one verb, small prefix, new meaning", tricks:[
+ {id:"fam0", title:"trennbar or untrennbar?", tip:["Prefixes like <b>be-, ver-, er-, ent-</b> never separate. <b>an-, auf-, mit-</b> go to the end.", "Ich stehe auf. · Ich verstehe."],
+  cards:[
+   {h:"Which prefixes separate?",
+    groups:[{col:"der", title:"trennbar – the prefix moves to the end", words:["ab-","an-","auf-","aus-","ein-","mit-","nach-","vor-","zu-","zurück-","los-"], ex:["Ich <b>stehe</b> um 7 Uhr <b>auf</b>.","I get up at 7 o'clock."]},
+     {col:"die", title:"untrennbar – the prefix stays", words:["be-","emp-","ent-","er-","ge-","miss-","ver-","zer-"], ex:["Ich <b>verstehe</b> das nicht.","I don't understand that."]}]},
+   {h:"In the Perfekt", sub:"The ge- shows the difference.",
+    rows:[{de:"aufstehen → auf<b>ge</b>standen", en:"trennbar: ge- goes in the middle"},{de:"ankommen → an<b>ge</b>kommen", en:"trennbar"},{de:"verstehen → verstanden", en:"untrennbar: no ge-"},{de:"bekommen → bekommen", en:"untrennbar: no ge-"}],
+    note:"When speaking, the stress tells you too: AUFstehen (trennbar), verSTEhen (untrennbar)."}],
+  quiz:{qs:[
+   {q:"Ich ___ um 7 Uhr ___.", a:"stehe … auf", o:["aufstehe …","verstehe … auf"], x:"aufstehen is trennbar: ich stehe … auf."},
+   {q:"Der Zug ___ um 10 Uhr ___.", a:"kommt … an", o:["ankommt …","bekommt … an"], x:"ankommen is trennbar: der Zug kommt … an."},
+   {q:"Ich habe die Frage nicht ___.", a:"verstanden", o:["geverstanden","verstehen"], x:"ver- is untrennbar → no ge-: verstanden."},
+   {q:"Sie ist gestern ___.", a:"angekommen", o:["geankommen","ankommt"], x:"trennbar → ge- in the middle: an-ge-kommen."},
+   {q:"Which prefix never separates?", a:"ver-", o:["auf-","mit-","an-"], x:"be-, emp-, ent-, er-, ge-, miss-, ver-, zer- never separate."}]}},
+ {id:"fam1", title:"schreiben", tip:["<b>unterschreiben</b> = to sign · <b>beschreiben</b> = to describe", "Bitte unterschreiben Sie hier."],
+  cards:[{h:"schreiben – to write", sub:"Same verb, small prefix – totally different meaning.",
+   rows:[{de:"aufschreiben", pre:"auf", en:"to write down", badge:"t", ex:["Ich schreibe die Nummer <b>auf</b>.","I write the number down."]},
+    {de:"unterschreiben", pre:"unter", en:"to sign", badge:"u", ex:["Bitte <b>unterschreiben</b> Sie hier.","Please sign here."]},
+    {de:"beschreiben", pre:"be", en:"to describe", badge:"u", ex:["Kannst du mir den Weg <b>beschreiben</b>?","Can you describe the way to me?"]},
+    {de:"abschreiben", pre:"ab", en:"to copy (from someone)", badge:"t", ex:["Er hat die Hausaufgaben <b>abgeschrieben</b>.","He copied the homework."]}]}],
+  quiz:{qs:[
+   {q:"Bitte ___ Sie hier.", a:"unterschreiben", o:["beschreiben","aufschreiben","abschreiben"], x:"unterschreiben = to sign (e.g. a contract or form).", t:"Please sign here."},
+   {q:"Kannst du mir den Weg ___?", a:"beschreiben", o:["unterschreiben","abschreiben"], x:"beschreiben = to describe.", t:"Can you describe the way to me?"},
+   {q:"Ich schreibe die Telefonnummer ___.", a:"auf", o:["ab","be"], x:"aufschreiben = to write down. It is trennbar: ich schreibe … auf."},
+   {q:"In der Prüfung darf man nicht ___.", a:"abschreiben", o:["aufschreiben","unterschreiben"], x:"abschreiben = to copy from someone else.", t:"You're not allowed to copy in the exam."}]}},
+ {id:"fam2", title:"stehen", tip:["<b>bestehen</b> = to pass (an exam)", "Sie hat die Prüfung bestanden."],
+  cards:[{h:"stehen – to stand",
+   rows:[{de:"aufstehen", pre:"auf", en:"to get up", badge:"t", ex:["Ich <b>stehe</b> jeden Tag um 6 Uhr <b>auf</b>.","I get up at 6 every day."]},
+    {de:"verstehen", pre:"ver", en:"to understand", badge:"u", ex:["Ich <b>verstehe</b> das nicht.","I don't understand that."]},
+    {de:"bestehen", pre:"be", en:"to pass (an exam)", badge:"u", ex:["Sie hat die Prüfung <b>bestanden</b>.","She passed the exam."]},
+    {de:"entstehen", pre:"ent", en:"to be created, to arise", badge:"u", ex:["Hier <b>entsteht</b> ein neues Haus.","A new house is being built here."]}]}],
+  quiz:{qs:[
+   {q:"Ich habe die B1-Prüfung ___!", a:"bestanden", o:["verstanden","aufgestanden"], x:"bestehen = to pass. Perfekt: bestanden.", t:"I passed the B1 exam!"},
+   {q:"Wann ___ du morgens ___?", a:"stehst … auf", o:["verstehst … auf","bestehst … auf"], x:"aufstehen = to get up (trennbar).", t:"When do you get up in the morning?"},
+   {q:"Entschuldigung, ich ___ Sie nicht.", a:"verstehe", o:["bestehe","entstehe"], x:"verstehen = to understand.", t:"Sorry, I don't understand you."},
+   {q:"Hier ___ ein neuer Supermarkt.", a:"entsteht", o:["versteht","besteht"], x:"entstehen = to be created – you see it on building sites.", t:"A new supermarket is being built here."}]}},
+ {id:"fam3", title:"kommen", tip:["<b>bekommen</b> = to get – NOT “to become”!", "Ich bekomme einen Brief."],
+  cards:[{h:"kommen – to come",
+   rows:[{de:"ankommen", pre:"an", en:"to arrive", badge:"t", ex:["Der Zug <b>kommt</b> um 10 Uhr <b>an</b>.","The train arrives at 10."]},
+    {de:"bekommen", pre:"be", en:"to get, to receive", badge:"u", ex:["Ich <b>bekomme</b> morgen ein Paket.","I'm getting a parcel tomorrow."]},
+    {de:"mitkommen", pre:"mit", en:"to come along", badge:"t", ex:["<b>Kommst</b> du <b>mit</b>?","Are you coming along?"]},
+    {de:"zurückkommen", pre:"zurück", en:"to come back", badge:"t", ex:["Wann <b>kommst</b> du <b>zurück</b>?","When are you coming back?"]}],
+   warn:"False friend: <b>bekommen</b> means to get. “To become” is <b>werden</b>."}],
+  quiz:{qs:[
+   {q:"Ich ___ jeden Monat mein Gehalt.", a:"bekomme", o:["komme an","komme mit"], x:"bekommen = to get / receive.", t:"I get my salary every month."},
+   {q:"Wann ___ der Bus ___?", a:"kommt … an", o:["bekommt …","kommt … mit"], x:"ankommen = to arrive (trennbar).", t:"When does the bus arrive?"},
+   {q:"Wir gehen ins Kino. ___ du ___?", a:"Kommst … mit", o:["Bekommst …","Kommst … an"], x:"mitkommen = to come along.", t:"We're going to the cinema. Are you coming along?"},
+   {q:"“I want to become a doctor.”", a:"Ich will Arzt werden.", o:["Ich will Arzt bekommen."], x:"to become = werden. bekommen means to get."}]}},
+ {id:"fam4", title:"nehmen", tip:["<b>teilnehmen an</b> = to take part in", "Ich nehme an einem Deutschkurs teil."],
+  cards:[{h:"nehmen – to take",
+   rows:[{de:"mitnehmen", pre:"mit", en:"to take along", badge:"t", ex:["<b>Nimm</b> einen Regenschirm <b>mit</b>!","Take an umbrella with you!"]},
+    {de:"teilnehmen (an)", pre:"teil", en:"to take part (in)", badge:"t", ex:["Ich <b>nehme</b> an einem Deutschkurs <b>teil</b>.","I'm taking part in a German course."]},
+    {de:"abnehmen", pre:"ab", en:"to lose weight", badge:"t", ex:["Er hat fünf Kilo <b>abgenommen</b>.","He has lost five kilos."]},
+    {de:"zunehmen", pre:"zu", en:"to gain weight", badge:"t", ex:["Im Winter <b>nehme</b> ich immer <b>zu</b>.","I always put on weight in winter."]}]}],
+  quiz:{qs:[
+   {q:"Es regnet. ___ einen Regenschirm ___!", a:"Nimm … mit", o:["Nimm … ab","Nimm … zu"], x:"mitnehmen = to take along.", t:"It's raining. Take an umbrella with you!"},
+   {q:"Ich ___ an einem Integrationskurs ___.", a:"nehme … teil", o:["nehme … mit","nehme … ab"], x:"teilnehmen an = to take part in.", t:"I'm taking part in an integration course."},
+   {q:"Durch Sport hat sie drei Kilo ___.", a:"abgenommen", o:["zugenommen","mitgenommen"], x:"abnehmen = to lose weight.", t:"She lost three kilos through sport."},
+   {q:"Nach dem Urlaub habe ich zwei Kilo ___.", a:"zugenommen", o:["abgenommen","teilgenommen"], x:"zunehmen = to gain weight.", t:"After the holiday I had gained two kilos."}]}},
+ {id:"fam5", title:"fahren", tip:["<b>abfahren</b> = to depart · <b>erfahren</b> = to find out", "Der Bus fährt um 8 Uhr ab."],
+  cards:[{h:"fahren – to drive, to go",
+   rows:[{de:"abfahren", pre:"ab", en:"to depart, to leave", badge:"t", ex:["Der Bus <b>fährt</b> um 8 Uhr <b>ab</b>.","The bus leaves at 8."]},
+    {de:"losfahren", pre:"los", en:"to set off", badge:"t", ex:["Wann <b>fahren</b> wir <b>los</b>?","When are we setting off?"]},
+    {de:"zurückfahren", pre:"zurück", en:"to go back", badge:"t", ex:["Wir <b>fahren</b> morgen <b>zurück</b>.","We're going back tomorrow."]},
+    {de:"erfahren", pre:"er", en:"to find out, to learn about", badge:"u", ex:["Ich habe es gestern <b>erfahren</b>.","I found out yesterday."]}]}],
+  quiz:{qs:[
+   {q:"Der Zug nach Berlin ___ von Gleis 3 ___.", a:"fährt … ab", o:["fährt … los","erfährt …"], x:"abfahren = to depart (train, bus).", t:"The train to Berlin departs from platform 3."},
+   {q:"Wie hast du das ___?", a:"erfahren", o:["abgefahren","gefahren"], x:"erfahren = to find out.", t:"How did you find out?"},
+   {q:"Es ist spät. Wir müssen jetzt ___.", a:"losfahren", o:["erfahren","abnehmen"], x:"losfahren = to set off.", t:"It's late. We have to set off now."}]}},
+ {id:"fam6", title:"hören", tip:["<b>aufhören</b> = to stop · <b>gehören</b> = to belong", "Das Buch gehört mir."],
+  cards:[{h:"hören – to hear",
+   rows:[{de:"aufhören", pre:"auf", en:"to stop", badge:"t", ex:["Es <b>hört</b> endlich <b>auf</b> zu regnen.","The rain is finally stopping."]},
+    {de:"zuhören", pre:"zu", en:"to listen (to someone)", badge:"t", ex:["<b>Hör</b> mir bitte <b>zu</b>!","Please listen to me!"]},
+    {de:"gehören", pre:"ge", en:"to belong (to)", badge:"u", ex:["Das Buch <b>gehört</b> mir.","The book belongs to me."]},
+    {de:"anhören", pre:"an", en:"to listen to (music, a talk)", badge:"t", ex:["Ich <b>höre</b> mir das neue Lied <b>an</b>.","I'm listening to the new song."]}]}],
+  quiz:{qs:[
+   {q:"Wem ___ das Handy?", a:"gehört", o:["hört auf","hört zu"], x:"gehören = to belong.", t:"Who does the mobile phone belong to?"},
+   {q:"Bitte ___ jetzt mit dem Spiel ___!", a:"hör … auf", o:["hör … zu","hör … an"], x:"aufhören (mit) = to stop.", t:"Please stop the game now!"},
+   {q:"Die Kinder ___ der Lehrerin ___.", a:"hören … zu", o:["hören … auf","gehören …"], x:"zuhören = to listen to someone (+ dative).", t:"The children are listening to the teacher."}]}}]},
+
+{id:"pair", icon:"⚠️", name:"Verwechslungsgefahr", sub:"easy to mix up: wenn/als/ob, kennen/wissen…", tricks:[
+ {id:"pair1", title:"wenn, als or ob?", tip:["<b>als</b> = one time in the past. <b>wenn</b> = every time / if.", "Als ich ein Kind war, … · Wenn ich Zeit habe, …"],
+  cards:[{h:"wenn, als or ob?",
+   pairs:[{w:"als", col:"der", d:"ONE time in the past", ex:["<b>Als</b> ich ein Kind war, spielte ich viel Fußball.","When I was a child, I played a lot of football."]},
+    {w:"wenn", col:"das", d:"every time · or if / when (now or future)", ex:["<b>Wenn</b> ich Zeit habe, besuche ich dich.","If I have time, I'll visit you."]},
+    {w:"ob", col:"die", d:"whether – a hidden yes/no question", ex:["Ich weiß nicht, <b>ob</b> er heute kommt.","I don't know whether he is coming today."]}],
+   note:"All three send the verb to the end."}],
+  quiz:{qs:[
+   {q:"___ ich gestern nach Hause kam, war niemand da.", a:"Als", o:["Wenn","Ob"], x:"gestern = one time in the past → als.", t:"When I came home yesterday, nobody was there."},
+   {q:"Immer ___ es regnet, bleibe ich zu Hause.", a:"wenn", o:["als","ob"], x:"immer = every time → wenn.", t:"Whenever it rains, I stay at home."},
+   {q:"Kannst du mir sagen, ___ der Laden heute offen ist?", a:"ob", o:["wenn","als"], x:"Hidden yes/no question (Is the shop open?) → ob.", t:"Can you tell me whether the shop is open today?"},
+   {q:"___ ich 18 war, habe ich den Führerschein gemacht.", a:"Als", o:["Wenn","Ob"], x:"One time in the past → als.", t:"When I was 18, I got my driving licence."},
+   {q:"___ du Hilfe brauchst, ruf mich an!", a:"Wenn", o:["Als","Ob"], x:"if (future) → wenn.", t:"If you need help, call me!"}]}},
+ {id:"pair2", title:"kennen or wissen?", tip:["<b>kennen</b> a person or place, <b>wissen</b> a fact.", "Ich kenne Anna. · Ich weiß, wo sie wohnt."],
+  cards:[{h:"kennen or wissen?",
+   pairs:[{w:"kennen", col:"der", d:"to know a person, a place, a thing (be familiar with)", ex:["Ich <b>kenne</b> Anna. · Ich <b>kenne</b> Berlin.","I know Anna. · I know Berlin."]},
+    {w:"wissen", col:"die", d:"to know a fact or an answer", ex:["Ich <b>weiß</b>, wo sie wohnt. · Ich <b>weiß</b> es nicht.","I know where she lives. · I don't know."]}],
+   warn:"wissen is irregular: ich <b>weiß</b>, du <b>weißt</b>, er/sie <b>weiß</b>, wir wissen."}],
+  quiz:{qs:[
+   {q:"Ich ___ deinen Bruder.", a:"kenne", o:["weiß"], x:"A person → kennen.", t:"I know your brother."},
+   {q:"___ du, wie spät es ist?", a:"Weißt", o:["Kennst"], x:"A fact/answer → wissen: du weißt.", t:"Do you know what time it is?"},
+   {q:"Ich ___ ein gutes Restaurant in der Stadt.", a:"kenne", o:["weiß"], x:"A place you are familiar with → kennen.", t:"I know a good restaurant in town."},
+   {q:"Er ___ die Antwort nicht.", a:"weiß", o:["kennt","wisst"], x:"The answer = a fact → wissen: er weiß.", t:"He doesn't know the answer."}]}},
+ {id:"pair3", title:"seit or vor?", tip:["<b>seit</b> = since / for (still going on). <b>vor</b> = ago (finished).", "Ich wohne seit 2 Jahren hier."],
+  cards:[{h:"seit or vor?",
+   pairs:[{w:"seit", col:"das", d:"started in the past and is still going on", ex:["Ich <b>wohne</b> <b>seit</b> zwei Jahren in Chemnitz.","I have been living in Chemnitz for two years."]},
+    {w:"vor", col:"die", d:"finished – “ago”", ex:["Ich bin <b>vor</b> zwei Jahren nach Deutschland gekommen.","I came to Germany two years ago."]}],
+   warn:"With seit German uses the <b>present</b> tense: Ich wohne seit … (not “ich habe gewohnt”)."}],
+  quiz:{qs:[
+   {q:"Ich lerne ___ einem Jahr Deutsch.", a:"seit", o:["vor"], x:"Still learning now → seit + present tense.", t:"I have been learning German for a year."},
+   {q:"Ich habe ___ drei Tagen mit ihr gesprochen.", a:"vor", o:["seit"], x:"Finished in the past → vor (ago).", t:"I spoke to her three days ago."},
+   {q:"Sie arbeitet ___ Januar bei Siemens.", a:"seit", o:["vor"], x:"Started in January, still working there → seit.", t:"She has been working at Siemens since January."},
+   {q:"“I have been living here for five years.”", a:"Ich wohne seit fünf Jahren hier.", o:["Ich habe seit fünf Jahren hier gewohnt.","Ich wohne vor fünf Jahren hier."], x:"seit + present tense for things still going on."}]}},
+ {id:"pair4", title:"legen/liegen, stellen/stehen", tip:["<b>legen</b> = put (Wohin?) · <b>liegen</b> = lie (Wo?)", "Ich lege das Buch auf den Tisch. Es liegt auf dem Tisch."],
+  cards:[{h:"Put it there – or it is there?",
+   pairs:[{w:"legen", col:"der", d:"to put (flat) – action, Wohin? + accusative", ex:["Ich <b>lege</b> das Buch auf <b>den</b> Tisch.","I put the book on the table."]},
+    {w:"liegen", col:"das", d:"to lie – position, Wo? + dative", ex:["Das Buch <b>liegt</b> auf <b>dem</b> Tisch.","The book is lying on the table."]},
+    {w:"stellen", col:"der", d:"to put (upright) – action, Wohin?", ex:["Ich <b>stelle</b> die Flasche auf <b>den</b> Tisch.","I put the bottle on the table."]},
+    {w:"stehen", col:"das", d:"to stand – position, Wo?", ex:["Die Flasche <b>steht</b> auf <b>dem</b> Tisch.","The bottle is standing on the table."]}],
+   note:"Action (-e-: legen, stellen) → den. Position (liegen, stehen) → dem."}],
+  quiz:{qs:[
+   {q:"Das Handy ___ auf dem Sofa.", a:"liegt", o:["legt"], x:"Position (Wo?) → liegen: es liegt.", t:"The phone is lying on the sofa."},
+   {q:"Ich ___ die Tasse auf den Tisch.", a:"stelle", o:["stehe"], x:"Action (Wohin? + den) → stellen.", t:"I put the cup on the table."},
+   {q:"___ den Schlüssel bitte auf den Schrank!", a:"Leg", o:["Lieg"], x:"Action → legen. Command: Leg …!", t:"Please put the key on the cupboard!"},
+   {q:"Die Bücher stehen auf ___ Regal.", a:"dem", o:["das"], x:"Position (Wo?) → dative: auf dem Regal. Action would be: Ich stelle die Bücher auf das Regal.", t:"The books are standing on the shelf."}]}},
+ {id:"pair5", title:"nach, zu or in?", tip:["<b>nach</b> + cities/countries, <b>zu</b> + people and places.", "nach Berlin · zu meiner Mutter · zum Arzt"],
+  cards:[{h:"Where are you going?",
+   pairs:[{w:"nach", col:"der", d:"cities, most countries, home", ex:["Ich fliege <b>nach</b> Berlin / <b>nach</b> Spanien / <b>nach</b> Hause.","I'm flying to Berlin / to Spain / home."]},
+    {w:"zu", col:"das", d:"people, shops, buildings, events", ex:["Ich gehe <b>zu</b> meiner Mutter / <b>zum</b> Arzt / <b>zur</b> Party.","I'm going to my mother's / the doctor / the party."]},
+    {w:"in", col:"die", d:"countries WITH an article, and going inside", ex:["Ich fahre <b>in die</b> Türkei / <b>in die</b> Schweiz / <b>ins</b> Kino.","I'm going to Turkey / Switzerland / the cinema."]}]}],
+  quiz:{qs:[
+   {q:"Morgen fliege ich ___ Paris.", a:"nach", o:["zu","in"], x:"Cities → nach.", t:"Tomorrow I'm flying to Paris."},
+   {q:"Ich gehe heute Abend ___ meinem Freund.", a:"zu", o:["nach","in"], x:"People → zu (+ dative).", t:"I'm going to my friend's tonight."},
+   {q:"Wir fahren im Sommer ___ die Schweiz.", a:"in", o:["nach","zu"], x:"die Schweiz has an article → in die Schweiz.", t:"We're going to Switzerland in summer."},
+   {q:"Nach der Arbeit fahre ich ___ Hause.", a:"nach", o:["zu","in"], x:"Going home = nach Hause.", t:"After work I go home."},
+   {q:"Er fährt ___ Österreich.", a:"nach", o:["in die","zu"], x:"Countries without an article → nach.", t:"He's going to Austria."}]}}]}
+];
+
 // Deutsch Daily — accounts and online progress (Firebase Auth + Firestore over REST, no SDK)
 "use strict";
 const FIREBASE = {
@@ -7203,7 +7605,7 @@ function fsRead(f){ if (!f) return null; if ("stringValue" in f) return f.string
 function summary(){ const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum / ST.quiz.taken) : 0; const ai = appInfo();
   return {name: SES.name || "", email: SES.email || "", words: learnedCount(), quizzes: ST.quiz.taken, avg, best: ST.quiz.best || 0,
     streak: streak(), days: ST.days.length, xp: xpTotal(), weekXp: xpWeek(), last: new Date(), app: (ai ? ai.versionName : "web") + " · content v" + APP.contentVersion,
-    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords})}; }
+    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords, tricks: ST.tricks})}; }
 async function cloudPush(keepalive){ if (!cloudOn() || !SES) return;
   CLOUD.saving = true; CLOUD.dirty = false; updateSavedLine();
   try{ const f = {}; const s = summary(); for (const k in s) f[k] = fsVal(s[k]);
@@ -7232,6 +7634,8 @@ function mergeCloud(c){ if (!c) return false; let changed = false;
   for (const [k, v] of Object.entries(c.exam || {})) if (!ST.exam[k]){ ST.exam[k] = v; changed = true; }
   ST.storyWords = ST.storyWords || {};
   for (const [k, v] of Object.entries(c.storyWords || {})) if (!ST.storyWords[k]){ ST.storyWords[k] = v; changed = true; }
+  ST.tricks = ST.tricks || {};
+  for (const [k, v] of Object.entries(c.tricks || {})) if (!(ST.tricks[k] >= v)){ ST.tricks[k] = v; changed = true; }
   ST.picOk = ST.picOk || {};
   for (const [k, v] of Object.entries(c.picOk || {})) if (!ST.picOk[k]){ ST.picOk[k] = v; changed = true; }
   if (c.xp){ if ((c.xp.base || 0) > (ST.xp.base || 0)){ ST.xp.base = c.xp.base; changed = true; }
@@ -7915,6 +8319,111 @@ function picClear(){ const b = $("#picClr");
   if (!PIC_CLEAR){ PIC_CLEAR = true; if (b){ b.textContent = "Tap again to clear your ✓ for all pictures"; b.classList.add("warn"); } return; }
   ST.picOk = {}; save(); toast("Pictures start again"); picPicker(); }
 
+/* ---------- TRICKS & TIPPS ---------- */
+const TRICK = {}, ALL_TRICKS = [];
+TRICK_GROUPS.forEach(g => g.tricks.forEach(t => { t.group = g; TRICK[t.id] = t; ALL_TRICKS.push(t); }));
+let DE2ID = null;
+const deId = s => { if (!DE2ID){ DE2ID = {}; WORDS.forEach(w => { const k = (w.type === "n" ? w.art + " " : "") + w.de; DE2ID[k] = DE2ID[k] || w.id; }); } return DE2ID[s]; };
+const tBest = id => (ST.tricks || {})[id];
+const tDone = id => tBest(id) !== undefined;
+const plain = s => String(s).replace(/<[^>]+>/g, "").replace(/\s*→\s*/g, ", ").replace(/·/g, ",");
+function tSay(el){ speakDe(el.dataset.say); }
+const tSpk = text => canSpeak() ? `<button class="spk tSpk" data-say="${esc(plain(text))}" onclick="event.stopPropagation();tSay(this)" aria-label="Listen">🔊</button>` : "";
+const tCol = c => c === "gold" ? "gold" : c;
+
+function tipOfDay(){ const d = Math.floor(Date.now() / 864e5); return ALL_TRICKS[d % ALL_TRICKS.length]; }
+function tipCard(){ const t = tipOfDay();
+  return `<div class="tipDay" onclick="go('trick',{id:'${t.id}'})" role="button"><div class="tdK">💡 Tipp des Tages</div>
+    <div class="tdH">${t.tip[0]}</div><div class="tdEx">${esc(t.tip[1])}</div><div class="tdGo">Open trick ›</div></div>`; }
+function tricksEntry(){ const n = ALL_TRICKS.filter(t => tDone(t.id)).length;
+  return `<div class="card" onclick="go('tricks')" style="cursor:pointer"><div class="row"><div class="ico">💡</div><div class="grow"><div style="font-weight:800">Tricks &amp; Tipps</div>
+    <div class="sub">${n} of ${ALL_TRICKS.length} tricks done · short rules + quick quiz</div><div class="bar" style="margin-top:8px"><i style="width:${n*100/ALL_TRICKS.length}%"></i></div></div><span class="chev">›</span></div></div>`; }
+
+function vTricks(){
+  return header("Tricks & Tipps", "Short rules that help you learn faster") + `<div class="wrap">${tipCard()}<div class="sec">All tricks</div>
+    ${TRICK_GROUPS.map(g => { const n = g.tricks.filter(t => tDone(t.id)).length;
+      return `<div class="card tGrp" onclick="go('tgroup',{id:'${g.id}'})"><div class="row"><div class="ico">${g.icon}</div><div class="grow"><div style="font-weight:800">${esc(g.name)}</div><div class="sub">${esc(g.sub)}</div></div>
+        <span class="tCnt ${n === g.tricks.length ? "all" : ""}">${n}/${g.tricks.length}</span></div></div>`; }).join("")}
+    <p class="sub" style="text-align:center">Each trick: a few short cards, then a quick quiz.</p></div>`; }
+
+function vTGroup(c){ const g = TRICK_GROUPS.find(x => x.id === c.id);
+  return header(g.icon + " " + g.name, esc(g.sub)) + `<div class="wrap"><div class="card list" style="padding:4px 16px">${g.tricks.map((t, i) => { const b = tBest(t.id);
+    return `<div class="item" onclick="go('trick',{id:'${t.id}'})"><div class="tNum ${b !== undefined ? "done" : ""}">${b !== undefined ? "✓" : i + 1}</div><div class="grow"><div class="t">${esc(t.title)}</div>
+      <div class="d">${t.cards.length} card${t.cards.length > 1 ? "s" : ""}${b !== undefined ? ` · best quiz ${b}%` : ""}</div></div><span class="chev">›</span></div>`; }).join("")}</div>
+    <button class="btn full" onclick="startQuiz('trickgrp','${g.id}')">Mixed quiz: all ${esc(g.name)}</button></div>`; }
+
+function vTrick(c){ const t = TRICK[c.id], k = Math.min(c.card || 0, t.cards.length - 1), last = k === t.cards.length - 1;
+  const idx = t.group.tricks.indexOf(t);
+  return header(t.title, `${esc(t.group.name)} · trick ${idx + 1} of ${t.group.tricks.length}`) + `<div class="wrap" style="padding-bottom:110px">
+    <div class="tCard" id="tCard">${tCard(t.cards[k])}</div>
+    ${t.cards.length > 1 ? `<div class="tDots">${t.cards.map((_, i) => `<i class="${i === k ? "on" : ""}" onclick="tGo(${i})"></i>`).join("")}</div>` : ""}</div>
+    <div class="sticky"><div class="row" style="gap:10px">${k > 0 ? `<button class="btn ghost" onclick="tGo(${k - 1})">‹ Back</button>` : ""}
+    ${last ? `<button class="btn full grow" onclick="startQuiz('trick','${t.id}')">Start quiz${tBest(t.id) !== undefined ? ` · best ${tBest(t.id)}%` : ""}</button>`
+           : `<button class="btn full grow" onclick="tGo(${k + 1})">Next card ›</button>`}</div></div>`; }
+function tGo(i){ const c = cur(), t = TRICK[c.id]; if (i < 0 || i >= t.cards.length) return; c.card = i; render(true); }
+function tSwipe(){ const el = $("#tCard"); if (!el || el.dataset.sw) return; el.dataset.sw = 1; let x0 = null, y0 = 0;
+  el.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
+  el.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) tGo((cur().card || 0) + (dx < 0 ? 1 : -1)); }); }
+
+function tWordRow([art, a, b, en]){ const de = a + (b ? `<span class="hl">${esc(b)}</span>` : ""), full = `${art} ${a}${b}`, id = deId(full);
+  return `<div class="tWord"><span class="grow"><b class="c-${art}">${art}</b> <b>${de}</b><span class="tEn">${esc(en)}</span></span>${tSpk(full)}${id ? bmBtn(id) : ""}</div>`; }
+const tEx = ([de, en]) => `<div class="tEx"><div class="grow"><div class="a">${de}</div>${en ? `<div class="b">${esc(en)}</div>` : ""}</div>${tSpk(de)}</div>`;
+function tCard(d){ let h = `<h2 class="tH">${d.h}</h2>`;
+  if (d.sub) h += `<p class="tSub">${d.sub}</p>`;
+  if (d.chips) h += `<div class="tChips">${d.chips.map(([s, c]) => `<span class="tChip t-${tCol(c)}">${esc(s)}</span>`).join("")}</div>`;
+  if (d.pics) h += `<div class="tPics">${d.pics.map(p => `<div class="tPic t-${tCol(p.col)}"><div class="pi">${p.icon}</div><b>${esc(p.label)}</b><span class="tEn">${esc(p.q)}</span><div class="pw">${esc(p.word)}</div><div class="px">${p.ex[0]}</div>${tSpk(p.ex[0])}</div>`).join("")}</div>`;
+  if (d.words) h += `<div class="tBox">${d.words.map(tWordRow).join("")}</div>`;
+  if (d.groups) h += d.groups.map(g => `<div class="tGroup t-${g.col}"><div class="gt">${esc(g.title)}</div><div class="tChips">${g.words.map(w => `<span class="tChip t-${g.col}">${esc(w)}</span>`).join("")}</div>
+    ${tEx(g.ex)}${g.tip ? `<div class="tEn" style="margin-top:6px">${g.tip}</div>` : ""}</div>`).join("");
+  if (d.table) h += `<div class="tBox tTable">${d.table.map(([l, r, c]) => `<div><span class="tEn">${esc(l)} =</span> <b class="c-${c === "gold" ? "die" : c}">${esc(r)}</b></div>`).join("")}</div>`;
+  if (d.rows) h += `<div class="tBox">${d.rows.map(r => { const de = r.pre && r.de.startsWith(r.pre) ? `<span class="tPre">${esc(r.pre)}</span>${esc(r.de.slice(r.pre.length))}` : r.de;
+    return `<div class="tRow"><div class="row"><b class="grow tRde">${de}</b>${tSpk(r.de)}</div>
+      <div class="row"><span class="tEn grow">${r.pre && !r.badge ? esc(r.pre) + " · " : ""}${esc(r.en)}</span>${r.badge ? `<span class="tBadge ${r.badge}">${r.badge === "t" ? "trennbar" : "untrennbar"}</span>` : ""}</div>
+      ${r.ex ? tEx(r.ex) : ""}</div>`; }).join("")}${d.rows.some(r => r.badge) ? `<div class="tEn" style="padding-top:8px"><b class="c-der">trennbar</b> = the prefix moves to the end · <b class="c-die">untrennbar</b> = it stays</div>` : ""}</div>`;
+  if (d.pairs) h += d.pairs.map(p => `<div class="tGroup t-${p.col}"><div class="row" style="gap:10px;align-items:baseline"><b class="tPw">${esc(p.w)}</b><span class="tEn grow" style="color:var(--text);font-weight:600">${esc(p.d)}</span></div>${tEx(p.ex)}</div>`).join("");
+  if (d.ex) h += `<div class="tBox">${d.ex.map(tEx).join("")}</div>`;
+  if (d.warn) h += `<div class="tWarn">⚠️ ${d.warn}</div>`;
+  if (d.note) h += `<div class="tNote">💡 ${d.note}</div>`;
+  return h; }
+
+/* quiz questions */
+const ART3 = ["der","die","das"];
+function fillGap(q, a){ const parts = a.split(" … "); let i = 0; return q.includes("___") ? q.replace(/___/g, () => parts[Math.min(i++, parts.length - 1)]).replace(/\s+([.,!?])/g, "$1") : ""; }
+function trickQs(t, n){ const Q = t.quiz || {}, out = [];
+  (Q.qs || []).forEach((x, i) => { const opts = [x.a, ...x.o]; const art = opts.length === 3 && opts.every(o => ART3.includes(o));
+    out.push({key:`tr:${t.id}:${i}`, kind: art ? "art" : "mc", sub:t.title, q:x.q, options:art ? ART3.slice() : shuffle(opts), a:x.a, explain:x.x, full:fillGap(x.q, x.a), tr:x.t || ""}); });
+  (Q.build || []).forEach((b, i) => { const tiles = b.w.split("|");
+    out.push({key:`trb:${t.id}:${i}`, kind:"build", sub:"Build the sentence", q:b.en, options:shuffle(tiles), a:tiles.join(" "), alt:b.alt || [], explain:b.x, full:tiles.join(" "), tr:b.en}); });
+  if (Q.gen){ const re = new RegExp(Q.gen.re), art = Q.gen.art, skip = Q.gen.skip || [];
+    const nouns = WORDS.filter(w => w.type === "n" && w.pl !== "PL" && !/\s/.test(w.de));
+    const hit = shuffle(nouns.filter(w => re.test(w.de) && w.art === art && !skip.includes(w.de)));
+    const ruleish = /(ung|heit|keit|schaft|tion|tät|chen|lein|ment|um|ling|ismus|ig|ist|in|e)$/;
+    const other = nouns.filter(w => w.art !== art && !ruleish.test(w.de));
+    const want = Math.max(0, (n || 10) - out.length);
+    hit.slice(0, want).forEach((w, i) => { const end = w.de.match(re)[1];
+      if (i % 2 === 0 || other.length < 3) out.push({key:`tra:${w.id}`, kind:"art", sub:t.title, q:w.de, hint:w.en, options:ART3.slice(), a:art,
+        explain:`It ends in -${end}, so it is ${art}: ${art} ${w.de}.`, full:`${art} ${w.de}`, tr:w.en});
+      else { const ds = shuffle(other).slice(0, 3);
+        out.push({key:`trw:${t.id}:${w.id}`, kind:"mc", sub:t.title, q:`Which word is “${art}”?`, options:shuffle([w.de, ...ds.map(x => x.de)]), a:w.de,
+          explain:`${w.de} ends in -${end} → ${art} ${w.de}. The others: ${ds.map(x => x.art + " " + x.de).join(", ")}.`, full:`${art} ${w.de}`, tr:w.en}); } }); }
+  return out; }
+function trickGroupQs(g, n){ return shuffle(g.tricks.flatMap(t => trickQs(t, 6))).slice(0, Math.max(n, 10)); }
+
+/* sentence builder (quiz kind "build") */
+function buildView(q){ if (QZ.pickFor !== QZ.i){ QZ.pickFor = QZ.i; QZ.pick = []; }
+  return `<div class="qcard"><div class="qsub">${esc(q.sub)}</div><div class="qq bEn">“${esc(q.q)}”</div></div>
+    <div class="bWrap"><div class="bAns" id="bAns"></div><div class="bPool" id="bPool"></div>
+    <button class="btn full" id="bCheck" onclick="bCheck()" disabled>Check</button></div><div class="fb" id="fb"></div>`; }
+function bDraw(){ const q = QZ.qs[QZ.i], P = QZ.pick, done = QZ.answered;
+  const a = $("#bAns"), p = $("#bPool"), b = $("#bCheck"); if (!a) return;
+  a.innerHTML = P.length ? P.map((ti, k) => `<button class="tile" ${done ? "disabled" : ""} onclick="bTap(${k},1)">${esc(q.options[ti])}</button>`).join("") : `<span class="bPh">Tap the words below in the right order</span>`;
+  p.innerHTML = q.options.map((o, i) => `<button class="tile ${P.includes(i) ? "used" : ""}" ${P.includes(i) || done ? "disabled" : ""} onclick="bTap(${i},0)">${esc(o)}</button>`).join("");
+  b.disabled = P.length !== q.options.length; b.style.display = done ? "none" : ""; }
+function bTap(i, fromAns){ if (QZ.answered) return; if (fromAns) QZ.pick.splice(i, 1); else if (!QZ.pick.includes(i)) QZ.pick.push(i); SFX.pop && SFX.pop(); bDraw(); }
+function bCheck(){ const q = QZ.qs[QZ.i]; if (QZ.pick.length !== q.options.length) return; const s = QZ.pick.map(i => q.options[i]).join(" ");
+  answer(s); }
+
 // Deutsch Daily — app logic
 "use strict";
 const APP = {name:"Deutsch Daily", contentVersion: CONTENT_VERSION, contentDate: CONTENT_DATE,
@@ -7929,7 +8438,7 @@ const native = window.AndroidApp || null;
 const KEY = "dd_state_v1";
 const DEFAULTS = {settings:{sound:true, volume:"medium", vibrate:true, daily:10, qlen:10, colors:true,
   theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true, examLv:"A1", picSkip:true, voice:"", rate:0.9}, learned:{}, bookmarks:{}, saved:[], wrong:[],
-  quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}, read:{}, exam:{}, exText:{}, picOk:{}, storyWords:{}};
+  quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}, read:{}, exam:{}, exText:{}, picOk:{}, storyWords:{}, tricks:{}};
 let ST;
 function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ ST = {}; }
   for (const k in DEFAULTS) if (ST[k] === undefined) ST[k] = JSON.parse(JSON.stringify(DEFAULTS[k]));
@@ -8169,12 +8678,12 @@ window.appBack = function(){
   return false; };
 function section(){ for (let i = STACK.length - 1; i >= 0; i--){ const s = STACK[i].s;
     if (["words","category","today","learned","bookmarks"].includes(s)) return "words";
-    if (["grammar","group","lesson"].includes(s)) return "grammar";
+    if (["grammar","group","lesson","tricks","tgroup","trick"].includes(s)) return "grammar";
     if (s === "quizhub") return "quiz"; if (s === "settings" || s === "admin") return "settings"; }
   return cur().tab === "quiz" ? "quiz" : "home"; }
 
 function render(scrollTop){ const c = cur(); const app = $("#app");
-  const R = {admin:vAdmin, leaderboard:vLeaderboard, dict:vDict, reading:vReading, story:vStory, exam:vExam, exset:vExSet, exwrite:vExWrite, exspeak:vExSpeak, home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
+  const R = {tricks:vTricks, tgroup:vTGroup, trick:vTrick, admin:vAdmin, leaderboard:vLeaderboard, dict:vDict, reading:vReading, story:vStory, exam:vExam, exset:vExSet, exwrite:vExWrite, exspeak:vExSpeak, home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
     lesson:vLesson, quizhub:vQuizHub, settings:vSettings, quiz:vQuiz, result:vResult}[c.s];
   app.innerHTML = R(c);
   const noNav = c.s === "quiz" || c.s === "result";
@@ -8185,7 +8694,8 @@ function render(scrollTop){ const c = cur(); const app = $("#app");
   nav.innerHTML = [["home","Home"],["words","Words"],["grammar","Grammar"],["quiz","Quiz"],["settings","Settings"]].map(([k,l]) =>
     `<button class="${sec===k?"on":""}" onclick="navTo('${k==="quiz"?"quizhub":k}')"><span class="pill">${ICON[k]}</span>${l}</button>`).join("");
   if (scrollTop) window.scrollTo(0, 0);
-  if (c.s === "quiz"){ startTimer(); picAutoSay(); } else { stopTimer(); flushUpdates(); }
+  if (c.s === "quiz"){ startTimer(); picAutoSay(); if (QZ.qs[QZ.i].kind === "build") bDraw(); } else { stopTimer(); flushUpdates(); }
+  if (c.s === "trick") tSwipe();
   if (c.after){ const f = c.after; c.after = null; f(); } }
 const header = (title, sub) => `<div class="top"><div class="hdr"><button class="iconBtn" onclick="appBack()" aria-label="Back">${ICON.back}</button><h2>${esc(title)}</h2></div>${sub?`<div class="sub" style="padding-left:48px">${sub}</div>`:""}</div>`;
 
@@ -8204,10 +8714,10 @@ function todayCard(){ const ids = todayWords(); const done = ids.filter(isLearne
     <button class="btn gold full" onclick="go('today')">${done >= ids.length && ids.length ? "Review today's words" : done ? "Continue" : "Start learning"}</button></div>`; }
 function learnTab(){
   const total = WORDS.length, n = learnedCount();
-  let h = dictBar() + examCard() + lbCard() + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() +
+  let h = dictBar() + tipCard() + examCard() + lbCard() + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() +
     `<div class="card" onclick="navTo('words')" style="cursor:pointer"><div class="row"><div class="ico">📚</div><div class="grow"><div style="font-weight:800">All words & categories</div>
     <div class="sub">${n} of ${total} learned · ${CATEGORIES.length} categories</div><div class="bar" style="margin-top:8px"><i style="width:${n*100/total}%"></i></div></div><span class="chev">›</span></div></div>`;
-  h += readingCard() + `<div class="sec">Grammar</div>` + groupCards();
+  h += readingCard() + `<div class="sec">Grammar</div>` + tricksEntry() + groupCards();
   return h; }
 function groupCards(){ return GRAMMAR_GROUPS.map(g => { const av = g.topics.filter(t => hasLesson(t.id)).length;
   return `<div class="card" style="cursor:pointer;padding:6px 16px" onclick="go('group',{id:'${g.id}'})"><div class="list"><div class="item" style="border:0">
@@ -8323,7 +8833,7 @@ function speakW(el, part){ const card = el.closest("[data-id]"), w = card && W[c
 function unlearn(id){ delete ST.learned[id]; addXP(-XP.word); save(); toast("Moved back to new words"); render(); }
 
 /* ---------- GRAMMAR ---------- */
-function vGrammar(){ return `<div class="top"><h1>Grammar</h1><div class="sub">Clear rules with examples, then a short quiz</div></div><div class="wrap">${groupCards()}</div>`; }
+function vGrammar(){ return `<div class="top"><h1>Grammar</h1><div class="sub">Clear rules with examples, then a short quiz</div></div><div class="wrap">${tricksEntry()}${groupCards()}</div>`; }
 function vGroup(c){ const g = GRAMMAR_GROUPS.find(x => x.id === c.id);
   return header(g.name, `${g.topics.length} topics`) + `<div class="wrap"><div class="card list" style="padding:4px 16px">${g.topics.map(t => hasLesson(t.id)
     ? `<div class="item" onclick="go('lesson',{id:'${t.id}'})"><div class="grow"><div class="t">${esc(t.title)}</div><div class="gEx">${esc(t.ex)}</div></div><span class="chev">›</span></div>`
@@ -8402,6 +8912,8 @@ function startQuiz(type, id){ const n = S().qlen; let qs = [], title = "Quiz";
   else if (type === "conj"){ title = "Conjugation quiz"; const all = []; REG_VERBS.forEach(v => PERSONS.forEach((p, i) => all.push([v, i]))); qs = shuffle(all).slice(0, n).map(([v, i]) => qConj(v, i)); }
   else if (["pics","picword","wordpic","piclisten"].includes(type)){ title = "Picture quiz"; qs = picQs(type, n); }
   else if (type === "lesson"){ title = LESSON_TOPICS[id].title; qs = lessonQs(id); }
+  else if (type === "trick"){ title = TRICK[id].title; qs = trickQs(TRICK[id], n); }
+  else if (type === "trickgrp"){ const g = TRICK_GROUPS.find(x => x.id === id); title = g.name + " · mix"; qs = trickGroupQs(g, n); }
   else if (type === "group"){ const g = GRAMMAR_GROUPS.find(x => x.id === id); title = g.name + " · mix";
     qs = shuffle(g.topics.filter(t => hasLesson(t.id)).flatMap(t => lessonQs(t.id))).slice(0, Math.max(n, 5)); }
   else if (type === "cat"){ title = CAT[id].name; qs = vocabQs(CAT[id].words.map(i => W[i]), n); }
@@ -8422,11 +8934,11 @@ function vQuiz(){ const q = QZ.qs[QZ.i]; const saved = ST.saved.some(x => x.key 
     <div class="qprog"><div class="bar"><i style="width:${QZ.i*100/QZ.qs.length}%"></i></div></div><div class="qcount">${QZ.i+1}/${QZ.qs.length}</div>
     <button class="iconBtn star ${saved?"on":""}" onclick="toggleSave(this)" aria-label="Save question">${ICON.star}</button></div>
     ${S().timer ? `<div class="timer" id="timer"><span class="tclock">⏱</span><div class="tbar"><i id="tbar"></i></div><b id="tsec">${timeLimit()}</b></div>` : ""}
-    <div class="qcard"><div class="qsub">${esc(q.sub)}</div>${isPicQ(q) ? picQuestion(q) : `<div class="qq">${qq}</div>`}${q.hint?`<div class="qhint">${esc(q.hint)}</div>`:'<div class="qhint"></div>'}</div>
+    ${q.kind === "build" ? buildView(q) : `<div class="qcard"><div class="qsub">${esc(q.sub)}</div>${isPicQ(q) ? picQuestion(q) : `<div class="qq">${qq}</div>`}${q.hint?`<div class="qhint">${esc(q.hint)}</div>`:'<div class="qhint"></div>'}</div>
     <div class="opts ${isArt && q.options.length===3 && !q.lesson ? "artOpts":""}${picOpts(q) ? "picOpts" : ""}">${q.options.map((o, i) => `<button class="opt o-${esc(o.toLowerCase())}" data-i="${i}" onclick="answer(${i})">${esc(o)}</button>`).join("")}</div>
-    <div class="fb" id="fb"></div>`; }
+    <div class="fb" id="fb"></div>`}`; }
 function answer(i){ if (QZ.answered) return; QZ.answered = true; stopTimer();
-  const q = QZ.qs[QZ.i], timeout = i < 0, pick = timeout ? null : q.options[i], ok = !timeout && pick === q.a;
+  const q = QZ.qs[QZ.i], timeout = i < 0, pick = timeout ? null : typeof i === "string" ? i : q.options[i], ok = !timeout && (pick === q.a || (q.alt || []).includes(pick));
   document.querySelectorAll(".opt").forEach((b, j) => { const o = q.options[j];
     if (o === q.a) b.classList.add("ok"); else if (j === i) b.classList.add("bad"); else b.classList.add("dim"); });
   if (ok){ QZ.score++; SFX.right(); if (isPicQ(q)) picMark(q); const k = ST.wrong.findIndex(x => x.key === q.key); if (k >= 0) ST.wrong.splice(k, 1); }
@@ -8439,6 +8951,7 @@ function answer(i){ if (QZ.answered) return; QZ.answered = true; stopTimer();
     ${q.full ? `<div class="sent"><div class="de">${esc(q.full)}</div>${q.tr ? `<div class="en">🇬🇧 ${esc(q.tr)}</div>` : ""}</div>` : ""}
     <div class="why">${esc(q.explain)}</div>
     <button class="btn full" onclick="nextQ()">${QZ.i + 1 < QZ.qs.length ? "Next" : "See result"}</button>`;
+  if (q.kind === "build"){ bDraw(); const ba = $("#bAns"); if (ba) ba.classList.add(ok ? "ok" : "bad"); }
   requestAnimationFrame(() => fb.classList.add("show")); }
 /* ---------- question timer ---------- */
 const TIME_OPTIONS = [5, 10, 15, 20, 30];
@@ -8461,7 +8974,7 @@ function tickTimer(){ if (!TMR) return; const now = performance.now();
     else if (sec <= softWin() && sec > 0) SFX.tick(); }
   box.classList.toggle("low", sec <= softWin());
   if (left <= 0) answer(-1); }
-const stripQ = q => ({key:q.key, kind:q.kind, sub:q.sub, q:q.q, hint:q.hint||"", options:q.options.slice(), a:q.a, explain:q.explain, lesson:q.lesson||null, full:q.full||"", tr:q.tr||""});
+const stripQ = q => ({key:q.key, kind:q.kind, sub:q.sub, q:q.q, hint:q.hint||"", options:q.options.slice(), a:q.a, explain:q.explain, lesson:q.lesson||null, full:q.full||"", tr:q.tr||"", alt:q.alt||[]});
 function nextQ(){ QZ.i++; QZ.answered = false; if (QZ.i < QZ.qs.length){ render(true); return; } finishQuiz(); }
 function toggleSave(btn){ const q = QZ.qs[QZ.i]; const k = ST.saved.findIndex(x => x.key === q.key);
   if (k >= 0){ ST.saved.splice(k, 1); btn.classList.remove("on"); toast("Removed from Saved"); }
@@ -8471,7 +8984,7 @@ function confirmQuit(){ openSheet(`<h3>Leave the quiz?</h3><p class="sub">Your p
   <button class="btn full" style="margin-top:16px" onclick="closeSheet();STACK.pop();restoreView()">Leave quiz</button>
   <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Keep going</button>`); return false; }
 function finishQuiz(){ const pct = Math.round(QZ.score*100/QZ.qs.length);
-  ST.quiz.taken++; ST.quiz.pctSum += pct; ST.quiz.best = Math.max(ST.quiz.best || 0, pct); addXP(quizXP()); markDay(); save();
+  ST.quiz.taken++; ST.quiz.pctSum += pct; if (QZ.type === "trick"){ ST.tricks = ST.tricks || {}; ST.tricks[QZ.id] = Math.max(ST.tricks[QZ.id] || 0, pct); } ST.quiz.best = Math.max(ST.quiz.best || 0, pct); addXP(quizXP()); markDay(); save();
   STACK[STACK.length-1] = {s:"result", pct, xp: quizXP(), perfect: QZ.score === QZ.qs.length}; render(true);
   setTimeout(() => { const r = $(".bigRing"); if (r) r.style.setProperty("--p", pct); }, 60);
   if (pct >= 70){ SFX.celebrate(); confetti(); } else if (pct >= 40) SFX.done(); else SFX.soft(); }
@@ -8565,7 +9078,7 @@ function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.rou
 function confirmReset(){ openSheet(`<h3>Reset all progress?</h3><p class="sub">Learned words, quiz stats, saved questions and wrong answers will be deleted. Your settings and bookmarked words stay. This cannot be undone.</p>
   <button class="btn full" style="margin-top:16px;background:var(--bad);color:#fff" onclick="doReset()">Yes, reset everything</button>
   <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`); }
-function doReset(){ Object.assign(ST, {learned:{}, saved:[], wrong:[], quiz:{taken:0, pctSum:0}, days:[], today:null, read:{}, exam:{}, picOk:{}}); save(); closeSheet(); toast("Progress reset"); render(); }
+function doReset(){ Object.assign(ST, {learned:{}, saved:[], wrong:[], quiz:{taken:0, pctSum:0}, days:[], today:null, read:{}, exam:{}, picOk:{}, tricks:{}}); save(); closeSheet(); toast("Progress reset"); render(); }
 function openUrl(u){ if (native && native.openUrl){ try{ native.openUrl(u); return; }catch(e){} } if (u.startsWith("mailto:")) location.href = u; else window.open(u, "_blank"); }
 function checkUpdates(){ if (native && native.checkUpdates){ try{ native.checkUpdates(); toast("Checking for updates…"); return; }catch(e){} } toast("You have the latest version"); }
 
