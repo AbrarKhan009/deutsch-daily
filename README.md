@@ -32,6 +32,7 @@
 | 📚 **Vocabulary** | 3,968 words in 47 categories (Daily Life, Food, Shopping, Computer & Internet, Offices & Insurance, Character …) with article, plural, example sentence and translation |
 | 🎯 **Today's words** | Daily goal (5–20 words), cards slide away when learned, streak counter, learned list with undo, search |
 | 🧩 **Grammar lessons** | "When to use", forms table, examples, a *Remember* tip and the most common mistake — then a 5-question quiz |
+| 🔤 **Verb forms** | Tapping a verb in a story explains the form (person, tense, separable prefix, Perfekt/Partizip, Konjunktiv II) and shows all forms (`web/src/conj.js`) |
 | 📦 **Präpositionen mit Bildern** | Picture cards (Wo ist die Katze?), Wo/Wohin, always Dativ/Akkusativ, time, verbs with prepositions, 31 practice sentences and a picture quiz |
 | 💡 **Tricks & Tipps** | 23 short tricks (der/die/das endings, verb position, im/ins, verb families, easy-to-mix-up words) with swipe cards, a daily tip and quizzes incl. a sentence builder |
 | ✅ **Quizzes that teach** | Article quiz, meanings DE↔EN, opposites, fill-the-gap, conjugation, grammar — each answer shows *your answer / correct answer / why* |

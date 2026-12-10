@@ -108,6 +108,12 @@ async function rdTap(el){ const word = el.textContent, si = +el.dataset.s, r = R
   const sentence = !q ? r.s[si] : si >= 300 ? [q[1][q[2]], ""] : si >= 200 ? [q[1][(si - 200) % 10], ""] : [q[0], ""];
   const meaning = note ? note[1] : dict.length ? dict[0].r[3].slice(0, 2).join("; ") : "";
   RD_TAP = (note || dict.length) && !app.length ? {w: word, base: note ? note[0] : dict[0].r[0], en: meaning, de: sentence[0], deEn: sentence[1], story: r.id} : null;
+  // verbs: explain why this form is used here, plus all forms
+  let vInf = null;
+  if (note && !/^(der|die|das) /.test(note[0]) && cjIsVerb(note[0])) vInf = note[0];
+  if (!vInf){ const v = app.find(w => w.type === "v"); if (v) vInf = v.de.replace(/^sich /, "").split(" ")[0]; }
+  if (!vInf){ const d = dict.find(h => h.r[1] === "v" || h.r[1] === "r"); if (d && !note) vInf = d.r[0]; }
+  const cjHtml = vInf && cjIsVerb(vInf) ? cjBox(vInf, word, sentence[0]) : "";
   const appHtml = app.slice(0, 2).map(w => { const learned = isLearned(w.id);
     return `<div class="wcard rdApp ${w.type==="n"&&w.pl!=="PL"?"b-"+w.art:""}" data-id="${esc(w.id)}"><div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${TYPE[w.type]} · in the app</span>${bmBtn(w.id)}</div>
       <div class="wde">${gw(w)}</div>${w.type==="n"&&w.pl&&!/^(–|PL)$/.test(w.pl)?`<div class="wpl">Plural: die ${esc(w.pl)}</div>`:""}<div class="wen">${esc(w.en)}</div>
@@ -115,7 +121,7 @@ async function rdTap(el){ const word = el.textContent, si = +el.dataset.s, r = R
   const dictHtml = dict.slice(0, app.length ? 1 : 2).map(dictCard).join("");
   openSheet(`<div class="row" style="align-items:center"><h3 class="grow rdWord">${esc(word)}</h3><button class="spk" onclick="speakDe('${esc(word).replace(/'/g, "\\'")}')" aria-label="Listen">🔊</button></div>
     ${note ? `<div class="rdNote"><div class="typ">In this sentence</div><b>${esc(note[0])}</b> — ${esc(note[1])}</div>` : ""}
-    ${appHtml}${dictHtml}
+    ${cjHtml}${appHtml}${dictHtml}
     ${RD_TAP ? `<button class="btn ghost full swBtn ${swHas(RD_TAP) ? "on" : ""}" style="margin-top:10px" onclick="swToggle(this)">${swHas(RD_TAP) ? "⭐ Saved in your bookmarks" : "☆ Save to my bookmarks"}</button>` : ""}
     ${!note && !app.length && !dict.length ? `<div class="empty" style="padding:14px 0">${dictAvailable() ? "No dictionary entry for this word." : "Update the app to see dictionary meanings for every word."}</div>` : ""}
     ${dictAvailable() ? `<button class="btn ghost full" style="margin-top:10px" onclick="closeSheet();go('dict',{q:'${esc(word).replace(/'/g, "\\'")}'})">Search in dictionary ›</button>` : ""}`); }

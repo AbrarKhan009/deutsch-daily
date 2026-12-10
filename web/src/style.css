@@ -467,3 +467,15 @@ html.dark .rdDone.rdNew{color:var(--gold)}
 .tTable.one{grid-template-columns:1fr}
 .rdSp.sp0{color:var(--der)}.rdSp.sp1{color:var(--das)}.rdSp.sp2{color:var(--die)}.rdSp.sp3{color:#7C3AED}.rdSp.sp4{color:#C2410C}
 html.dark .rdSp.sp3{color:#A78BFA} html.dark .rdSp.sp4{color:#FB923C}
+/* verb forms in the story word sheet */
+.cjBox{background:var(--derSoft);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:.95rem;line-height:1.5}
+.cjBox .typ{color:var(--der)}
+.cjWhy b{color:var(--text)}
+.cjTip{margin-top:8px;font-size:.88rem;line-height:1.45}
+.cjMore{margin-top:10px}
+.cjMore summary{font-weight:800;color:var(--der);cursor:pointer;list-style:none}
+.cjMore summary::-webkit-details-marker{display:none}
+.cjGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.cjCol{background:var(--card);border-radius:10px;padding:8px 10px;font-size:.88rem;line-height:1.6}
+.cjH{font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.cjP{color:var(--muted);font-size:.8rem}

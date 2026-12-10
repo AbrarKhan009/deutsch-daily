@@ -5,10 +5,16 @@
     "notes": "New: 🗣️ choose the German voice (male or female) and the speaking speed in Settings → Pronunciation, and 🔊 on every word card."
   },
   "content": {
-    "version": 32,
+    "version": 33,
     "date": "2026-12-10",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 33,
+        "notes": [
+          "🔤 Tap any verb in a story: the app explains why this form is used (person, tense, separable, Perfekt …) and shows all its forms"
+        ]
+      },
       {
         "version": 32,
         "notes": [
