@@ -59,7 +59,7 @@ async def main():
         await pg.evaluate("closeSheet()"); await pg.wait_for_timeout(200)
         check("story is one flowing text, no per-sentence buttons", await pg.locator(".rflow").count() == 1 and await pg.locator(".rsBtn").count() == 0)
         await pg.locator("button", has_text="Show English").click(); await pg.wait_for_timeout(200)
-        check("Show English shows a translation under each sentence", await pg.locator(".ren").count() == 9)
+        check("Show English shows a translation under each sentence", await pg.locator(".ren").count() == 18)
         await pg.screenshot(path=str(SHOTS / "r7_english.png"))
         await pg.locator("button", has_text="Hide English").click(); await pg.wait_for_timeout(200)
         # answer quiz correctly
@@ -72,7 +72,7 @@ async def main():
         check("list shows ✓ 8/8", await pg.locator(".rdDone", has_text="8/8").count() == 1)
         # B1 story tap on separable verb
         await pg.evaluate("go('story',{id:'r-ostsee'})"); await pg.wait_for_timeout(300)
-        await pg.locator(".tw[data-s='5']", has_text="liehen").click(); await pg.wait_for_timeout(500)
+        await pg.locator(".tw[data-s='8']", has_text="liehen").click(); await pg.wait_for_timeout(500)
         check("tap 'liehen' → sich ausleihen", "ausleihen" in await pg.locator(".sheet").inner_text())
         await pg.screenshot(path=str(SHOTS / "r6_b1.png"))
         # exam stories
@@ -91,7 +91,7 @@ async def main():
         await pg.evaluate("back(); back(); back(); go('reading')"); await pg.wait_for_timeout(200)
         await pg.locator(".rdItem", has_text="Kleine Anzeigen").scroll_into_view_if_needed(); await pg.screenshot(path=str(SHOTS / "r8_list_exam.png"))
         await pg.evaluate("go('story',{id:'x-termin'})"); await pg.wait_for_timeout(300)
-        check("dialogue on separate lines", await pg.locator(".rflow br").count() == 10)
+        check("dialogue on separate lines", await pg.locator(".rflow br").count() == 16)
         check("exam tip shown", await pg.locator(".rdTip").count() == 1)
         await pg.screenshot(path=str(SHOTS / "r9_dialog.png"))
         await pg.evaluate("go('story',{id:'x-email-anna'})"); await pg.wait_for_timeout(300)

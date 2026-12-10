@@ -5,10 +5,16 @@
     "notes": "New: 🗣️ choose the German voice (male or female) and the speaking speed in Settings → Pronunciation, and 🔊 on every word card."
   },
   "content": {
-    "version": 29,
+    "version": 30,
     "date": "2026-12-10",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 30,
+        "notes": [
+          "📰 The 24 first short stories are now about twice as long – about one phone screen each, with every new word explained when you tap it"
+        ]
+      },
       {
         "version": 29,
         "notes": [
