@@ -57,8 +57,10 @@ function vStory(c){ const r = RD[c.id]; if (!r) return header("Reading") + `<div
       <button class="btn gold full" style="margin-top:12px" onclick="rdFinish()">${prev ? "Back to stories" : "Finish story"}</button></div>` : ""}
     <p class="dCredit">Stories written for Deutsch Daily.</p></div>`; }
 // in conversations the speaker's name is shown in bold
-function rdLine(r, de, i){ const m = r.dlg && de.match(/^([A-ZÄÖÜ][a-zäöüß]+(?: [A-ZÄÖÜ][a-zäöüß]+)?): /);
-  return m ? `<b class="rdSp">${rdTokens(m[1], i)}:</b> ${rdTokens(de.slice(m[0].length), i)}` : rdTokens(de, i); }
+const RD_SP = /^((?:Dr\. )?[A-ZÄÖÜ][a-zäöüß]+(?: [A-ZÄÖÜ][a-zäöüß]+)?): /;
+function rdSpeakers(r){ if (!r._sp){ r._sp = {}; let n = 0; r.s.forEach(([de]) => { const m = r.dlg && de.match(RD_SP); if (m && !(m[1] in r._sp)) r._sp[m[1]] = n++ % 5; }); } return r._sp; }
+function rdLine(r, de, i){ const m = r.dlg && de.match(RD_SP);
+  return m ? `<b class="rdSp sp${rdSpeakers(r)[m[1]]}">${rdTokens(m[1], i)}:</b> ${rdTokens(de.slice(m[0].length), i)}` : rdTokens(de, i); }
 // emails, notices and letters keep their line breaks (greeting and closing on their own lines)
 const i0 = r => /^(E-Mail|Formelle E-Mail|Aushang|SMS|Postkarte|Speisekarte|Elternbrief|Hausordnung|Leserbrief)$/.test(r.type || "");
 const rdPoints = score => XP.quiz + score * XP.correct;

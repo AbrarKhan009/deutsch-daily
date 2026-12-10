@@ -465,3 +465,5 @@ html.dark .rdDone.rdNew{color:var(--gold)}
 .pTile .spk.tSpk{width:30px;height:30px;font-size:.85rem}
 .qScene{max-width:260px;margin:4px auto 10px}
 .tTable.one{grid-template-columns:1fr}
+.rdSp.sp0{color:var(--der)}.rdSp.sp1{color:var(--das)}.rdSp.sp2{color:var(--die)}.rdSp.sp3{color:#7C3AED}.rdSp.sp4{color:#C2410C}
+html.dark .rdSp.sp3{color:#A78BFA} html.dark .rdSp.sp4{color:#FB923C}

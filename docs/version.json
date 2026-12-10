@@ -5,10 +5,18 @@
     "notes": "New: 🗣️ choose the German voice (male or female) and the speaking speed in Settings → Pronunciation, and 🔊 on every word card."
   },
   "content": {
-    "version": 31,
+    "version": 32,
     "date": "2026-12-10",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 32,
+        "notes": [
+          "🇩🇪 All story questions are now in German",
+          "🎨 In conversations every person's name has its own colour",
+          "💬 6 new, harder conversation stories: a lost key, holiday planning, at the doctor's, a birthday group chat, a complaint in a shop and noise between neighbours"
+        ]
+      },
       {
         "version": 31,
         "notes": [

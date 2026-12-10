@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="31">
+<meta name="content-version" content="32">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -479,13 +479,15 @@ html.dark .rdDone.rdNew{color:var(--gold)}
 .pTile .spk.tSpk{width:30px;height:30px;font-size:.85rem}
 .qScene{max-width:260px;margin:4px auto 10px}
 .tTable.one{grid-template-columns:1fr}
+.rdSp.sp0{color:var(--der)}.rdSp.sp1{color:var(--das)}.rdSp.sp2{color:var(--die)}.rdSp.sp3{color:#7C3AED}.rdSp.sp4{color:#C2410C}
+html.dark .rdSp.sp3{color:#A78BFA} html.dark .rdSp.sp4{color:#FB923C}
 
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const CONTENT_VERSION = 31, CONTENT_DATE = "2026-12-10";
+const CONTENT_VERSION = 32, CONTENT_DATE = "2026-12-10";
 const LOGO_SVG = `<defs>
   <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>
@@ -7823,6 +7825,182 @@ READING.push(
    ["Was plant er für die Zukunft?",["Einen zweiten Foodtruck und neue Mitarbeiter","Er möchte zurück ins Hotel.","Er möchte den Foodtruck verkaufen."],0,"“Ich möchte einen zweiten Foodtruck kaufen und zwei Mitarbeiter einstellen.”"]]}
 );
 
+/* German questions for the 12 general stories (the explanations stay in English). Same order as the story's questions. */
+const RD_DE = {
+"r-morgen":[["Wann steht Ahmad auf?",["Um sechs Uhr","Um sieben Uhr","Um halb acht"]],["Was trinkt er am Morgen?",["Tee mit Milch","Kaffee","Orangensaft"]],["Wann fängt seine Arbeit an?",["Um halb acht","Um halb neun","Um sieben Uhr"]],["Wo wohnt Ahmad?",["In Chemnitz","In Leipzig","In Berlin"]],["Was isst er zum Frühstück?",["Brot mit Käse und ein Ei","Müsli mit Milch","Nichts"]],["Wie kommt er zur Arbeit?",["Mit dem Bus","Mit dem Fahrrad","Zu Fuß"]],["Wie lange dauert die Fahrt zur Arbeit?",["Zehn Minuten","Sieben Minuten","Eine halbe Stunde"]],["Wie fühlt er sich am Abend?",["Müde, aber glücklich","Traurig","Hungrig"]]],
+"r-supermarkt":[["Welcher Tag ist heute?",["Samstag","Sonntag","Montag"]],["Wo ist die Milch?",["Neben dem Käse","Neben den Äpfeln","An der Kasse"]],["Wie bezahlt Maria?",["Mit Karte","Bar","Sie bezahlt nicht."]],["Was braucht Maria?",["Äpfel, Reis und Milch","Äpfel, Brot und Käse","Reis, Eier und Milch"]],["Wie viel kostet ein Kilo Äpfel?",["2 Euro","8,50 Euro","1 Euro"]],["Wen fragt Maria?",["Einen Mitarbeiter","Eine andere Kundin","Ihre Freundin"]],["Wie viel bezahlt sie insgesamt?",["8,50 Euro","2 Euro","5,80 Euro"]]],
+"r-familie":[["Was ist der Vater von Beruf?",["Ingenieur","Lehrer","Arzt"]],["Wie alt ist der Bruder?",["12","20","10"]],["Was studiert die Schwester?",["Medizin","Deutsch","Maschinenbau"]],["Was ist die Mutter von Beruf?",["Lehrerin","Ingenieurin","Krankenschwester"]],["Was macht der Bruder gern?",["Fußball spielen","Kochen","Lesen"]],["Wo studiert die Schwester?",["In Leipzig","In Chemnitz","In Berlin"]],["Wer ist Mimi?",["Die Katze der Familie","Die Schwester","Die Mutter"]],["Was macht die Familie am Sonntag?",["Sie kocht und isst zusammen zu Hause.","Sie geht ins Restaurant.","Sie besucht Freunde."]]],
+"r-cafe":[["Was trinkt Lena?",["Kaffee mit Zucker","Eine Cola","Tee"]],["Wie viel kostet alles zusammen?",["11 Euro","12 Euro","10 Euro"]],["Was bedeutet „Stimmt so“?",["Der Rest ist Trinkgeld.","Das ist falsch.","Die Rechnung, bitte."]],["Was bestellt Tom?",["Eine Cola und ein Stück Kuchen","Einen Kaffee mit Zucker","Tee und ein Brötchen"]],["Wie schmeckt der Kuchen?",["Sehr lecker","Zu süß","Alt"]],["Worüber sprechen Lena und Tom?",["Über ihre Woche","Über ihre Arbeit","Über einen Film"]],["Wie lange bleiben sie im Café?",["Ungefähr eine Stunde","Zehn Minuten","Den ganzen Nachmittag"]],["Wie viel Trinkgeld gibt Tom?",["1 Euro","2 Euro","Nichts"]]],
+"r-arzt":[["Seit wann ist Ali krank?",["Seit drei Tagen","Seit einer Woche","Seit einem Tag"]],["Was hat Ali laut der Ärztin?",["Die Grippe","Einen gebrochenen Arm","Nichts"]],["Wo bekommt er seine Medikamente?",["In der Apotheke","In der Praxis","Im Supermarkt"]],["Wann ruft Ali in der Praxis an?",["Am Montagmorgen","Am Sonntagabend","Am Freitag"]],["Was muss Ali in der Praxis zeigen?",["Seine Versichertenkarte","Seinen Pass","Sein Rezept"]],["Wie lange wartet er?",["Eine halbe Stunde","Elf Minuten","Zwei Stunden"]],["Was gibt ihm die Ärztin?",["Ein Rezept und eine Krankmeldung für eine Woche","Nur Tabletten","Einen neuen Termin"]],["Was soll Ali tun?",["Sich ausruhen und viel trinken","Wieder arbeiten gehen","Sport machen"]]],
+"r-zug":[["Wie viel Verspätung hat der Zug?",["20 Minuten","Er ist pünktlich.","Zwei Stunden"]],["Wer sitzt neben Sophie?",["Eine ältere Frau","Ihr Freund","Ein Kind"]],["Wie lange dauert die Fahrt?",["Fast drei Stunden","Eine Stunde","Fünf Stunden"]],["Wie hat Sophie ihre Fahrkarte gekauft?",["Online","Am Bahnhof","Im Zug"]],["Was macht Sophie, während sie wartet?",["Sie kauft einen Kaffee und wartet am Gleis.","Sie liest in einem Café ein Buch.","Sie fährt wieder nach Hause."]],["Woher kommt die ältere Frau?",["Aus Dresden","Aus Berlin","Aus Leipzig"]],["Worüber unterhalten sich die beiden?",["Über Bücher und Reisen","Über die Arbeit","Über die Verspätung"]],["Wer wartet in Berlin auf Sophie?",["Ihr Freund","Ihre Mutter","Niemand"]]],
+"r-party":[["Wie alt wird Jonas?",["30","20","40"]],["Wo feiert er?",["Im Garten seiner Eltern","In seiner Wohnung","In einem Restaurant"]],["Warum ist das Zelt nützlich?",["Es regnet.","Es ist sehr heiß.","Es kommen zu viele Gäste."]],["Wie viele Freunde lädt Jonas ein?",["20","30","10"]],["Warum feiert er nicht in seiner Wohnung?",["Sie ist zu klein.","Sie ist zu weit weg.","Die Nachbarn sind laut."]],["Wer backt den Kuchen?",["Seine Schwester","Seine Mutter","Jonas"]],["Wer hat das Zelt aufgebaut?",["Sein Vater","Seine Freunde","Jonas"]],["Wie lange wird gefeiert?",["Bis Mitternacht","Bis 22 Uhr","Bis zum nächsten Morgen"]]],
+"r-kurs":[["Wann ist die Person nach Deutschland gekommen?",["Vor zwei Monaten","Vor einer Woche","Letztes Jahr"]],["Wie viele Personen sind im Kurs?",["16","11","12"]],["Was findet die Person schwierig?",["Die Artikel","Das Hören","Die Lehrerin"]],["Wo findet der Deutschkurs statt?",["An der Volkshochschule","An einer Universität","Online"]],["Wann ist der Kurs?",["Montag bis Freitag, von 9 bis 12 Uhr","Nur am Wochenende","Jeden Abend"]],["Wie ist die Lehrerin?",["Sehr geduldig","Sehr streng","Oft unpünktlich"]],["Was kann die Person jetzt schon?",["Einfache Gespräche führen","Problemlos Zeitung lesen","Einen B1-Brief schreiben"]],["Was ist das Ziel der Person?",["Die B1-Prüfung im Sommer","Eine Arbeit im Sommer","Ein Urlaub im Sommer"]]],
+"r-wohnung":[["Wie lange sucht Daniel schon eine Wohnung?",["Seit drei Monaten","Seit drei Wochen","Seit einem Jahr"]],["Was sind „Nebenkosten“?",["Kosten für Heizung, Wasser und Müll","Die Kaution","Das Geld für den Makler"]],["Was muss Daniel noch machen?",["Den Vertrag unterschreiben und den Umzug planen","Eine andere Wohnung finden","Zu einer zweiten Besichtigung gehen"]],["Wo sucht Daniel nach Wohnungen?",["Auf Immobilienportalen","In der Zeitung","Beim Rathaus"]],["Warum bekommt er selten eine Antwort?",["Weil sich so viele Leute bewerben","Weil er auf Englisch schreibt","Weil er kein Handy hat"]],["Wie war die Wohnung?",["Hell, ruhig und nah am Zentrum","Groß, aber laut","Dunkel und teuer"]],["Wie hoch ist die Kaltmiete?",["520 Euro","650 Euro","130 Euro"]],["Was wollte der Vermieter sehen?",["Eine Gehaltsabrechnung, eine Schufa-Auskunft und eine Ausweiskopie","Nur seinen Pass","Einen Brief von seinem Chef"]]],
+"r-muell":[["Was gehört in die blaue Tonne?",["Papier und Pappe","Plastikverpackungen","Essensreste"]],["Wie hoch ist das Pfand für viele Plastikflaschen?",["25 Cent","8 Cent","1 Euro"]],["Wo sammelt man Glas?",["In Containern auf der Straße","In der gelben Tonne","In der braunen Tonne"]],["Was gehört in die gelbe Tonne?",["Verpackungen aus Plastik und Metall","Papier","Glas"]],["Wofür ist die Biotonne?",["Für Essensreste","Für alte Kleidung","Für Batterien"]],["Worauf muss man beim Glas achten?",["Auf die Farbe","Auf die Größe der Flasche","Auf den Wochentag"]],["Wie bekommt man das Pfand zurück?",["Man bringt die leeren Flaschen zurück.","Man wirft sie in die gelbe Tonne.","Man fragt im Rathaus."]],["Was passiert für die meisten nach ein paar Wochen?",["Die Mülltrennung wird zur Gewohnheit.","Sie finden es immer noch zu schwer.","Sie trennen den Müll nicht mehr."]]],
+"r-gespraech":[["Für welche Stelle bewirbt sich Amira?",["Als Bürokauffrau","Als Lehrerin","Als Fahrerin"]],["Warum kommt sie früh?",["Pünktlichkeit ist sehr wichtig.","Ihr Bus war zu früh.","Sie wollte einen Kaffee trinken."]],["Was bedeutet hier „Zusage“?",["Sie bekommt die Stelle.","Sie bekommt die Stelle nicht.","Es gibt ein zweites Gespräch."]],["Was macht Amira am Abend vorher?",["Sie informiert sich im Internet über die Firma.","Sie kauft neue Kleidung.","Sie geht früh ins Bett."]],["Was zieht sie an?",["Eine Bluse und eine dunkle Hose","Einen Anzug und eine Krawatte","Jeans und ein T-Shirt"]],["Wer führt das Gespräch?",["Der Abteilungsleiter und eine Mitarbeiterin aus der Personalabteilung","Nur der Chef der Firma","Drei Kollegen"]],["Wonach fragen sie nach ihrer Berufserfahrung?",["Nach ihren Stärken und Schwächen","Nach ihrer Familie","Nach ihren Hobbys"]],["Wann fängt sie an?",["Am Ersten des nächsten Monats","Nächste Woche","In einem Jahr"]]],
+"r-ostsee":[["Warum sind sie an die Ostsee gefahren?",["Sie wollten nicht viel Geld ausgeben.","Ihre Familie wohnt dort.","Es war eine Dienstreise."]],["Was haben sie am Samstagvormittag gemacht?",["Sie haben Fahrräder geliehen und sind an der Küste entlanggefahren.","Sie sind nach Berlin gefahren.","Sie sind im Zimmer geblieben."]],["Was ist am Nachmittag passiert?",["Es hat angefangen zu regnen.","Sie haben den Zug verpasst.","Die Sonne kam heraus."]],["Wo haben sie übernachtet?",["In einem kleinen Zimmer in einer Pension","In einem großen Hotel","Auf einem Campingplatz"]],["Warum hat die Zugfahrt nichts extra gekostet?",["Sie hatten das Deutschlandticket.","Ein Freund hat bezahlt.","Es war ein kostenloses Angebot."]],["Was haben sie am Samstagmittag gegessen?",["Frischen Fisch","Pizza","Kuchen"]],["Warum haben sie das Museum nicht besucht?",["Es war schon geschlossen.","Es war zu teuer.","Sie waren zu müde."]],["Wie war das Wetter am Sonntag?",["Wieder schön","Regnerisch","Sehr kalt"]]]
+};
+READING.forEach(r => { const de = RD_DE[r.id]; if (!de) return;
+  r.q.forEach((q, i) => { if (de[i]){ q[0] = de[i][0]; q[1] = de[i][1]; } }); });
+
+/* 6 harder conversation stories: you have to combine details to answer (who, when, what changed). */
+Object.assign(READING_NAMES, {Schulz:"a family name", Dr:"Dr = doctor (title)"});
+READING.push(
+{ id:"t-schluessel", lvl:"B1", icon:"🔑", type:"Gespräch", dlg:true, hard:true, title:"Wo ist Kofis Schlüssel?", en:"Where is Kofi's key?", tip:RD_HARD_TIP,
+  s:[["Kofi: Leute, ich stehe vor der Tür und komme nicht rein. Hat jemand meinen Schlüssel gesehen?","Kofi: Guys, I'm standing outside the door and can't get in. Has anyone seen my key?"],
+   ["Leyla: Deinen Schlüssel? Gestern Abend lag er noch auf dem Küchentisch, neben der Obstschale.","Leyla: Your key? Last night it was still on the kitchen table, next to the fruit bowl."],
+   ["Jonas: Nein, das war meiner. Ich habe ihn heute Morgen mitgenommen, bevor ich zur Arbeit gefahren bin.","Jonas: No, that was mine. I took it with me this morning before I went to work."],
+   ["Kofi: Dann muss meiner woanders sein. Gestern beim Einkaufen hatte ich ihn noch, das weiß ich genau.","Kofi: Then mine must be somewhere else. I definitely still had it yesterday when I went shopping."],
+   ["Leyla: Hast du vielleicht die Jacke gewechselt? Gestern hattest du die blaue an, heute trägst du die schwarze.","Leyla: Did you maybe change jackets? Yesterday you were wearing the blue one, today you've got the black one on."],
+   ["Kofi: Stimmt! Die blaue Jacke hängt im Flur. Aber ich komme ja nicht rein …","Kofi: That's right! The blue jacket is hanging in the hall. But I can't get in …"],
+   ["Jonas: Ich bin erst um sechs zu Hause. Leyla, bist du nicht in der Nähe?","Jonas: I won't be home until six. Leyla, aren't you nearby?"],
+   ["Leyla: Ich sitze in der Bibliothek, das sind zwanzig Minuten mit dem Fahrrad. Aber um zwei schreibe ich eine Prüfung.","Leyla: I'm in the library, that's twenty minutes by bike. But I have an exam at two."],
+   ["Kofi: Es ist jetzt halb eins. Das schaffst du, oder?","Kofi: It's half past twelve now. You can make it, can't you?"],
+   ["Leyla: Okay, ich komme. Aber dafür kochst du heute Abend für uns alle!","Leyla: Okay, I'm coming. But in return you're cooking for all of us tonight!"],
+   ["Jonas: Gute Idee! Und Kofi, lass dir endlich einen Ersatzschlüssel machen.","Jonas: Good idea! And Kofi, finally get a spare key made."],
+   ["Kofi: Ja, ja … Morgen gehe ich zum Schlüsseldienst. Versprochen!","Kofi: Yes, yes … Tomorrow I'll go to the key cutter's. I promise!"]],
+  g:{"Leute":["die Leute","people; guys (Leute! = guys!)"],"rein":["rein (= herein)","in (komme nicht rein = can't get in)"],"Obstschale":["die Obstschale","fruit bowl"],"meiner":["meiner","mine"],"mitgenommen":["mitnehmen","took with (me)"],"woanders":["woanders","somewhere else"],
+   "gewechselt":["wechseln","changed"],"hattest@4":["anhaben","you were wearing (hattest … an)"],"an@4":["anhaben","part of “anhaben” (to wear)"],"trägst":["tragen","you are wearing"],"ja@5":["ja","after all, of course (adds emphasis)"],"Nähe":["in der Nähe","nearby"],
+   "schreibe@7":["eine Prüfung schreiben","to sit / take an exam"],"schaffst":["schaffen","to make it, to manage"],"dafür":["dafür","in return, for that"],"lass@10":["lassen","have (something done): lass dir … machen = get … made"],"Ersatzschlüssel":["der Ersatzschlüssel","spare key"],
+   "Schlüsseldienst":["der Schlüsseldienst","key cutter's, locksmith"],"Versprochen":["versprechen","promised (Versprochen! = I promise!)"],"Kofis":["Kofi","Kofi's"],"Wessen":["wessen","whose"],"wahrscheinlich":["wahrscheinlich","probably"],"Dank":["der Dank","thanks"],"lassen":["lassen","to have something done"],"Wohnungstür":["die Wohnungstür","flat door"]},
+  q:[["Wessen Schlüssel lag gestern Abend auf dem Küchentisch?",["Der Schlüssel von Jonas","Der Schlüssel von Kofi","Der Schlüssel von Leyla"],0,"Jonas: “Nein, das war meiner.”"],
+   ["Wo ist Kofis Schlüssel wahrscheinlich?",["In der blauen Jacke im Flur","Auf dem Küchentisch","Im Supermarkt"],0,"He had it when shopping yesterday, wearing the blue jacket – and “Die blaue Jacke hängt im Flur.”"],
+   ["Warum kann Jonas nicht helfen?",["Er kommt erst am Abend nach Hause.","Er schreibt eine Prüfung.","Er hat keinen Schlüssel."],0,"“Ich bin erst um sechs zu Hause.”"],
+   ["Richtig oder falsch? Leyla hat genug Zeit, um vor ihrer Prüfung nach Hause zu fahren.",["Richtig","Falsch"],0,"It's 12:30, the ride takes 20 minutes and the exam is at 2 – and Leyla says “Okay, ich komme.”"],
+   ["Was muss Kofi als Dank für Leyla tun?",["Er kocht am Abend für alle.","Er bezahlt ihr ein Taxi.","Er geht mit ihr in die Bibliothek."],0,"“Aber dafür kochst du heute Abend für uns alle!”"],
+   ["Was will Kofi morgen tun?",["Einen zweiten Schlüssel machen lassen","Die Wohnungstür reparieren lassen","Eine neue Jacke kaufen"],0,"“Ersatzschlüssel … Morgen gehe ich zum Schlüsseldienst.” (zweiter Schlüssel = Ersatzschlüssel)"]]},
+
+{ id:"t-urlaub", lvl:"B1", icon:"🏔️", type:"Gruppengespräch", dlg:true, hard:true, title:"Wohin fahren wir im August?", en:"Where are we going in August?", tip:RD_HARD_TIP,
+  s:[["Sara: Also, wohin fahren wir im August? Ich bin für Spanien – Sonne, Meer, gutes Essen!","Sara: So, where are we going in August? I vote for Spain – sun, sea, good food!"],
+   ["Karim: Spanien im August? Da sind es über 40 Grad. Das halte ich nicht aus.","Karim: Spain in August? It's over 40 degrees there. I can't stand that."],
+   ["Maria: Und die Flüge sind im Sommer total teuer. Ich kann höchstens 500 Euro ausgeben, alles zusammen.","Maria: And flights are really expensive in summer. I can spend 500 euros at most, all in."],
+   ["Ali: Wie wäre es mit Österreich? Wir könnten in den Bergen wandern, und mit dem Zug ist man in sieben Stunden da.","Ali: How about Austria? We could go hiking in the mountains, and by train you're there in seven hours."],
+   ["Sara: Wandern? Das ist nicht so mein Ding. Im Urlaub will ich mich erholen und nicht jeden Tag zehn Kilometer laufen.","Sara: Hiking? That's not really my thing. On holiday I want to relax, not walk ten kilometres every day."],
+   ["Karim: Dort gibt es auch Seen. Man kann schwimmen, Boot fahren oder einfach in der Sonne liegen.","Karim: There are lakes there too. You can swim, go boating or just lie in the sun."],
+   ["Maria: Ein See klingt gut. Und eine Ferienwohnung für vier Personen ist viel günstiger als vier Hotelzimmer.","Maria: A lake sounds good. And a holiday flat for four people is much cheaper than four hotel rooms."],
+   ["Sara: Na gut, ein See ist fast wie das Meer. Aber dann will ich mindestens zwei Tage nur faul am Ufer liegen!","Sara: Oh, all right, a lake is almost like the sea. But then I want at least two days just lying lazily by the water!"],
+   ["Ali: Abgemacht. An den anderen Tagen machen wir kleine Wanderungen – keine zehn Kilometer, versprochen.","Ali: Deal. On the other days we'll do short hikes – not ten kilometres, I promise."],
+   ["Karim: Ich kümmere mich um die Ferienwohnung. Maria, kannst du die Zugtickets vergleichen?","Karim: I'll take care of the holiday flat. Maria, can you compare the train tickets?"],
+   ["Maria: Klar. Wenn wir früh buchen, gibt es Sparpreise.","Maria: Sure. If we book early, there are saver fares."],
+   ["Sara: Und ich mache eine Liste, was wir mitnehmen müssen. Sonnencreme steht ganz oben!","Sara: And I'll make a list of what we need to take. Sun cream is at the very top!"]],
+  g:{"bin@0":["für etwas sein","to be in favour of (Ich bin für … = I vote for …)"],"für@0":["für etwas sein","in favour of"],"halte":["aushalten","to stand, to bear (halte … aus)"],"aus@1":["aushalten","part of “aushalten” (to stand)"],"höchstens":["höchstens","at most"],"ausgeben":["ausgeben","to spend (money)"],
+   "wäre":["sein","would be (Wie wäre es mit …? = How about …?)"],"Ding":["das Ding","thing (nicht mein Ding = not my thing)"],"erholen":["sich erholen","to relax, to recover"],"Seen":["der See","lake"],"Boot":["das Boot","boat"],"Ferienwohnung":["die Ferienwohnung","holiday flat"],"günstiger":["günstig","cheaper"],
+   "Na":["na gut","oh well, all right"],"mindestens":["mindestens","at least"],"faul":["faul","lazy, lazily"],"Ufer":["das Ufer","shore, bank (of a lake)"],"Abgemacht":["abmachen","Deal! Agreed!"],"Wanderungen":["die Wanderung","hike"],"versprochen":["versprechen","I promise"],"kümmere":["sich kümmern um","to take care of"],
+   "Zugtickets":["das Zugticket","train ticket"],"Sparpreise":["der Sparpreis","saver fare"],"Sonnencreme":["die Sonnencreme","sun cream"],"ganz@11":["ganz","right, very (ganz oben = at the very top)"],"Alis":["Ali","Ali's"],"Vorschlag":["der Vorschlag","suggestion"],"überzeugt":["überzeugen","convinces"],
+   "Unterkunft":["die Unterkunft","accommodation"],"Packliste":["die Packliste","packing list"],"zuständig":["zuständig","responsible"],"mehrere":["mehrere","several"],"Küche":["die Küche","kitchen"]},
+  q:[["Warum ist Karim gegen Spanien?",["Es ist ihm im August zu heiß.","Die Flüge sind zu teuer.","Er war schon oft dort."],0,"“Da sind es über 40 Grad. Das halte ich nicht aus.” (Maria mentions the flights, not Karim.)"],
+   ["Welches Problem hat Maria?",["Sie hat nur wenig Geld für den Urlaub.","Sie hat im August keinen Urlaub.","Sie fährt nicht gern Zug."],0,"“Ich kann höchstens 500 Euro ausgeben.”"],
+   ["Warum gefällt Sara Alis Vorschlag zuerst nicht?",["Sie möchte sich erholen und nicht viel wandern.","Sie war schon in Österreich.","Die Zugfahrt ist ihr zu lang."],0,"“Im Urlaub will ich mich erholen und nicht jeden Tag zehn Kilometer laufen.”"],
+   ["Was überzeugt Sara am Ende?",["Dass es dort Seen gibt","Dass der Urlaub billig ist","Dass sie nicht wandern muss"],0,"“Na gut, ein See ist fast wie das Meer.” – they still do short hikes."],
+   ["Warum möchte Maria eine Ferienwohnung?",["Sie ist billiger als mehrere Hotelzimmer.","Sie hat eine eigene Küche.","Sie liegt direkt in den Bergen."],0,"“… viel günstiger als vier Hotelzimmer.”"],
+   ["Richtig oder falsch? Die Freunde fliegen nach Österreich.",["Richtig","Falsch"],1,"They go by train: “mit dem Zug … in sieben Stunden” and Maria compares the train tickets."],
+   ["Wer ist wofür zuständig?",["Karim: Unterkunft · Maria: Tickets · Sara: Packliste","Karim: Tickets · Maria: Unterkunft · Sara: Packliste","Ali: Unterkunft · Maria: Tickets · Sara: Sonnencreme"],0,"Karim: Ferienwohnung, Maria: Zugtickets, Sara: Liste."]]},
+
+{ id:"t-sprechstunde", lvl:"B1", icon:"🩺", type:"Gespräch beim Arzt", dlg:true, hard:true, title:"In der Sprechstunde", en:"At the doctor's surgery", tip:RD_HARD_TIP,
+  s:[["Dr. Schulz: Guten Morgen, Frau Yilmaz. Was führt Sie zu mir?","Dr Schulz: Good morning, Ms Yilmaz. What brings you here?"],
+   ["Frau Yilmaz: Ich habe seit ungefähr zehn Tagen Husten, und seit vorgestern habe ich auch Fieber.","Ms Yilmaz: I've had a cough for about ten days, and since the day before yesterday I've also had a temperature."],
+   ["Dr. Schulz: Wie hoch war das Fieber?","Dr Schulz: How high was the temperature?"],
+   ["Frau Yilmaz: Gestern Abend 38,5 Grad. Heute Morgen war es etwas niedriger.","Ms Yilmaz: Last night 38.5 degrees. This morning it was a bit lower."],
+   ["Dr. Schulz: Haben Sie Schmerzen beim Atmen?","Dr Schulz: Does it hurt when you breathe?"],
+   ["Frau Yilmaz: Nur wenn ich tief einatme. Dann tut es hier rechts weh.","Ms Yilmaz: Only when I breathe in deeply. Then it hurts here on the right."],
+   ["Dr. Schulz: Ich höre Sie einmal ab. Hm, die Lunge klingt nicht ganz frei. Ich glaube, Sie haben eine Bronchitis.","Dr Schulz: Let me listen to your chest. Hm, the lungs don't sound quite clear. I think you have bronchitis."],
+   ["Frau Yilmaz: Brauche ich ein Antibiotikum?","Ms Yilmaz: Do I need an antibiotic?"],
+   ["Dr. Schulz: Noch nicht. Ich verschreibe Ihnen erst einmal einen Hustensaft. Nehmen Sie ihn dreimal täglich, aber nicht direkt vor dem Schlafen.","Dr Schulz: Not yet. For now I'll prescribe you a cough syrup. Take it three times a day, but not right before going to sleep."],
+   ["Dr. Schulz: Gegen das Fieber dürfen Sie Paracetamol nehmen, höchstens viermal am Tag.","Dr Schulz: For the temperature you can take paracetamol, at most four times a day."],
+   ["Frau Yilmaz: Kann ich morgen wieder arbeiten? Ich arbeite in einem Kindergarten.","Ms Yilmaz: Can I go back to work tomorrow? I work in a kindergarten."],
+   ["Dr. Schulz: Auf keinen Fall. Ich schreibe Sie bis Freitag krank. Wenn das Fieber über 39 Grad steigt, kommen Sie bitte sofort wieder.","Dr Schulz: Certainly not. I'll sign you off sick until Friday. If your temperature goes above 39 degrees, please come back straight away."],
+   ["Frau Yilmaz: Und wenn es am Freitag noch nicht besser ist?","Ms Yilmaz: And if it's not better by Friday?"],
+   ["Dr. Schulz: Dann machen wir einen neuen Termin, und ich höre die Lunge noch einmal ab.","Dr Schulz: Then we'll make a new appointment and I'll listen to your lungs again."]],
+  g:{"führt":["führen","to bring, to lead (Was führt Sie zu mir? = What brings you here?)"],"vorgestern":["vorgestern","the day before yesterday"],"niedriger":["niedrig","lower"],"Atmen":["das Atmen","breathing"],"einatme":["einatmen","breathe in"],"tut@5":["wehtun","hurts (tut … weh)"],"weh@5":["wehtun","part of “wehtun” (to hurt)"],
+   "höre@6":["abhören","listen to (someone's chest) (höre … ab)"],"ab@6":["abhören","part of “abhören”"],"Lunge":["die Lunge","lungs"],"frei@6":["frei","clear, free"],"Bronchitis":["die Bronchitis","bronchitis"],"Antibiotikum":["das Antibiotikum","antibiotic"],
+   "verschreibe":["verschreiben","to prescribe"],"erst@8":["erst einmal","for now, first"],"Hustensaft":["der Hustensaft","cough syrup"],"täglich":["täglich","daily"],"Paracetamol":["das Paracetamol","paracetamol"],"höchstens":["höchstens","at most"],"Fall@11":["auf keinen Fall","certainly not"],
+   "schreibe@11":["krankschreiben","sign off sick (schreibe … krank)"],"krank@11":["krankschreiben","part of “krankschreiben” (to give a sick note)"],"steigt":["steigen","rises"],"höre@13":["abhören","listen to (someone's chest)"],"ab@13":["abhören","part of “abhören”"],
+   "zuerst":["zuerst","first"],"Schlafengehen":["das Schlafengehen","going to bed"],"krankgeschrieben":["krankschreiben","signed off sick"],"Krankenhaus":["das Krankenhaus","hospital"]},
+  q:[["Welche Beschwerden hatte Frau Yilmaz zuerst?",["Husten","Fieber","Schmerzen beim Atmen"],0,"Cough “seit ungefähr zehn Tagen”, fever only “seit vorgestern”."],
+   ["Wann hat sie Schmerzen?",["Wenn sie tief einatmet","Wenn sie hustet","Wenn sie liegt"],0,"“Nur wenn ich tief einatme.”"],
+   ["Richtig oder falsch? Dr. Schulz verschreibt sofort ein Antibiotikum.",["Richtig","Falsch"],1,"“Noch nicht. Ich verschreibe Ihnen erst einmal einen Hustensaft.”"],
+   ["Wie soll sie den Hustensaft nehmen?",["Dreimal am Tag, aber nicht kurz vor dem Schlafengehen","Viermal am Tag","Nur abends vor dem Schlafen"],0,"“dreimal täglich, aber nicht direkt vor dem Schlafen” – four times a day is the paracetamol."],
+   ["Bis wann ist Frau Yilmaz krankgeschrieben?",["Bis Freitag","Bis morgen","Zwei Wochen lang"],0,"“Ich schreibe Sie bis Freitag krank.”"],
+   ["In welchem Fall soll sie sofort wiederkommen?",["Wenn das Fieber über 39 Grad steigt","Wenn der Husten am Freitag noch da ist","Wenn sie wieder arbeiten möchte"],0,"“Wenn das Fieber über 39 Grad steigt, kommen Sie bitte sofort wieder.”"],
+   ["Was passiert, wenn es ihr am Freitag nicht besser geht?",["Sie bekommt einen neuen Termin.","Sie bekommt sofort ein Antibiotikum.","Sie muss ins Krankenhaus."],0,"“Dann machen wir einen neuen Termin.”"]]},
+
+{ id:"t-geburtstag", lvl:"A2", icon:"🎂", type:"Gruppenchat", dlg:true, hard:true, title:"Wer kommt zu Amiras Geburtstag?", en:"Who's coming to Amira's birthday?", tip:RD_HARD_TIP,
+  s:[["Amira: Hallo ihr Lieben! Am Samstag werde ich 25 und feiere bei mir zu Hause. Wer kommt? Bitte bis Donnerstag antworten!","Amira: Hi everyone! On Saturday I'm turning 25 and celebrating at home. Who's coming? Please reply by Thursday!"],
+   ["Tom: Ich komme gern! Darf ich meine Freundin mitbringen?","Tom: I'd love to come! May I bring my girlfriend?"],
+   ["Amira: Natürlich, Tom! Je mehr, desto besser.","Amira: Of course, Tom! The more the merrier."],
+   ["Lena: Ich muss leider bis acht arbeiten, aber danach komme ich vorbei.","Lena: Unfortunately I have to work until eight, but I'll come by afterwards."],
+   ["Jonas: Samstag passt bei mir leider gar nicht. Ich fahre übers Wochenende zu meinen Eltern. Tut mir leid!","Jonas: Saturday doesn't work for me at all, unfortunately. I'm going to my parents' for the weekend. Sorry!"],
+   ["Karim: Ich bin dabei! Soll ich etwas mitbringen?","Karim: I'm in! Shall I bring something?"],
+   ["Amira: Vielleicht einen Salat? Für den Kuchen sorgt meine Schwester.","Amira: Maybe a salad? My sister is taking care of the cake."],
+   ["Karim: Kein Problem, ich mache meinen berühmten Nudelsalat.","Karim: No problem, I'll make my famous pasta salad."],
+   ["Jonas: Leute, kleine Änderung: Meine Eltern kommen doch zu mir nach Chemnitz. Dann kann ich am Abend auch kommen!","Jonas: Guys, small change: my parents are coming to me in Chemnitz after all. So I can come in the evening too!"],
+   ["Amira: Super, Jonas! Dann sind wir zusammen mit meiner Schwester und mir sieben Personen.","Amira: Great, Jonas! Then, with my sister and me, there'll be seven of us."],
+   ["Tom: Übrigens: Meine Freundin isst kein Fleisch.","Tom: By the way: my girlfriend doesn't eat meat."],
+   ["Amira: Kein Problem, es gibt sowieso nur vegetarisches Essen. Bis Samstag!","Amira: No problem, there's only vegetarian food anyway. See you on Saturday!"]],
+  g:{"Lieben":["ihr Lieben","dear all, everyone (friendly)"],"werde@0":["werden","to turn (an age): ich werde 25 = I'm turning 25"],"mitbringen":["mitbringen","to bring along"],"Je":["je … desto","the … the (Je mehr, desto besser = the more the better)"],"desto":["je … desto","the … the"],
+   "vorbei":["vorbeikommen","come by (komme … vorbei)"],"übers":["über das","over the (übers Wochenende = for the weekend)"],"dabei":["dabei sein","to be in, to join"],"sorgt":["sorgen für","to take care of, to provide"],"berühmten":["berühmt","famous"],"Nudelsalat":["der Nudelsalat","pasta salad"],
+   "Leute":["die Leute","people; guys"],"Änderung":["die Änderung","change"],"doch@8":["doch","after all"],"Übrigens":["übrigens","by the way"],"sowieso":["sowieso","anyway"],"vegetarisches":["vegetarisch","vegetarian"],"Bis@11":["bis","see you … (Bis Samstag! = see you on Saturday!)"],
+   "Amiras":["Amira","Amira's"],"Toms":["Tom","Tom's"],"extra":["extra","specially, separately"],"bestanden":["bestehen","passed"]},
+  q:[["Warum feiert Amira?",["Sie hat Geburtstag.","Sie hat eine neue Wohnung.","Sie hat eine Prüfung bestanden."],0,"“Am Samstag werde ich 25.”"],
+   ["Bis wann sollen die Freunde antworten?",["Bis Donnerstag","Bis Samstag","Bis acht Uhr"],0,"“Bitte bis Donnerstag antworten!”"],
+   ["Warum kommt Lena später?",["Sie muss arbeiten.","Sie besucht ihre Eltern.","Sie macht einen Salat."],0,"“Ich muss leider bis acht arbeiten.”"],
+   ["Warum kann Jonas am Ende doch kommen?",["Seine Eltern besuchen ihn in Chemnitz.","Er fährt früher zurück.","Seine Eltern kommen auch zur Party."],0,"“Meine Eltern kommen doch zu mir nach Chemnitz.”"],
+   ["Wie viele Personen sind auf der Party, wenn alle kommen?",["Sieben","Sechs","Fünf"],0,"Amira, her sister, Tom, his girlfriend, Lena, Karim and Jonas = 7."],
+   ["Wer bringt den Kuchen?",["Amiras Schwester","Karim","Tom"],0,"“Für den Kuchen sorgt meine Schwester.” Karim brings a salad."],
+   ["Richtig oder falsch? Für Toms Freundin muss Amira extra kochen.",["Richtig","Falsch"],1,"“… es gibt sowieso nur vegetarisches Essen.”"]]},
+
+{ id:"t-reklamation", lvl:"B1", icon:"🎧", type:"Gespräch im Geschäft", dlg:true, hard:true, title:"Die kaputten Kopfhörer", en:"The broken headphones", tip:RD_HARD_TIP,
+  s:[["Kunde: Guten Tag. Ich habe vor drei Wochen hier diese Kopfhörer gekauft, und jetzt funktioniert der linke nicht mehr.","Customer: Hello. I bought these headphones here three weeks ago, and now the left one doesn't work any more."],
+   ["Verkäuferin: Das tut mir leid. Haben Sie den Kassenbon dabei?","Shop assistant: I'm sorry. Do you have the receipt with you?"],
+   ["Kunde: Ja, hier. Ich hätte gern mein Geld zurück.","Customer: Yes, here. I'd like my money back."],
+   ["Verkäuferin: Das Geld zurückgeben können wir leider nur innerhalb von 14 Tagen und nur, wenn die Ware nicht benutzt wurde.","Shop assistant: Unfortunately we can only give money back within 14 days and only if the item hasn't been used."],
+   ["Kunde: Aber die Kopfhörer sind doch kaputt! Das ist nicht meine Schuld.","Customer: But the headphones are broken! That's not my fault."],
+   ["Verkäuferin: Natürlich nicht. Sie haben zwei Jahre Gewährleistung. Wir können die Kopfhörer zur Reparatur an den Hersteller schicken. Das dauert etwa drei Wochen.","Shop assistant: Of course not. You have a two-year warranty. We can send the headphones to the manufacturer for repair. That takes about three weeks."],
+   ["Kunde: Drei Wochen ohne Kopfhörer? Ich brauche sie jeden Tag im Zug.","Customer: Three weeks without headphones? I need them every day on the train."],
+   ["Verkäuferin: Dann habe ich noch einen anderen Vorschlag: Wir tauschen sie sofort gegen ein neues Paar um. Leider haben wir das gleiche Modell nur noch in Weiß.","Shop assistant: Then I have another suggestion: we'll exchange them straight away for a new pair. Unfortunately we only have the same model in white."],
+   ["Kunde: Meine sind schwarz … Aber gut, die Farbe ist mir eigentlich egal.","Customer: Mine are black … But fine, I don't really mind about the colour."],
+   ["Verkäuferin: Oder Sie nehmen das neuere Modell. Das kostet 20 Euro mehr, hat aber einen besseren Akku.","Shop assistant: Or you take the newer model. It costs 20 euros more but has a better battery."],
+   ["Kunde: Hm, der Akku ist bei meinen alten wirklich schwach. Okay, ich nehme das neue Modell und zahle die Differenz.","Customer: Hm, the battery on my old ones really is weak. OK, I'll take the new model and pay the difference."],
+   ["Verkäuferin: Sehr gern. Möchten Sie bar oder mit Karte bezahlen?","Shop assistant: Certainly. Would you like to pay cash or by card?"],
+   ["Kunde: Mit Karte, bitte.","Customer: By card, please."]],
+  g:{"Kunde":["der Kunde","customer"],"linke":["link-","left (der linke = the left one)"],"Verkäuferin":["die Verkäuferin","shop assistant (woman)"],"Kassenbon":["der Kassenbon","receipt"],"hätte":["haben","would have (Ich hätte gern … = I'd like …)"],"innerhalb":["innerhalb","within"],
+   "Ware":["die Ware","goods, item"],"benutzt":["benutzen","used"],"wurde@3":["werden","was (passive)"],"doch@4":["doch","(adds emphasis: but they ARE broken!)"],"Schuld":["die Schuld","fault, blame"],"Gewährleistung":["die Gewährleistung","statutory warranty (2 years)"],"Hersteller":["der Hersteller","manufacturer"],
+   "Vorschlag":["der Vorschlag","suggestion"],"tauschen@7":["umtauschen","exchange (tauschen … um)"],"um@7":["umtauschen","part of “umtauschen” (to exchange)"],"Paar":["das Paar","pair"],"Modell":["das Modell","model"],"egal":["egal","doesn't matter (ist mir egal = I don't mind)"],"neuere":["neu","newer"],
+   "Akku":["der Akku","(rechargeable) battery"],"schwach":["schwach","weak"],"Differenz":["die Differenz","difference (in price)"],"bar":["bar","in cash"],"Reparatur":["die Reparatur","repair"],"wert":["wert sein","to be worth"],"leichter":["leicht","lighter"],"Preis":["der Preis","price"]},
+  q:[["Was ist das Problem?",["Ein Kopfhörer funktioniert nicht mehr.","Die Kopfhörer haben die falsche Farbe.","Der Kassenbon fehlt."],0,"“… jetzt funktioniert der linke nicht mehr.”"],
+   ["Warum bekommt der Kunde sein Geld nicht zurück?",["Er hat die Kopfhörer vor mehr als 14 Tagen gekauft und schon benutzt.","Er hat keinen Kassenbon.","Die Kopfhörer sind nicht kaputt."],0,"Money back only “innerhalb von 14 Tagen” and if unused – he bought them three weeks ago."],
+   ["Warum möchte der Kunde keine Reparatur?",["Er braucht die Kopfhörer jeden Tag.","Die Reparatur ist zu teuer.","Der Hersteller ist zu weit weg."],0,"“Drei Wochen ohne Kopfhörer? Ich brauche sie jeden Tag im Zug.”"],
+   ["Richtig oder falsch? Das gleiche Modell gibt es noch in Schwarz.",["Richtig","Falsch"],1,"“… das gleiche Modell nur noch in Weiß.”"],
+   ["Was nimmt der Kunde am Ende?",["Das neuere Modell","Das gleiche Modell in Weiß","Sein Geld zurück"],0,"“Okay, ich nehme das neue Modell.”"],
+   ["Warum sind ihm die 20 Euro extra das neue Modell wert?",["Es hat einen besseren Akku.","Es ist schwarz.","Es ist leichter."],0,"“… der Akku ist bei meinen alten wirklich schwach.”"],
+   ["Wie viel muss der Kunde jetzt noch bezahlen?",["20 Euro","Nichts","Den ganzen Preis"],0,"He pays “die Differenz” – the newer model costs 20 euros more."]]},
+
+{ id:"t-nachbarn", lvl:"B1", icon:"🥁", type:"Gespräch", dlg:true, hard:true, title:"Lärm im Haus", en:"Noise in the building", tip:RD_HARD_TIP,
+  s:[["Hausmeister: Frau Becker, Herr Okafor, danke, dass Sie beide gekommen sind. Ich möchte, dass wir das Problem heute lösen.","Caretaker: Ms Becker, Mr Okafor, thank you both for coming. I'd like us to solve the problem today."],
+   ["Frau Becker: Das Problem ist ganz einfach: Jeden Abend um elf höre ich laute Musik aus der Wohnung von Herrn Okafor. Und ich muss um fünf Uhr aufstehen!","Ms Becker: The problem is very simple: every evening at eleven I hear loud music from Mr Okafor's flat. And I have to get up at five!"],
+   ["Herr Okafor: Moment mal. Das ist keine Musik, das ist mein Sohn. Er übt Schlagzeug, aber nur bis halb zehn.","Mr Okafor: Just a moment. That's not music, that's my son. He practises the drums, but only until half past nine."],
+   ["Frau Becker: Und was ist dann um elf so laut?","Ms Becker: And what's so loud at eleven, then?"],
+   ["Herr Okafor: Ehrlich gesagt weiß ich das nicht. Um elf schlafen wir schon.","Mr Okafor: To be honest, I don't know. At eleven we're already asleep."],
+   ["Hausmeister: Hm. Frau Becker, kommt das Geräusch von oben oder von unten?","Caretaker: Hm. Ms Becker, does the noise come from above or from below?"],
+   ["Frau Becker: Von unten, glaube ich. Es klingt wie Bässe.","Ms Becker: From below, I think. It sounds like bass."],
+   ["Hausmeister: Dann ist es nicht Herr Okafor. Er wohnt über Ihnen. Unter Ihnen wohnen die Studenten, die im Oktober eingezogen sind.","Caretaker: Then it isn't Mr Okafor. He lives above you. Below you are the students who moved in in October."],
+   ["Frau Becker: Oh … Das ist mir jetzt peinlich. Entschuldigen Sie, Herr Okafor.","Ms Becker: Oh … That's embarrassing. I'm sorry, Mr Okafor."],
+   ["Herr Okafor: Schon gut. Aber das Schlagzeug ist wirklich laut, das stimmt. Ab jetzt übt mein Sohn nur noch bis acht Uhr.","Mr Okafor: That's all right. But the drums really are loud, that's true. From now on my son will only practise until eight o'clock."],
+   ["Frau Becker: Das ist sehr nett von Ihnen. Danke!","Ms Becker: That's very kind of you. Thank you!"],
+   ["Hausmeister: Und ich spreche morgen mit den Studenten. In der Hausordnung steht klar: Ab 22 Uhr ist Ruhezeit.","Caretaker: And I'll talk to the students tomorrow. The house rules say clearly: quiet time starts at 10 pm."]],
+  g:{"Hausmeister":["der Hausmeister","caretaker"],"lösen":["lösen","to solve"],"Moment":["Moment mal","just a moment"],"mal@2":["Moment mal","just a moment"],"übt":["üben","practises"],"Schlagzeug":["das Schlagzeug","drums, drum kit"],"Ehrlich":["ehrlich gesagt","to be honest"],"gesagt@4":["ehrlich gesagt","to be honest"],
+   "Geräusch":["das Geräusch","noise, sound"],"Bässe":["der Bass","bass"],"eingezogen":["einziehen","moved in"],"peinlich":["peinlich","embarrassing"],"Schon@9":["schon gut","that's all right"],"gut@9":["schon gut","that's all right"],"Hausordnung":["die Hausordnung","house rules"],"Ruhezeit":["die Ruhezeit","quiet hours"],
+   "beschwert":["sich beschweren","to complain"],"stört":["stören","disturbs, bothers"],"besonders":["besonders","especially"],"Verursacher":["der Verursacher","the one who causes it"],"findet":["herausfinden","finds out (findet … heraus)"],"heraus":["herausfinden","part of “herausfinden” (to find out)"],"leiseres":["leise","quieter"],"zieht":["ausziehen","moves out (zieht aus)"],"aus":["aus","from, out of (zieht aus = moves out)"]},
+  q:[["Worüber beschwert sich Frau Becker?",["Über Lärm am späten Abend","Über das Schlagzeug am Nachmittag","Über den Hausmeister"],0,"“Jeden Abend um elf höre ich laute Musik.”"],
+   ["Warum stört Frau Becker der Lärm besonders?",["Sie muss sehr früh aufstehen.","Sie ist krank.","Sie hat ein Baby."],0,"“… ich muss um fünf Uhr aufstehen!”"],
+   ["Richtig oder falsch? Der Sohn von Herrn Okafor spielt um elf Uhr Schlagzeug.",["Richtig","Falsch"],1,"“Er übt Schlagzeug, aber nur bis halb zehn.”"],
+   ["Wie findet der Hausmeister heraus, wer den Lärm macht?",["Er fragt, woher das Geräusch kommt.","Er hört den Lärm selbst.","Er liest die Hausordnung."],0,"“Kommt das Geräusch von oben oder von unten?” – “Von unten.”"],
+   ["Wo wohnt Herr Okafor?",["Über Frau Becker","Unter Frau Becker","Neben Frau Becker"],0,"“Er wohnt über Ihnen.”"],
+   ["Wer macht wahrscheinlich den Lärm um elf?",["Die Studenten unter Frau Becker","Der Sohn von Herrn Okafor","Der Hausmeister"],0,"The noise comes from below, and “unter Ihnen wohnen die Studenten”."],
+   ["Was ändert Herr Okafor trotzdem?",["Sein Sohn übt nur noch bis acht Uhr.","Er zieht aus.","Er kauft ein leiseres Schlagzeug."],0,"“Ab jetzt übt mein Sohn nur noch bis acht Uhr.”"],
+   ["Ab wann muss es im Haus leise sein?",["Ab 22 Uhr","Ab 23 Uhr","Ab 20 Uhr"],0,"“Ab 22 Uhr ist Ruhezeit.” (8 pm is only the new time for the drums.)"]]}
+);
+
 /* Exam preparation: original exam-style practice for A1, A2, B1 (written for Deutsch Daily, modelled on the
    Goethe-Zertifikat formats; info checked against goethe.de, Dec 2026).
    Set (lesen/hoeren): {id, title, en, instr, instrEn, items:[{title?, text? (shown, "\n" = new line), audio? (read aloud), q:[[question, options, correct, why]]}]}
@@ -9389,8 +9567,10 @@ function vStory(c){ const r = RD[c.id]; if (!r) return header("Reading") + `<div
       <button class="btn gold full" style="margin-top:12px" onclick="rdFinish()">${prev ? "Back to stories" : "Finish story"}</button></div>` : ""}
     <p class="dCredit">Stories written for Deutsch Daily.</p></div>`; }
 // in conversations the speaker's name is shown in bold
-function rdLine(r, de, i){ const m = r.dlg && de.match(/^([A-ZÄÖÜ][a-zäöüß]+(?: [A-ZÄÖÜ][a-zäöüß]+)?): /);
-  return m ? `<b class="rdSp">${rdTokens(m[1], i)}:</b> ${rdTokens(de.slice(m[0].length), i)}` : rdTokens(de, i); }
+const RD_SP = /^((?:Dr\. )?[A-ZÄÖÜ][a-zäöüß]+(?: [A-ZÄÖÜ][a-zäöüß]+)?): /;
+function rdSpeakers(r){ if (!r._sp){ r._sp = {}; let n = 0; r.s.forEach(([de]) => { const m = r.dlg && de.match(RD_SP); if (m && !(m[1] in r._sp)) r._sp[m[1]] = n++ % 5; }); } return r._sp; }
+function rdLine(r, de, i){ const m = r.dlg && de.match(RD_SP);
+  return m ? `<b class="rdSp sp${rdSpeakers(r)[m[1]]}">${rdTokens(m[1], i)}:</b> ${rdTokens(de.slice(m[0].length), i)}` : rdTokens(de, i); }
 // emails, notices and letters keep their line breaks (greeting and closing on their own lines)
 const i0 = r => /^(E-Mail|Formelle E-Mail|Aushang|SMS|Postkarte|Speisekarte|Elternbrief|Hausordnung|Leserbrief)$/.test(r.type || "");
 const rdPoints = score => XP.quiz + score * XP.correct;
