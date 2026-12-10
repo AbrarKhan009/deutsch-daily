@@ -18,7 +18,8 @@ async def main():
         await pg.evaluate("localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'light', timer:false}})); location.reload()")
         await pg.wait_for_timeout(700)
         J = pg.evaluate
-        check("5 groups, 23 tricks", await J("[TRICK_GROUPS.length, ALL_TRICKS.length]") == [5, 23])
+        check("6 groups, 30 tricks", await J("[TRICK_GROUPS.length, ALL_TRICKS.length]") == [6, 30])
+        check("practice quiz picks 12 of 31", await J("[trickQs(TRICK.prep7).length, TRICK.prep7.quiz.qs.length]") == [12, 31])
         check("home shows tip of the day", await pg.locator(".tipDay").count() == 1)
         await pg.screenshot(path=str(SHOTS / "t0_home.png"))
         # every trick renders every card and makes quiz questions with a correct answer among options
@@ -35,7 +36,7 @@ async def main():
         # navigate via home entry
         await J("navTo('grammar')"); await pg.wait_for_timeout(300)
         await pg.locator(".card", has_text="Tricks & Tipps").first.click(); await pg.wait_for_timeout(300)
-        check("hub lists 5 groups", await pg.locator(".tGrp").count() == 5)
+        check("hub lists 6 groups", await pg.locator(".tGrp").count() == 6)
         await pg.screenshot(path=str(SHOTS / "t1_hub.png"))
         await pg.locator(".tGrp", has_text="Artikel").click(); await pg.wait_for_timeout(300)
         await pg.screenshot(path=str(SHOTS / "t2_group.png"))
@@ -103,7 +104,7 @@ async def main():
         check("replay of wrong build shows tiles", await pg.locator("#bPool .tile").count() > 3)
         await J("QZ.i = 0; STACK.pop(); render()")
         # group mix
-        for g in ["art", "kon", "kurz", "fam", "pair"]:
+        for g in ["art", "kon", "kurz", "fam", "pair", "prep"]:
             check(f"mixed quiz {g}", await J(f"trickGroupQs(TRICK_GROUPS.find(x => x.id === '{g}'), 10).length") >= 10)
         await J("go('tricks')"); await pg.wait_for_timeout(200)
         check("hub shows kon progress 1/3", "1/3" in await pg.locator(".tGrp", has_text="Konnektoren").inner_text())

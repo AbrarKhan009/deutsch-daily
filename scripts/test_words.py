@@ -18,7 +18,7 @@ async def main():
         await pg.evaluate("localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'light'}})); location.reload()")
         await pg.wait_for_timeout(600)
         J = pg.evaluate
-        check("3405 words in 44 categories", await J("[WORDS.length, CATEGORIES.length]") == [3405, 44])
+        check("3968 words in 47 categories", await J("[WORDS.length, CATEGORIES.length]") == [3968, 47])
         check("new categories exist", await J("['media','celebrate','cooking','countries','examwords','nature'].every(id => CAT[id] && CAT[id].words.length >= 13)"))
         check("every word has example, translation and level", await J("WORDS.every(w => w.ex && w.exEn && ['A1','A2','B1'].includes(w.lvl))"))
         await J("go('category',{id:'countries'})"); await pg.wait_for_timeout(300)

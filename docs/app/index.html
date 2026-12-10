@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="30">
+<meta name="content-version" content="31">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -469,13 +469,23 @@ html.dark .tPic.t-gold .pw{color:#FB923C} html.dark .tPic.t-der .pw{color:#A78BF
 .rdDone.rdNew{background:var(--goldSoft);color:#8A6400}
 html.dark .rdDone.rdNew{color:var(--gold)}
 .rdSp{font-weight:800;color:var(--der)}
+/* Präpositionen pictures */
+.pGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pTile{background:var(--card);border-radius:var(--r);padding:10px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
+.pScene{background:#F7F2E8;border-radius:12px;overflow:hidden;line-height:0}
+.pScene svg{width:100%;height:auto;display:block}
+.pP{font-size:1.25rem;font-weight:800;color:var(--die)}
+.pDe{font-size:.92rem;line-height:1.35}
+.pTile .spk.tSpk{width:30px;height:30px;font-size:.85rem}
+.qScene{max-width:260px;margin:4px auto 10px}
+.tTable.one{grid-template-columns:1fr}
 
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const CONTENT_VERSION = 30, CONTENT_DATE = "2026-12-10";
+const CONTENT_VERSION = 31, CONTENT_DATE = "2026-12-10";
 const LOGO_SVG = `<defs>
   <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>
@@ -4149,6 +4159,625 @@ p||Keine Ahnung!||No idea!|Weißt du, wann der Bus kommt? – Keine Ahnung!|Do y
 p||Vielen Dank!||Thank you very much!|Vielen Dank für die Einladung!|Thanks very much for the invitation!|A1|
 `);
 
+// Batch 19 — Computer & Internet, offices & insurance, shopping, work, housing, transport
+cat("it","Computer & Internet","Computer und Internet","💻",`
+n|die|Tastenkombination|Tastenkombinationen|keyboard shortcut|Mit dieser Tastenkombination kopiert man Text.|You copy text with this keyboard shortcut.|B1|
+n|das|Bildschirmfoto|Bildschirmfotos|screenshot|Schick mir bitte ein Bildschirmfoto von der Fehlermeldung.|Please send me a screenshot of the error message.|B1|
+n|der|Benutzer|Benutzer|user|Jeder Benutzer hat ein eigenes Passwort.|Every user has their own password.|B1|
+n|der|Browser|Browser|browser|Öffne den Link in deinem Browser.|Open the link in your browser.|B1|
+n|der|Router|Router|router|Starte den Router neu, dann geht das WLAN wieder.|Restart the router and the Wi-Fi will work again.|B1|
+n|der|Virus|Viren|virus|Der Computer hat einen Virus.|The computer has a virus.|B1|
+n|das|Backup|Backups|backup|Mach regelmäßig ein Backup von deinen Fotos!|Back up your photos regularly!|B1|
+n|die|Festplatte|Festplatten|hard drive|Die Festplatte ist fast voll.|The hard drive is almost full.|B1|
+n|das|Netzwerk|Netzwerke|network|Das Netzwerk ist heute sehr langsam.|The network is very slow today.|B1|
+n|die|Software|–|software|Die Software ist kostenlos.|The software is free.|B1|
+n|die|Videokonferenz|Videokonferenzen|video conference|Die Besprechung ist heute eine Videokonferenz.|Today's meeting is a video conference.|B1|
+n|das|Emoji|Emojis|emoji|Sie schreibt immer viele Emojis.|She always writes lots of emojis.|A2|
+n|das|Profilbild|Profilbilder|profile picture|Du hast ein neues Profilbild!|You've got a new profile picture!|A2|
+n|die|Benachrichtigung|Benachrichtigungen|notification|Ich habe die Benachrichtigungen ausgeschaltet.|I've switched off the notifications.|B1|
+n|die|Sprachnachricht|Sprachnachrichten|voice message|Ich schicke dir eine Sprachnachricht.|I'll send you a voice message.|A2|
+n|der|Spam|–|spam|Die E-Mail ist im Spam gelandet.|The email ended up in spam.|B1|
+n|die|Bildschirmzeit|–|screen time|Meine Bildschirmzeit ist viel zu hoch.|My screen time is far too high.|B1|
+n|die|Handyhülle|Handyhüllen|phone case|Ich brauche eine neue Handyhülle.|I need a new phone case.|A2|
+n|das|Display|Displays|display, screen|Das Display von meinem Handy ist kaputt.|The display on my phone is broken.|A2|
+n|der|USB-Stick|USB-Sticks|USB stick|Die Präsentation ist auf dem USB-Stick.|The presentation is on the USB stick.|A2|
+n|der|Scanner|Scanner|scanner|Mit dem Scanner kann ich Dokumente scannen.|I can scan documents with the scanner.|B1|
+n|die|Tabelle|Tabellen|table, chart, spreadsheet|Die Zahlen stehen in der Tabelle.|The figures are in the table.|A2|
+n|die|Druckerpatrone|Druckerpatronen|printer cartridge|Die Druckerpatrone ist leer.|The printer cartridge is empty.|B1|
+n|der|Ausdruck|Ausdrucke|printout|Ich brauche einen Ausdruck vom Ticket.|I need a printout of the ticket.|B1|
+v||einfügen||to paste; to insert|Kopiere den Link und füge ihn hier ein.|Copy the link and paste it here.|B1|
+v||anschließen||to connect, to plug in|Ich schließe den Drucker an den Laptop an.|I'm connecting the printer to the laptop.|B1|
+v||neu starten||to restart|Starte den Computer bitte neu.|Please restart the computer.|A2|
+v||abonnieren||to subscribe to|Ich habe den Kanal abonniert.|I've subscribed to the channel.|B1|
+v||eingeben||to enter, to type in|Geben Sie Ihre PIN ein.|Enter your PIN.|A2|
+`);
+cat("amt","Offices & Insurance","Ämter und Versicherungen","🏛️",`
+n|der|Personalausweis|Personalausweise|(German) identity card|Der Personalausweis ist zehn Jahre gültig.|The identity card is valid for ten years.|A2|
+n|die|Steuererklärung|Steuererklärungen|tax return|Ich mache meine Steuererklärung online.|I do my tax return online.|B1|
+n|die|Einbürgerung|Einbürgerungen|naturalisation|Für die Einbürgerung braucht man ein B1-Zertifikat.|You need a B1 certificate for naturalisation.|B1|
+n|der|Sachbearbeiter|Sachbearbeiter|case worker, clerk|Der Sachbearbeiter prüft meine Unterlagen.|The clerk checks my documents.|B1|
+n|das|Aktenzeichen|Aktenzeichen|file number, reference|Bitte geben Sie immer Ihr Aktenzeichen an.|Please always give your reference number.|B1|
+n|die|Wartezeit|Wartezeiten|waiting time|Die Wartezeit beträgt etwa eine Stunde.|The waiting time is about an hour.|A2|
+n|das|Passbild|Passbilder|passport photo|Für den Antrag brauchen Sie ein biometrisches Passbild.|You need a biometric passport photo for the application.|A2|
+n|die|Beglaubigung|Beglaubigungen|certification (of a copy)|Für die Kopie brauche ich eine Beglaubigung.|I need the copy certified.|B1|
+n|das|Arbeitslosengeld|–|unemployment benefit|Nach der Kündigung bekam er Arbeitslosengeld.|After being dismissed he received unemployment benefit.|B1|
+n|das|Wohngeld|–|housing benefit|Mit wenig Einkommen kann man Wohngeld beantragen.|With a low income you can apply for housing benefit.|B1|
+n|das|Elterngeld|–|parental allowance|Nach der Geburt bekommen viele Eltern Elterngeld.|After the birth many parents get parental allowance.|B1|
+n|der|Kita-Platz|Kita-Plätze|place at a day-care centre|Wir suchen noch einen Kita-Platz für unseren Sohn.|We're still looking for a day-care place for our son.|B1|
+n|die|Krankenversicherung|Krankenversicherungen|health insurance|In Deutschland ist die Krankenversicherung Pflicht.|Health insurance is compulsory in Germany.|A2|
+n|die|Hausratversicherung|Hausratversicherungen|home contents insurance|Nach dem Einbruch hat die Hausratversicherung geholfen.|After the burglary the contents insurance helped.|B1|
+n|die|Sozialversicherung|Sozialversicherungen|social security|Ein Teil vom Gehalt geht an die Sozialversicherung.|Part of the salary goes to social security.|B1|
+n|die|Rentenversicherung|Rentenversicherungen|pension insurance|Jeder Arbeitnehmer zahlt in die Rentenversicherung ein.|Every employee pays into the pension insurance.|B1|
+n|die|Kfz-Versicherung|Kfz-Versicherungen|car insurance|Die Kfz-Versicherung ist dieses Jahr teurer geworden.|The car insurance has got more expensive this year.|B1|
+n|der|Handyvertrag|Handyverträge|mobile phone contract|Mein Handyvertrag läuft noch ein Jahr.|My phone contract has another year to run.|A2|
+n|die|Laufzeit|Laufzeiten|term, duration (of a contract)|Der Vertrag hat eine Laufzeit von 24 Monaten.|The contract has a term of 24 months.|B1|
+n|der|Anspruch|Ansprüche|right, claim|Sie haben Anspruch auf 30 Tage Urlaub.|You're entitled to 30 days' holiday.|B1|
+n|die|Beratung|Beratungen|advice, counselling|Die Beratung ist kostenlos.|The advice is free of charge.|B1|
+n|die|Verwaltung|Verwaltungen|administration, management|Die Verwaltung ist im zweiten Stock.|The administration is on the second floor.|B1|
+v||sich ummelden||to register a new address|Nach dem Umzug muss ich mich ummelden.|After the move I have to register my new address.|B1|
+v||nachreichen||to hand in later|Die Gehaltsabrechnung können Sie nachreichen.|You can hand in the payslip later.|B1|
+v||bearbeiten||to process, to deal with|Wir bearbeiten Ihren Antrag so schnell wie möglich.|We'll process your application as quickly as possible.|B1|
+v||versichern||to insure; to assure|Ist das Fahrrad versichert?|Is the bike insured?|B1|
+v||abbuchen||to debit (from an account)|Die Miete wird am Ersten abgebucht.|The rent is debited on the first of the month.|B1|
+a||fristlos||without notice|Ihm wurde fristlos gekündigt.|He was dismissed without notice.|B1|
+`);
+cat("shop","Shopping","Einkaufen","🛒",`
+v||reklamieren||to complain about, to return (a faulty item)|Ich möchte diese Jacke reklamieren, der Reißverschluss ist kaputt.|I'd like to return this jacket, the zip is broken.|B1|
+n|die|Reklamation|Reklamationen|complaint (about a product)|Für eine Reklamation brauchen Sie den Kassenbon.|For a complaint you need the receipt.|B1|
+n|der|Versand|–|shipping, dispatch|Der Versand dauert zwei bis drei Tage.|Shipping takes two to three days.|B1|
+n|die|Versandkosten|PL|shipping costs|Ab 50 Euro gibt es keine Versandkosten.|There are no shipping costs from 50 euros.|A2|
+n|das|Päckchen|Päckchen|small parcel|Ich schicke dir ein Päckchen mit Süßigkeiten.|I'm sending you a small parcel of sweets.|A2|
+n|die|Sendungsnummer|Sendungsnummern|tracking number|Mit der Sendungsnummer sehen Sie, wo Ihr Paket ist.|With the tracking number you can see where your parcel is.|B1|
+n|die|Retoure|Retouren|return (of an online order)|Die Retoure ist kostenlos.|Returns are free.|B1|
+a||gratis||free (of charge)|Zu jedem Kaffee gibt es einen Keks gratis.|With every coffee you get a free biscuit.|A2|
+a||preiswert||good value, inexpensive|Das Restaurant ist gut und preiswert.|The restaurant is good and inexpensive.|A2|
+a||bezahlbar||affordable|Bezahlbare Wohnungen sind in großen Städten selten.|Affordable flats are rare in big cities.|B1|
+`);
+cat("work","Work","Arbeit","💼",`
+n|die|Nachtschicht|Nachtschichten|night shift|Diese Woche habe ich Nachtschicht.|This week I'm on the night shift.|A2|
+n|die|Frühschicht|Frühschichten|early shift|Die Frühschicht beginnt um sechs Uhr.|The early shift starts at six o'clock.|A2|
+n|die|Spätschicht|Spätschichten|late shift|Nach der Spätschicht bin ich sehr müde.|After the late shift I'm very tired.|A2|
+n|die|Teamarbeit|–|teamwork|Bei uns ist Teamarbeit sehr wichtig.|Teamwork is very important with us.|B1|
+n|die|Gehaltsabrechnung|Gehaltsabrechnungen|payslip|Auf der Gehaltsabrechnung steht auch die Steuer.|The tax is also on the payslip.|B1|
+n|der|Betriebsrat|Betriebsräte|works council|Bei Problemen kann man mit dem Betriebsrat sprechen.|If there are problems you can talk to the works council.|B1|
+n|die|Beförderung|Beförderungen|promotion|Nach drei Jahren bekam sie eine Beförderung.|After three years she got a promotion.|B1|
+n|die|Zeitarbeit|–|temporary agency work|Viele Leute fangen in Deutschland mit Zeitarbeit an.|Many people in Germany start with temporary agency work.|B1|
+n|die|Geschäftsreise|Geschäftsreisen|business trip|Nächste Woche bin ich auf Geschäftsreise in München.|Next week I'm on a business trip to Munich.|B1|
+n|das|Protokoll|Protokolle|minutes, record|Wer schreibt heute das Protokoll?|Who's taking the minutes today?|B1|
+n|der|Lieferant|Lieferanten|supplier|Der Lieferant kommt jeden Montag.|The supplier comes every Monday.|B1|
+n|die|Produktion|Produktionen|production|Ich arbeite in der Produktion.|I work in production.|B1|
+n|die|Schutzkleidung|–|protective clothing|In der Halle muss man Schutzkleidung tragen.|You have to wear protective clothing in the hall.|B1|
+n|die|Sicherheitsschuhe|PL|safety shoes|Ohne Sicherheitsschuhe darfst du nicht ins Lager.|You're not allowed into the warehouse without safety shoes.|B1|
+n|der|Arbeitsunfall|Arbeitsunfälle|accident at work|Einen Arbeitsunfall muss man sofort melden.|You have to report an accident at work immediately.|B1|
+n|die|Konkurrenz|–|competition|Die Konkurrenz ist sehr groß.|The competition is very strong.|B1|
+a||beruflich||professional; for work|Ich bin beruflich oft unterwegs.|I often travel for work.|B1|
+`);
+cat("housing","Housing","Wohnen","🏠",`
+n|der|Heizkörper|Heizkörper|radiator|Der Heizkörper im Bad wird nicht warm.|The radiator in the bathroom doesn't get warm.|A2|
+n|die|Badewanne|Badewannen|bathtub|Die Wohnung hat eine Badewanne und eine Dusche.|The flat has a bathtub and a shower.|A2|
+n|die|Tapete|Tapeten|wallpaper|Die alte Tapete muss runter.|The old wallpaper has to come off.|B1|
+v||tapezieren||to wallpaper|Am Wochenende tapezieren wir das Kinderzimmer.|At the weekend we're wallpapering the children's room.|B1|
+n|das|Möbelstück|Möbelstücke|piece of furniture|Jedes Möbelstück hat einen Aufkleber.|Every piece of furniture has a sticker.|A2|
+n|die|Kommode|Kommoden|chest of drawers|Die Socken sind in der Kommode.|The socks are in the chest of drawers.|A2|
+n|die|Gardine|Gardinen|curtain (light, net)|Die Gardinen sind frisch gewaschen.|The curtains are freshly washed.|A2|
+n|die|Terrasse|Terrassen|terrace, patio|Im Sommer frühstücken wir auf der Terrasse.|In summer we have breakfast on the terrace.|A2|
+n|der|Stellplatz|Stellplätze|parking space (for a flat)|Zur Wohnung gehört ein Stellplatz.|A parking space comes with the flat.|B1|
+n|der|Rasen|Rasen|lawn|Am Samstag mäht mein Nachbar den Rasen.|On Saturday my neighbour mows the lawn.|A2|
+n|der|Zaun|Zäune|fence|Der Hund springt über den Zaun.|The dog jumps over the fence.|A2|
+n|die|Ruhezeit|Ruhezeiten|quiet hours|In der Ruhezeit von 22 bis 6 Uhr muss es leise sein.|During the quiet hours from 10 pm to 6 am it must be quiet.|B1|
+n|die|Wohnungsanzeige|Wohnungsanzeigen|flat advert|Ich lese jeden Tag die Wohnungsanzeigen.|I read the flat adverts every day.|A2|
+n|die|Untermiete|–|subletting|Ich wohne zur Untermiete bei einer älteren Dame.|I'm subletting a room from an older lady.|B1|
+n|der|Gefrierschrank|Gefrierschränke|freezer|Das Eis ist im Gefrierschrank.|The ice cream is in the freezer.|A2|
+n|das|Putzmittel|Putzmittel|cleaning product|Die Putzmittel stehen unter der Spüle.|The cleaning products are under the sink.|A2|
+n|die|Wäscheklammer|Wäscheklammern|clothes peg|Ich brauche mehr Wäscheklammern.|I need more clothes pegs.|A2|
+n|der|Wäscheständer|Wäscheständer|clothes airer|Die Wäsche hängt auf dem Wäscheständer.|The washing is hanging on the airer.|A2|
+`);
+cat("transport","Transport","Verkehr","🚌",`
+n|der|Schaffner|Schaffner|conductor (on a train)|Der Schaffner kontrolliert die Fahrkarten.|The conductor checks the tickets.|A2|
+n|der|Diesel|–|diesel|Mein Auto fährt mit Diesel.|My car runs on diesel.|A2|
+n|die|Bremse|Bremsen|brake|Die Bremsen vom Fahrrad funktionieren nicht richtig.|The bike's brakes don't work properly.|A2|
+n|der|Blinker|Blinker|indicator (on a car)|Du hast vergessen, den Blinker zu setzen!|You forgot to indicate!|B1|
+n|der|Kofferraum|Kofferräume|boot (of a car)|Die Koffer passen nicht in den Kofferraum.|The suitcases don't fit in the boot.|A2|
+n|der|Strafzettel|Strafzettel|parking ticket, fine|Ich habe einen Strafzettel bekommen, weil ich falsch geparkt habe.|I got a ticket because I parked in the wrong place.|B1|
+n|die|Landstraße|Landstraßen|country road|Auf der Landstraße darf man 100 fahren.|On country roads you can drive at 100.|B1|
+n|die|Ausfahrt|Ausfahrten|exit (motorway, garage)|Nehmen Sie die nächste Ausfahrt.|Take the next exit.|A2|
+n|der|Abstand|Abstände|distance, gap|Halten Sie bitte Abstand!|Please keep your distance!|B1|
+v||hupen||to honk|Warum hupt der Fahrer?|Why is the driver honking?|A2|
+`);
+
+// Batch 20 — health & body, nature & environment, society, school, character (new category)
+cat("health","Health","Gesundheit","🩺",`
+n|der|Schwindel|–|dizziness|Seit heute Morgen habe ich Schwindel.|I've been dizzy since this morning.|B1|
+n|der|Frauenarzt|Frauenärzte|gynaecologist|Ich habe morgen einen Termin beim Frauenarzt.|I have an appointment at the gynaecologist's tomorrow.|A2|
+n|die|Narkose|Narkosen|anaesthetic|Die Operation wird unter Narkose gemacht.|The operation is done under anaesthetic.|B1|
+n|der|Beipackzettel|Beipackzettel|package leaflet|Lesen Sie vor der Einnahme den Beipackzettel.|Read the package leaflet before taking it.|B1|
+n|die|Dosis|Dosen|dose|Nehmen Sie nicht mehr als die angegebene Dosis.|Don't take more than the stated dose.|B1|
+n|der|Gips|Gipse|plaster cast|Mein Arm ist sechs Wochen im Gips.|My arm is in a cast for six weeks.|B1|
+n|die|Krücke|Krücken|crutch|Nach dem Unfall musste er mit Krücken gehen.|After the accident he had to walk on crutches.|B1|
+n|die|Massage|Massagen|massage|Gegen die Rückenschmerzen hilft eine Massage.|A massage helps against the back pain.|A2|
+n|die|Diät|Diäten|diet (to lose weight)|Ich mache gerade eine Diät.|I'm on a diet at the moment.|A2|
+n|das|Vitamin|Vitamine|vitamin|Obst hat viele Vitamine.|Fruit has lots of vitamins.|A2|
+n|die|Hebamme|Hebammen|midwife|Die Hebamme kommt nach der Geburt nach Hause.|The midwife comes to the house after the birth.|B1|
+`);
+cat("body","Body","Körper","🧍",`
+n|die|Wimper|Wimpern|eyelash|Sie hat lange Wimpern.|She has long eyelashes.|A2|
+n|der|Kiefer|Kiefer|jaw|Beim Kauen tut mir der Kiefer weh.|My jaw hurts when I chew.|B1|
+n|der|Oberschenkel|Oberschenkel|thigh|Nach dem Joggen tun mir die Oberschenkel weh.|After jogging my thighs hurt.|B1|
+n|die|Ferse|Fersen|heel (of the foot)|Ich habe eine Blase an der Ferse.|I have a blister on my heel.|B1|
+n|die|Zehe|Zehen|toe|Ich habe mir die Zehe gestoßen.|I've stubbed my toe.|A2|
+n|der|Nerv|Nerven|nerve|Du gehst mir auf die Nerven!|You're getting on my nerves!|B1|
+`);
+cat("nature","Nature","Natur","🌿",`
+n|die|Solaranlage|Solaranlagen|solar panels|Auf unserem Dach ist eine Solaranlage.|There are solar panels on our roof.|B1|
+n|das|Windrad|Windräder|wind turbine|Im Norden sieht man viele Windräder.|In the north you see lots of wind turbines.|B1|
+n|die|Abgase|PL|exhaust fumes|Die Abgase von Autos sind schlecht für die Luft.|Car exhaust fumes are bad for the air.|B1|
+n|die|Verschmutzung|Verschmutzungen|pollution|Die Verschmutzung der Meere ist ein großes Problem.|The pollution of the seas is a big problem.|B1|
+n|der|Plastikmüll|–|plastic waste|Wir versuchen, weniger Plastikmüll zu produzieren.|We try to produce less plastic waste.|B1|
+n|das|Altglas|–|waste glass|Altglas kommt in den Container.|Waste glass goes in the bottle bank.|A2|
+n|die|Ernte|Ernten|harvest|Die Ernte war dieses Jahr gut.|The harvest was good this year.|B1|
+n|das|Gebirge|Gebirge|mountains, mountain range|Im Urlaub fahren wir ins Gebirge.|On holiday we're going to the mountains.|A2|
+n|die|Höhle|Höhlen|cave|Die Kinder haben eine Höhle im Wald gefunden.|The children found a cave in the forest.|A2|
+n|der|Bach|Bäche|stream, brook|Hinter dem Haus fließt ein kleiner Bach.|A small stream flows behind the house.|A2|
+n|der|Teich|Teiche|pond|Im Teich schwimmen Enten.|Ducks are swimming in the pond.|A2|
+n|der|Felsen|Felsen|rock, cliff|Wir sind auf den Felsen geklettert.|We climbed onto the rocks.|B1|
+n|die|Rose|Rosen|rose|Er hat ihr rote Rosen geschenkt.|He gave her red roses.|A2|
+n|die|Tulpe|Tulpen|tulip|Im Frühling blühen die Tulpen.|In spring the tulips bloom.|A2|
+n|der|Ast|Äste|branch|Ein Vogel sitzt auf dem Ast.|A bird is sitting on the branch.|A2|
+n|die|Wurzel|Wurzeln|root|Der Baum hat sehr tiefe Wurzeln.|The tree has very deep roots.|B1|
+n|der|Pilz|Pilze|mushroom|Im Herbst sammeln wir Pilze im Wald.|In autumn we pick mushrooms in the forest.|A2|
+n|das|Unwetter|Unwetter|severe weather, storm|Für heute Nacht gibt es eine Unwetterwarnung.|There's a severe weather warning for tonight.|B1|
+`);
+cat("society","Society","Gesellschaft","🤝",`
+n|der|Tempel|Tempel|temple|In der Stadt gibt es auch einen Hindu-Tempel.|There's also a Hindu temple in the city.|A2|
+n|der|Brauch|Bräuche|custom|Das ist ein alter Brauch in unserer Familie.|That's an old custom in our family.|B1|
+n|der|Karneval|–|carnival|Im Februar ist in Köln Karneval.|In February it's carnival in Cologne.|A2|
+n|die|Taufe|Taufen|baptism, christening|Wir sind zur Taufe von ihrem Baby eingeladen.|We're invited to their baby's christening.|B1|
+n|das|Jubiläum|Jubiläen|anniversary (of an event)|Die Firma feiert ihr 50-jähriges Jubiläum.|The company is celebrating its 50th anniversary.|B1|
+n|der|Gastgeber|Gastgeber|host|Der Gastgeber hat ein tolles Essen gekocht.|The host cooked a great meal.|B1|
+n|die|Gemeinschaft|Gemeinschaften|community|In unserem Dorf ist die Gemeinschaft sehr wichtig.|In our village the community is very important.|B1|
+n|die|Gerechtigkeit|–|justice, fairness|Viele Menschen wünschen sich mehr Gerechtigkeit.|Many people want more fairness.|B1|
+n|die|Herkunft|–|origin, background|Seine Herkunft spielt keine Rolle.|His background doesn't matter.|B1|
+n|der|Konflikt|Konflikte|conflict|Es gab einen Konflikt zwischen den Nachbarn.|There was a conflict between the neighbours.|B1|
+n|die|Krise|Krisen|crisis|Wegen der Krise sind die Preise gestiegen.|Because of the crisis prices have gone up.|B1|
+n|der|Kompromiss|Kompromisse|compromise|Am Ende haben wir einen Kompromiss gefunden.|In the end we found a compromise.|B1|
+n|die|Debatte|Debatten|debate|Im Fernsehen gab es eine Debatte über die Rente.|There was a debate about pensions on TV.|B1|
+n|die|Toleranz|–|tolerance|Toleranz ist in einer Gesellschaft sehr wichtig.|Tolerance is very important in a society.|B1|
+`);
+cat("school","School & Studies","Schule und Studium","🎓",`
+n|die|Realschule|Realschulen|secondary school (up to year 10)|Mein Sohn geht auf die Realschule.|My son goes to the Realschule.|A2|
+n|die|Gesamtschule|Gesamtschulen|comprehensive school|An der Gesamtschule kann man auch Abitur machen.|You can also do the Abitur at the comprehensive school.|B1|
+n|das|Abitur|–|school-leaving exam (A levels)|Nach dem Abitur möchte sie studieren.|After the Abitur she'd like to go to university.|A2|
+n|der|Bachelor|Bachelors|bachelor's degree|Ich habe einen Bachelor in Elektrotechnik.|I have a bachelor's degree in electrical engineering.|B1|
+n|der|Master|Master|master's degree|Er macht gerade seinen Master an der TU.|He's doing his master's at the technical university.|B1|
+n|die|Erdkunde|–|geography (school subject)|In Erdkunde lernen wir die Länder Europas.|In geography we learn the countries of Europe.|A2|
+n|die|Kreide|Kreiden|chalk|Die Lehrerin schreibt mit Kreide an die Tafel.|The teacher writes on the board with chalk.|A1|
+n|der|Kugelschreiber|Kugelschreiber|ballpoint pen (short: der Kuli)|Kann ich mal deinen Kugelschreiber haben?|Can I borrow your pen?|A1|
+n|der|Taschenrechner|Taschenrechner|calculator|In der Prüfung ist der Taschenrechner erlaubt.|The calculator is allowed in the exam.|A2|
+n|der|Wortschatz|–|vocabulary|Mit dieser App erweitere ich meinen Wortschatz.|I'm expanding my vocabulary with this app.|A2|
+n|die|Rechtschreibung|–|spelling|Achte bitte auf die Rechtschreibung!|Please pay attention to the spelling!|B1|
+n|der|Begriff|Begriffe|term, concept|Diesen Begriff kenne ich nicht.|I don't know this term.|B1|
+n|die|Methode|Methoden|method|Jeder lernt mit einer anderen Methode.|Everyone learns with a different method.|B1|
+n|das|Missverständnis|Missverständnisse|misunderstanding|Das war nur ein Missverständnis.|That was just a misunderstanding.|B1|
+`);
+cat("character","Character & Personality","Charakter und Persönlichkeit","🙂",`
+n|die|Eigenschaft|Eigenschaften|quality, characteristic|Welche Eigenschaften sind dir bei Freunden wichtig?|Which qualities are important to you in friends?|B1|
+n|der|Charakter|Charaktere|character|Sie hat einen starken Charakter.|She has a strong character.|B1|
+a||selbstbewusst||self-confident|Im Vorstellungsgespräch war sie sehr selbstbewusst.|She was very self-confident in the job interview.|B1|≠ schüchtern
+a||ehrgeizig||ambitious|Er ist sehr ehrgeizig und lernt jeden Tag.|He is very ambitious and studies every day.|B1|
+a||humorvoll||humorous, with a sense of humour|Mein Chef ist humorvoll und entspannt.|My boss has a good sense of humour and is relaxed.|B1|
+a||unsympathisch||unpleasant, not likeable|Der neue Nachbar ist mir unsympathisch.|I don't like the new neighbour.|A2|≠ sympathisch
+a||sparsam||thrifty, economical|Meine Oma ist sehr sparsam.|My grandma is very thrifty.|B1|≠ großzügig
+a||aufmerksam||attentive, observant|Die Schüler hören aufmerksam zu.|The pupils are listening attentively.|B1|
+a||anständig||decent, respectable|Er ist ein anständiger Mensch.|He's a decent person.|B1|
+a||attraktiv||attractive|Das Angebot ist sehr attraktiv.|The offer is very attractive.|B1|
+a||doof||stupid, silly (informal)|Das ist eine doofe Idee.|That's a silly idea.|A2|
+a||feige||cowardly|Er war zu feige, die Wahrheit zu sagen.|He was too cowardly to tell the truth.|B1|≠ mutig
+a||fröhlich||cheerful, happy|Die Kinder spielen fröhlich im Garten.|The children are playing happily in the garden.|A2|
+a||geschickt||skilful, handy|Mein Vater ist handwerklich sehr geschickt.|My father is very good with his hands.|B1|
+a||intelligent||intelligent|Sie ist sehr intelligent und lernt schnell.|She is very intelligent and learns fast.|A2|
+a||kinderlieb||fond of children|Unser Hund ist sehr kinderlieb.|Our dog is very good with children.|B1|
+a||neidisch||envious, jealous|Bist du neidisch auf seinen Erfolg?|Are you envious of his success?|B1|
+a||oberflächlich||superficial|Das Gespräch war sehr oberflächlich.|The conversation was very superficial.|B1|
+a||optimistisch||optimistic|Ich bin optimistisch, dass ich die Prüfung schaffe.|I'm optimistic that I'll pass the exam.|B1|≠ pessimistisch
+a||pessimistisch||pessimistic|Sei nicht so pessimistisch!|Don't be so pessimistic!|B1|≠ optimistisch
+a||romantisch||romantic|Das war ein romantischer Abend.|That was a romantic evening.|A2|
+a||sensibel||sensitive|Er ist ein sehr sensibler Mensch.|He is a very sensitive person.|B1|
+a||sorgfältig||careful, thorough|Lesen Sie den Vertrag sorgfältig.|Read the contract carefully.|B1|
+a||spontan||spontaneous|Wir sind ganz spontan ans Meer gefahren.|We went to the sea completely spontaneously.|B1|
+a||streng||strict|Unser Lehrer war sehr streng.|Our teacher was very strict.|A2|
+a||treu||loyal, faithful|Ein Hund ist ein treuer Freund.|A dog is a loyal friend.|B1|
+a||unabhängig||independent|Mit dem eigenen Auto bin ich unabhängig.|With my own car I'm independent.|B1|≠ abhängig
+a||abhängig||dependent|Er ist finanziell noch von seinen Eltern abhängig.|He is still financially dependent on his parents.|B1|≠ unabhängig
+n|der|Neid|–|envy|Neid ist kein schönes Gefühl.|Envy is not a nice feeling.|B1|
+n|die|Scham|–|shame|Vor Scham wurde er ganz rot.|He went bright red with shame.|B1|
+n|die|Sehnsucht|Sehnsüchte|longing|Ich habe Sehnsucht nach meiner Familie.|I'm longing to see my family.|B1|
+n|die|Neugier|–|curiosity|Aus Neugier habe ich den Brief geöffnet.|I opened the letter out of curiosity.|B1|
+n|das|Vorbild|Vorbilder|role model|Meine Mutter ist mein Vorbild.|My mother is my role model.|B1|
+n|die|Begeisterung|–|enthusiasm|Die Kinder haben mit Begeisterung mitgemacht.|The children joined in with enthusiasm.|B1|
+v||loben||to praise|Der Chef hat mich heute gelobt.|The boss praised me today.|A2|≠ kritisieren
+v||schimpfen||to scold, to grumble|Mein Vater schimpft, wenn ich zu spät komme.|My father tells me off when I'm late.|A2|
+v||meckern||to moan, to complain|Hör auf zu meckern!|Stop moaning!|B1|
+v||jammern||to whine, to moan|Er jammert den ganzen Tag über das Wetter.|He moans about the weather all day.|B1|
+v||lästern||to gossip, to make nasty remarks|Man sollte nicht über Kollegen lästern.|You shouldn't gossip about colleagues.|B1|
+v||sich benehmen||to behave|Die Kinder haben sich sehr gut benommen.|The children behaved very well.|B1|
+v||bewundern||to admire|Ich bewundere ihren Mut.|I admire her courage.|B1|
+v||beneiden||to envy|Ich beneide dich um deinen Job.|I envy you your job.|B1|
+`);
+
+// Batch 21 — food, kitchen, household & tools, bike, clothes, animals, hobbies & sport
+cat("food","Food & Drink","Essen und Trinken","🍎",`
+n|der|Senf|–|mustard|Möchtest du Senf zur Bratwurst?|Would you like mustard with the sausage?|A2|
+n|der|Ketchup|–|ketchup|Die Kinder essen Pommes mit Ketchup.|The children eat chips with ketchup.|A1|
+n|die|Mayonnaise|–|mayonnaise|Ohne Mayonnaise, bitte.|Without mayonnaise, please.|A2|
+n|die|Kichererbse|Kichererbsen|chickpea|Aus Kichererbsen macht man Hummus.|Hummus is made from chickpeas.|A2|
+n|die|Zucchini|Zucchini|courgette, zucchini|Ich brate die Zucchini in der Pfanne.|I'm frying the courgette in the pan.|A2|
+n|die|Aubergine|Auberginen|aubergine, eggplant|Die Aubergine schneide ich in Scheiben.|I cut the aubergine into slices.|A2|
+n|der|Brokkoli|–|broccoli|Brokkoli ist sehr gesund.|Broccoli is very healthy.|A2|
+n|der|Blumenkohl|Blumenkohle|cauliflower|Heute gibt es Blumenkohl mit Kartoffeln.|Today there's cauliflower with potatoes.|A2|
+n|der|Ingwer|–|ginger|Gegen Halsschmerzen trinke ich Tee mit Ingwer.|For a sore throat I drink tea with ginger.|A2|
+n|der|Koriander|–|coriander|In das Curry kommt frischer Koriander.|Fresh coriander goes into the curry.|A2|
+n|die|Minze|–|mint|Ich trinke gern Tee mit frischer Minze.|I like drinking tea with fresh mint.|A2|
+n|der|Zimt|–|cinnamon|Zimt passt gut zu Äpfeln.|Cinnamon goes well with apples.|A2|
+n|der|Kurkuma|–|turmeric|Kurkuma macht den Reis gelb.|Turmeric makes the rice yellow.|B1|
+n|der|Kreuzkümmel|–|cumin|Für das Gericht brauchst du Kreuzkümmel.|You need cumin for the dish.|B1|
+n|das|Hackfleisch|–|minced meat|Ich kaufe ein Kilo Hackfleisch vom Rind.|I'm buying a kilo of minced beef.|A2|
+n|der|Lachs|Lachse|salmon|Zum Abendessen gibt es Lachs mit Reis.|For dinner there's salmon with rice.|A2|
+n|der|Thunfisch|Thunfische|tuna|Ich mache einen Salat mit Thunfisch.|I'm making a tuna salad.|A2|
+n|die|Garnele|Garnelen|prawn, shrimp|Die Pizza mit Garnelen ist sehr lecker.|The prawn pizza is very tasty.|B1|
+n|der|Toast|Toasts|toast; sliced bread|Zum Frühstück esse ich Toast mit Marmelade.|For breakfast I eat toast with jam.|A1|
+n|die|Torte|Torten|gateau, cake (layered)|Zum Geburtstag gibt es eine Torte.|There's a cake for the birthday.|A2|
+n|das|Bonbon|Bonbons|sweet, candy|Das Kind möchte ein Bonbon.|The child would like a sweet.|A2|
+n|die|Chips|PL|crisps|Beim Fußball essen wir Chips.|We eat crisps while watching football.|A2|
+n|die|Rosine|Rosinen|raisin|Im Kuchen sind Rosinen.|There are raisins in the cake.|A2|
+n|die|Dattel|Datteln|date (fruit)|Im Ramadan isst man zum Fastenbrechen oft Datteln.|In Ramadan people often eat dates to break the fast.|A2|
+n|die|Ananas|Ananas|pineapple|Die Ananas ist schön süß.|The pineapple is nice and sweet.|A1|
+n|die|Kiwi|Kiwis|kiwi (fruit)|Eine Kiwi hat viel Vitamin C.|A kiwi has a lot of vitamin C.|A1|
+n|der|Pfirsich|Pfirsiche|peach|Im Sommer esse ich gern Pfirsiche.|In summer I like eating peaches.|A2|
+n|die|Pflaume|Pflaumen|plum|Oma backt einen Pflaumenkuchen.|Grandma is baking a plum cake.|A2|
+n|die|Himbeere|Himbeeren|raspberry|Ich esse Joghurt mit Himbeeren.|I eat yoghurt with raspberries.|A2|
+n|die|Heidelbeere|Heidelbeeren|blueberry|Im Wald wachsen Heidelbeeren.|Blueberries grow in the forest.|A2|
+n|die|Limette|Limetten|lime|Ein Stück Limette, bitte.|A slice of lime, please.|A2|
+n|die|Limonade|Limonaden|lemonade, soft drink|Die Kinder trinken Limonade.|The children are drinking lemonade.|A1|
+n|der|Snack|Snacks|snack|Für die Fahrt nehme ich ein paar Snacks mit.|I'm taking a few snacks for the journey.|A2|
+n|das|Hauptgericht|Hauptgerichte|main course|Als Hauptgericht nehme ich das Hähnchen.|For the main course I'll have the chicken.|A2|
+n|die|Beilage|Beilagen|side dish|Als Beilage gibt es Reis oder Pommes.|There's rice or chips as a side dish.|A2|
+n|der|Eintopf|Eintöpfe|stew|Im Winter koche ich gern einen Eintopf.|In winter I like cooking a stew.|A2|
+n|der|Auflauf|Aufläufe|bake, casserole|Heute gibt es einen Nudelauflauf.|Today there's a pasta bake.|A2|
+n|der|Vegetarier|Vegetarier|vegetarian|Ich bin Vegetarier und esse kein Fleisch.|I'm a vegetarian and don't eat meat.|A2|
+n|der|Veganer|Veganer|vegan|Als Veganer isst er auch keinen Käse.|As a vegan he doesn't eat cheese either.|B1|
+a||halal||halal|Ist das Fleisch halal?|Is the meat halal?|A2|
+`);
+cat("kitchen","Kitchen","Küche","🍳",`
+n|das|Sieb|Siebe|sieve, colander|Gieß die Nudeln in das Sieb.|Pour the pasta into the colander.|A2|
+n|der|Schneebesen|Schneebesen|whisk|Schlag die Sahne mit dem Schneebesen.|Whip the cream with the whisk.|B1|
+n|der|Kochlöffel|Kochlöffel|wooden spoon|Rühr die Soße mit dem Kochlöffel um.|Stir the sauce with the wooden spoon.|A2|
+n|der|Dosenöffner|Dosenöffner|tin opener|Wo ist der Dosenöffner?|Where's the tin opener?|A2|
+n|der|Flaschenöffner|Flaschenöffner|bottle opener|Hast du einen Flaschenöffner?|Have you got a bottle opener?|A2|
+n|das|Geschirrtuch|Geschirrtücher|tea towel|Trockne die Gläser mit dem Geschirrtuch ab.|Dry the glasses with the tea towel.|A2|
+n|die|Thermoskanne|Thermoskannen|thermos flask|Ich nehme Tee in der Thermoskanne mit.|I'm taking tea in the thermos.|A2|
+n|die|Frischhaltefolie|–|cling film|Deck die Schüssel mit Frischhaltefolie ab.|Cover the bowl with cling film.|B1|
+n|die|Alufolie|–|tin foil|Den Fisch wickelt man in Alufolie.|You wrap the fish in tin foil.|B1|
+n|das|Backpapier|–|baking paper|Leg Backpapier auf das Blech.|Put baking paper on the tray.|B1|
+n|die|Brotdose|Brotdosen|lunch box|Mein Sohn nimmt eine Brotdose mit in die Schule.|My son takes a lunch box to school.|A2|
+n|das|Tablett|Tabletts|tray|Der Kellner bringt die Getränke auf einem Tablett.|The waiter brings the drinks on a tray.|A2|
+n|die|Untertasse|Untertassen|saucer|Stell die Tasse auf die Untertasse.|Put the cup on the saucer.|A2|
+n|der|Strohhalm|Strohhalme|(drinking) straw|Möchtest du einen Strohhalm?|Would you like a straw?|A2|
+`);
+cat("daily","Daily Life","Alltag","☀️",`
+n|das|Duschgel|Duschgels|shower gel|Das Duschgel ist leer.|The shower gel is empty.|A2|
+n|der|Rasierer|Rasierer|razor, shaver|Ich habe meinen Rasierer zu Hause vergessen.|I forgot my razor at home.|A2|
+n|die|Creme|Cremes|cream (for the skin)|Die Creme ist gut für trockene Haut.|The cream is good for dry skin.|A2|
+n|das|Deo|Deos|deodorant|Ich brauche ein neues Deo.|I need a new deodorant.|A2|
+n|das|Parfüm|Parfüms|perfume|Das Parfüm riecht sehr gut.|The perfume smells very good.|A2|
+n|die|Schminke|–|make-up|Sie trägt nur wenig Schminke.|She wears only a little make-up.|B1|
+n|der|Nagellack|Nagellacke|nail polish|Der rote Nagellack gefällt mir.|I like the red nail polish.|B1|
+n|die|Wasserflasche|Wasserflaschen|water bottle|Ich habe immer eine Wasserflasche dabei.|I always have a water bottle with me.|A1|
+n|der|Schraubenzieher|Schraubenzieher|screwdriver|Gib mir bitte den Schraubenzieher.|Please pass me the screwdriver.|B1|
+n|die|Bohrmaschine|Bohrmaschinen|drill|Kannst du mir deine Bohrmaschine leihen?|Can you lend me your drill?|B1|
+n|die|Säge|Sägen|saw|Mit der Säge schneide ich das Holz.|I cut the wood with the saw.|B1|
+n|die|Zange|Zangen|pliers|Mit der Zange ziehe ich den Nagel heraus.|I pull out the nail with the pliers.|B1|
+n|das|Klebeband|Klebebänder|sticky tape|Mach den Karton mit Klebeband zu.|Seal the box with tape.|A2|
+n|die|Schnur|Schnüre|string, cord|Ich binde das Paket mit einer Schnur zu.|I tie up the parcel with string.|B1|
+n|das|Seil|Seile|rope|Die Kinder springen Seil.|The children are skipping.|A2|
+n|der|Sack|Säcke|sack, bag|Der Müll kommt in einen großen Sack.|The rubbish goes into a big sack.|A2|
+n|das|Fahrradschloss|Fahrradschlösser|bike lock|Vergiss das Fahrradschloss nicht!|Don't forget the bike lock!|A2|
+n|die|Luftpumpe|Luftpumpen|(bicycle) pump|Der Reifen ist platt. Hast du eine Luftpumpe?|The tyre is flat. Have you got a pump?|A2|
+n|der|Gepäckträger|Gepäckträger|luggage rack (on a bike)|Die Tasche ist auf dem Gepäckträger.|The bag is on the rack.|B1|
+n|der|Sattel|Sättel|saddle|Der Sattel ist zu hoch für mich.|The saddle is too high for me.|A2|
+n|der|Lenker|Lenker|handlebars|Halt den Lenker mit beiden Händen!|Hold the handlebars with both hands!|B1|
+n|das|Pedal|Pedale|pedal|Ein Pedal vom Fahrrad ist kaputt.|One of the bike's pedals is broken.|B1|
+`);
+cat("clothes","Clothes","Kleidung","👕",`
+n|der|Ärmel|Ärmel|sleeve|Die Ärmel sind zu lang.|The sleeves are too long.|A2|
+n|der|Kragen|Kragen|collar|Der Kragen vom Hemd ist schmutzig.|The shirt collar is dirty.|B1|
+n|die|Weste|Westen|waistcoat, vest|Bei der Arbeit tragen wir eine gelbe Weste.|At work we wear a yellow vest.|A2|
+n|die|Strickjacke|Strickjacken|cardigan|Zieh eine Strickjacke an, es ist kühl.|Put on a cardigan, it's cool.|A2|
+n|der|Kapuzenpullover|Kapuzenpullover|hoodie|Er trägt immer einen Kapuzenpullover.|He always wears a hoodie.|A2|
+n|die|Jogginghose|Jogginghosen|tracksuit bottoms|Zu Hause trage ich gern eine Jogginghose.|At home I like wearing tracksuit bottoms.|A2|
+n|die|Shorts|PL|shorts|Im Sommer trage ich Shorts.|In summer I wear shorts.|A2|
+n|die|Unterhose|Unterhosen|underpants|Ich packe fünf Unterhosen in den Koffer.|I'm packing five pairs of underpants in the case.|A2|
+n|der|Bademantel|Bademäntel|bathrobe|Nach dem Duschen ziehe ich den Bademantel an.|After showering I put on my bathrobe.|A2|
+n|der|Absatz|Absätze|heel (of a shoe); paragraph|Die Schuhe haben hohe Absätze.|The shoes have high heels.|B1|
+n|das|Armband|Armbänder|bracelet|Das Armband ist ein Geschenk von meiner Schwester.|The bracelet is a present from my sister.|A2|
+`);
+cat("animals","Animals","Tiere","🐾",`
+n|der|Hirsch|Hirsche|deer, stag|Im Wald haben wir einen Hirsch gesehen.|We saw a deer in the forest.|A2|
+n|das|Wildschwein|Wildschweine|wild boar|Nachts kommen manchmal Wildschweine in den Garten.|At night wild boars sometimes come into the garden.|B1|
+n|der|Spatz|Spatzen|sparrow|Auf dem Balkon sitzt ein Spatz.|A sparrow is sitting on the balcony.|A2|
+n|die|Gans|Gänse|goose|Zu Weihnachten essen viele Deutsche Gans.|Many Germans eat goose at Christmas.|A2|
+n|der|Schwan|Schwäne|swan|Auf dem See schwimmen zwei Schwäne.|Two swans are swimming on the lake.|A2|
+n|die|Möwe|Möwen|seagull|Am Meer fliegen viele Möwen.|Lots of seagulls fly by the sea.|A2|
+n|die|Wespe|Wespen|wasp|Eine Wespe hat mich gestochen.|A wasp stung me.|A2|
+n|der|Käfer|Käfer|beetle|Auf dem Blatt sitzt ein kleiner Käfer.|A small beetle is sitting on the leaf.|A2|
+n|die|Schnecke|Schnecken|snail, slug|Die Schnecken fressen meinen Salat.|The slugs are eating my lettuce.|A2|
+n|die|Eidechse|Eidechsen|lizard|In der Sonne liegt eine Eidechse.|A lizard is lying in the sun.|B1|
+n|der|Hamster|Hamster|hamster|Meine Tochter wünscht sich einen Hamster.|My daughter would like a hamster.|A2|
+n|das|Meerschweinchen|Meerschweinchen|guinea pig|Wir haben zwei Meerschweinchen.|We have two guinea pigs.|A2|
+n|der|Wellensittich|Wellensittiche|budgie|Der Wellensittich kann ein paar Wörter sprechen.|The budgie can say a few words.|B1|
+n|der|Esel|Esel|donkey|Auf dem Bauernhof gibt es auch einen Esel.|There's also a donkey on the farm.|A2|
+n|das|Zebra|Zebras|zebra|Im Zoo haben wir Zebras gesehen.|We saw zebras at the zoo.|A1|
+n|das|Krokodil|Krokodile|crocodile|Das Krokodil liegt im Wasser.|The crocodile is lying in the water.|A2|
+`);
+cat("hobbies","Hobbies & Sport","Hobbys und Sport","⚽",`
+n|der|Handball|–|handball|Handball ist in Deutschland sehr beliebt.|Handball is very popular in Germany.|A2|
+n|das|Badminton|–|badminton|Wir spielen jeden Freitag Badminton.|We play badminton every Friday.|A2|
+n|das|Radfahren|–|cycling|Radfahren ist gut für die Gesundheit.|Cycling is good for your health.|A2|
+n|das|Klettern|–|climbing|Klettern macht mir großen Spaß.|I really enjoy climbing.|A2|
+n|das|Skifahren|–|skiing|Im Winter fahren wir zum Skifahren in die Alpen.|In winter we go skiing in the Alps.|A2|
+n|der|Schiedsrichter|Schiedsrichter|referee|Der Schiedsrichter hat einen Elfmeter gegeben.|The referee gave a penalty.|B1|
+n|das|Unentschieden|Unentschieden|draw (in a game)|Das Spiel endete unentschieden, 1:1.|The game ended in a 1–1 draw.|B1|
+n|das|Turnier|Turniere|tournament|Unsere Mannschaft hat das Turnier gewonnen.|Our team won the tournament.|B1|
+n|der|Wettkampf|Wettkämpfe|competition, contest|Morgen hat sie einen wichtigen Wettkampf.|Tomorrow she has an important competition.|B1|
+n|die|Medaille|Medaillen|medal|Er hat eine Medaille gewonnen.|He won a medal.|B1|
+n|der|Pokal|Pokale|cup, trophy|Der Pokal steht im Vereinsheim.|The trophy is in the clubhouse.|B1|
+n|das|Hallenbad|Hallenbäder|indoor swimming pool|Im Winter gehe ich ins Hallenbad.|In winter I go to the indoor pool.|A2|
+n|das|Freibad|Freibäder|outdoor swimming pool|Das Freibad ist nur im Sommer offen.|The outdoor pool is only open in summer.|A2|
+n|der|Mitgliedsbeitrag|Mitgliedsbeiträge|membership fee|Der Mitgliedsbeitrag kostet 15 Euro im Monat.|The membership fee is 15 euros a month.|B1|
+n|das|Kartenspiel|Kartenspiele|card game|Am Abend machen wir ein Kartenspiel.|In the evening we play a card game.|A2|
+n|das|Puzzle|Puzzles|jigsaw puzzle|Das Puzzle hat 1000 Teile.|The puzzle has 1000 pieces.|A2|
+n|die|Gartenarbeit|–|gardening|Gartenarbeit entspannt mich.|Gardening relaxes me.|A2|
+n|die|Geige|Geigen|violin|Meine Tochter spielt Geige.|My daughter plays the violin.|A2|
+n|die|Trommel|Trommeln|drum|Das Kind spielt laut auf der Trommel.|The child is playing loudly on the drum.|A2|
+n|die|Galerie|Galerien|gallery|In der Galerie gibt es eine neue Ausstellung.|There's a new exhibition at the gallery.|B1|
+`);
+
+// Batch 22 — more verbs (A2/B1): general, separable, reflexive
+cat("verbs","Common Verbs","Wichtige Verben","🏃",`
+v||ähneln||to resemble, to look like|Sie ähnelt ihrer Mutter sehr.|She looks very much like her mother.|B1|
+v||baden||to bath(e), to have a bath|Am Abend baden wir das Baby.|In the evening we bath the baby.|A2|
+v||beantworten||to answer (a question, letter)|Bitte beantworten Sie alle Fragen.|Please answer all the questions.|A2|
+v||bedienen||to serve; to operate|Wer bedient heute an Tisch drei?|Who's serving table three today?|B1|
+v||befestigen||to fix, to attach|Wir befestigen das Regal an der Wand.|We're fixing the shelf to the wall.|B1|
+v||begegnen||to meet (by chance)|Gestern bin ich meinem alten Lehrer begegnet.|Yesterday I ran into my old teacher.|B1|
+v||begleiten||to accompany|Ich begleite dich zum Bahnhof.|I'll go with you to the station.|B1|
+v||belohnen||to reward|Nach der Prüfung belohne ich mich mit einem Eis.|After the exam I'll reward myself with an ice cream.|B1|
+v||beleidigen||to insult|Er hat mich vor allen beleidigt.|He insulted me in front of everyone.|B1|
+v||beraten||to advise|Die Verkäuferin hat mich gut beraten.|The shop assistant gave me good advice.|B1|
+v||berechnen||to calculate; to charge|Für die Lieferung berechnen wir fünf Euro.|We charge five euros for delivery.|B1|
+v||bereuen||to regret|Ich bereue nichts.|I don't regret anything.|B1|
+v||berücksichtigen||to take into account|Wir berücksichtigen Ihre Wünsche.|We'll take your wishes into account.|B1|
+v||berühren||to touch|Bitte die Bilder nicht berühren!|Please don't touch the pictures!|B1|
+v||beschädigen||to damage|Beim Umzug wurde der Schrank beschädigt.|The wardrobe was damaged during the move.|B1|
+v||beschließen||to decide (formally)|Wir haben beschlossen, nach Hamburg zu ziehen.|We've decided to move to Hamburg.|B1|
+v||beschützen||to protect|Eltern wollen ihre Kinder beschützen.|Parents want to protect their children.|B1|
+v||besetzen||to occupy|Ist dieser Platz besetzt?|Is this seat taken?|A2|
+v||besorgen||to get, to buy|Kannst du noch Brot besorgen?|Can you get some bread?|B1|
+v||bestimmen||to decide, to determine|Wer bestimmt das?|Who decides that?|B1|
+v||bestrafen||to punish|Das Kind wurde nicht bestraft.|The child wasn't punished.|B1|
+v||betonen||to stress, to emphasise|Er betont das Wort falsch.|He stresses the word wrongly.|B1|
+v||betrachten||to look at, to regard|Sie betrachtet das Bild ganz genau.|She looks at the picture very closely.|B1|
+v||betreffen||to concern, to affect|Die neue Regel betrifft alle Mitarbeiter.|The new rule affects all employees.|B1|
+v||betreten||to enter, to walk on|Betreten verboten!|No entry!|B1|
+v||betreuen||to look after|Am Nachmittag betreut eine Nachbarin die Kinder.|In the afternoon a neighbour looks after the children.|B1|
+v||betrügen||to cheat, to deceive|Der Verkäufer hat mich betrogen.|The seller cheated me.|B1|
+v||beurteilen||to judge, to assess|Das kann ich nicht beurteilen.|I can't judge that.|B1|
+v||bewerten||to rate, to assess|Bitte bewerten Sie unseren Service.|Please rate our service.|B1|
+v||bezeichnen||to call, to describe as|Man bezeichnet ihn als Experten.|He's described as an expert.|B1|
+v||bieten||to offer|Die Firma bietet gute Weiterbildungen.|The company offers good further training.|B1|
+v||binden||to tie|Binde deine Schuhe zu!|Tie your shoes!|B1|
+v||blicken||to look, to glance|Sie blickt aus dem Fenster.|She looks out of the window.|B1|
+v||blühen||to bloom, to flower|Im Mai blühen die Bäume.|The trees bloom in May.|A2|
+v||borgen||to borrow; to lend|Kannst du mir dein Fahrrad borgen?|Can you lend me your bike?|B1|
+v||bummeln||to stroll, to wander|Am Samstag bummeln wir durch die Stadt.|On Saturday we stroll through town.|A2|
+v||decken||to cover; to lay (the table)|Kannst du bitte den Tisch decken?|Can you lay the table, please?|A2|
+v||drehen||to turn|Dreh den Schlüssel zweimal nach links.|Turn the key twice to the left.|A2|
+v||drohen||to threaten|Der Vermieter droht mit Kündigung.|The landlord is threatening to give notice.|B1|
+v||eilen||to hurry|Es eilt nicht.|There's no hurry.|B1|
+v||empfinden||to feel, to perceive|Ich empfinde das als unfair.|I find that unfair.|B1|
+v||entfernen||to remove|Bitte entfernen Sie die Etiketten.|Please remove the labels.|B1|
+v||entsprechen||to correspond to, to match|Das entspricht nicht der Wahrheit.|That's not the truth.|B1|
+v||erfinden||to invent|Wer hat das Telefon erfunden?|Who invented the telephone?|B1|
+v||erleichtern||to make easier|Die App erleichtert mir das Lernen.|The app makes learning easier for me.|B1|
+v||ermöglichen||to make possible|Das Stipendium ermöglicht ihr das Studium.|The scholarship makes it possible for her to study.|B1|
+v||erneuern||to renew|Ich muss meinen Ausweis erneuern lassen.|I have to have my ID renewed.|B1|
+v||erscheinen||to appear; to be published|Das Buch erscheint im Mai.|The book comes out in May.|B1|
+v||erstellen||to create, to draw up|Ich erstelle eine Liste.|I'm making a list.|B1|
+v||ertragen||to bear, to stand|Ich kann den Lärm nicht mehr ertragen.|I can't stand the noise any more.|B1|
+v||erziehen||to bring up, to raise|Sie hat drei Kinder allein erzogen.|She brought up three children on her own.|B1|
+v||existieren||to exist|Diese Firma existiert nicht mehr.|This company doesn't exist any more.|B1|
+v||fassen||to grab, to touch; to grasp|Er fasst mich am Arm.|He grabs me by the arm.|B1|
+v||flirten||to flirt|Er flirtet mit der Kellnerin.|He's flirting with the waitress.|B1|
+v||fliehen||to flee|Die Familie ist vor dem Krieg geflohen.|The family fled from the war.|B1|
+v||fließen||to flow|Durch die Stadt fließt ein Fluss.|A river flows through the town.|B1|
+v||fördern||to promote, to support|Die Stadt fördert Sprachkurse.|The city supports language courses.|B1|
+v||formulieren||to put into words|Wie kann ich das höflicher formulieren?|How can I phrase that more politely?|B1|
+v||führen||to lead, to guide; to run|Sie führt ein kleines Restaurant.|She runs a small restaurant.|B1|
+v||gebrauchen||to use|Kannst du das noch gebrauchen?|Can you still use this?|B1|
+v||gelingen||to succeed, to work out|Der Kuchen ist mir gut gelungen.|My cake turned out well.|B1|
+v||genießen||to enjoy|Wir genießen die Sonne.|We're enjoying the sun.|A2|
+v||gestalten||to design, to shape|Die Kinder gestalten ein Plakat.|The children are designing a poster.|B1|
+v||greifen||to grab, to reach for|Er greift nach seinem Handy.|He reaches for his phone.|B1|
+v||kämpfen||to fight|Sie kämpft für ihre Rechte.|She fights for her rights.|B1|
+v||klären||to clear up, to sort out|Das müssen wir noch klären.|We still have to sort that out.|B1|
+v||kratzen||to scratch|Die Katze hat mich gekratzt.|The cat scratched me.|B1|
+v||kriegen||to get (informal)|Ich kriege morgen mein neues Handy.|I'm getting my new phone tomorrow.|A2|
+v||kürzen||to shorten, to cut|Die Hose muss gekürzt werden.|The trousers need shortening.|B1|
+v||lassen||to let; to leave; to have something done|Ich lasse meine Haare schneiden.|I'm having my hair cut.|A2|
+v||leiden||to suffer|Er leidet unter Kopfschmerzen.|He suffers from headaches.|B1|
+v||motivieren||to motivate|Die Lehrerin motiviert uns sehr.|The teacher motivates us a lot.|B1|
+v||ordnen||to sort, to put in order|Ich ordne meine Unterlagen.|I'm sorting my documents.|B1|
+v||pflegen||to care for, to look after|Sie pflegt ihre kranke Mutter.|She looks after her sick mother.|B1|
+v||pflücken||to pick (fruit, flowers)|Wir pflücken Erdbeeren.|We're picking strawberries.|A2|
+v||räumen||to clear, to move|Räum bitte deine Sachen vom Tisch.|Please clear your things off the table.|B1|
+v||reagieren||to react|Wie hat er reagiert?|How did he react?|B1|
+v||reduzieren||to reduce|Die Preise sind reduziert.|The prices are reduced.|B1|
+v||regeln||to regulate, to sort out|Das regeln wir morgen.|We'll sort that out tomorrow.|B1|
+v||reinigen||to clean|Die Jacke muss gereinigt werden.|The jacket needs to be cleaned.|B1|
+v||reiten||to ride (a horse)|Meine Tochter reitet zweimal pro Woche.|My daughter goes riding twice a week.|A2|
+v||schätzen||to estimate; to appreciate|Ich schätze, es dauert eine Stunde.|I reckon it'll take an hour.|B1|
+v||schlagen||to hit, to beat|Man darf Kinder nicht schlagen.|You must not hit children.|B1|
+v||schmücken||to decorate|Wir schmücken das Zimmer für die Party.|We're decorating the room for the party.|B1|
+v||schweigen||to be silent|Er hat die ganze Zeit geschwiegen.|He was silent the whole time.|B1|
+v||segeln||to sail|Im Urlaub sind wir gesegelt.|We went sailing on holiday.|B1|
+v||sichern||to secure; to save (data)|Sichere die Datei auf dem USB-Stick.|Save the file on the USB stick.|B1|
+v||stechen||to sting, to prick|Eine Mücke hat mich gestochen.|A mosquito bit me.|B1|
+v||stoßen||to push; to bump|Ich habe mir den Kopf gestoßen.|I've bumped my head.|B1|
+v||stürzen||to fall (badly)|Sie ist mit dem Fahrrad gestürzt.|She fell off her bike.|B1|
+v||treten||to step; to kick|Er tritt gegen den Ball.|He kicks the ball.|B1|
+v||trocknen||to dry|Die Wäsche trocknet auf dem Balkon.|The washing is drying on the balcony.|A2|
+v||übernehmen||to take over, to take on|Ich übernehme die Kosten.|I'll cover the costs.|B1|
+v||überprüfen||to check|Bitte überprüfen Sie Ihre Daten.|Please check your details.|B1|
+v||überreden||to persuade|Sie hat mich überredet mitzukommen.|She persuaded me to come along.|B1|
+v||unterscheiden||to distinguish|Ich kann die Zwillinge nicht unterscheiden.|I can't tell the twins apart.|B1|
+v||veranstalten||to organise (an event)|Die Schule veranstaltet ein Sommerfest.|The school is organising a summer party.|B1|
+v||verbinden||to connect; to bandage|Können Sie mich bitte mit Frau Weber verbinden?|Could you put me through to Ms Weber, please?|B1|
+v||verbrauchen||to use, to consume|Das Auto verbraucht sechs Liter auf 100 Kilometer.|The car uses six litres per 100 kilometres.|B1|
+v||verschwenden||to waste|Verschwende nicht so viel Wasser!|Don't waste so much water!|B1|
+v||verschwinden||to disappear|Mein Schlüssel ist verschwunden.|My key has disappeared.|B1|
+v||versorgen||to supply; to take care of|Die Krankenschwester versorgt die Wunde.|The nurse treats the wound.|B1|
+v||verteidigen||to defend|Er verteidigt seine Meinung.|He defends his opinion.|B1|
+v||verursachen||to cause|Der Sturm hat große Schäden verursacht.|The storm caused a lot of damage.|B1|
+v||verwechseln||to mix up, to confuse|Ich verwechsle immer „seit“ und „seid“.|I always mix up “seit” and “seid”.|B1|
+v||werben||to advertise|Die Firma wirbt im Fernsehen.|The company advertises on TV.|B1|
+v||wiegen||to weigh|Wie viel wiegt das Paket?|How much does the parcel weigh?|A2|
+v||wirken||to work, to have an effect; to seem|Die Tablette wirkt nach einer halben Stunde.|The tablet works after half an hour.|B1|
+v||zerstören||to destroy|Das Feuer hat das Haus zerstört.|The fire destroyed the house.|B1|
+v||zittern||to shake, to tremble|Vor Kälte zittere ich.|I'm shaking with cold.|B1|
+v||zögern||to hesitate|Er hat keine Sekunde gezögert.|He didn't hesitate for a second.|B1|
+v||zwingen||to force|Niemand zwingt dich dazu.|Nobody's forcing you to do it.|B1|
+`);
+cat("sep","Separable Verbs","Trennbare Verben","🧩",`
+v||ablenken||to distract|Das Handy lenkt mich beim Lernen ab.|My phone distracts me when I'm studying.|B1|
+v||abwischen||to wipe (off)|Wisch bitte den Tisch ab.|Please wipe the table.|A2|
+v||angeben||to state, to give; to show off|Bitte geben Sie Ihre Adresse an.|Please give your address.|B1|
+v||ankündigen||to announce|Der Chef hat eine wichtige Änderung angekündigt.|The boss announced an important change.|B1|
+v||anschauen||to look at, to watch|Wir schauen uns heute einen Film an.|We're watching a film today.|A2|
+v||ansprechen||to speak to; to address (a topic)|Ein Mann hat mich auf der Straße angesprochen.|A man spoke to me in the street.|B1|
+v||anstellen||to employ; to queue|Die Firma hat zwei neue Mitarbeiter angestellt.|The company has taken on two new employees.|B1|
+v||anzünden||to light|Wir zünden die Kerzen an.|We light the candles.|A2|
+v||auffallen||to stand out, to be noticed|Mir ist aufgefallen, dass du müde bist.|I've noticed that you're tired.|B1|
+v||auffordern||to ask, to call on (someone)|Der Polizist forderte ihn auf, den Ausweis zu zeigen.|The police officer asked him to show his ID.|B1|
+v||aufgeben||to give up; to post (a parcel)|Gib nicht auf!|Don't give up!|B1|
+v||aufheben||to pick up; to keep|Heb bitte das Papier auf.|Please pick up the paper.|B1|
+v||auftauchen||to turn up, to appear|Plötzlich ist mein Schlüssel wieder aufgetaucht.|Suddenly my key turned up again.|B1|
+v||aufteilen||to divide up, to share|Wir teilen die Kosten auf.|We split the costs.|B1|
+v||aufwachsen||to grow up|Ich bin in Karachi aufgewachsen.|I grew up in Karachi.|A2|
+v||ausdrücken||to express|Ich weiß nicht, wie ich das ausdrücken soll.|I don't know how to put it.|B1|
+v||auskommen||to get on (with); to manage (with)|Ich komme gut mit meinen Kollegen aus.|I get on well with my colleagues.|B1|
+v||ausrechnen||to work out, to calculate|Kannst du ausrechnen, wie viel jeder bezahlen muss?|Can you work out how much everyone has to pay?|B1|
+v||ausreichen||to be enough|Das Geld reicht nicht aus.|The money isn't enough.|B1|
+v||ausrutschen||to slip|Pass auf, dass du nicht ausrutschst!|Be careful not to slip!|B1|
+v||aussuchen||to choose, to pick|Such dir einen Kuchen aus!|Choose a cake!|A2|
+v||austauschen||to exchange|Wir tauschen unsere Telefonnummern aus.|We exchange our phone numbers.|B1|
+v||auswählen||to select|Wählen Sie eine Sprache aus.|Select a language.|B1|
+v||auswandern||to emigrate|Meine Tante ist nach Kanada ausgewandert.|My aunt emigrated to Canada.|B1|
+v||ausweichen||to avoid, to swerve|Der Fahrer ist dem Hund ausgewichen.|The driver swerved to avoid the dog.|B1|
+v||auszahlen||to pay out|Das Gehalt wird am Monatsende ausgezahlt.|The salary is paid out at the end of the month.|B1|
+v||beibringen||to teach (someone something)|Mein Vater hat mir das Schwimmen beigebracht.|My father taught me to swim.|B1|
+v||beitragen||to contribute|Jeder kann etwas zum Umweltschutz beitragen.|Everyone can contribute something to protecting the environment.|B1|
+v||einfallen||to occur to (someone)|Mir fällt sein Name nicht ein.|I can't think of his name.|B1|
+v||einführen||to introduce|Die Firma führt ein neues System ein.|The company is introducing a new system.|B1|
+v||einhalten||to keep (to), to observe|Bitte halten Sie die Frist ein.|Please keep to the deadline.|B1|
+v||einsetzen||to use, to put in|Wir setzen neue Technik ein.|We're using new technology.|B1|
+v||eintreten||to enter, to come in; to join|Bitte treten Sie ein!|Please come in!|B1|
+v||festhalten||to hold on (to)|Halt dich gut fest!|Hold on tight!|B1|
+v||feststellen||to find out, to notice|Ich habe festgestellt, dass mein Pass abgelaufen ist.|I've noticed that my passport has expired.|B1|
+v||umdrehen||to turn round|Dreh dich mal um!|Turn round!|B1|
+v||vorlesen||to read aloud|Am Abend lese ich meiner Tochter eine Geschichte vor.|In the evening I read my daughter a story.|A2|
+v||vorhaben||to plan, to intend|Was hast du am Wochenende vor?|What are you doing at the weekend?|A2|
+v||zubereiten||to prepare (food)|Wie bereitet man dieses Gericht zu?|How do you prepare this dish?|B1|
+v||zugeben||to admit|Er hat seinen Fehler zugegeben.|He admitted his mistake.|B1|
+v||zulassen||to allow|Das lasse ich nicht zu!|I won't allow that!|B1|
+v||zurechtkommen||to cope, to manage|Kommst du mit der neuen Software zurecht?|Are you managing with the new software?|B1|
+v||zurückkehren||to return|Nach dem Studium kehrte sie in ihre Heimat zurück.|After her studies she returned to her home country.|B1|
+v||zusammenfassen||to summarise|Fassen Sie den Text in drei Sätzen zusammen.|Summarise the text in three sentences.|B1|
+v||zusehen||to watch|Ich sehe den Kindern beim Spielen zu.|I'm watching the children play.|B1|
+`);
+cat("refl","Reflexive Verbs","Reflexive Verben","🔁",`
+v||sich befinden||to be (located)|Das Büro befindet sich im dritten Stock.|The office is on the third floor.|B1|
+v||sich begeistern für||to be enthusiastic about|Er begeistert sich für Fußball.|He's crazy about football.|B1|
+v||sich beschäftigen mit||to deal with, to be busy with|Ich beschäftige mich gerade mit der Steuererklärung.|I'm busy with my tax return at the moment.|B1|
+v||sich bemühen||to make an effort, to try|Ich bemühe mich, pünktlich zu sein.|I try hard to be on time.|B1|
+v||sich einigen||to agree, to come to an agreement|Wir haben uns auf einen Termin geeinigt.|We've agreed on a date.|B1|
+v||sich eignen||to be suitable|Das Buch eignet sich gut für Anfänger.|The book is well suited to beginners.|B1|
+v||sich ernähren||to eat, to feed oneself|Ich versuche, mich gesund zu ernähren.|I try to eat healthily.|B1|
+v||sich erschrecken||to get a fright|Ich habe mich sehr erschreckt.|I got a real fright.|B1|
+v||sich sehnen nach||to long for|Ich sehne mich nach meiner Familie.|I'm longing for my family.|B1|
+v||sich wehren||to defend oneself, to resist|Du musst dich wehren!|You have to stand up for yourself!|B1|
+v||sich anpassen||to adapt|Kinder passen sich schnell an.|Children adapt quickly.|B1|
+v||sich äußern||to express one's opinion, to comment|Der Minister hat sich nicht dazu geäußert.|The minister didn't comment on it.|B1|
+v||sich einleben||to settle in|Habt ihr euch schon gut eingelebt?|Have you settled in well?|B1|
+v||sich einmischen||to interfere|Misch dich nicht ein!|Don't interfere!|B1|
+`);
+
+// Batch 23 — more adjectives and B1 abstract nouns
+cat("adj","Adjectives","Adjektive","🎨",`
+a||alltäglich||everyday, ordinary|Das ist ein ganz alltägliches Problem.|That's a completely everyday problem.|B1|
+a||angenehm||pleasant|Das Wetter ist heute sehr angenehm.|The weather is very pleasant today.|A2|≠ unangenehm
+a||ärgerlich||annoying|Es ist ärgerlich, dass der Zug schon wieder Verspätung hat.|It's annoying that the train is late again.|B1|
+a||ausführlich||detailed|Bitte beschreiben Sie das Problem ausführlich.|Please describe the problem in detail.|B1|
+a||außergewöhnlich||unusual, exceptional|Das war ein außergewöhnlich heißer Sommer.|That was an exceptionally hot summer.|B1|
+a||betrunken||drunk|Der Fahrer war betrunken.|The driver was drunk.|B1|
+a||dicht||dense, thick; closed|Heute Morgen war dichter Nebel.|This morning there was thick fog.|B1|
+a||eilig||urgent, in a hurry|Ich habe es eilig.|I'm in a hurry.|A2|
+a||entfernt||distant, away|Das Hotel ist zwei Kilometer vom Strand entfernt.|The hotel is two kilometres from the beach.|A2|
+a||erstaunt||astonished|Ich war erstaunt, wie gut er Deutsch spricht.|I was astonished at how well he speaks German.|B1|
+a||ewig||eternal; forever|Ich warte schon ewig auf den Bus.|I've been waiting for the bus forever.|B1|
+a||fein||fine, delicate|Das Mehl ist sehr fein.|The flour is very fine.|B1|
+a||finanziell||financial|Wir haben gerade finanzielle Probleme.|We're having financial problems at the moment.|B1|
+a||flüssig||liquid; fluent|Sie spricht flüssig Deutsch.|She speaks fluent German.|B1|
+a||friedlich||peaceful|Die Demonstration war friedlich.|The demonstration was peaceful.|B1|
+a||gegenseitig||mutual|Wir helfen uns gegenseitig.|We help each other.|B1|
+a||gering||low, slight|Die Kosten sind gering.|The costs are low.|B1|
+a||gesetzlich||legal, statutory|Heute ist ein gesetzlicher Feiertag.|Today is a public holiday.|B1|
+a||giftig||poisonous|Diese Pilze sind giftig.|These mushrooms are poisonous.|B1|
+a||gründlich||thorough|Ich habe die Wohnung gründlich geputzt.|I cleaned the flat thoroughly.|B1|
+a||heimlich||secret(ly)|Er raucht heimlich.|He smokes secretly.|B1|
+a||herrlich||wonderful, gorgeous|Was für ein herrliches Wetter!|What wonderful weather!|A2|
+a||künstlich||artificial|Das Getränk enthält künstliche Farbstoffe.|The drink contains artificial colourings.|B1|
+a||logisch||logical|Das ist doch logisch!|That's obvious!|B1|
+a||realistisch||realistic|Ist dieser Plan realistisch?|Is this plan realistic?|B1|
+a||riesig||huge|Das Einkaufszentrum ist riesig.|The shopping centre is huge.|A2|
+a||schädlich||harmful|Rauchen ist schädlich für die Gesundheit.|Smoking is harmful to your health.|B1|
+a||stabil||stable, sturdy|Der Tisch ist sehr stabil.|The table is very sturdy.|B1|
+a||technisch||technical|Wir haben ein technisches Problem.|We have a technical problem.|B1|
+a||übertrieben||exaggerated, over the top|Die Preise sind total übertrieben.|The prices are completely over the top.|B1|
+a||umständlich||complicated, awkward|Das Formular ist sehr umständlich.|The form is very complicated.|B1|
+a||verständlich||understandable, clear|Der Text ist leicht verständlich.|The text is easy to understand.|B1|
+`);
+cat("b1","B1 Words","B1-Wortschatz","🎯",`
+n|das|Argument|Argumente|argument (reason)|Das ist ein gutes Argument.|That's a good argument.|B1|
+n|der|Aspekt|Aspekte|aspect|Diesen Aspekt habe ich vergessen.|I forgot this aspect.|B1|
+n|die|Atmosphäre|Atmosphären|atmosphere|Im Café ist eine gemütliche Atmosphäre.|There's a cosy atmosphere in the café.|B1|
+n|die|Auswirkung|Auswirkungen|effect, impact|Der Klimawandel hat große Auswirkungen.|Climate change has a big impact.|B1|
+n|das|Bedürfnis|Bedürfnisse|need|Jedes Kind hat andere Bedürfnisse.|Every child has different needs.|B1|
+n|die|Bemerkung|Bemerkungen|remark, comment|Seine Bemerkung war nicht nett.|His remark wasn't nice.|B1|
+n|der|Beweis|Beweise|proof, evidence|Haben Sie einen Beweis dafür?|Do you have any proof of that?|B1|
+n|das|Erlebnis|Erlebnisse|experience (event)|Die Reise war ein tolles Erlebnis.|The trip was a great experience.|B1|
+n|die|Erwartung|Erwartungen|expectation|Der Film hat meine Erwartungen erfüllt.|The film met my expectations.|B1|
+n|die|Herausforderung|Herausforderungen|challenge|Die neue Stelle ist eine große Herausforderung.|The new job is a big challenge.|B1|
+n|die|Kritik|Kritiken|criticism; review|Er kann keine Kritik vertragen.|He can't take criticism.|B1|
+n|der|Mangel|Mängel|lack, shortage; defect|Es gibt einen Mangel an Fachkräften.|There's a shortage of skilled workers.|B1|
+n|das|Prinzip|Prinzipien|principle|Im Prinzip hast du recht.|In principle you're right.|B1|
+n|der|Ratschlag|Ratschläge|piece of advice|Danke für den Ratschlag!|Thanks for the advice!|B1|
+n|die|Reaktion|Reaktionen|reaction|Seine Reaktion hat mich überrascht.|His reaction surprised me.|B1|
+n|die|Rücksicht|–|consideration|Bitte nehmen Sie Rücksicht auf die Nachbarn.|Please be considerate towards the neighbours.|B1|
+n|der|Überblick|Überblicke|overview|Ich habe keinen Überblick mehr.|I've lost track.|B1|
+n|die|Vorbereitung|Vorbereitungen|preparation|Die Vorbereitung auf die Prüfung dauert drei Monate.|Preparing for the exam takes three months.|B1|
+n|die|Vermutung|Vermutungen|assumption, guess|Das ist nur eine Vermutung.|That's just a guess.|B1|
+n|das|Verständnis|–|understanding|Vielen Dank für Ihr Verständnis.|Thank you for your understanding.|B1|
+`);
+
 // Deutsch Daily — parse all vocabulary batches into WORDS
 // Parse into WORDS
 const WORDS = [];
@@ -4164,7 +4793,7 @@ CATEGORIES.forEach(c => {
 });
 
 // Display order of categories (basics first)
-const CAT_ORDER = ["phrases","daily","home","food","shop","numbers","time","celebrate","colours","small","verbs","adj","adv","people","body","health","feelings","clothes","weather","nature","kitchen","cooking","housing","city","transport","travel","countries","office","work","jobs","school","examwords","phone","money","hobbies","media","animals","sep","refl","link","letters","emergency","society","b1"];
+const CAT_ORDER = ["phrases","daily","home","food","shop","numbers","time","celebrate","colours","small","verbs","adj","adv","people","character","body","health","feelings","clothes","weather","nature","kitchen","cooking","housing","city","transport","travel","countries","it","office","work","jobs","school","examwords","phone","money","hobbies","media","animals","sep","refl","link","letters","amt","emergency","society","b1"];
 CATEGORIES.sort((a, b) => (CAT_ORDER.indexOf(a.id) + 1 || 99) - (CAT_ORDER.indexOf(b.id) + 1 || 99));
 
 // Deutsch Daily — grammar groups and lessons
@@ -8104,6 +8733,146 @@ const TRICK_GROUPS = [
    {q:"Er fährt ___ Österreich.", a:"nach", o:["in die","zu"], x:"Countries without an article → nach.", t:"He's going to Austria."}]}}]}
 ];
 
+/* Präpositionen mit Bildern – a Tricks group with picture cards (scenes are drawn by prepSvg in tricks.js). */
+TRICK_GROUPS.push({id:"prep", icon:"📦", name:"Präpositionen", sub:"in, auf, unter, mit, für … with pictures", tricks:[
+ {id:"prep1", title:"Wo ist die Katze?", tip:["Wo? → in, auf, unter, neben, hinter, vor, zwischen, über, an + <b>Dativ</b>.", "Die Katze ist unter dem Tisch."],
+  cards:[
+   {h:"Wo ist die Katze?", sub:"These prepositions tell you <b>where</b> something is.",
+    scenes:[{pic:"in", p:"in", de:"Die Katze ist <b>in</b> der Kiste.", en:"The cat is in the box."},
+     {pic:"auf", p:"auf", de:"Die Katze ist <b>auf</b> dem Tisch.", en:"The cat is on the table."},
+     {pic:"unter", p:"unter", de:"Die Katze ist <b>unter</b> dem Tisch.", en:"The cat is under the table."},
+     {pic:"neben", p:"neben", de:"Die Katze ist <b>neben</b> der Kiste.", en:"The cat is next to the box."}]},
+   {h:"Five more places",
+    scenes:[{pic:"hinter", p:"hinter", de:"Die Katze ist <b>hinter</b> der Kiste.", en:"The cat is behind the box."},
+     {pic:"vor", p:"vor", de:"Die Katze ist <b>vor</b> der Kiste.", en:"The cat is in front of the box."},
+     {pic:"zwischen", p:"zwischen", de:"Die Katze ist <b>zwischen</b> den Kisten.", en:"The cat is between the boxes."},
+     {pic:"ueber", p:"über", de:"Die Lampe hängt <b>über</b> dem Tisch.", en:"The lamp is hanging above the table."},
+     {pic:"an", p:"an", de:"Das Bild hängt <b>an</b> der Wand.", en:"The picture is hanging on the wall."}]},
+   {h:"Wo? → Dativ", sub:"When you say <b>where</b> something is, the article changes to the Dativ.",
+    tcols:1, table:[["der Tisch →","dem Tisch","der"],["das Bett →","dem Bett","das"],["die Kiste →","der Kiste","die"],["die Kisten →","den Kisten","die"]],
+    ex:[["Die Katze schläft <b>unter dem</b> Bett.","The cat is sleeping under the bed."],["Das Handy liegt <b>neben der</b> Tasse.","The phone is lying next to the cup."]],
+    note:"Short forms: in + dem = <b>im</b> (im Zimmer), an + dem = <b>am</b> (am Fenster)."}],
+  quiz:{qs:[
+   {scene:"in", q:"Wo ist die Katze?", a:"in der Kiste", o:["auf der Kiste","neben der Kiste"], x:"The cat is inside the box → in der Kiste."},
+   {scene:"auf", q:"Wo ist die Katze?", a:"auf dem Tisch", o:["unter dem Tisch","neben dem Tisch"], x:"On top of the table → auf dem Tisch."},
+   {scene:"unter", q:"Wo ist die Katze?", a:"unter dem Tisch", o:["auf dem Tisch","über dem Tisch"], x:"Below the table → unter dem Tisch."},
+   {scene:"neben", q:"Wo ist die Katze?", a:"neben der Kiste", o:["in der Kiste","hinter der Kiste"], x:"Next to the box → neben der Kiste."},
+   {scene:"hinter", q:"Wo ist die Katze?", a:"hinter der Kiste", o:["vor der Kiste","neben der Kiste"], x:"The box hides part of the cat → hinter der Kiste (behind)."},
+   {scene:"vor", q:"Wo ist die Katze?", a:"vor der Kiste", o:["hinter der Kiste","in der Kiste"], x:"The cat is in front → vor der Kiste."},
+   {scene:"zwischen", q:"Wo ist die Katze?", a:"zwischen den Kisten", o:["neben den Kisten","hinter den Kisten"], x:"One box on each side → zwischen den Kisten."},
+   {scene:"ueber", q:"Wo hängt die Lampe?", a:"über dem Tisch", o:["unter dem Tisch","auf dem Tisch"], x:"Above, without touching → über dem Tisch."},
+   {scene:"an", q:"Wo hängt das Bild?", a:"an der Wand", o:["auf der Wand","in der Wand"], x:"Things on a wall (touching from the side) → an der Wand."},
+   {scene:"unter", q:"Die Katze ist unter ___ Tisch.", a:"dem", o:["den","der"], x:"Wo? → Dativ: der Tisch → unter dem Tisch."},
+   {scene:"zwischen", q:"Die Katze sitzt zwischen ___ Kisten.", a:"den", o:["die","der"], x:"Wo? → Dativ plural: die Kisten → zwischen den Kisten."}]}},
+ {id:"prep2", title:"Wo? or Wohin? Dativ or Akkusativ", tip:["Movement (<b>Wohin?</b>) → Akkusativ. Position (<b>Wo?</b>) → Dativ.", "Ich lege das Buch auf den Tisch. · Das Buch liegt auf dem Tisch."],
+  cards:[
+   {h:"Moving or already there?", sub:"The same 9 prepositions take the <b>Akkusativ</b> when something moves to a place (Wohin?) and the <b>Dativ</b> when it is there (Wo?).",
+    scenes:[{pic:"in_move", p:"Wohin?", de:"Die Katze springt <b>in die</b> Kiste.", en:"The cat jumps into the box."},
+     {pic:"in", p:"Wo?", de:"Die Katze sitzt <b>in der</b> Kiste.", en:"The cat is sitting in the box."},
+     {pic:"book_move", p:"Wohin?", de:"Ich lege das Buch <b>auf den</b> Tisch.", en:"I put the book on the table."},
+     {pic:"book_on", p:"Wo?", de:"Das Buch liegt <b>auf dem</b> Tisch.", en:"The book is lying on the table."},
+     {pic:"an_move", p:"Wohin?", de:"Ich hänge das Bild <b>an die</b> Wand.", en:"I hang the picture on the wall."},
+     {pic:"an", p:"Wo?", de:"Das Bild hängt <b>an der</b> Wand.", en:"The picture is hanging on the wall."}]},
+   {h:"The articles", tcols:1, table:[["Wohin? der →","den","der"],["Wohin? die →","die","die"],["Wohin? das →","das","das"],["Wo? der →","dem","der"],["Wo? die →","der","die"],["Wo? das →","dem","das"]],
+    rows:[{de:"legen → liegen", en:"put (flat) → lie"},{de:"stellen → stehen", en:"put (upright) → stand"},{de:"setzen → sitzen", en:"sit down → sit"},{de:"hängen → hängen", en:"hang (something) → be hanging"}],
+    note:"The first verb is an action (Wohin? + Akkusativ), the second a position (Wo? + Dativ)."}],
+  quiz:{qs:[
+   {scene:"in_move", q:"Die Katze springt ___ Kiste.", a:"in die", o:["in der"], x:"Movement into the box (Wohin?) → Akkusativ: in die Kiste."},
+   {scene:"in", q:"Die Katze sitzt ___ Kiste.", a:"in der", o:["in die"], x:"Position (Wo?) → Dativ: in der Kiste."},
+   {scene:"book_move", q:"Ich lege das Buch ___ Tisch.", a:"auf den", o:["auf dem"], x:"legen = action (Wohin?) → Akkusativ: auf den Tisch."},
+   {scene:"book_on", q:"Das Buch liegt ___ Tisch.", a:"auf dem", o:["auf den"], x:"liegen = position (Wo?) → Dativ: auf dem Tisch."},
+   {scene:"an_move", q:"Ich hänge das Bild ___ Wand.", a:"an die", o:["an der"], x:"Action (Wohin?) → Akkusativ: an die Wand."},
+   {scene:"an", q:"Das Bild hängt ___ Wand.", a:"an der", o:["an die"], x:"Position (Wo?) → Dativ: an der Wand."},
+   {q:"Ich gehe ___ Küche.", a:"in die", o:["in der"], x:"Going there (Wohin?) → in die Küche.", t:"I'm going into the kitchen."},
+   {q:"Ich koche ___ Küche.", a:"in der", o:["in die"], x:"Being there (Wo?) → in der Küche.", t:"I'm cooking in the kitchen."}]}},
+ {id:"prep3", title:"Always Dativ: aus, bei, mit, nach, seit, von, zu", tip:["<b>aus, bei, mit, nach, seit, von, zu</b> always take the Dativ.", "Ich fahre mit dem Bus."],
+  cards:[
+   {h:"These are <b>always</b> Dativ", chips:[["aus","der"],["bei","der"],["mit","der"],["nach","der"],["seit","der"],["von","der"],["zu","der"],["gegenüber","der"]],
+    rows:[{de:"🇹🇷 aus der Türkei", en:"aus = from, out of", ex:["Sie kommt <b>aus der</b> Türkei.","She comes from Turkey."]},
+     {de:"🏠 bei meinen Eltern", en:"bei = at (someone's place), near", ex:["Ich wohne <b>bei meinen</b> Eltern.","I live at my parents' place."]},
+     {de:"🚌 mit dem Bus", en:"mit = with, by (transport)", ex:["Ich fahre <b>mit dem</b> Bus.","I go by bus."]},
+     {de:"🍽️ nach dem Essen", en:"nach = after (also: to cities, countries)", ex:["<b>Nach dem</b> Essen trinke ich Tee.","After the meal I drink tea."]}],
+    note:"Memory trick: say it like a song – <b>aus, bei, mit, nach, seit, von, zu</b>!"},
+   {h:"Dativ – part 2",
+    rows:[{de:"📅 seit einem Jahr", en:"seit = since, for (still going on)", ex:["Ich lerne <b>seit einem</b> Jahr Deutsch.","I've been learning German for a year."]},
+     {de:"🎁 von meiner Schwester", en:"von = from, of", ex:["Das Geschenk ist <b>von meiner</b> Schwester.","The present is from my sister."]},
+     {de:"🩺 zum Arzt", en:"zu = to (people, places)", ex:["Ich gehe <b>zum</b> Arzt.","I'm going to the doctor's."]},
+     {de:"🏦 gegenüber dem Bahnhof", en:"gegenüber = opposite", ex:["Die Bank ist <b>gegenüber dem</b> Bahnhof.","The bank is opposite the station."]}],
+    note:"Dativ articles: der → dem, das → dem, die → der, plural → den."}],
+  quiz:{qs:[
+   {q:"Ich fahre ___ Bus.", a:"mit dem", o:["mit den","mit der"], x:"mit + Dativ: der Bus → mit dem Bus.", t:"I go by bus."},
+   {q:"Sie kommt ___ Türkei.", a:"aus der", o:["aus die","aus dem"], x:"aus + Dativ: die Türkei → aus der Türkei.", t:"She comes from Turkey."},
+   {q:"Ich bin heute ___ meiner Oma.", a:"bei", o:["zu","aus"], x:"At someone's place → bei + Dativ.", t:"I'm at my grandma's today."},
+   {q:"Das Geschenk ist ___ meiner Schwester.", a:"von", o:["aus","bei"], x:"from a person → von.", t:"The present is from my sister."},
+   {q:"Ich gehe ___ Arzt.", a:"zum", o:["zur","zu den"], x:"der Arzt → zu + dem = zum.", t:"I'm going to the doctor's."},
+   {q:"___ dem Essen trinke ich Tee.", a:"Nach", o:["Seit","Aus"], x:"nach = after (+ Dativ).", t:"After the meal I drink tea."},
+   {q:"Ich lerne ___ einem Jahr Deutsch.", a:"seit", o:["vor","für"], x:"Started a year ago and still going on → seit + Dativ.", t:"I've been learning German for a year."},
+   {q:"Which preposition always takes the Dativ?", a:"mit", o:["für","durch","ohne"], x:"aus, bei, mit, nach, seit, von, zu → always Dativ."}]}},
+ {id:"prep4", title:"Always Akkusativ: durch, ohne, gegen, für, um", tip:["<b>DOGFU</b>: durch, ohne, gegen, für, um → always Akkusativ.", "Das Geschenk ist für meinen Vater."],
+  cards:[
+   {h:"These are <b>always</b> Akkusativ", chips:[["durch","die"],["ohne","die"],["gegen","die"],["für","die"],["um","die"],["bis","die"]],
+    rows:[{de:"🌳 durch den Park", en:"durch = through", ex:["Wir gehen <b>durch den</b> Park.","We walk through the park."]},
+     {de:"☕ ohne Zucker", en:"ohne = without", ex:["Ich trinke Kaffee <b>ohne</b> Zucker.","I drink coffee without sugar."]},
+     {de:"⚽ gegen die Wand", en:"gegen = against (also: around a time)", ex:["Der Ball fliegt <b>gegen die</b> Wand.","The ball flies against the wall."]},
+     {de:"🎁 für meinen Vater", en:"für = for", ex:["Das Geschenk ist <b>für meinen</b> Vater.","The present is for my father."]},
+     {de:"🪑 um den Tisch", en:"um = around (also: at a time)", ex:["Wir sitzen <b>um den</b> Tisch.","We are sitting around the table."]}],
+    note:"Memory trick: <b>DOGFU</b> = durch, ohne, gegen, für, um. Also <b>bis</b>: Ich arbeite bis Freitag."},
+   {h:"Only der changes!", sub:"In the Akkusativ only masculine words change: der → <b>den</b>, ein → <b>einen</b>, mein → <b>meinen</b>.",
+    tcols:1, table:[["der Park →","den Park","der"],["die Wand →","die Wand","die"],["das Kind →","das Kind","das"],["die Kinder →","die Kinder","die"]],
+    ex:[["Das ist <b>für meinen</b> Bruder und <b>für meine</b> Schwester.","This is for my brother and for my sister."]]}],
+  quiz:{qs:[
+   {q:"Das Geschenk ist für ___ Vater.", a:"meinen", o:["meinem","mein"], x:"für + Akkusativ: der Vater → meinen Vater.", t:"The present is for my father."},
+   {q:"Wir gehen ___ den Park.", a:"durch", o:["mit","aus"], x:"through = durch (+ Akkusativ). mit and aus would need dem.", t:"We walk through the park."},
+   {q:"Ich trinke Kaffee ___ Zucker.", a:"ohne", o:["für","durch"], x:"without = ohne.", t:"I drink coffee without sugar."},
+   {q:"Der Ball fliegt gegen ___ Wand.", a:"die", o:["der","dem"], x:"gegen + Akkusativ: die Wand stays die.", t:"The ball flies against the wall."},
+   {q:"Wir sitzen um ___ Tisch.", a:"den", o:["dem","der"], x:"um + Akkusativ: der Tisch → den Tisch.", t:"We are sitting around the table."},
+   {q:"Which preposition always takes the Akkusativ?", a:"für", o:["mit","bei","zu"], x:"DOGFU: durch, ohne, gegen, für, um → always Akkusativ."}]}},
+ {id:"prep5", title:"Time: am, im, um, seit, vor …", tip:["<b>am</b> Montag · <b>im</b> Mai · <b>um</b> 8 Uhr", "Ich habe am Montag um 8 Uhr einen Termin."],
+  cards:[
+   {h:"When? Time prepositions",
+    rows:[{de:"📅 am Montag · am 3. Mai · am Wochenende · am Abend", en:"am → days, dates, the weekend, parts of the day"},
+     {de:"☀️ im Mai · im Sommer · im Jahr 2026", en:"im → months, seasons, years"},
+     {de:"🕗 um 8 Uhr", en:"um → clock times"},
+     {de:"🌙 in der Nacht", en:"exception: die Nacht → in der Nacht"}],
+    ex:[["Ich habe <b>am</b> Montag <b>um</b> 8 Uhr einen Termin.","I have an appointment on Monday at 8 o'clock."]],
+    warn:"Years: say <b>2026</b> or <b>im Jahr 2026</b> – not “in 2026”."},
+   {h:"How long? Since when?",
+    rows:[{de:"⏳ seit zwei Jahren", en:"seit → started in the past, still going on"},{de:"⏮️ vor einer Woche", en:"vor → ago (finished)"},
+     {de:"⏭️ nach der Arbeit", en:"nach → after"},{de:"🔁 von 9 bis 17 Uhr", en:"von … bis → from … to"},{de:"▶️ ab Montag", en:"ab → from … on (starting)"}],
+    ex:[["Ich wohne <b>seit</b> zwei Jahren hier.","I've been living here for two years."],["Ich bin <b>vor</b> einer Woche angekommen.","I arrived a week ago."]]}],
+  quiz:{qs:[
+   {q:"___ Montag habe ich einen Termin.", a:"Am", o:["Im","Um"], x:"Days → am.", t:"I have an appointment on Monday."},
+   {q:"___ Juli fahre ich nach Pakistan.", a:"Im", o:["Am","Um"], x:"Months → im.", t:"In July I'm going to Pakistan."},
+   {q:"Der Film beginnt ___ 20 Uhr.", a:"um", o:["am","im"], x:"Clock times → um.", t:"The film starts at 8 pm."},
+   {q:"Ich arbeite ___ 9 ___ 17 Uhr.", a:"von … bis", o:["um … bis","seit … zu"], x:"from … to = von … bis.", t:"I work from 9 to 5."},
+   {q:"Ich wohne ___ drei Jahren in Chemnitz.", a:"seit", o:["vor","in"], x:"Still living there → seit.", t:"I've been living in Chemnitz for three years."},
+   {q:"___ der Nacht schlafe ich.", a:"In", o:["Am","Im"], x:"The exception: in der Nacht.", t:"At night I sleep."},
+   {q:"Ich bin ___ einer Woche angekommen.", a:"vor", o:["seit","nach"], x:"Finished in the past, “ago” → vor.", t:"I arrived a week ago."}]}},
+ {id:"prep6", title:"Verbs with prepositions (B1)", tip:["<b>warten auf</b> + Akkusativ = to wait for", "Ich warte auf den Bus."],
+  cards:[
+   {h:"Verbs with a fixed preposition", sub:"Learn the verb and its preposition together – like one word.",
+    rows:[{de:"⏰ warten auf + Akk", en:"to wait for", ex:["Ich warte <b>auf den</b> Bus.","I'm waiting for the bus."]},
+     {de:"🏖️ sich freuen auf + Akk", en:"to look forward to (future)", ex:["Ich freue mich <b>auf den</b> Urlaub.","I'm looking forward to the holiday."]},
+     {de:"🎁 sich freuen über + Akk", en:"to be happy about (now / past)", ex:["Ich freue mich <b>über das</b> Geschenk.","I'm happy about the present."]},
+     {de:"💭 denken an + Akk", en:"to think of", ex:["Ich denke oft <b>an meine</b> Familie.","I often think of my family."]}]},
+   {h:"More verbs with prepositions",
+    rows:[{de:"🐕 Angst haben vor + Dat", en:"to be afraid of", ex:["Sie hat Angst <b>vor</b> Hunden.","She's afraid of dogs."]},
+     {de:"💻 sich interessieren für + Akk", en:"to be interested in", ex:["Ich interessiere mich <b>für</b> Technik.","I'm interested in technology."]},
+     {de:"🎓 teilnehmen an + Dat", en:"to take part in", ex:["Ich nehme <b>an dem</b> Kurs teil.","I'm taking part in the course."]},
+     {de:"🗣️ sprechen mit + Dat / über + Akk", en:"to talk to / about", ex:["Ich spreche <b>mit meinem</b> Chef <b>über das</b> Gehalt.","I'm talking to my boss about the salary."]},
+     {de:"🤝 sich kümmern um + Akk", en:"to take care of", ex:["Er kümmert sich <b>um seine</b> Mutter.","He takes care of his mother."]}],
+    note:"Questions: <b>Worauf</b> wartest du? (a thing) · <b>Auf wen</b> wartest du? (a person)"}],
+  quiz:{qs:[
+   {q:"Ich warte ___ den Bus.", a:"auf", o:["für","an"], x:"warten auf + Akkusativ. Not “für” (that's English thinking!).", t:"I'm waiting for the bus."},
+   {q:"Nächste Woche habe ich Urlaub. Ich freue mich ___ den Urlaub.", a:"auf", o:["über","für"], x:"Something in the future → sich freuen auf.", t:"Next week I'm on holiday. I'm looking forward to it."},
+   {q:"Ich habe ein Geschenk bekommen. Ich freue mich sehr ___ das Geschenk.", a:"über", o:["auf","an"], x:"You already have it → sich freuen über.", t:"I got a present. I'm very happy about it."},
+   {q:"Ich denke oft ___ meine Familie.", a:"an", o:["auf","über"], x:"denken an + Akkusativ = to think of.", t:"I often think of my family."},
+   {q:"Sie hat Angst ___ Hunden.", a:"vor", o:["für","von"], x:"Angst haben vor + Dativ.", t:"She's afraid of dogs."},
+   {q:"Ich interessiere mich ___ Technik.", a:"für", o:["an","über"], x:"sich interessieren für + Akkusativ.", t:"I'm interested in technology."},
+   {q:"Er kümmert sich ___ seine Mutter.", a:"um", o:["für","an"], x:"sich kümmern um + Akkusativ.", t:"He takes care of his mother."},
+   {q:"Ich nehme ___ dem Deutschkurs teil.", a:"an", o:["in","bei"], x:"teilnehmen an + Dativ.", t:"I'm taking part in the German course."}]}},
+ {"id": "prep7", "title": "Practice sentences", "tip": ["Practise with real sentences: <b>Ich fahre mit der Straßenbahn zur Arbeit.</b>", "Wir gehen heute Abend ins Kino."], "cards": [{"h": "📍 Wo? → Dativ", "sub": "Where something is.", "ex": [["Mein Handy liegt <b>auf dem</b> Tisch.", "My phone is lying on the table."], ["Die Schuhe stehen <b>unter dem</b> Bett.", "The shoes are under the bed."], ["Das Auto steht <b>vor dem</b> Haus.", "The car is in front of the house."], ["Der Garten ist <b>hinter dem</b> Haus.", "The garden is behind the house."], ["Die Apotheke ist <b>neben der</b> Bank.", "The pharmacy is next to the bank."], ["Der Supermarkt ist <b>zwischen der</b> Post und <b>dem</b> Kino.", "The supermarket is between the post office and the cinema."], ["Ich wohne <b>im</b> ersten Stock.", "I live on the first floor."]]}, {"h": "➡️ Wohin? → Akkusativ", "sub": "Moving something or someone to a place.", "ex": [["Ich stelle die Milch <b>in den</b> Kühlschrank.", "I put the milk in the fridge."], ["Sie legt die Schlüssel <b>auf den</b> Tisch.", "She puts the keys on the table."], ["Wir gehen heute Abend <b>ins</b> Kino.", "We're going to the cinema tonight."], ["Er hängt die Jacke <b>an die</b> Tür.", "He hangs the jacket on the door."], ["Ich bringe die Flaschen <b>in den</b> Keller.", "I'm taking the bottles down to the cellar."]]}, {"h": "🔵 Always Dativ", "sub": "aus, bei, mit, nach, seit, von, zu", "ex": [["Ich fahre jeden Tag <b>mit der</b> Straßenbahn zur Arbeit.", "I take the tram to work every day."], ["<b>Nach dem</b> Unterricht gehe ich einkaufen.", "After class I go shopping."], ["Ich wohne <b>seit</b> Mai in Chemnitz.", "I've been living in Chemnitz since May."], ["Das Paket ist <b>von meiner</b> Mutter.", "The parcel is from my mother."], ["Heute Abend bin ich <b>bei meinem</b> Freund.", "Tonight I'm at my friend's place."], ["Sie kommt gerade <b>aus dem</b> Supermarkt.", "She's just coming out of the supermarket."]]}, {"h": "🔴 Always Akkusativ", "sub": "durch, ohne, gegen, für, um", "ex": [["Ich kaufe Blumen <b>für meine</b> Frau.", "I'm buying flowers for my wife."], ["Wir fahren <b>durch die</b> Stadt.", "We drive through the town."], ["<b>Ohne meine</b> Brille kann ich nichts lesen.", "Without my glasses I can't read anything."], ["Wir treffen uns <b>um</b> halb acht.", "We're meeting at half past seven."]]}, {"h": "🕗 Time", "sub": "am, im, um, vor, von … bis", "ex": [["<b>Am</b> Wochenende schlafe ich lange.", "At the weekend I sleep in."], ["<b>Im</b> Winter ist es in Deutschland früh dunkel.", "In winter it gets dark early in Germany."], ["<b>Vor</b> zwei Jahren bin ich nach Deutschland gekommen.", "I came to Germany two years ago."], ["Der Laden ist <b>von</b> 8 <b>bis</b> 20 Uhr geöffnet.", "The shop is open from 8 am to 8 pm."]]}, {"h": "🧩 Verbs with prepositions", "sub": "warten auf, sich freuen auf, Angst haben vor …", "ex": [["Ich warte schon seit zehn Minuten <b>auf</b> dich.", "I've been waiting for you for ten minutes."], ["Wir freuen uns <b>auf</b> das Wochenende.", "We're looking forward to the weekend."], ["Hast du Angst <b>vor</b> der Prüfung?", "Are you afraid of the exam?"], ["Ich interessiere mich <b>für</b> Fußball.", "I'm interested in football."], ["Er denkt immer <b>an</b> seine Kinder.", "He always thinks of his children."]]}], "quiz": {"pick": 12, "qs": [{"q": "Mein Handy liegt ___ Tisch.", "a": "auf dem", "o": ["auf den", "auf der"], "x": "Wo? → Dativ: der Tisch → auf dem Tisch.", "t": "My phone is lying on the table."}, {"q": "Die Schuhe stehen ___ Bett.", "a": "unter dem", "o": ["unter das", "unter den"], "x": "Wo? → Dativ: das Bett → unter dem Bett.", "t": "The shoes are under the bed."}, {"q": "Das Auto steht ___ Haus.", "a": "vor dem", "o": ["vor das", "vor den"], "x": "Wo? → Dativ: das Haus → vor dem Haus.", "t": "The car is in front of the house."}, {"q": "Der Garten ist ___ Haus.", "a": "hinter dem", "o": ["hinter das", "hinter der"], "x": "Wo? → Dativ: das Haus → hinter dem Haus.", "t": "The garden is behind the house."}, {"q": "Die Apotheke ist ___ Bank.", "a": "neben der", "o": ["neben die", "neben dem"], "x": "Wo? → Dativ: die Bank → neben der Bank.", "t": "The pharmacy is next to the bank."}, {"q": "Der Supermarkt ist zwischen ___ Post und dem Kino.", "a": "der", "o": ["die", "dem"], "x": "Wo? → Dativ: die Post → zwischen der Post.", "t": "The supermarket is between the post office and the cinema."}, {"q": "Ich wohne ___ ersten Stock.", "a": "im", "o": ["in", "am"], "x": "Floors: im ersten Stock (in + dem = im).", "t": "I live on the first floor."}, {"q": "Ich stelle die Milch ___ Kühlschrank.", "a": "in den", "o": ["in dem", "im"], "x": "Wohin? → Akkusativ: der Kühlschrank → in den Kühlschrank.", "t": "I put the milk in the fridge."}, {"q": "Sie legt die Schlüssel ___ Tisch.", "a": "auf den", "o": ["auf dem", "auf der"], "x": "legen = action (Wohin?) → auf den Tisch.", "t": "She puts the keys on the table."}, {"q": "Wir gehen heute Abend ___ Kino.", "a": "ins", "o": ["im", "in"], "x": "Wohin? → in + das = ins Kino.", "t": "We're going to the cinema tonight."}, {"q": "Er hängt die Jacke ___ Tür.", "a": "an die", "o": ["an der", "am"], "x": "Action (Wohin?) → Akkusativ: an die Tür.", "t": "He hangs the jacket on the door."}, {"q": "Ich bringe die Flaschen ___ Keller.", "a": "in den", "o": ["im", "in dem"], "x": "Wohin? → Akkusativ: der Keller → in den Keller.", "t": "I'm taking the bottles down to the cellar."}, {"q": "Ich fahre jeden Tag ___ Straßenbahn zur Arbeit.", "a": "mit der", "o": ["mit die", "mit dem"], "x": "mit + Dativ: die Straßenbahn → mit der Straßenbahn.", "t": "I take the tram to work every day."}, {"q": "___ Unterricht gehe ich einkaufen.", "a": "Nach dem", "o": ["Nach den", "Nach der"], "x": "nach + Dativ: der Unterricht → nach dem Unterricht.", "t": "After class I go shopping."}, {"q": "Ich wohne ___ Mai in Chemnitz.", "a": "seit", "o": ["vor", "für"], "x": "Started in May, still living there → seit.", "t": "I've been living in Chemnitz since May."}, {"q": "Das Paket ist ___ meiner Mutter.", "a": "von", "o": ["aus", "bei"], "x": "From a person → von + Dativ.", "t": "The parcel is from my mother."}, {"q": "Heute Abend bin ich ___ meinem Freund.", "a": "bei", "o": ["zu", "aus"], "x": "At someone's place → bei + Dativ.", "t": "Tonight I'm at my friend's place."}, {"q": "Sie kommt gerade ___ Supermarkt.", "a": "aus dem", "o": ["aus den", "aus der"], "x": "aus + Dativ: der Supermarkt → aus dem Supermarkt.", "t": "She's just coming out of the supermarket."}, {"q": "Ich kaufe Blumen für ___ Frau.", "a": "meine", "o": ["meiner", "meinem"], "x": "für + Akkusativ: die Frau → für meine Frau.", "t": "I'm buying flowers for my wife."}, {"q": "Wir fahren ___ Stadt.", "a": "durch die", "o": ["durch der", "mit die"], "x": "durch + Akkusativ: die Stadt → durch die Stadt.", "t": "We drive through the town."}, {"q": "___ meine Brille kann ich nichts lesen.", "a": "Ohne", "o": ["Mit", "Für"], "x": "without = ohne (+ Akkusativ). Mit would need meiner.", "t": "Without my glasses I can't read anything."}, {"q": "Wir treffen uns ___ halb acht.", "a": "um", "o": ["am", "im"], "x": "Clock times → um.", "t": "We're meeting at half past seven."}, {"q": "___ Wochenende schlafe ich lange.", "a": "Am", "o": ["Im", "Um"], "x": "The weekend → am Wochenende.", "t": "At the weekend I sleep in."}, {"q": "___ Winter ist es in Deutschland früh dunkel.", "a": "Im", "o": ["Am", "Um"], "x": "Seasons → im.", "t": "In winter it gets dark early in Germany."}, {"q": "___ zwei Jahren bin ich nach Deutschland gekommen.", "a": "Vor", "o": ["Seit", "Für"], "x": "Finished in the past (ago) → vor.", "t": "I came to Germany two years ago."}, {"q": "Der Laden ist ___ 8 ___ 20 Uhr geöffnet.", "a": "von … bis", "o": ["um … bis", "seit … zu"], "x": "from … to = von … bis.", "t": "The shop is open from 8 am to 8 pm."}, {"q": "Ich warte schon seit zehn Minuten ___ dich.", "a": "auf", "o": ["für", "an"], "x": "warten auf + Akkusativ.", "t": "I've been waiting for you for ten minutes."}, {"q": "Wir freuen uns ___ das Wochenende.", "a": "auf", "o": ["für", "an"], "x": "Something coming → sich freuen auf.", "t": "We're looking forward to the weekend."}, {"q": "Hast du Angst ___ der Prüfung?", "a": "vor", "o": ["für", "von"], "x": "Angst haben vor + Dativ.", "t": "Are you afraid of the exam?"}, {"q": "Ich interessiere mich ___ Fußball.", "a": "für", "o": ["an", "über"], "x": "sich interessieren für + Akkusativ.", "t": "I'm interested in football."}, {"q": "Er denkt immer ___ seine Kinder.", "a": "an", "o": ["auf", "für"], "x": "denken an + Akkusativ.", "t": "He always thinks of his children."}]}}]});
+
 // Deutsch Daily — accounts and online progress (Firebase Auth + Firestore over REST, no SDK)
 "use strict";
 const FIREBASE = {
@@ -8891,7 +9660,7 @@ let DE2ID = null;
 const deId = s => { if (!DE2ID){ DE2ID = {}; WORDS.forEach(w => { const k = (w.type === "n" ? w.art + " " : "") + w.de; DE2ID[k] = DE2ID[k] || w.id; }); } return DE2ID[s]; };
 const tBest = id => (ST.tricks || {})[id];
 const tDone = id => tBest(id) !== undefined;
-const plain = s => String(s).replace(/<[^>]+>/g, "").replace(/\s*→\s*/g, ", ").replace(/·/g, ",");
+const plain = s => String(s).replace(/<[^>]+>/g, "").replace(/\p{Extended_Pictographic}|\uFE0F|[\u{1F1E6}-\u{1F1FF}]/gu, "").replace(/\s*\+\s*(Akk|Dat)\b/g, "").replace(/\s*→\s*/g, ", ").replace(/·/g, ",").trim();
 function tSay(el){ speakDe(el.dataset.say); }
 const tSpk = text => canSpeak() ? `<button class="spk tSpk" data-say="${esc(plain(text))}" onclick="event.stopPropagation();tSay(this)" aria-label="Listen">🔊</button>` : "";
 const tCol = c => c === "gold" ? "gold" : c;
@@ -8904,6 +9673,9 @@ function tricksEntry(){ const n = ALL_TRICKS.filter(t => tDone(t.id)).length;
   return `<div class="card" onclick="go('tricks')" style="cursor:pointer"><div class="row"><div class="ico">💡</div><div class="grow"><div style="font-weight:800">Tricks &amp; Tipps</div>
     <div class="sub">${n} of ${ALL_TRICKS.length} tricks done · short rules + quick quiz</div><div class="bar" style="margin-top:8px"><i style="width:${n*100/ALL_TRICKS.length}%"></i></div></div><span class="chev">›</span></div></div>`; }
 
+function prepEntry(){ const g = TRICK_GROUPS.find(x => x.id === "prep"); if (!g) return ""; const n = g.tricks.filter(t => tDone(t.id)).length;
+  return `<div class="card" onclick="go('tgroup',{id:'prep'})" style="cursor:pointer"><div class="row"><div class="ico">📦</div><div class="grow"><div style="font-weight:800">Präpositionen mit Bildern</div>
+    <div class="sub">in, auf, unter · Dativ or Akkusativ · am/im/um · ${n} of ${g.tricks.length} done</div></div><span class="chev">›</span></div></div>`; }
 function vTricks(){
   return header("Tricks & Tipps", "Short rules that help you learn faster") + `<div class="wrap">${tipCard()}<div class="sec">All tricks</div>
     ${TRICK_GROUPS.map(g => { const n = g.tricks.filter(t => tDone(t.id)).length;
@@ -8938,10 +9710,12 @@ function tCard(d){ let h = `<h2 class="tH">${d.h}</h2>`;
   if (d.sub) h += `<p class="tSub">${d.sub}</p>`;
   if (d.chips) h += `<div class="tChips">${d.chips.map(([s, c]) => `<span class="tChip t-${tCol(c)}">${esc(s)}</span>`).join("")}</div>`;
   if (d.pics) h += `<div class="tPics">${d.pics.map(p => `<div class="tPic t-${tCol(p.col)}"><div class="pi">${p.icon}</div><b>${esc(p.label)}</b><span class="tEn">${esc(p.q)}</span><div class="pw">${esc(p.word)}</div><div class="px">${p.ex[0]}</div>${tSpk(p.ex[0])}</div>`).join("")}</div>`;
+  if (d.scenes) h += `<div class="pGrid">${d.scenes.map(c => `<div class="pTile"><div class="pScene">${prepSvg(c.pic)}</div><div class="pP">${esc(c.p)}</div>
+    <div class="row" style="gap:6px;align-items:flex-start"><div class="grow"><div class="pDe">${c.de}</div><div class="tEn">${esc(c.en)}</div></div>${tSpk(c.de)}</div></div>`).join("")}</div>`;
   if (d.words) h += `<div class="tBox">${d.words.map(tWordRow).join("")}</div>`;
   if (d.groups) h += d.groups.map(g => `<div class="tGroup t-${g.col}"><div class="gt">${esc(g.title)}</div><div class="tChips">${g.words.map(w => `<span class="tChip t-${g.col}">${esc(w)}</span>`).join("")}</div>
     ${tEx(g.ex)}${g.tip ? `<div class="tEn" style="margin-top:6px">${g.tip}</div>` : ""}</div>`).join("");
-  if (d.table) h += `<div class="tBox tTable">${d.table.map(([l, r, c]) => `<div><span class="tEn">${esc(l)} =</span> <b class="c-${c === "gold" ? "die" : c}">${esc(r)}</b></div>`).join("")}</div>`;
+  if (d.table) h += `<div class="tBox tTable ${d.tcols === 1 ? "one" : ""}">${d.table.map(([l, r, c]) => `<div><span class="tEn">${esc(l)}${/→$/.test(l) ? "" : " ="}</span> <b class="c-${c === "gold" ? "die" : c}">${esc(r)}</b></div>`).join("")}</div>`;
   if (d.rows) h += `<div class="tBox">${d.rows.map(r => { const de = r.pre && r.de.startsWith(r.pre) ? `<span class="tPre">${esc(r.pre)}</span>${esc(r.de.slice(r.pre.length))}` : r.de;
     return `<div class="tRow"><div class="row"><b class="grow tRde">${de}</b>${tSpk(r.de)}</div>
       <div class="row"><span class="tEn grow">${r.pre && !r.badge ? esc(r.pre) + " · " : ""}${esc(r.en)}</span>${r.badge ? `<span class="tBadge ${r.badge}">${r.badge === "t" ? "trennbar" : "untrennbar"}</span>` : ""}</div>
@@ -8957,7 +9731,7 @@ const ART3 = ["der","die","das"];
 function fillGap(q, a){ const parts = a.split(" … "); let i = 0; return q.includes("___") ? q.replace(/___/g, () => parts[Math.min(i++, parts.length - 1)]).replace(/\s+([.,!?])/g, "$1") : ""; }
 function trickQs(t, n){ const Q = t.quiz || {}, out = [];
   (Q.qs || []).forEach((x, i) => { const opts = [x.a, ...x.o]; const art = opts.length === 3 && opts.every(o => ART3.includes(o));
-    out.push({key:`tr:${t.id}:${i}`, kind: art ? "art" : "mc", sub:t.title, q:x.q, options:art ? ART3.slice() : shuffle(opts), a:x.a, explain:x.x, full:fillGap(x.q, x.a), tr:x.t || ""}); });
+    out.push({key:`tr:${t.id}:${i}`, kind: art ? "art" : "mc", sub:t.title, q:x.q, scene:x.scene || "", options:art ? ART3.slice() : shuffle(opts), a:x.a, explain:x.x, full:fillGap(x.q, x.a), tr:x.t || ""}); });
   (Q.build || []).forEach((b, i) => { const tiles = b.w.split("|");
     out.push({key:`trb:${t.id}:${i}`, kind:"build", sub:"Build the sentence", q:b.en, options:shuffle(tiles), a:tiles.join(" "), alt:b.alt || [], explain:b.x, full:tiles.join(" "), tr:b.en}); });
   if (Q.gen){ const re = new RegExp(Q.gen.re), art = Q.gen.art, skip = Q.gen.skip || [];
@@ -8972,7 +9746,7 @@ function trickQs(t, n){ const Q = t.quiz || {}, out = [];
       else { const ds = shuffle(other).slice(0, 3);
         out.push({key:`trw:${t.id}:${w.id}`, kind:"mc", sub:t.title, q:`Which word is “${art}”?`, options:shuffle([w.de, ...ds.map(x => x.de)]), a:w.de,
           explain:`${w.de} ends in -${end} → ${art} ${w.de}. The others: ${ds.map(x => x.art + " " + x.de).join(", ")}.`, full:`${art} ${w.de}`, tr:w.en}); } }); }
-  return out; }
+  return Q.pick ? shuffle(out).slice(0, Q.pick) : out; }
 function trickGroupQs(g, n){ return shuffle(g.tricks.flatMap(t => trickQs(t, 6))).slice(0, Math.max(n, 10)); }
 
 /* sentence builder (quiz kind "build") */
@@ -9014,6 +9788,34 @@ function tenseTip(q, pick){ if (!pick || pick === q.a || typeof q.q !== "string"
               : `${perf} Verbs that start with <b>be-, ver-, er-, ent-, emp-, ge-, miss-, zer-</b> (and verbs ending in -ieren) get <b>no ge-</b>: ${esc(a)}.`; }
   else return "";
   return `<div class="tense">⏱️ <b>Tense tip</b><br>${msg}<br><span>Why Perfekt? In spoken German we talk about the past with haben/sein + Partizip II: Ich habe gestern Pizza gegessen.</span></div>`; }
+
+/* simple drawn pictures for the preposition cards */
+function prepSvg(k){
+  const cat = (x, y, s = 40) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">🐈</text>`;
+  const face = (x, y, s = 34) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">🐱</text>`;
+  const box = (x, y = 84, w = 56, h = 46) => `<path d="M${x} ${y} l-9 -11 M${x + w} ${y} l9 -11" stroke="#8A5A2B" stroke-width="3" stroke-linecap="round"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#D9A066" stroke="#8A5A2B" stroke-width="2.5"/><path d="M${x + 8} ${y + 10} h${w - 16}" stroke="#B9824A" stroke-width="2"/>`;
+  const table = `<rect x="40" y="80" width="120" height="9" rx="2" fill="#9C6B3F"/><rect x="48" y="89" width="7" height="41" fill="#8A5A2B"/><rect x="145" y="89" width="7" height="41" fill="#8A5A2B"/>`;
+  const wall = `<rect x="0" y="0" width="200" height="130" fill="#EADFCB"/>`;
+  const frame = (x, y, r = 0) => `<g transform="rotate(${r} ${x + 25} ${y + 20})"><rect x="${x}" y="${y}" width="50" height="40" fill="#BFE3F5" stroke="#8A5A2B" stroke-width="5"/><path d="M${x + 4} ${y + 36} l13 -16 l9 9 l8 -7 l12 14 z" fill="#4C9A5B"/><circle cx="${x + 38}" cy="${y + 11}" r="5" fill="#F2B705"/></g>`;
+  const arrow = (d) => `<path d="${d}" stroke="#DC2F45" stroke-width="3.5" fill="none" stroke-dasharray="7 6" stroke-linecap="round"/>`;
+  const head = (x, y, a) => `<path d="M0 0 L-11 -7 L-11 7 Z" fill="#DC2F45" transform="translate(${x} ${y}) rotate(${a})"/>`;
+  const book = (x, y) => `<rect x="${x}" y="${y}" width="34" height="10" rx="2" fill="#2563EB"/><rect x="${x + 3}" y="${y + 2}" width="28" height="3" fill="#E6EEFF"/>`;
+  const S = {
+    in: face(100, 102) + box(72),
+    auf: table + cat(100, 76),
+    unter: table + cat(100, 127, 38),
+    neben: box(52) + cat(146, 127),
+    hinter: cat(100, 96, 44) + box(72),
+    vor: box(82, 64, 56, 46) + cat(96, 140, 42),
+    zwischen: box(14) + box(130) + cat(100, 127),
+    ueber: table + `<path d="M100 0 V24" stroke="#555" stroke-width="2"/><path d="M80 46 L120 46 L110 24 L90 24 Z" fill="#F2B705" stroke="#B58700" stroke-width="2"/><circle cx="100" cy="49" r="5" fill="#FFF3B0"/><path d="M84 54 L74 66 M100 56 V70 M116 54 L126 66" stroke="#F2B705" stroke-width="2" stroke-linecap="round"/>`,
+    an: wall + frame(75, 32),
+    in_move: box(118) + cat(42, 62, 36) + arrow("M58 42 Q108 4 140 64") + head(141, 70, 70),
+    book_move: table + book(26, 22) + arrow("M62 28 Q100 10 104 64") + head(104, 70, 88),
+    book_on: table + book(83, 70),
+    an_move: wall + frame(118, 74, 14) + `<rect x="62" y="22" width="50" height="40" fill="none" stroke="#8A5A2B" stroke-width="2" stroke-dasharray="5 5"/>` + arrow("M124 78 Q104 66 100 50") + head(98, 46, -110)
+  };
+  return `<svg viewBox="0 0 200 150" role="img" aria-hidden="true"><path d="M0 130 H200" stroke="#B8B2A6" stroke-width="2"/>${S[k] || ""}</svg>`; }
 
 // Deutsch Daily — app logic
 "use strict";
@@ -9308,7 +10110,7 @@ function learnTab(){
   let h = dictBar() + tipCard() + examCard() + lbCard() + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() +
     `<div class="card" onclick="navTo('words')" style="cursor:pointer"><div class="row"><div class="ico">📚</div><div class="grow"><div style="font-weight:800">All words & categories</div>
     <div class="sub">${n} of ${total} learned · ${CATEGORIES.length} categories</div><div class="bar" style="margin-top:8px"><i style="width:${n*100/total}%"></i></div></div><span class="chev">›</span></div></div>`;
-  h += readingCard() + `<div class="sec">Grammar</div>` + tricksEntry() + groupCards();
+  h += readingCard() + `<div class="sec">Grammar</div>` + tricksEntry() + prepEntry() + groupCards();
   return h; }
 function groupCards(){ return GRAMMAR_GROUPS.map(g => { const av = g.topics.filter(t => hasLesson(t.id)).length;
   return `<div class="card" style="cursor:pointer;padding:6px 16px" onclick="go('group',{id:'${g.id}'})"><div class="list"><div class="item" style="border:0">
@@ -9424,7 +10226,7 @@ function speakW(el, part){ const card = el.closest("[data-id]"), w = card && W[c
 function unlearn(id){ delete ST.learned[id]; addXP(-XP.word); save(); toast("Moved back to new words"); render(); }
 
 /* ---------- GRAMMAR ---------- */
-function vGrammar(){ return `<div class="top"><h1>Grammar</h1><div class="sub">Clear rules with examples, then a short quiz</div></div><div class="wrap">${tricksEntry()}${groupCards()}</div>`; }
+function vGrammar(){ return `<div class="top"><h1>Grammar</h1><div class="sub">Clear rules with examples, then a short quiz</div></div><div class="wrap">${tricksEntry()}${prepEntry()}${groupCards()}</div>`; }
 function vGroup(c){ const g = GRAMMAR_GROUPS.find(x => x.id === c.id);
   return header(g.name, `${g.topics.length} topics`) + `<div class="wrap"><div class="card list" style="padding:4px 16px">${g.topics.map(t => hasLesson(t.id)
     ? `<div class="item" onclick="go('lesson',{id:'${t.id}'})"><div class="grow"><div class="t">${esc(t.title)}</div><div class="gEx">${esc(t.ex)}</div></div><span class="chev">›</span></div>`
@@ -9525,7 +10327,7 @@ function vQuiz(){ const q = QZ.qs[QZ.i]; const saved = ST.saved.some(x => x.key 
     <div class="qprog"><div class="bar"><i style="width:${QZ.i*100/QZ.qs.length}%"></i></div></div><div class="qcount">${QZ.i+1}/${QZ.qs.length}</div>
     <button class="iconBtn star ${saved?"on":""}" onclick="toggleSave(this)" aria-label="Save question">${ICON.star}</button></div>
     ${S().timer ? `<div class="timer" id="timer"><span class="tclock">⏱</span><div class="tbar"><i id="tbar"></i></div><b id="tsec">${timeLimit()}</b></div>` : ""}
-    ${q.kind === "build" ? buildView(q) : `<div class="qcard"><div class="qsub">${esc(q.sub)}</div>${isPicQ(q) ? picQuestion(q) : `<div class="qq">${qq}</div>`}${q.hint?`<div class="qhint">${esc(q.hint)}</div>`:'<div class="qhint"></div>'}</div>
+    ${q.kind === "build" ? buildView(q) : `<div class="qcard"><div class="qsub">${esc(q.sub)}</div>${q.scene ? `<div class="pScene qScene">${prepSvg(q.scene)}</div>` : ""}${isPicQ(q) ? picQuestion(q) : `<div class="qq">${qq}</div>`}${q.hint?`<div class="qhint">${esc(q.hint)}</div>`:'<div class="qhint"></div>'}</div>
     <div class="opts ${isArt && q.options.length===3 && !q.lesson ? "artOpts":""}${picOpts(q) ? "picOpts" : ""}">${q.options.map((o, i) => `<button class="opt o-${esc(o.toLowerCase())}" data-i="${i}" onclick="answer(${i})">${esc(o)}</button>`).join("")}</div>
     <div class="fb" id="fb"></div>`}`; }
 function answer(i){ if (QZ.answered) return; QZ.answered = true; stopTimer();
@@ -9565,7 +10367,7 @@ function tickTimer(){ if (!TMR) return; const now = performance.now();
     else if (sec <= softWin() && sec > 0) SFX.tick(); }
   box.classList.toggle("low", sec <= softWin());
   if (left <= 0) answer(-1); }
-const stripQ = q => ({key:q.key, kind:q.kind, sub:q.sub, q:q.q, hint:q.hint||"", options:q.options.slice(), a:q.a, explain:q.explain, lesson:q.lesson||null, full:q.full||"", tr:q.tr||"", alt:q.alt||[]});
+const stripQ = q => ({key:q.key, kind:q.kind, sub:q.sub, q:q.q, hint:q.hint||"", options:q.options.slice(), a:q.a, explain:q.explain, lesson:q.lesson||null, full:q.full||"", tr:q.tr||"", alt:q.alt||[], scene:q.scene||""});
 function nextQ(){ QZ.i++; QZ.answered = false; if (QZ.i < QZ.qs.length){ render(true); return; } finishQuiz(); }
 function toggleSave(btn){ const q = QZ.qs[QZ.i]; const k = ST.saved.findIndex(x => x.key === q.key);
   if (k >= 0){ ST.saved.splice(k, 1); btn.classList.remove("on"); toast("Removed from Saved"); }

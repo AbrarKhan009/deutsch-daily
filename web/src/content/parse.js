@@ -13,5 +13,5 @@ CATEGORIES.forEach(c => {
 });
 
 // Display order of categories (basics first)
-const CAT_ORDER = ["phrases","daily","home","food","shop","numbers","time","celebrate","colours","small","verbs","adj","adv","people","body","health","feelings","clothes","weather","nature","kitchen","cooking","housing","city","transport","travel","countries","office","work","jobs","school","examwords","phone","money","hobbies","media","animals","sep","refl","link","letters","emergency","society","b1"];
+const CAT_ORDER = ["phrases","daily","home","food","shop","numbers","time","celebrate","colours","small","verbs","adj","adv","people","character","body","health","feelings","clothes","weather","nature","kitchen","cooking","housing","city","transport","travel","countries","it","office","work","jobs","school","examwords","phone","money","hobbies","media","animals","sep","refl","link","letters","amt","emergency","society","b1"];
 CATEGORIES.sort((a, b) => (CAT_ORDER.indexOf(a.id) + 1 || 99) - (CAT_ORDER.indexOf(b.id) + 1 || 99));

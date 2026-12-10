@@ -455,3 +455,13 @@ html.dark .tPic.t-gold .pw{color:#FB923C} html.dark .tPic.t-der .pw{color:#A78BF
 .rdDone.rdNew{background:var(--goldSoft);color:#8A6400}
 html.dark .rdDone.rdNew{color:var(--gold)}
 .rdSp{font-weight:800;color:var(--der)}
+/* Präpositionen pictures */
+.pGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pTile{background:var(--card);border-radius:var(--r);padding:10px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
+.pScene{background:#F7F2E8;border-radius:12px;overflow:hidden;line-height:0}
+.pScene svg{width:100%;height:auto;display:block}
+.pP{font-size:1.25rem;font-weight:800;color:var(--die)}
+.pDe{font-size:.92rem;line-height:1.35}
+.pTile .spk.tSpk{width:30px;height:30px;font-size:.85rem}
+.qScene{max-width:260px;margin:4px auto 10px}
+.tTable.one{grid-template-columns:1fr}

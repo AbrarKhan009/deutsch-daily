@@ -5,10 +5,17 @@
     "notes": "New: 🗣️ choose the German voice (male or female) and the speaking speed in Settings → Pronunciation, and 🔊 on every word card."
   },
   "content": {
-    "version": 30,
+    "version": 31,
     "date": "2026-12-10",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 31,
+        "notes": [
+          "📦 New: Präpositionen mit Bildern – where things are (in, auf, unter …), Wo? or Wohin?, always Dativ / Akkusativ, time, verbs with prepositions and 31 practice sentences, with a picture quiz",
+          "📚 563 new words (now 3,968): new categories Computer & Internet, Offices & Insurance and Character & Personality, plus many new verbs and adjectives"
+        ]
+      },
       {
         "version": 30,
         "notes": [
