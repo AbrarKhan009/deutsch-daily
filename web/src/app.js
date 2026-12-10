@@ -523,7 +523,7 @@ function answer(i){ if (QZ.answered) return; QZ.answered = true; stopTimer();
   fb.innerHTML = `<div class="ttl">${title}${isPicQ(q) && canSpeak() ? `<button class="spk" style="margin-left:auto" onclick="speakDe(QZ.qs[QZ.i].kind === 'pw' ? QZ.qs[QZ.i].a : QZ.qs[QZ.i].q)" aria-label="Listen">🔊</button>` : ""}</div>
     <div class="ans">${ok ? `Your answer: <b>${esc(optText(q, pick))}</b>` : `Your answer: <b style="color:var(--bad)">${timeout ? "— (no answer)" : esc(optText(q, pick))}</b><br>Correct answer: <b style="color:var(--ok)">${esc(optText(q, q.a))}</b>`}</div>
     ${q.full ? `<div class="sent"><div class="de">${esc(q.full)}</div>${q.tr ? `<div class="en">🇬🇧 ${esc(q.tr)}</div>` : ""}</div>` : ""}
-    <div class="why">${esc(q.explain)}</div>
+    <div class="why">${esc(q.explain)}</div>${ok ? "" : tenseTip(q, pick)}
     <button class="btn full" onclick="nextQ()">${QZ.i + 1 < QZ.qs.length ? "Next" : "See result"}</button>`;
   if (q.kind === "build"){ bDraw(); const ba = $("#bAns"); if (ba) ba.classList.add(ok ? "ok" : "bad"); }
   requestAnimationFrame(() => fb.classList.add("show")); }

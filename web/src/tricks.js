@@ -27,7 +27,7 @@ function vTricks(){
 
 function vTGroup(c){ const g = TRICK_GROUPS.find(x => x.id === c.id);
   return header(g.icon + " " + g.name, esc(g.sub)) + `<div class="wrap"><div class="card list" style="padding:4px 16px">${g.tricks.map((t, i) => { const b = tBest(t.id);
-    return `<div class="item" onclick="go('trick',{id:'${t.id}'})"><div class="tNum ${b !== undefined ? "done" : ""}">${b !== undefined ? "✓" : i + 1}</div><div class="grow"><div class="t">${esc(t.title)}</div>
+    return `<div class="item" onclick="go('trick',{id:'${t.id}'})"><div class="tNum ${b !== undefined ? "ok" : ""}">${b !== undefined ? "✓" : i + 1}</div><div class="grow"><div class="t">${esc(t.title)}</div>
       <div class="d">${t.cards.length} card${t.cards.length > 1 ? "s" : ""}${b !== undefined ? ` · best quiz ${b}%` : ""}</div></div><span class="chev">›</span></div>`; }).join("")}</div>
     <button class="btn full" onclick="startQuiz('trickgrp','${g.id}')">Mixed quiz: all ${esc(g.name)}</button></div>`; }
 
@@ -102,3 +102,29 @@ function bDraw(){ const q = QZ.qs[QZ.i], P = QZ.pick, done = QZ.answered;
 function bTap(i, fromAns){ if (QZ.answered) return; if (fromAns) QZ.pick.splice(i, 1); else if (!QZ.pick.includes(i)) QZ.pick.push(i); SFX.pop && SFX.pop(); bDraw(); }
 function bCheck(){ const q = QZ.qs[QZ.i]; if (QZ.pick.length !== q.options.length) return; const s = QZ.pick.map(i => q.options[i]).join(" ");
   answer(s); }
+
+/* Tense guidance: when a sentence is in the Perfekt (haben/sein … ___ at the end) and the learner picks the wrong verb form */
+let VFORMS = null;
+function verbForms(){ if (VFORMS) return VFORMS; VFORMS = {};
+  WORDS.forEach(w => { if (w.type !== "v") return; const inf = w.de.replace(/^sich /, "").split(/[ ,(]/)[0]; if (!/en$|ern$|eln$/.test(inf)) return;
+    VFORMS[inf] = inf; const st = inf.replace(/e?n$/, ""); ["e", "st", "t", "en"].forEach(e => { VFORMS[st + e] = VFORMS[st + e] || inf; }); });
+  return VFORMS; }
+const SEP = ["zurück","teil","nach","fest","weg","los","mit","vor","ein","aus","auf","ab","an","zu"];
+function ichForm(inf){ const pre = SEP.find(x => inf.startsWith(x) && inf.length > x.length + 3); const base = (pre ? inf.slice(pre.length) : inf).replace(/e?n$/, "e");
+  return pre ? `${base} … ${pre}` : `${base} …`; }
+const AUX = /\b(habe|hast|hat|haben|habt|bin|bist|ist|sind|seid)\b/i;
+function tenseTip(q, pick){ if (!pick || pick === q.a || typeof q.q !== "string") return "";
+  const m = q.q.match(/^(.*?)___\s*[.!?]/); if (!m) return "";
+  const aux = (m[1].match(AUX) || [])[1], a = q.a, p = String(pick);
+  if (!aux || /\s/.test(a) || /\s/.test(p)) return "";
+  const haben = /^ha/i.test(aux), auxInf = haben ? "haben" : "sein";
+  const perf = `<b>${esc(aux)} … ${esc(a)}</b> is the <b>Perfekt</b> (past tense): a form of <b>${auxInf}</b> in position 2 and the <b>Partizip II</b> at the end.`;
+  let msg = "";
+  const inf = verbForms()[p.toLowerCase()];
+  if (inf) msg = `${perf} <b>${esc(p)}</b> is the ${p.toLowerCase() === inf ? "infinitive" : "present-tense form"}, which doesn't go with ${esc(aux)} here.<br>Present: ich ${esc(ichForm(inf))} · Perfekt: ich ${haben ? "habe" : "bin"} … ${esc(a)}`;
+  else if (/^ge/i.test(p) && !/^ge/i.test(a)){
+    const pre = a.indexOf("ge") > 0 && p.slice(2) === a.slice(0, a.indexOf("ge")) + a.slice(a.indexOf("ge") + 2) ? a.slice(0, a.indexOf("ge")) : "";
+    msg = pre ? `${perf} With a <b>trennbar</b> verb, <b>ge-</b> goes in the middle, after the prefix: ${esc(pre)}-<b>ge</b>-${esc(a.slice(pre.length + 2))}.`
+              : `${perf} Verbs that start with <b>be-, ver-, er-, ent-, emp-, ge-, miss-, zer-</b> (and verbs ending in -ieren) get <b>no ge-</b>: ${esc(a)}.`; }
+  else return "";
+  return `<div class="tense">⏱️ <b>Tense tip</b><br>${msg}<br><span>Why Perfekt? In spoken German we talk about the past with haben/sein + Partizip II: Ich habe gestern Pizza gegessen.</span></div>`; }

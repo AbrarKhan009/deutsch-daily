@@ -196,11 +196,11 @@ const TRICK_GROUPS = [
      {col:"die", title:"untrennbar – the prefix stays", words:["be-","emp-","ent-","er-","ge-","miss-","ver-","zer-"], ex:["Ich <b>verstehe</b> das nicht.","I don't understand that."]}]},
    {h:"In the Perfekt", sub:"The ge- shows the difference.",
     rows:[{de:"aufstehen → auf<b>ge</b>standen", en:"trennbar: ge- goes in the middle"},{de:"ankommen → an<b>ge</b>kommen", en:"trennbar"},{de:"verstehen → verstanden", en:"untrennbar: no ge-"},{de:"bekommen → bekommen", en:"untrennbar: no ge-"}],
-    note:"When speaking, the stress tells you too: AUFstehen (trennbar), verSTEhen (untrennbar)."}],
+    warn:"Use the Partizip II only in the <b>Perfekt</b>, with haben/sein: Ich <b>habe</b> die Frage nicht <b>verstanden</b>. In the present: Ich <b>verstehe</b> die Frage nicht.", note:"When speaking, the stress tells you too: AUFstehen (trennbar), verSTEhen (untrennbar)."}],
   quiz:{qs:[
    {q:"Ich ___ um 7 Uhr ___.", a:"stehe … auf", o:["aufstehe …","verstehe … auf"], x:"aufstehen is trennbar: ich stehe … auf."},
    {q:"Der Zug ___ um 10 Uhr ___.", a:"kommt … an", o:["ankommt …","bekommt … an"], x:"ankommen is trennbar: der Zug kommt … an."},
-   {q:"Ich habe die Frage nicht ___.", a:"verstanden", o:["geverstanden","verstehen"], x:"ver- is untrennbar → no ge-: verstanden."},
+   {q:"Ich habe die Frage nicht ___.", a:"verstanden", o:["geverstanden","verstehen"], x:"“habe … ___” at the end = Perfekt, so you need the Partizip II. ver- is untrennbar → no ge-: verstanden."},
    {q:"Sie ist gestern ___.", a:"angekommen", o:["geankommen","ankommt"], x:"trennbar → ge- in the middle: an-ge-kommen."},
    {q:"Which prefix never separates?", a:"ver-", o:["auf-","mit-","an-"], x:"be-, emp-, ent-, er-, ge-, miss-, ver-, zer- never separate."}]}},
  {id:"fam1", title:"schreiben", tip:["<b>unterschreiben</b> = to sign · <b>beschreiben</b> = to describe", "Bitte unterschreiben Sie hier."],

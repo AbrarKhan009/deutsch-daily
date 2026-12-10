@@ -388,7 +388,8 @@ html.dark .tipDay{background:#283041}
 .tCnt{font-size:.8rem;font-weight:800;color:var(--muted);background:var(--card2);border-radius:999px;padding:4px 10px}
 .tCnt.all{background:var(--okSoft);color:var(--ok)}
 .tNum{width:30px;height:30px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-weight:800;font-size:.85rem;flex:none;color:var(--muted)}
-.tNum.done{background:var(--ok);color:#fff}
+.tNum{aspect-ratio:1;align-self:center;min-width:30px}
+.tNum.ok{background:var(--ok);color:#fff}
 .tCard{display:flex;flex-direction:column;gap:12px;touch-action:pan-y}
 .tH{font-size:1.4rem;font-weight:800;line-height:1.25;margin:4px 0 0;letter-spacing:-.02em}
 .tArt{display:inline-block;border-radius:10px;padding:0 10px;color:#fff}
@@ -448,3 +449,9 @@ html.dark .tPic.t-gold .pw{color:#FB923C} html.dark .tPic.t-der .pw{color:#A78BF
 .tTable>div{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
 .tTable .tEn{display:inline}
 .tWord .hl{padding:0 1px;margin-left:1px}
+
+.tense{background:var(--goldSoft);border-radius:14px;padding:11px 13px;font-size:.88rem;line-height:1.5;margin-top:10px}
+.tense span{display:block;color:var(--muted);margin-top:6px;font-size:.82rem}
+.rdDone.rdNew{background:var(--goldSoft);color:#8A6400}
+html.dark .rdDone.rdNew{color:var(--gold)}
+.rdSp{font-weight:800;color:var(--der)}

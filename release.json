@@ -5,10 +5,19 @@
     "notes": "New: 🗣️ choose the German voice (male or female) and the speaking speed in Settings → Pronunciation, and 🔊 on every word card."
   },
   "content": {
-    "version": 28,
+    "version": 29,
     "date": "2026-12-10",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 29,
+        "notes": [
+          "📰 The first 24 short stories now have 7–8 questions each instead of 3 (you get points for the new ones)",
+          "💬 6 new conversation stories: two friends, a group of friends, a group chat and two interviews (A1–B1)",
+          "⏱️ Quiz tip: if you pick the wrong verb form in a Perfekt sentence, the app explains why the Partizip II is needed",
+          "✓ Small fix in Tricks & Tipps: the done circle is round again"
+        ]
+      },
       {
         "version": 28,
         "notes": [

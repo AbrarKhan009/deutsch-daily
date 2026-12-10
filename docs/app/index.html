@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="28">
+<meta name="content-version" content="29">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -402,7 +402,8 @@ html.dark .tipDay{background:#283041}
 .tCnt{font-size:.8rem;font-weight:800;color:var(--muted);background:var(--card2);border-radius:999px;padding:4px 10px}
 .tCnt.all{background:var(--okSoft);color:var(--ok)}
 .tNum{width:30px;height:30px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-weight:800;font-size:.85rem;flex:none;color:var(--muted)}
-.tNum.done{background:var(--ok);color:#fff}
+.tNum{aspect-ratio:1;align-self:center;min-width:30px}
+.tNum.ok{background:var(--ok);color:#fff}
 .tCard{display:flex;flex-direction:column;gap:12px;touch-action:pan-y}
 .tH{font-size:1.4rem;font-weight:800;line-height:1.25;margin:4px 0 0;letter-spacing:-.02em}
 .tArt{display:inline-block;border-radius:10px;padding:0 10px;color:#fff}
@@ -463,12 +464,18 @@ html.dark .tPic.t-gold .pw{color:#FB923C} html.dark .tPic.t-der .pw{color:#A78BF
 .tTable .tEn{display:inline}
 .tWord .hl{padding:0 1px;margin-left:1px}
 
+.tense{background:var(--goldSoft);border-radius:14px;padding:11px 13px;font-size:.88rem;line-height:1.5;margin-top:10px}
+.tense span{display:block;color:var(--muted);margin-top:6px;font-size:.82rem}
+.rdDone.rdNew{background:var(--goldSoft);color:#8A6400}
+html.dark .rdDone.rdNew{color:var(--gold)}
+.rdSp{font-weight:800;color:var(--der)}
+
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const CONTENT_VERSION = 28, CONTENT_DATE = "2026-12-10";
+const CONTENT_VERSION = 29, CONTENT_DATE = "2026-12-10";
 const LOGO_SVG = `<defs>
   <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>
@@ -6634,6 +6641,303 @@ READING.push(
      ["Wozu lädt Frau Lehmann ihre Nachbarn ein?", ["zu einem Treffen im Rathaus","zu einem Picknick im Park","zu einer Demonstration"], 0, "“eine Bürgerversammlung im Rathaus” – a public meeting (Treffen)."]] }
 );
 
+/* More questions for the 24 first stories (now 7–8 each), and 6 conversation stories (two friends, a group of friends, interviews). */
+const RD_MORE_Q = {
+"r-morgen":[
+ ["Where does Ahmad live?",["In Chemnitz","In Leipzig","In Berlin"],0,"“Ich wohne in Chemnitz.”"],
+ ["What does he eat for breakfast?",["Bread with cheese and an egg","Cereal with milk","Nothing"],0,"“Dann esse ich Brot mit Käse und ein Ei.”"],
+ ["How does he get to work?",["By bus","By bike","On foot"],0,"“Um sieben Uhr gehe ich zur Bushaltestelle.”"],
+ ["How long is the ride to work?",["Ten minutes","Seven minutes","Half an hour"],0,"“Ich fahre zehn Minuten bis zur Arbeit.”"],
+ ["How does he feel in the evening?",["Tired but happy","Sad","Hungry"],0,"“Am Abend bin ich oft müde, aber glücklich.”"]],
+"r-supermarkt":[
+ ["What does Maria need?",["Apples, rice and milk","Apples, bread and cheese","Rice, eggs and milk"],0,"“Sie braucht Äpfel, Reis und Milch.”"],
+ ["How much is a kilo of apples?",["2 euros","8.50 euros","1 euro"],0,"“Die Äpfel kosten zwei Euro das Kilo.”"],
+ ["Who does Maria ask for help?",["An employee","Another customer","Her friend"],0,"“Sie fragt einen Mitarbeiter.”"],
+ ["How much does she pay in total?",["8.50 euros","2 euros","5.80 euros"],0,"“Alles zusammen kostet acht Euro fünfzig.”"]],
+"r-familie":[
+ ["What is the mother's job?",["Teacher","Engineer","Nurse"],0,"“Sie ist Lehrerin.”"],
+ ["What does the brother like to do?",["Play football","Cook","Read"],0,"“Mein Bruder … spielt gern Fußball.”"],
+ ["Where does the sister study?",["In Leipzig","In Chemnitz","In Berlin"],0,"“Sie studiert Medizin in Leipzig.”"],
+ ["Who is Mimi?",["The family's cat","The sister","The mother"],0,"“Wir haben auch eine Katze. Sie heißt Mimi.”"],
+ ["What does the family do on Sundays?",["They cook and eat together at home","They go to a restaurant","They visit friends"],0,"“Am Sonntag kochen wir zusammen und essen zu Hause.”"]],
+"r-cafe":[
+ ["What does Tom order?",["A cola and a piece of cake","A coffee with sugar","Tea and a sandwich"],0,"“Tom nimmt eine Cola und ein Stück Kuchen.”"],
+ ["How is the cake?",["Very tasty","Too sweet","Old"],0,"“Der Kuchen ist sehr lecker.”"],
+ ["What do Lena and Tom talk about?",["Their week","Their work","A film"],0,"“Sie sprechen über ihre Woche.”"],
+ ["How long do they stay?",["About an hour","Ten minutes","All afternoon"],0,"“Nach einer Stunde sagt Tom: Wir möchten bitte zahlen.”"],
+ ["How much tip does Tom give?",["1 euro","2 euros","Nothing"],0,"It costs 11 euros and Tom gives 12 euros: “Stimmt so.”"]],
+"r-arzt":[
+ ["When does Ali phone the surgery?",["On Monday morning","On Sunday evening","On Friday"],0,"“Am Montagmorgen ruft er in der Arztpraxis an.”"],
+ ["What must Ali show at the surgery?",["His health insurance card","His passport","His prescription"],0,"“… muss Ali seine Versichertenkarte zeigen.”"],
+ ["How long does he wait?",["Half an hour","Eleven minutes","Two hours"],0,"“Dann wartet er eine halbe Stunde im Wartezimmer.”"],
+ ["What does the doctor give him?",["A prescription and a sick note for a week","Only tablets","A new appointment"],0,"“Sie schreibt ihm ein Rezept und eine Krankmeldung für eine Woche.”"],
+ ["What should Ali do?",["Rest and drink a lot","Go back to work","Do sport"],0,"“Sie müssen sich ausruhen und viel trinken.”"]],
+"r-zug":[
+ ["How did Sophie buy her ticket?",["Online","At the station","On the train"],0,"“Sie hat die Fahrkarte schon online gekauft.”"],
+ ["What does Sophie do while she waits?",["She buys a coffee and waits on the platform","She reads a book in a café","She goes back home"],0,"“Sophie kauft sich am Bahnhof einen Kaffee und wartet am Gleis.”"],
+ ["Where is the older woman from?",["Dresden","Berlin","Leipzig"],0,"“… eine ältere Frau aus Dresden.”"],
+ ["What do they talk about?",["Books and travel","Work","The delay"],0,"“Die beiden unterhalten sich über Bücher und Reisen.”"],
+ ["Who is waiting for Sophie in Berlin?",["Her (boy)friend","Her mother","Nobody"],0,"“Ihr Freund wartet schon am Gleis.”"]],
+"r-party":[
+ ["How many friends does Jonas invite?",["20","30","10"],0,"“… lädt zwanzig Freunde ein.”"],
+ ["Why doesn't he celebrate in his flat?",["It is too small","It is too far away","His neighbours are noisy"],0,"“Seine Wohnung ist zu klein.”"],
+ ["Who bakes the cake?",["His sister","His mother","Jonas"],0,"“Seine Schwester backt einen großen Schokoladenkuchen.”"],
+ ["Who put up the tent?",["His father","His friends","Jonas"],0,"“Sein Vater hat ein großes Zelt aufgebaut.”"],
+ ["How long do they party?",["Until midnight","Until 10 pm","Until the next morning"],0,"“Sie tanzen, essen und lachen bis Mitternacht.”"]],
+"r-kurs":[
+ ["Where is the German course?",["At the adult education centre (Volkshochschule)","At a university","Online"],0,"“… an der Volkshochschule.”"],
+ ["When does the course take place?",["Monday to Friday, 9 to 12","Only at weekends","Every evening"],0,"“… von Montag bis Freitag, jeden Tag von neun bis zwölf Uhr.”"],
+ ["What is the teacher like?",["Very patient","Very strict","Often late"],0,"“Sie ist sehr geduldig und erklärt alles gut.”"],
+ ["What can the writer do now?",["Have simple conversations","Read newspapers easily","Write a B1 letter"],0,"“Jetzt kann ich schon einfache Gespräche führen.”"],
+ ["What is the writer's goal?",["The B1 exam in summer","A job in summer","A holiday in summer"],0,"“Mein Ziel ist die B1-Prüfung im Sommer.”"]],
+"r-wohnung":[
+ ["Where does Daniel look for flats?",["On property websites","In the newspaper","At the town hall"],0,"“Jeden Tag schaut er auf Immobilienportalen nach neuen Anzeigen.”"],
+ ["Why does he rarely get an answer?",["So many people apply","He writes in English","He has no phone"],0,"“… weil sich so viele Leute bewerben.”"],
+ ["What was the flat like?",["Bright, quiet and close to the centre","Big but noisy","Dark and expensive"],0,"“Die Wohnung war hell, ruhig und nur zehn Minuten vom Zentrum entfernt.”"],
+ ["How much is the rent without extra costs (Kaltmiete)?",["520 euros","650 euros","130 euros"],0,"“Die Kaltmiete beträgt 520 Euro.”"],
+ ["What did the landlord want to see?",["A payslip, a credit report (Schufa) and a copy of his ID","Only his passport","A letter from his boss"],0,"“… eine Gehaltsabrechnung, eine Schufa-Auskunft und eine Kopie des Ausweises.”"]],
+"r-muell":[
+ ["What goes in the yellow bin?",["Plastic and metal packaging","Paper","Glass"],0,"“Verpackungen aus Plastik oder Metall gehören in die gelbe Tonne.”"],
+ ["What is the Biotonne for?",["Food scraps","Old clothes","Batteries"],0,"“Für Essensreste gibt es die Biotonne.”"],
+ ["What must you watch out for with glass?",["The colour of the glass","The size of the bottle","The day of the week"],0,"“Dabei muss man auf die Farbe achten.”"],
+ ["How do you get the deposit back?",["Bring the empty bottles back","Put them in the yellow bin","Ask at the town hall"],0,"“Wenn man die leeren Flaschen zurückbringt, bekommt man das Geld wieder.”"],
+ ["What happens after a few weeks for most people?",["It becomes a habit","They still find it too hard","They stop separating rubbish"],0,"“… wird die Mülltrennung für die meisten zur Gewohnheit.”"]],
+"r-gespraech":[
+ ["What does Amira do the evening before?",["She finds out about the company online","She buys new clothes","She goes to bed early"],0,"“Am Abend vorher informiert sie sich im Internet über das Unternehmen.”"],
+ ["What does she wear?",["A blouse and dark trousers","A suit and tie","Jeans and a T-shirt"],0,"“… zieht sie eine Bluse und eine dunkle Hose an.”"],
+ ["Who leads the interview?",["The head of department and an HR employee","The company boss alone","Three colleagues"],0,"“Das Gespräch führen der Abteilungsleiter und eine Mitarbeiterin aus der Personalabteilung.”"],
+ ["What do they ask about after her experience?",["Her strengths and weaknesses","Her family","Her hobbies"],0,"“Danach fragen sie nach ihren Stärken und Schwächen.”"],
+ ["When does she start the job?",["On the first of next month","Next week","In a year"],0,"“Am Ersten des nächsten Monats fängt sie an.”"]],
+"r-ostsee":[
+ ["Where did they stay?",["In a small room in a guesthouse","In a big hotel","At a campsite"],0,"“Sie buchten ein kleines Zimmer in einer Pension.”"],
+ ["Why didn't the train cost anything extra?",["They had the Deutschlandticket","A friend paid","It was a free special offer"],0,"“… was mit dem Deutschlandticket nichts extra kostete.”"],
+ ["What did they eat for lunch on Saturday?",["Fresh fish","Pizza","Cake"],0,"“Mittags aßen sie frischen Fisch.”"],
+ ["Why didn't they visit the museum?",["It was already closed","It was too expensive","They were too tired"],0,"“… aber es hatte leider schon geschlossen.”"],
+ ["What was the weather like on Sunday?",["Nice again","Rainy","Very cold"],0,"“Am Sonntag war das Wetter wieder schön.”"]],
+"x-email-anna":[
+ ["Wie viele Zimmer hat die Wohnung?",["Zwei","Drei","Zwölf"],0,"“Die Wohnung hat zwei Zimmer.”"],
+ ["Wann beginnt die Party?",["Um 19 Uhr","Um 12 Uhr","Am Donnerstag"],0,"“Die Party beginnt um 19 Uhr.”"],
+ ["Richtig oder falsch? Anna wohnt im dritten Stock.",["Richtig","Falsch"],0,"“Ich wohne im dritten Stock.”"],
+ ["Was soll Maria mitbringen?",["Etwas zu trinken","Einen Kuchen","Musik"],0,"“Bitte bring etwas zu trinken mit.”"]],
+"x-anzeigen":[
+ ["Was sucht Omar?",["Ein Fahrrad und einen Tisch","Eine Wohnung","Stühle und ein Sofa"],0,"“Omar sucht ein Fahrrad und einen Tisch.”"],
+ ["Wie viel kostet das Herrenfahrrad?",["120 Euro","80 Euro","Nichts"],0,"“Herrenfahrrad, fast neu, nur 120 Euro.”"],
+ ["Richtig oder falsch? Den Tisch kann man nur am Wochenende abholen.",["Richtig","Falsch"],0,"“Nur am Wochenende abholen.”"],
+ ["Wann holt Omar den Tisch ab?",["Am Samstag","Am Abend","Am Montag"],0,"“Den Tisch holt er am Samstag ab.”"]],
+"x-formular":[
+ ["Wo meldet Herr Nowak seine Wohnung an?",["Beim Bürgeramt","Bei der Bank","Beim Vermieter"],0,"“Er muss seine Wohnung beim Bürgeramt anmelden.”"],
+ ["Wie ist sein Vorname?",["Piotr","Nowak","Polen"],0,"“… seinen Vornamen: Piotr.”"],
+ ["Wann ist er geboren?",["Am 14. März 1995","Am 5. März 1995","Am 14. Mai 1995"],0,"“… sein Geburtsdatum: 14. März 1995.”"],
+ ["Was bekommt er am Ende?",["Eine Meldebescheinigung","Einen Pass","Einen Schlüssel"],0,"“Hier ist Ihre Meldebescheinigung.”"]],
+"x-schilder":[
+ ["Wann ist die Apotheke am Samstag offen?",["Von 8 bis 13 Uhr","Von 8 bis 18 Uhr","Gar nicht"],0,"“Sa 8–13 Uhr”"],
+ ["Was kauft Lisa in der Apotheke?",["Tabletten gegen Kopfschmerzen","Brot","Hundefutter"],0,"“Lisa kauft Tabletten gegen Kopfschmerzen.”"],
+ ["Was bedeutet „Hunde bitte an die Leine“?",["Hunde müssen an der Leine gehen.","Hunde sind verboten.","Hunde dürfen frei laufen."],0,"Dogs must be kept on a lead."],
+ ["Richtig oder falsch? Lisa kauft am Montag Brötchen in der Bäckerei.",["Richtig","Falsch"],1,"“Montag Ruhetag” – the bakery is closed on Monday."]],
+"x-nachricht":[
+ ["Wer ruft an?",["Die Zahnarztpraxis","Herr Yilmaz","Ein Freund"],0,"“… hier ist die Zahnarztpraxis Dr. Klein.”"],
+ ["Warum kann der Termin am Dienstag nicht stattfinden?",["Dr. Klein ist krank.","Herr Yilmaz ist krank.","Die Praxis hat Urlaub."],0,"“Leider ist Dr. Klein am Dienstag krank.”"],
+ ["Wie ist die Telefonnummer der Praxis?",["0371 223344","0371 778899","0371 101010"],0,"“Unsere Nummer ist 0371 223344.”"],
+ ["Richtig oder falsch? Der neue Termin passt Herrn Yilmaz.",["Richtig","Falsch"],0,"“Donnerstag passt gut.”"]],
+"x-vorstellen":[
+ ["Wie alt ist Fatima?",["29","25","39"],0,"“Ich bin 29 Jahre alt.”"],
+ ["Wo wohnt Fatima jetzt?",["In Dresden","In Lahore","In Berlin"],0,"“Jetzt wohne ich in Dresden.”"],
+ ["Richtig oder falsch? Fatima hat einen Sohn.",["Richtig","Falsch"],1,"“… und habe eine Tochter” – a daughter."],
+ ["Was sind ihre Hobbys?",["Kochen und Lesen","Sport und Musik","Reisen und Tanzen"],0,"“Meine Hobbys sind Kochen und Lesen.”"]],
+"x-absage":[
+ ["Warum kann Hamid nicht kommen?",["Sein Sohn ist krank.","Er muss arbeiten.","Er hat einen Termin beim Bürgeramt."],0,"“Mein Sohn ist krank …”"],
+ ["Wann ist der Test?",["Am Freitag","Am Mittwoch","Am Montag"],0,"“… den Test am Freitag …”"],
+ ["Wer ist Frau Hoffmann?",["Seine Deutschlehrerin","Die Kinderärztin","Seine Nachbarin"],0,"He can't come “zum Deutschkurs” and asks her for the homework – so she is his teacher."],
+ ["Was fragt Hamid am Ende?",["Ob der Test wieder in Raum 12 ist","Wann der Kurs beginnt","Wie viel der Test kostet"],0,"“Findet der Test wieder in Raum 12 statt?”"]],
+"x-aushang":[
+ ["Warum wird das Wasser abgestellt?",["Ein Handwerker repariert die Leitungen.","Das Wasser ist schmutzig.","Es gibt eine Hausversammlung."],0,"“Ein Handwerker repariert die Leitungen im Keller.”"],
+ ["Was sollen die Mieter vorher machen?",["Wasser in Flaschen abfüllen","Den Keller aufräumen","Die Hausverwaltung anrufen"],0,"“Bitte füllen Sie vorher genug Wasser in Flaschen ab.”"],
+ ["Wann ist die Hausversammlung?",["Am Freitag um 18 Uhr","Am Dienstag um 8 Uhr","Am 12. März um 14 Uhr"],0,"“Sie findet am Freitag um 18 Uhr … statt.”"],
+ ["Worüber spricht man bei der Versammlung?",["Über Fahrradständer und das Treppenhaus","Über die Miete","Über das Wasser"],0,"“… über die neuen Fahrradständer und die Reinigung des Treppenhauses.”"]],
+"x-kurse":[
+ ["Wann hat Elena Zeit?",["Abends oder am Wochenende","Nur vormittags","Jeden Tag ab 12 Uhr"],0,"“… hat nur abends oder am Wochenende Zeit.”"],
+ ["Wie viel kostet der Fotokurs?",["45 Euro","60 Euro","80 Euro"],0,"“Kurs B: Fotografieren für Anfänger … 45 Euro.”"],
+ ["Richtig oder falsch? Elena interessiert sich nicht für Fotografie.",["Richtig","Falsch"],1,"“Sie interessiert sich für Fotos …”"],
+ ["Wie meldet sich Elena an?",["Online","Per Telefon","Im Büro"],0,"“Die Anmeldung macht sie online.”"]],
+"x-termin":[
+ ["Wann war Sandra schon einmal in der Praxis?",["Im Januar","Im Juni","Letzte Woche"],0,"“Ja, ich war im Januar schon einmal da.”"],
+ ["Seit wann hat Sandra Beschwerden?",["Seit einer Woche","Seit einem Monat","Seit gestern"],0,"“Ich habe seit einer Woche Rückenschmerzen.”"],
+ ["Warum passt Montag nicht?",["Sie arbeitet am Montag.","Die Praxis ist geschlossen.","Sie ist im Urlaub."],0,"“Montag ist schlecht, da arbeite ich.”"],
+ ["Was soll Sandra mitbringen?",["Ihre Versichertenkarte","Ein Rezept","Ihren Ausweis"],0,"“Bitte bringen Sie Ihre Versichertenkarte mit.”"]],
+"x-weg":[
+ ["Wohin möchte der Tourist?",["Zum Bahnhof","Zum Kino","Zum Marktplatz"],0,"“Wie komme ich zum Bahnhof?”"],
+ ["Wohin geht man nach der Goethestraße?",["In die zweite Straße rechts","In die erste Straße links","In die dritte Straße rechts"],0,"“Dann nehmen Sie die zweite Straße rechts.”"],
+ ["Was ist gegenüber vom Bahnhof?",["Das Kino","Die Ampel","Der Marktplatz"],0,"“… gegenüber vom Kino.”"],
+ ["Welcher Bus fährt auch dorthin?",["Nummer 5","Nummer 10","Nummer 2"],0,"“Sie können auch den Bus Nummer 5 nehmen.”"]],
+"x-wochenende":[
+ ["Wo hat der Erzähler am Samstag eingekauft?",["Auf dem Markt","Im Supermarkt","Online"],0,"“… habe auf dem Markt eingekauft.”"],
+ ["Was haben sie am Samstagabend gegessen?",["Pizza","Fisch","Nichts"],0,"“Am Abend haben wir Pizza bestellt.”"],
+ ["Mit wem hat er am Sonntag telefoniert?",["Mit seiner Familie in Pakistan","Mit Paul","Mit seinem Chef"],0,"“… habe ich mit meiner Familie in Pakistan telefoniert.”"],
+ ["Warum ist er im Park spazieren gegangen?",["Weil das Wetter so schön war","Weil er einen Hund hat","Weil Paul es wollte"],0,"“… weil das Wetter so schön war.”"]]
+};
+READING.forEach(r => { if (RD_MORE_Q[r.id]) r.q.push(...RD_MORE_Q[r.id]); });
+
+Object.assign(READING_NAMES, {Hamburg:"Hamburg, a big port city in northern Germany", Malik:"a family name", Becker:"a family name", Okafor:"a Nigerian family name",
+  Halloumi:"halloumi, a cheese you can grill", "Jollof-Reis":"jollof rice, a West African rice dish"});
+READING.push(
+{ id:"g-wochenende", lvl:"A1", icon:"⚽", type:"Gespräch", dlg:true, hard:true, title:"Was machen wir am Samstag?", en:"What shall we do on Saturday?", tip:RD_HARD_TIP,
+  s:[["Tom: Hallo Ali! Hast du am Samstag Zeit?","Tom: Hi Ali! Are you free on Saturday?"],
+   ["Ali: Am Vormittag muss ich arbeiten. Aber am Nachmittag habe ich frei.","Ali: In the morning I have to work. But in the afternoon I'm free."],
+   ["Tom: Super! Wollen wir zusammen schwimmen gehen?","Tom: Great! Shall we go swimming together?"],
+   ["Ali: Hm, ich schwimme nicht so gern. Das Wasser ist mir zu kalt.","Ali: Hm, I don't like swimming that much. The water is too cold for me."],
+   ["Tom: Okay. Und was ist mit Fußball im Park?","Tom: Okay. And what about football in the park?"],
+   ["Ali: Ja, gute Idee! Ich bringe meinen Ball mit.","Ali: Yes, good idea! I'll bring my ball."],
+   ["Tom: Um wie viel Uhr treffen wir uns?","Tom: What time shall we meet?"],
+   ["Ali: Um drei Uhr am Eingang vom Park?","Ali: At three o'clock at the park entrance?"],
+   ["Tom: Perfekt. Danach können wir noch ein Eis essen.","Tom: Perfect. Afterwards we can have an ice cream."],
+   ["Ali: Gern! Bis Samstag!","Ali: Gladly! See you on Saturday!"]],
+  g:{"frei@1":["frei haben","to be free, to have time off"],"Wollen@2":["wollen","shall we …? (Wollen wir …? = Shall we …?)"],"mir@3":["mir","for me (zu kalt für mich)"],"bringe@5":["mitbringen","to bring (along)"],"mit@5":["mitbringen","part of “mitbringen” (to bring along)"],
+   "treffen":["sich treffen","to meet"],"uns@6":["sich treffen","each other (treffen wir uns = shall we meet)"],"Eingang":["der Eingang","entrance"],"vom":["von dem","of the, from the"],"Eis":["das Eis","ice cream (also: ice)"],"Bis@9":["bis","see you … (Bis Samstag! = See you on Saturday!)"]},
+  q:[["Wann hat Ali am Samstag Zeit?",["Am Nachmittag","Am Vormittag","Den ganzen Tag"],0,"“Am Vormittag muss ich arbeiten. Aber am Nachmittag habe ich frei.”"],
+   ["Warum möchte Ali nicht schwimmen gehen?",["Das Wasser ist ihm zu kalt.","Er hat keine Zeit.","Er kann nicht schwimmen."],0,"“Das Wasser ist mir zu kalt.”"],
+   ["Was machen die beiden am Samstag?",["Sie spielen Fußball.","Sie gehen schwimmen.","Sie gehen ins Kino."],0,"“Und was ist mit Fußball im Park?” – “Ja, gute Idee!”"],
+   ["Richtig oder falsch? Tom bringt den Ball mit.",["Richtig","Falsch"],1,"Ali says: “Ich bringe meinen Ball mit.”"],
+   ["Wo treffen sie sich?",["Am Eingang vom Park","Im Schwimmbad","Bei Tom zu Hause"],0,"“Um drei Uhr am Eingang vom Park?”"],
+   ["Was wollen sie nach dem Fußball machen?",["Ein Eis essen","Nach Hause gehen","Schwimmen"],0,"“Danach können wir noch ein Eis essen.”"]]},
+
+{ id:"g-restaurant", lvl:"A1", icon:"🍝", type:"Gespräch", dlg:true, hard:true, title:"Vier Freunde im Restaurant", en:"Four friends at a restaurant", tip:RD_HARD_TIP,
+  s:[["Kellner: Guten Abend! Was möchten Sie trinken?","Waiter: Good evening! What would you like to drink?"],
+   ["Lena: Ich nehme eine Apfelschorle, bitte.","Lena: I'll have an apple spritzer, please."],
+   ["Jonas: Für mich ein Wasser.","Jonas: A water for me."],
+   ["Amira: Ich möchte einen Orangensaft.","Amira: I'd like an orange juice."],
+   ["Karim: Und ich nehme auch ein Wasser.","Karim: And I'll have a water too."],
+   ["Lena: Was esst ihr? Ich habe großen Hunger!","Lena: What are you having? I'm really hungry!"],
+   ["Jonas: Die Pizza hier ist sehr gut. Ich nehme eine Pizza mit Gemüse.","Jonas: The pizza here is very good. I'll have a vegetable pizza."],
+   ["Amira: Ich esse kein Fleisch. Gibt es eine Suppe?","Amira: I don't eat meat. Is there a soup?"],
+   ["Kellner: Ja, heute haben wir eine Tomatensuppe.","Waiter: Yes, today we have a tomato soup."],
+   ["Amira: Super, die nehme ich.","Amira: Great, I'll have that."],
+   ["Karim: Ich nehme das Hähnchen mit Reis.","Karim: I'll have the chicken with rice."],
+   ["Lena: Und ich nehme die Nudeln mit Tomatensoße.","Lena: And I'll have the pasta with tomato sauce."],
+   ["Karim: Heute bezahle ich! Ich habe nämlich eine neue Arbeit.","Karim: I'm paying today! You see, I've got a new job."],
+   ["Alle: Herzlichen Glückwunsch, Karim!","Everyone: Congratulations, Karim!"]],
+  g:{"Kellner":["der Kellner","waiter"],"Apfelschorle":["die Apfelschorle","apple juice mixed with sparkling water"],"esst":["essen","eat (ihr esst = you all eat)"],"großen@5":["großen Hunger haben","to be very hungry"],
+   "Gibt@7":["es gibt","there is / are"],"die@9":["die","that one (here: the soup)"],"nämlich":["nämlich","you see, because (gives a reason)"],"Herzlichen":["herzlich","warm; Herzlichen Glückwunsch = congratulations"],"Glückwunsch":["der Glückwunsch","congratulations"],
+   "Tomatensoße":["die Tomatensoße","tomato sauce"],"Tomatensuppe":["die Tomatensuppe","tomato soup"],"Alle":["alle","everyone, all"],"bestellt":["bestellen","to order"],"gratulieren":["gratulieren","to congratulate"]},
+  q:[["Wie viele Personen trinken Wasser?",["Zwei","Eine","Drei"],0,"Jonas: “Für mich ein Wasser.” Karim: “Und ich nehme auch ein Wasser.”"],
+   ["Was trinkt Amira?",["Einen Orangensaft","Eine Apfelschorle","Ein Wasser"],0,"“Ich möchte einen Orangensaft.”"],
+   ["Warum bestellt Amira die Suppe?",["Sie isst kein Fleisch.","Sie hat keinen Hunger.","Die Pizza ist zu teuer."],0,"“Ich esse kein Fleisch.”"],
+   ["Richtig oder falsch? Jonas isst eine Pizza mit Fleisch.",["Richtig","Falsch"],1,"“eine Pizza mit Gemüse” – with vegetables."],
+   ["Was isst Lena?",["Nudeln mit Tomatensoße","Eine Tomatensuppe","Hähnchen mit Reis"],0,"“Und ich nehme die Nudeln mit Tomatensoße.”"],
+   ["Wer bezahlt heute?",["Karim","Lena","Alle zusammen"],0,"Karim: “Heute bezahle ich!”"],
+   ["Warum gratulieren die Freunde Karim?",["Er hat eine neue Arbeit.","Er hat Geburtstag.","Er hat eine Prüfung bestanden."],0,"“Ich habe nämlich eine neue Arbeit.”"]]},
+
+{ id:"g-umzug", lvl:"A2", icon:"📞", type:"Telefongespräch", dlg:true, hard:true, title:"Endlich in Hamburg!", en:"Finally in Hamburg!", tip:RD_HARD_TIP,
+  s:[["Sara: Hallo Maria! Wie geht's dir in Hamburg?","Sara: Hi Maria! How are you doing in Hamburg?"],
+   ["Maria: Hallo Sara! Gut, aber ich bin noch ziemlich müde. Der Umzug war anstrengend.","Maria: Hi Sara! Good, but I'm still quite tired. The move was exhausting."],
+   ["Sara: Das glaube ich. Hast du schon alles ausgepackt?","Sara: I can believe that. Have you unpacked everything yet?"],
+   ["Maria: Nein, überall stehen noch Kartons. Aber die Küche ist schon fertig.","Maria: No, there are still boxes everywhere. But the kitchen is already done."],
+   ["Sara: Und wie ist die neue Wohnung?","Sara: And what is the new flat like?"],
+   ["Maria: Sie ist kleiner als meine alte Wohnung, aber sie hat einen Balkon. Von dort sieht man den Hafen.","Maria: It's smaller than my old flat, but it has a balcony. From there you can see the harbour."],
+   ["Sara: Wow! Und hast du schon die Nachbarn kennengelernt?","Sara: Wow! And have you met the neighbours yet?"],
+   ["Maria: Ja, die Nachbarin von gegenüber hat mir gestern einen Kuchen gebracht. Sehr nett!","Maria: Yes, the neighbour from across the hall brought me a cake yesterday. Very kind!"],
+   ["Sara: Wann fängt deine neue Arbeit an?","Sara: When does your new job start?"],
+   ["Maria: Am Montag. Ich bin ein bisschen nervös.","Maria: On Monday. I'm a bit nervous."],
+   ["Sara: Das schaffst du! Ich besuche dich im Mai, okay?","Sara: You can do it! I'll visit you in May, okay?"],
+   ["Maria: Sehr gern! Dann zeige ich dir die Stadt.","Maria: I'd love that! Then I'll show you the city."]],
+  g:{"geht's":["Wie geht's?","How are you?"],"Umzug":["der Umzug","move (to a new home)"],"anstrengend":["anstrengend","tiring, exhausting"],"ausgepackt":["auspacken","unpacked (from auspacken = to unpack)"],"Kartons":["der Karton","cardboard box"],
+   "kleiner":["klein","smaller (klein → kleiner als = smaller than)"],"als@5":["als","than (after a comparative)"],"Hafen":["der Hafen","harbour, port"],"kennengelernt":["kennenlernen","met, got to know"],"gegenüber":["gegenüber","opposite, across from"],
+   "gebracht":["bringen","brought (from bringen)"],"fängt":["anfangen","starts (fängt … an = starts)"],"an@8":["anfangen","part of “anfangen” (to start)"],"schaffst":["schaffen","to manage, to make it (Das schaffst du! = You can do it!)"],
+   "zeige":["zeigen","to show"],"Stelle":["die Stelle","job, position"],"Marias":["Maria","Maria's"],"beschwert":["sich beschweren","to complain"],"Lärm":["der Lärm","noise"]},
+  q:[["Wie fühlt sich Maria nach dem Umzug?",["Sie ist noch müde.","Sie ist krank.","Sie ist traurig."],0,"“… ich bin noch ziemlich müde.”"],
+   ["Richtig oder falsch? Maria hat schon alle Kartons ausgepackt.",["Richtig","Falsch"],1,"“Nein, überall stehen noch Kartons.”"],
+   ["Wie ist die neue Wohnung?",["Kleiner als die alte, aber mit Balkon","Größer und mit Garten","Genauso groß wie die alte"],0,"“Sie ist kleiner als meine alte Wohnung, aber sie hat einen Balkon.”"],
+   ["Was kann Maria vom Balkon sehen?",["Den Hafen","Den Park","Den Bahnhof"],0,"“Von dort sieht man den Hafen.”"],
+   ["Was hat die Nachbarin gemacht?",["Sie hat Maria einen Kuchen gebracht.","Sie hat beim Umzug geholfen.","Sie hat sich über den Lärm beschwert."],0,"“… hat mir gestern einen Kuchen gebracht.”"],
+   ["Wann beginnt Marias neue Stelle?",["Am Montag","Im Mai","Morgen"],0,"“Wann fängt deine neue Arbeit an?” – “Am Montag.” (Stelle = Arbeit)"],
+   ["Was plant Sara?",["Sie besucht Maria im Mai.","Sie zieht auch nach Hamburg.","Sie ruft am Montag wieder an."],0,"“Ich besuche dich im Mai, okay?”"]]},
+
+{ id:"g-grillen", lvl:"A2", icon:"🔥", type:"Gruppenchat", dlg:true, hard:true, title:"Grillen am Samstag?", en:"A barbecue on Saturday?", tip:RD_HARD_TIP,
+  s:[["Jana: Hallo zusammen! Das Wetter soll am Samstag super werden. Wer hat Lust zu grillen?","Jana: Hi everyone! The weather is supposed to be great on Saturday. Who fancies a barbecue?"],
+   ["Kofi: Ich bin dabei! Wo wollen wir grillen?","Kofi: I'm in! Where shall we have the barbecue?"],
+   ["Leyla: Am See gibt es einen Grillplatz. Dort darf man grillen.","Leyla: There's a barbecue area by the lake. You're allowed to barbecue there."],
+   ["Daniel: Gute Idee, aber ich kann erst um vier Uhr. Vorher muss ich arbeiten.","Daniel: Good idea, but I can't come until four o'clock. I have to work before that."],
+   ["Jana: Kein Problem. Dann treffen wir uns alle um vier am See.","Jana: No problem. Then we'll all meet at the lake at four."],
+   ["Kofi: Wer bringt was mit? Ich kann den Grill und die Kohle mitbringen.","Kofi: Who's bringing what? I can bring the grill and the charcoal."],
+   ["Leyla: Ich mache einen Kartoffelsalat und bringe Brot mit.","Leyla: I'll make a potato salad and bring bread."],
+   ["Jana: Ich kaufe Gemüse, Halloumi und Hähnchen. Isst jemand kein Fleisch?","Jana: I'll buy vegetables, halloumi and chicken. Does anyone not eat meat?"],
+   ["Daniel: Ich bin Vegetarier. Aber Halloumi und Gemüse sind perfekt für mich.","Daniel: I'm a vegetarian. But halloumi and vegetables are perfect for me."],
+   ["Kofi: Und die Getränke?","Kofi: And the drinks?"],
+   ["Daniel: Die bringe ich mit, Wasser und Saft.","Daniel: I'll bring those – water and juice."],
+   ["Leyla: Und wenn es doch regnet?","Leyla: And what if it rains after all?"],
+   ["Jana: Dann kochen wir zusammen bei mir. Meine Küche ist groß genug!","Jana: Then we'll cook together at my place. My kitchen is big enough!"]],
+  g:{"zusammen@0":["Hallo zusammen","hi everyone"],"soll@0":["sollen","is supposed to (people say so)"],"werden@0":["werden","to become, to be (will be)"],"Lust":["Lust haben","to feel like doing something"],"grillen":["grillen","to have a barbecue, to grill"],
+   "dabei":["dabei sein","to be in, to join (Ich bin dabei! = I'm in!)"],"Grillplatz":["der Grillplatz","barbecue area"],"darf":["dürfen","may, to be allowed to"],"erst":["erst","not until, only (erst um vier = not before four)"],"Vorher":["vorher","before that"],
+   "Kohle":["die Kohle","charcoal, coal"],"Kartoffelsalat":["der Kartoffelsalat","potato salad"],"jemand":["jemand","someone, anyone"],"Vegetarier":["der Vegetarier","vegetarian"],"Getränke":["das Getränk","drink"],
+   "bringt":["mitbringen","brings (bringt … mit = brings along)"],"mit@5":["mitbringen","part of “mitbringen” (to bring along)"],"bringe":["mitbringen","bring (bringe … mit = I bring along)"],"mit@6":["mitbringen","part of “mitbringen”"],"mit@10":["mitbringen","part of “mitbringen”"],
+   "Die@10":["die","those (here: the drinks)"],"doch@11":["doch","after all, still"],"genug":["genug","enough"],"kümmert":["sich kümmern um","to take care of"],"trotzdem":["trotzdem","anyway, nevertheless"],"Janas":["Jana","Jana's"]},
+  q:[["Warum möchte Jana am Samstag grillen?",["Das Wetter soll schön werden.","Sie hat Geburtstag.","Sie hat einen neuen Grill."],0,"“Das Wetter soll am Samstag super werden.”"],
+   ["Wo wollen die Freunde grillen?",["Am See","In Janas Garten","Im Park"],0,"“Am See gibt es einen Grillplatz.”"],
+   ["Warum kann Daniel erst um vier Uhr kommen?",["Er muss vorher arbeiten.","Er hat einen Arzttermin.","Er muss einkaufen."],0,"“Vorher muss ich arbeiten.”"],
+   ["Was bringt Kofi mit?",["Den Grill und die Kohle","Den Kartoffelsalat","Die Getränke"],0,"“Ich kann den Grill und die Kohle mitbringen.”"],
+   ["Richtig oder falsch? Daniel isst kein Fleisch.",["Richtig","Falsch"],0,"“Ich bin Vegetarier.”"],
+   ["Wer kümmert sich um die Getränke?",["Daniel","Leyla","Jana"],0,"Daniel: “Die bringe ich mit, Wasser und Saft.”"],
+   ["Was machen sie, wenn es regnet?",["Sie kochen zusammen bei Jana.","Sie gehen ins Kino.","Sie grillen trotzdem am See."],0,"“Dann kochen wir zusammen bei mir.”"]]},
+
+{ id:"g-bewerbung", lvl:"B1", icon:"💼", type:"Interview", dlg:true, hard:true, title:"Im Vorstellungsgespräch", en:"In the job interview", tip:RD_HARD_TIP,
+  s:[["Frau Becker: Guten Tag, Herr Malik. Schön, dass Sie da sind. Haben Sie uns gut gefunden?","Ms Becker: Good afternoon, Mr Malik. Nice that you're here. Did you find us easily?"],
+   ["Herr Malik: Guten Tag! Ja, danke. Ich bin mit der Straßenbahn gekommen, das hat gut geklappt.","Mr Malik: Good afternoon! Yes, thank you. I came by tram, that worked well."],
+   ["Frau Becker: Erzählen Sie doch bitte zuerst etwas über sich.","Ms Becker: Please tell us something about yourself first."],
+   ["Herr Malik: Gern. Ich habe in Pakistan Informatik studiert und dort drei Jahre im IT-Support gearbeitet.","Mr Malik: Gladly. I studied computer science in Pakistan and worked in IT support there for three years."],
+   ["Herr Malik: Seit zwei Jahren lebe ich in Deutschland, und inzwischen habe ich das B1-Zertifikat.","Mr Malik: I've been living in Germany for two years, and I now have the B1 certificate."],
+   ["Frau Becker: Warum möchten Sie gerade bei uns arbeiten?","Ms Becker: Why do you want to work for us in particular?"],
+   ["Herr Malik: Ihre Firma wächst schnell, und mich interessiert besonders die Arbeit mit vielen verschiedenen Kunden.","Mr Malik: Your company is growing fast, and I'm especially interested in working with lots of different customers."],
+   ["Frau Becker: Was sind Ihre Stärken?","Ms Becker: What are your strengths?"],
+   ["Herr Malik: Ich bleibe auch in stressigen Situationen ruhig und erkläre technische Probleme einfach und geduldig.","Mr Malik: I stay calm even in stressful situations and explain technical problems simply and patiently."],
+   ["Frau Becker: Und Ihre Schwächen?","Ms Becker: And your weaknesses?"],
+   ["Herr Malik: Mein Deutsch am Telefon ist noch nicht perfekt. Deshalb mache ich gerade abends einen B2-Kurs.","Mr Malik: My German on the phone isn't perfect yet. That's why I'm doing a B2 course in the evenings at the moment."],
+   ["Frau Becker: Die Stelle beginnt am ersten März. Wären Sie dann schon verfügbar?","Ms Becker: The job starts on the first of March. Would you be available by then?"],
+   ["Herr Malik: Ja, das passt. Darf ich auch eine Frage stellen? Wie sieht die Einarbeitung aus?","Mr Malik: Yes, that works. May I ask a question too? What does the training period look like?"],
+   ["Frau Becker: In den ersten vier Wochen arbeiten Sie mit einem erfahrenen Kollegen zusammen.","Ms Becker: In the first four weeks you'll work together with an experienced colleague."],
+   ["Frau Becker: Wir melden uns bis Ende nächster Woche bei Ihnen.","Ms Becker: We'll get back to you by the end of next week."]],
+  g:{"geklappt":["klappen","to work out (das hat geklappt = that worked)"],"doch@2":["doch","please do … (makes a request friendlier)"],"Informatik":["die Informatik","computer science"],"IT-Support":["der IT-Support","IT support"],
+   "inzwischen":["inzwischen","by now, meanwhile"],"B1-Zertifikat":["das B1-Zertifikat","B1 certificate (language exam)"],"gerade@5":["gerade","exactly, in particular"],"wächst":["wachsen","grows (from wachsen)"],"mich@6":["interessieren","me (mich interessiert = I'm interested in)"],
+   "Stärken":["die Stärke","strength"],"stressigen":["stressig","stressful"],"Situationen":["die Situation","situation"],"geduldig":["geduldig","patient(ly)"],"Schwächen":["die Schwäche","weakness"],"gerade@10":["gerade","right now, at the moment"],
+   "B2-Kurs":["der B2-Kurs","B2 course"],"Wären":["sein","would be (polite: Wären Sie …? = Would you be …?)"],"verfügbar":["verfügbar","available"],"Einarbeitung":["die Einarbeitung","training period for a new job"],"sieht@12":["aussehen","to look like (Wie sieht … aus? = What does … look like?)"],
+   "aus@12":["aussehen","part of “aussehen” (to look like)"],"erfahrenen":["erfahren","experienced"],"melden":["sich melden","to get in touch, to get back to someone"],"uns@14":["sich melden","we (Wir melden uns = we'll get back to you)"],
+   "Ende@14":["das Ende","end (bis Ende nächster Woche = by the end of next week)"],"nächster":["nächst-","next"],"eingearbeitet":["einarbeiten","trained (for a new job)"],"unpünktlich":["unpünktlich","not on time, late"],"regelmäßig":["regelmäßig","regularly"],"Gehalt":["das Gehalt","salary"],"nennt":["nennen","to name, to mention"],"Online-Kurs":["der Online-Kurs","online course"]},
+  q:[["Wie ist Herr Malik zum Gespräch gekommen?",["Mit der Straßenbahn","Mit dem Auto","Zu Fuß"],0,"“Ich bin mit der Straßenbahn gekommen.”"],
+   ["Was hat Herr Malik in Pakistan gemacht?",["Er hat studiert und im IT-Support gearbeitet.","Er hat als Lehrer gearbeitet.","Er hat Deutsch unterrichtet."],0,"“Ich habe in Pakistan Informatik studiert und dort drei Jahre im IT-Support gearbeitet.”"],
+   ["Richtig oder falsch? Herr Malik wohnt erst seit ein paar Monaten in Deutschland.",["Richtig","Falsch"],1,"“Seit zwei Jahren lebe ich in Deutschland.”"],
+   ["Was findet Herr Malik an der Firma interessant?",["Die Arbeit mit vielen verschiedenen Kunden","Das hohe Gehalt","Die kurzen Arbeitszeiten"],0,"“… mich interessiert besonders die Arbeit mit vielen verschiedenen Kunden.”"],
+   ["Welche Schwäche nennt Herr Malik?",["Sein Deutsch am Telefon","Er ist oft unpünktlich.","Er arbeitet nicht gern im Team."],0,"“Mein Deutsch am Telefon ist noch nicht perfekt.”"],
+   ["Was macht er gegen diese Schwäche?",["Er besucht abends einen B2-Kurs.","Er telefoniert jeden Tag mit Freunden.","Er liest deutsche Zeitungen."],0,"“Deshalb mache ich gerade abends einen B2-Kurs.”"],
+   ["Wie wird er in den ersten Wochen eingearbeitet?",["Ein erfahrener Kollege arbeitet mit ihm zusammen.","Er macht einen Online-Kurs.","Er arbeitet sofort allein."],0,"“In den ersten vier Wochen arbeiten Sie mit einem erfahrenen Kollegen zusammen.”"],
+   ["Wann bekommt Herr Malik eine Antwort?",["Bis Ende nächster Woche","Am ersten März","Sofort nach dem Gespräch"],0,"“Wir melden uns bis Ende nächster Woche bei Ihnen.”"]]},
+
+{ id:"g-foodtruck", lvl:"B1", icon:"🚚", type:"Interview", dlg:true, hard:true, title:"Mein eigener Foodtruck", en:"My own food truck", tip:RD_HARD_TIP,
+  s:[["Reporterin: Herr Okafor, Sie haben vor einem Jahr Ihren eigenen Foodtruck eröffnet. Wie ist es dazu gekommen?","Reporter: Mr Okafor, you opened your own food truck a year ago. How did that come about?"],
+   ["Herr Okafor: Ich habe schon immer gern gekocht. Früher habe ich in einer Hotelküche gearbeitet, aber die Arbeitszeiten waren sehr lang.","Mr Okafor: I've always liked cooking. I used to work in a hotel kitchen, but the working hours were very long."],
+   ["Herr Okafor: Irgendwann wollte ich mein eigener Chef sein.","Mr Okafor: At some point I wanted to be my own boss."],
+   ["Reporterin: Was verkaufen Sie?","Reporter: What do you sell?"],
+   ["Herr Okafor: Westafrikanisches Essen, zum Beispiel Jollof-Reis mit Hähnchen oder mit Gemüse. Die Rezepte sind von meiner Mutter.","Mr Okafor: West African food, for example jollof rice with chicken or with vegetables. The recipes are from my mother."],
+   ["Reporterin: War es schwierig, den Foodtruck zu eröffnen?","Reporter: Was it difficult to open the food truck?"],
+   ["Herr Okafor: Ehrlich gesagt, ja. Ich brauchte viele Genehmigungen, und die Behörden haben lange gebraucht.","Mr Okafor: To be honest, yes. I needed lots of permits, and the authorities took a long time."],
+   ["Herr Okafor: Außerdem musste ich einen Kredit bei der Bank aufnehmen, um den Wagen zu kaufen.","Mr Okafor: Also, I had to take out a bank loan to buy the van."],
+   ["Reporterin: Und wie läuft das Geschäft heute?","Reporter: And how is business going today?"],
+   ["Herr Okafor: Sehr gut! Mittags stehe ich vor großen Firmen, am Wochenende auf Märkten und Festen.","Mr Okafor: Very well! At lunchtime I'm in front of big companies, at weekends at markets and festivals."],
+   ["Herr Okafor: Viele Kunden kommen jede Woche wieder. Das freut mich am meisten.","Mr Okafor: Many customers come back every week. That's what makes me happiest."],
+   ["Reporterin: Was planen Sie für die Zukunft?","Reporter: What are your plans for the future?"],
+   ["Herr Okafor: Ich möchte einen zweiten Foodtruck kaufen und zwei Mitarbeiter einstellen. Vielleicht eröffne ich irgendwann auch ein kleines Restaurant.","Mr Okafor: I'd like to buy a second food truck and hire two employees. Maybe one day I'll also open a small restaurant."]],
+  g:{"Reporterin":["die Reporterin","reporter (woman)"],"Foodtruck":["der Foodtruck","food truck"],"eröffnet":["eröffnen","opened (a business)"],"dazu@0":["dazu kommen","Wie ist es dazu gekommen? = How did that happen?"],"gekommen@0":["dazu kommen","to come about, to happen"],
+   "gekocht":["kochen","cooked (from kochen)"],"Hotelküche":["die Hotelküche","hotel kitchen"],"Arbeitszeiten":["die Arbeitszeit","working hours"],"Irgendwann":["irgendwann","at some point, one day"],"irgendwann":["irgendwann","at some point, one day"],"Chef":["der Chef","boss"],
+   "Westafrikanisches":["westafrikanisch","West African"],"Ehrlich":["ehrlich gesagt","to be honest"],"gesagt@6":["ehrlich gesagt","to be honest"],"brauchte":["brauchen","needed"],"Genehmigungen":["die Genehmigung","permit, permission"],"Behörden":["die Behörde","authority, public office"],
+   "gebraucht@6":["brauchen","lange gebraucht = took a long time"],"Kredit":["der Kredit","loan"],"aufnehmen":["einen Kredit aufnehmen","to take out a loan"],"Wagen":["der Wagen","van, vehicle"],"läuft":["laufen","is going (Wie läuft das Geschäft? = How's business?)"],
+   "Geschäft":["das Geschäft","business (also: shop)"],"Märkten":["der Markt","market"],"Festen":["das Fest","festival, celebration"],"freut":["sich freuen","to be happy (Das freut mich = That makes me happy)"],"einstellen":["einstellen","to hire, to employ"],
+  "Herrn":["Herr","Mr (Herrn = Mr, object form)"],"verdient":["verdienen","to earn"],"Freizeit":["die Freizeit","free time"],"zurück":["zurück","back"]},
+  q:[["Seit wann hat Herr Okafor seinen Foodtruck?",["Seit einem Jahr","Seit zehn Jahren","Seit einem Monat"],0,"“Sie haben vor einem Jahr Ihren eigenen Foodtruck eröffnet.”"],
+   ["Warum hat er nicht mehr in der Hotelküche gearbeitet?",["Die Arbeitszeiten waren sehr lang.","Er hat zu wenig verdient.","Die Kollegen waren unfreundlich."],0,"“… aber die Arbeitszeiten waren sehr lang.”"],
+   ["Woher hat er seine Rezepte?",["Von seiner Mutter","Aus einem Kochbuch","Aus dem Hotel"],0,"“Die Rezepte sind von meiner Mutter.”"],
+   ["Was war beim Start schwierig?",["Die Genehmigungen und der Kredit","Kunden zu finden","Gute Rezepte zu finden"],0,"“Ich brauchte viele Genehmigungen … musste ich einen Kredit … aufnehmen.”"],
+   ["Richtig oder falsch? Am Wochenende verkauft er sein Essen vor großen Firmen.",["Richtig","Falsch"],1,"“Mittags stehe ich vor großen Firmen, am Wochenende auf Märkten und Festen.”"],
+   ["Was freut Herrn Okafor am meisten?",["Viele Kunden kommen regelmäßig wieder.","Er verdient viel Geld.","Er hat viel Freizeit."],0,"“Viele Kunden kommen jede Woche wieder.” (regelmäßig = regularly)"],
+   ["Was plant er für die Zukunft?",["Einen zweiten Foodtruck und neue Mitarbeiter","Er möchte zurück ins Hotel.","Er möchte den Foodtruck verkaufen."],0,"“Ich möchte einen zweiten Foodtruck kaufen und zwei Mitarbeiter einstellen.”"]]}
+);
+
 /* Exam preparation: original exam-style practice for A1, A2, B1 (written for Deutsch Daily, modelled on the
    Goethe-Zertifikat formats; info checked against goethe.de, Dec 2026).
    Set (lesen/hoeren): {id, title, en, instr, instrEn, items:[{title?, text? (shown, "\n" = new line), audio? (read aloud), q:[[question, options, correct, why]]}]}
@@ -7413,11 +7717,11 @@ const TRICK_GROUPS = [
      {col:"die", title:"untrennbar – the prefix stays", words:["be-","emp-","ent-","er-","ge-","miss-","ver-","zer-"], ex:["Ich <b>verstehe</b> das nicht.","I don't understand that."]}]},
    {h:"In the Perfekt", sub:"The ge- shows the difference.",
     rows:[{de:"aufstehen → auf<b>ge</b>standen", en:"trennbar: ge- goes in the middle"},{de:"ankommen → an<b>ge</b>kommen", en:"trennbar"},{de:"verstehen → verstanden", en:"untrennbar: no ge-"},{de:"bekommen → bekommen", en:"untrennbar: no ge-"}],
-    note:"When speaking, the stress tells you too: AUFstehen (trennbar), verSTEhen (untrennbar)."}],
+    warn:"Use the Partizip II only in the <b>Perfekt</b>, with haben/sein: Ich <b>habe</b> die Frage nicht <b>verstanden</b>. In the present: Ich <b>verstehe</b> die Frage nicht.", note:"When speaking, the stress tells you too: AUFstehen (trennbar), verSTEhen (untrennbar)."}],
   quiz:{qs:[
    {q:"Ich ___ um 7 Uhr ___.", a:"stehe … auf", o:["aufstehe …","verstehe … auf"], x:"aufstehen is trennbar: ich stehe … auf."},
    {q:"Der Zug ___ um 10 Uhr ___.", a:"kommt … an", o:["ankommt …","bekommt … an"], x:"ankommen is trennbar: der Zug kommt … an."},
-   {q:"Ich habe die Frage nicht ___.", a:"verstanden", o:["geverstanden","verstehen"], x:"ver- is untrennbar → no ge-: verstanden."},
+   {q:"Ich habe die Frage nicht ___.", a:"verstanden", o:["geverstanden","verstehen"], x:"“habe … ___” at the end = Perfekt, so you need the Partizip II. ver- is untrennbar → no ge-: verstanden."},
    {q:"Sie ist gestern ___.", a:"angekommen", o:["geankommen","ankommt"], x:"trennbar → ge- in the middle: an-ge-kommen."},
    {q:"Which prefix never separates?", a:"ver-", o:["auf-","mit-","an-"], x:"be-, emp-, ent-, er-, ge-, miss-, ver-, zer- never separate."}]}},
  {id:"fam1", title:"schreiben", tip:["<b>unterschreiben</b> = to sign · <b>beschreiben</b> = to describe", "Bitte unterschreiben Sie hier."],
@@ -8019,7 +8323,7 @@ function vReading(){ const done = READING.filter(r => rdDone(r.id)).length;
       return `<div class="sec">${lv}</div>` + list.map(r => { const d = ST.read[r.id];
         return `<div class="card rdItem" onclick="go('story',{id:'${r.id}'})"><div class="row"><div class="rdIco">${r.icon}</div><div class="grow">
           <div class="t">${esc(r.title)}</div><div class="sub">${esc(r.en)} · ${r.s.length} sentences</div>${r.type ? `<span class="rdType">${r.hard ? `🎯 Exam training · ${r.q.length} Fragen` : "📝 Exam practice"} · ${esc(r.type)}</span>` : ""}</div>
-          ${d ? `<span class="rdDone">✓ ${d.score}/${r.q.length}</span>` : `<span class="chev">›</span>`}</div></div>`; }).join(""); }).join("")}</div>`; }
+          ${d ? ((d.of || (r.hard ? 6 : 3)) < r.q.length ? `<span class="rdDone rdNew">+${r.q.length - (d.of || (r.hard ? 6 : 3))} new questions</span>` : `<span class="rdDone">✓ ${d.score}/${r.q.length}</span>`) : `<span class="chev">›</span>`}</div></div>`; }).join(""); }).join("")}</div>`; }
 
 function rdTokens(text, si){ let out = "", last = 0;
   text.replace(RD_TOKEN, (m, off) => { out += esc(text.slice(last, off));
@@ -8039,7 +8343,7 @@ function vStory(c){ const r = RD[c.id]; if (!r) return header("Reading") + `<div
   // English off: the story is one flowing text. English on: each sentence with its translation below.
   const sents = showEn
     ? r.s.map(([de, en], i) => `<div class="rsent"><span class="rde">${rdTokens(de, i)}</span><div class="ren">${esc(en)}</div></div>`).join("")
-    : `<p class="rflow">${r.s.map(([de], i) => rdTokens(de, i)).join(r.dlg || i0(r) ? "<br>" : " ")}</p>`;
+    : `<p class="rflow">${r.s.map(([de], i) => rdLine(r, de, i)).join(r.dlg || i0(r) ? "<br>" : " ")}</p>`;
   const quiz = r.q.map((q, qi) => { const a = c.ans[qi];
     return `<div class="rq"><div class="rqQ">${qi + 1}. ${r.hard ? rdTokens(q[0], 100 + qi) : esc(q[0])}</div>${c.order[qi].map(oi => {
       const cls = a === undefined ? "" : oi === q[2] ? "ok" : oi === a ? "bad" : "dim";
@@ -8056,9 +8360,12 @@ function vStory(c){ const r = RD[c.id]; if (!r) return header("Reading") + `<div
     <div class="card rdText">${sents}</div>
     <div class="sec">${r.hard ? "Fragen zum Text · tap a word for its meaning" : "Check your understanding"}</div>${quiz}
     ${answered ? `<div class="card rdEnd"><div class="rdScore">${score} / ${r.q.length} correct</div>
-      ${prev ? `<div class="sub">You read this story before. Points are only given the first time.</div>` : `<div class="sub">Well done! You earn <b>+${rdPoints(score)} points</b>.</div>`}
+      ${prev && (prev.of || (r.hard ? 6 : 3)) < r.q.length ? `<div class="sub">New questions in this story: you earn <b>+${(r.q.length - (prev.of || (r.hard ? 6 : 3))) * XP.correct} points</b>.</div>` : prev ? `<div class="sub">You read this story before. Points are only given the first time.</div>` : `<div class="sub">Well done! You earn <b>+${rdPoints(score)} points</b>.</div>`}
       <button class="btn gold full" style="margin-top:12px" onclick="rdFinish()">${prev ? "Back to stories" : "Finish story"}</button></div>` : ""}
     <p class="dCredit">Stories written for Deutsch Daily.</p></div>`; }
+// in conversations the speaker's name is shown in bold
+function rdLine(r, de, i){ const m = r.dlg && de.match(/^([A-ZÄÖÜ][a-zäöüß]+(?: [A-ZÄÖÜ][a-zäöüß]+)?): /);
+  return m ? `<b class="rdSp">${rdTokens(m[1], i)}:</b> ${rdTokens(de.slice(m[0].length), i)}` : rdTokens(de, i); }
 // emails, notices and letters keep their line breaks (greeting and closing on their own lines)
 const i0 = r => /^(E-Mail|Formelle E-Mail|Aushang|SMS|Postkarte|Speisekarte|Elternbrief|Hausordnung|Leserbrief)$/.test(r.type || "");
 const rdPoints = score => XP.quiz + score * XP.correct;
@@ -8066,8 +8373,10 @@ function rdAns(qi, oi){ const c = cur(), r = RD[c.id]; if (c.ans[qi] !== undefin
   c.ans[qi] = oi; if (oi === r.q[qi][2]) SFX.right(); else SFX.wrong();
   const y = window.scrollY; render(); window.scrollTo(0, y); }
 function rdFinish(){ const c = cur(), r = RD[c.id];
-  if (!ST.read[r.id]){ const score = r.q.filter((q, qi) => c.ans[qi] === q[2]).length;
-    ST.read[r.id] = {at: Date.now(), score}; addXP(rdPoints(score)); markDay(); save(); SFX.celebrate(); toast(`+${rdPoints(score)} points 🎉`); }
+  const score = r.q.filter((q, qi) => c.ans[qi] === q[2]).length, prev = ST.read[r.id];
+  if (!prev){ ST.read[r.id] = {at: Date.now(), score, of: r.q.length}; addXP(rdPoints(score)); markDay(); save(); SFX.celebrate(); toast(`+${rdPoints(score)} points 🎉`); }
+  else if ((prev.of || (r.hard ? 6 : 3)) < r.q.length){ const extra = r.q.length - (prev.of || (r.hard ? 6 : 3)); ST.read[r.id] = {at: Date.now(), score, of: r.q.length};
+    addXP(extra * XP.correct); markDay(); save(); SFX.celebrate(); toast(`+${extra * XP.correct} points for the new questions 🎉`); }
   back(); }
 
 /* tap a word */
@@ -8348,7 +8657,7 @@ function vTricks(){
 
 function vTGroup(c){ const g = TRICK_GROUPS.find(x => x.id === c.id);
   return header(g.icon + " " + g.name, esc(g.sub)) + `<div class="wrap"><div class="card list" style="padding:4px 16px">${g.tricks.map((t, i) => { const b = tBest(t.id);
-    return `<div class="item" onclick="go('trick',{id:'${t.id}'})"><div class="tNum ${b !== undefined ? "done" : ""}">${b !== undefined ? "✓" : i + 1}</div><div class="grow"><div class="t">${esc(t.title)}</div>
+    return `<div class="item" onclick="go('trick',{id:'${t.id}'})"><div class="tNum ${b !== undefined ? "ok" : ""}">${b !== undefined ? "✓" : i + 1}</div><div class="grow"><div class="t">${esc(t.title)}</div>
       <div class="d">${t.cards.length} card${t.cards.length > 1 ? "s" : ""}${b !== undefined ? ` · best quiz ${b}%` : ""}</div></div><span class="chev">›</span></div>`; }).join("")}</div>
     <button class="btn full" onclick="startQuiz('trickgrp','${g.id}')">Mixed quiz: all ${esc(g.name)}</button></div>`; }
 
@@ -8423,6 +8732,32 @@ function bDraw(){ const q = QZ.qs[QZ.i], P = QZ.pick, done = QZ.answered;
 function bTap(i, fromAns){ if (QZ.answered) return; if (fromAns) QZ.pick.splice(i, 1); else if (!QZ.pick.includes(i)) QZ.pick.push(i); SFX.pop && SFX.pop(); bDraw(); }
 function bCheck(){ const q = QZ.qs[QZ.i]; if (QZ.pick.length !== q.options.length) return; const s = QZ.pick.map(i => q.options[i]).join(" ");
   answer(s); }
+
+/* Tense guidance: when a sentence is in the Perfekt (haben/sein … ___ at the end) and the learner picks the wrong verb form */
+let VFORMS = null;
+function verbForms(){ if (VFORMS) return VFORMS; VFORMS = {};
+  WORDS.forEach(w => { if (w.type !== "v") return; const inf = w.de.replace(/^sich /, "").split(/[ ,(]/)[0]; if (!/en$|ern$|eln$/.test(inf)) return;
+    VFORMS[inf] = inf; const st = inf.replace(/e?n$/, ""); ["e", "st", "t", "en"].forEach(e => { VFORMS[st + e] = VFORMS[st + e] || inf; }); });
+  return VFORMS; }
+const SEP = ["zurück","teil","nach","fest","weg","los","mit","vor","ein","aus","auf","ab","an","zu"];
+function ichForm(inf){ const pre = SEP.find(x => inf.startsWith(x) && inf.length > x.length + 3); const base = (pre ? inf.slice(pre.length) : inf).replace(/e?n$/, "e");
+  return pre ? `${base} … ${pre}` : `${base} …`; }
+const AUX = /\b(habe|hast|hat|haben|habt|bin|bist|ist|sind|seid)\b/i;
+function tenseTip(q, pick){ if (!pick || pick === q.a || typeof q.q !== "string") return "";
+  const m = q.q.match(/^(.*?)___\s*[.!?]/); if (!m) return "";
+  const aux = (m[1].match(AUX) || [])[1], a = q.a, p = String(pick);
+  if (!aux || /\s/.test(a) || /\s/.test(p)) return "";
+  const haben = /^ha/i.test(aux), auxInf = haben ? "haben" : "sein";
+  const perf = `<b>${esc(aux)} … ${esc(a)}</b> is the <b>Perfekt</b> (past tense): a form of <b>${auxInf}</b> in position 2 and the <b>Partizip II</b> at the end.`;
+  let msg = "";
+  const inf = verbForms()[p.toLowerCase()];
+  if (inf) msg = `${perf} <b>${esc(p)}</b> is the ${p.toLowerCase() === inf ? "infinitive" : "present-tense form"}, which doesn't go with ${esc(aux)} here.<br>Present: ich ${esc(ichForm(inf))} · Perfekt: ich ${haben ? "habe" : "bin"} … ${esc(a)}`;
+  else if (/^ge/i.test(p) && !/^ge/i.test(a)){
+    const pre = a.indexOf("ge") > 0 && p.slice(2) === a.slice(0, a.indexOf("ge")) + a.slice(a.indexOf("ge") + 2) ? a.slice(0, a.indexOf("ge")) : "";
+    msg = pre ? `${perf} With a <b>trennbar</b> verb, <b>ge-</b> goes in the middle, after the prefix: ${esc(pre)}-<b>ge</b>-${esc(a.slice(pre.length + 2))}.`
+              : `${perf} Verbs that start with <b>be-, ver-, er-, ent-, emp-, ge-, miss-, zer-</b> (and verbs ending in -ieren) get <b>no ge-</b>: ${esc(a)}.`; }
+  else return "";
+  return `<div class="tense">⏱️ <b>Tense tip</b><br>${msg}<br><span>Why Perfekt? In spoken German we talk about the past with haben/sein + Partizip II: Ich habe gestern Pizza gegessen.</span></div>`; }
 
 // Deutsch Daily — app logic
 "use strict";
@@ -8949,7 +9284,7 @@ function answer(i){ if (QZ.answered) return; QZ.answered = true; stopTimer();
   fb.innerHTML = `<div class="ttl">${title}${isPicQ(q) && canSpeak() ? `<button class="spk" style="margin-left:auto" onclick="speakDe(QZ.qs[QZ.i].kind === 'pw' ? QZ.qs[QZ.i].a : QZ.qs[QZ.i].q)" aria-label="Listen">🔊</button>` : ""}</div>
     <div class="ans">${ok ? `Your answer: <b>${esc(optText(q, pick))}</b>` : `Your answer: <b style="color:var(--bad)">${timeout ? "— (no answer)" : esc(optText(q, pick))}</b><br>Correct answer: <b style="color:var(--ok)">${esc(optText(q, q.a))}</b>`}</div>
     ${q.full ? `<div class="sent"><div class="de">${esc(q.full)}</div>${q.tr ? `<div class="en">🇬🇧 ${esc(q.tr)}</div>` : ""}</div>` : ""}
-    <div class="why">${esc(q.explain)}</div>
+    <div class="why">${esc(q.explain)}</div>${ok ? "" : tenseTip(q, pick)}
     <button class="btn full" onclick="nextQ()">${QZ.i + 1 < QZ.qs.length ? "Next" : "See result"}</button>`;
   if (q.kind === "build"){ bDraw(); const ba = $("#bAns"); if (ba) ba.classList.add(ok ? "ok" : "bad"); }
   requestAnimationFrame(() => fb.classList.add("show")); }

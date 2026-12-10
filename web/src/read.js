@@ -16,7 +16,7 @@ function vReading(){ const done = READING.filter(r => rdDone(r.id)).length;
       return `<div class="sec">${lv}</div>` + list.map(r => { const d = ST.read[r.id];
         return `<div class="card rdItem" onclick="go('story',{id:'${r.id}'})"><div class="row"><div class="rdIco">${r.icon}</div><div class="grow">
           <div class="t">${esc(r.title)}</div><div class="sub">${esc(r.en)} · ${r.s.length} sentences</div>${r.type ? `<span class="rdType">${r.hard ? `🎯 Exam training · ${r.q.length} Fragen` : "📝 Exam practice"} · ${esc(r.type)}</span>` : ""}</div>
-          ${d ? `<span class="rdDone">✓ ${d.score}/${r.q.length}</span>` : `<span class="chev">›</span>`}</div></div>`; }).join(""); }).join("")}</div>`; }
+          ${d ? ((d.of || (r.hard ? 6 : 3)) < r.q.length ? `<span class="rdDone rdNew">+${r.q.length - (d.of || (r.hard ? 6 : 3))} new questions</span>` : `<span class="rdDone">✓ ${d.score}/${r.q.length}</span>`) : `<span class="chev">›</span>`}</div></div>`; }).join(""); }).join("")}</div>`; }
 
 function rdTokens(text, si){ let out = "", last = 0;
   text.replace(RD_TOKEN, (m, off) => { out += esc(text.slice(last, off));
@@ -36,7 +36,7 @@ function vStory(c){ const r = RD[c.id]; if (!r) return header("Reading") + `<div
   // English off: the story is one flowing text. English on: each sentence with its translation below.
   const sents = showEn
     ? r.s.map(([de, en], i) => `<div class="rsent"><span class="rde">${rdTokens(de, i)}</span><div class="ren">${esc(en)}</div></div>`).join("")
-    : `<p class="rflow">${r.s.map(([de], i) => rdTokens(de, i)).join(r.dlg || i0(r) ? "<br>" : " ")}</p>`;
+    : `<p class="rflow">${r.s.map(([de], i) => rdLine(r, de, i)).join(r.dlg || i0(r) ? "<br>" : " ")}</p>`;
   const quiz = r.q.map((q, qi) => { const a = c.ans[qi];
     return `<div class="rq"><div class="rqQ">${qi + 1}. ${r.hard ? rdTokens(q[0], 100 + qi) : esc(q[0])}</div>${c.order[qi].map(oi => {
       const cls = a === undefined ? "" : oi === q[2] ? "ok" : oi === a ? "bad" : "dim";
@@ -53,9 +53,12 @@ function vStory(c){ const r = RD[c.id]; if (!r) return header("Reading") + `<div
     <div class="card rdText">${sents}</div>
     <div class="sec">${r.hard ? "Fragen zum Text · tap a word for its meaning" : "Check your understanding"}</div>${quiz}
     ${answered ? `<div class="card rdEnd"><div class="rdScore">${score} / ${r.q.length} correct</div>
-      ${prev ? `<div class="sub">You read this story before. Points are only given the first time.</div>` : `<div class="sub">Well done! You earn <b>+${rdPoints(score)} points</b>.</div>`}
+      ${prev && (prev.of || (r.hard ? 6 : 3)) < r.q.length ? `<div class="sub">New questions in this story: you earn <b>+${(r.q.length - (prev.of || (r.hard ? 6 : 3))) * XP.correct} points</b>.</div>` : prev ? `<div class="sub">You read this story before. Points are only given the first time.</div>` : `<div class="sub">Well done! You earn <b>+${rdPoints(score)} points</b>.</div>`}
       <button class="btn gold full" style="margin-top:12px" onclick="rdFinish()">${prev ? "Back to stories" : "Finish story"}</button></div>` : ""}
     <p class="dCredit">Stories written for Deutsch Daily.</p></div>`; }
+// in conversations the speaker's name is shown in bold
+function rdLine(r, de, i){ const m = r.dlg && de.match(/^([A-ZÄÖÜ][a-zäöüß]+(?: [A-ZÄÖÜ][a-zäöüß]+)?): /);
+  return m ? `<b class="rdSp">${rdTokens(m[1], i)}:</b> ${rdTokens(de.slice(m[0].length), i)}` : rdTokens(de, i); }
 // emails, notices and letters keep their line breaks (greeting and closing on their own lines)
 const i0 = r => /^(E-Mail|Formelle E-Mail|Aushang|SMS|Postkarte|Speisekarte|Elternbrief|Hausordnung|Leserbrief)$/.test(r.type || "");
 const rdPoints = score => XP.quiz + score * XP.correct;
@@ -63,8 +66,10 @@ function rdAns(qi, oi){ const c = cur(), r = RD[c.id]; if (c.ans[qi] !== undefin
   c.ans[qi] = oi; if (oi === r.q[qi][2]) SFX.right(); else SFX.wrong();
   const y = window.scrollY; render(); window.scrollTo(0, y); }
 function rdFinish(){ const c = cur(), r = RD[c.id];
-  if (!ST.read[r.id]){ const score = r.q.filter((q, qi) => c.ans[qi] === q[2]).length;
-    ST.read[r.id] = {at: Date.now(), score}; addXP(rdPoints(score)); markDay(); save(); SFX.celebrate(); toast(`+${rdPoints(score)} points 🎉`); }
+  const score = r.q.filter((q, qi) => c.ans[qi] === q[2]).length, prev = ST.read[r.id];
+  if (!prev){ ST.read[r.id] = {at: Date.now(), score, of: r.q.length}; addXP(rdPoints(score)); markDay(); save(); SFX.celebrate(); toast(`+${rdPoints(score)} points 🎉`); }
+  else if ((prev.of || (r.hard ? 6 : 3)) < r.q.length){ const extra = r.q.length - (prev.of || (r.hard ? 6 : 3)); ST.read[r.id] = {at: Date.now(), score, of: r.q.length};
+    addXP(extra * XP.correct); markDay(); save(); SFX.celebrate(); toast(`+${extra * XP.correct} points for the new questions 🎉`); }
   back(); }
 
 /* tap a word */
