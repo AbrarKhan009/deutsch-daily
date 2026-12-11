@@ -5,10 +5,20 @@
     "notes": "New: 🗣️ choose the German voice (male or female) and the speaking speed in Settings → Pronunciation, and 🔊 on every word card."
   },
   "content": {
-    "version": 34,
+    "version": 35,
     "date": "2026-12-11",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 35,
+        "notes": [
+          "🗣️ Listening and conversations: men and women now have different voices (choose the man's voice once: Settings → Voice)",
+          "⏸ Pause and continue the listening audio · the voice stops when you leave the screen or close the app",
+          "⭐ Harder words give more points: A1 +10, A2 +15, B1 +20",
+          "⬆️ New levels: A1 Pro 10,000 · A2 Pro 20,000 · B1 Pro 50,000 · German Star 100,000 points",
+          "✅ Today's words card disappears when you have learned them all"
+        ]
+      },
       {
         "version": 34,
         "notes": [

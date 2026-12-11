@@ -69,11 +69,13 @@ async def main():
         check("listening: words in the order of the text", s[0][0].startswith("Entschuldigung") and s[2][0].startswith("Gut"))
         await pg4.evaluate("__said = []"); await pg4.locator(".exAudio .btn").first.click(); await pg4.clock.run_for(500)
         await pg4.evaluate("navTo('home')"); await pg4.clock.run_for(60000)
-        check("leaving the screen stops the conversation", await pg4.evaluate("__said.length") == 1)
+        s = await pg4.evaluate("__said")
+        check("leaving the screen stops the conversation (voice silenced at once)", len(s) == 2 and s[1][0] == "\u200b")
         await pg4.evaluate("go('story',{id:'t-schluessel'})"); await pg4.clock.run_for(300)
         await pg4.evaluate("__said = []"); await pg4.locator("button", has_text="Read aloud").click(); await pg4.clock.run_for(600000)
         s = await pg4.evaluate("__said"); who = {}
-        ok = all(who.setdefault(x[0].split(":")[0], x[1]) == x[1] for x in s)
+        ok = all(who.setdefault(x[0].split(":")[0], (x[1], x[2])) == (x[1], x[2]) for x in s if x[0] != "\u200b")
+        s = [x for x in s if x[0] != "\u200b"]
         check(f"story: every line read, each person always the same voice ({len(s)} lines)", len(s) >= 6 and ok)
         check("story: different people, different voices", len(set(who.values())) == min(3, len(who)))
         await pg4.evaluate("go('story',{id:READING.find(r => !r.dlg).id})"); await pg4.clock.run_for(300)

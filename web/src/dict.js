@@ -83,8 +83,8 @@ function dictAppCard(w){ const learned = isLearned(w.id);
     <div class="wen">${esc(w.en)}</div><div class="wex"><div class="a">${esc(w.ex)}</div><div class="b">${esc(w.exEn)}</div></div>
     <button class="btn ${learned ? "learned" : "gold"} full" onclick="dictLearn(this)">${learned ? "Learned ✓" : "Mark as learned"}</button></div>`; }
 function dictLearn(btn){ const id = btn.closest(".wcard").dataset.id;
-  if (isLearned(id)){ delete ST.learned[id]; addXP(-XP.word); save(); btn.className = "btn gold full"; btn.textContent = "Mark as learned"; toast("Moved back to new words"); return; }
-  ST.learned[id] = Date.now(); addXP(XP.word); markDay(); save(); SFX.pop();
+  if (isLearned(id)){ addXP(-wordXP(id)); delete ST.learned[id]; save(); btn.className = "btn gold full"; btn.textContent = "Mark as learned"; toast("Moved back to new words"); return; }
+  addXP(wordXP(id)); ST.learned[id] = Date.now(); markDay(); save(); SFX.pop();
   btn.className = "btn learned full"; btn.innerHTML = `Learned ✓<span class="plusOne">+1 ⭐</span>`; }
 async function dictRun(q){ const seq = ++DICT_SEQ; DICT_Q = q.trim(); cur().q = q;
   const box = $("#dres"); if (!box) return;
@@ -119,42 +119,72 @@ function vDict(c){
 const dictBar = () => `<div class="dictBar" onclick="go('dict')" role="button"><span>🔍</span><span class="grow">Dictionary: search any word…</span>${native ? `<span class="dOff">offline</span>` : ""}</div>`;
 
 /* ---------- German text-to-speech ---------- */
-function speakDe(text){ stopTurns();
-  if (native && native.speakWith){ native.speakWith(text, S().voice || "", +S().rate || 0.9); return; }
+function speakDe(text){ stopTurns(true);
+  if (native && native.speakWith){ native.speakWith(text, S().voice || "", +S().rate || 0.9); TURNS.busy = Date.now() + speechMs(text, +S().rate || 0.9); return; }
   if (native && native.speak){ native.speak(text); return; }
   if (window.speechSynthesis && window.SpeechSynthesisUtterance){ const u = new SpeechSynthesisUtterance(text); u.lang = "de-DE"; u.rate = +S().rate || .9;
     speechSynthesis.cancel(); speechSynthesis.speak(u); return; }
   toast(native ? "Update the app to hear words" : "Speech isn't available here"); }
-/* ---------- conversations: each person gets their own voice ----------
-   turns = [{text, who}] (who = 0, 1, 2 … one number per person). In the app every person gets a different German voice of
-   the phone (if it has several); with only one voice the speed differs. The app (1.3.0) can't tell us when a sentence is
-   finished, so the next one starts after an estimated time. */
-let TURNS = {id: 0, timer: null};
-function stopTurns(){ TURNS.id++; clearTimeout(TURNS.timer); }
+/* ---------- conversations and listening texts: one voice per person, women and men sound different ----------
+   turns = [{text, who}], who = "f1", "f2" … (women), "m1", "m2" … (men) or "n" (narrator, the main voice).
+   Android doesn't say which voice is a man's: voice names that say so are used, and the learner can pick one
+   (Settings → Voice → Man's voice, S().voiceM). App 1.3.0 can't tell us when a sentence ends (the next one starts after an
+   estimated time) and can't pause: Pause stops the sentence, Weiter starts that sentence again. */
+let TURNS = {id: 0, timer: null, key: "", list: null, pos: 0, playing: false, busy: 0};
+const HUSH = "\u200b";   // an invisible character: speaking it stops the voice (the app ignores empty text)
+function hush(){ if (native && native.speakWith){ if (Date.now() < TURNS.busy) native.speakWith(HUSH, S().voice || "", +S().rate || 0.9); }
+  else if (!native && window.speechSynthesis) speechSynthesis.cancel();
+  TURNS.busy = 0; }
+function stopTurns(keepSound){ TURNS.id++; clearTimeout(TURNS.timer); if (!keepSound) hush();
+  if (TURNS.key){ TURNS.key = ""; TURNS.playing = false; TURNS.pos = 0; playUi(); } }
 const speechMs = (t, rate) => Math.round(t.length * 78 / rate) + 650;
-function turnVoices(n){ const rate = +S().rate || 0.9, list = VOICES || (VOICES = voiceList()) || [];
-  const local = list.filter(v => v.local), pool = (local.length >= 2 ? local : list).map(v => v.name);
-  const mine = S().voice && pool.includes(S().voice) ? S().voice : (pool[0] || S().voice || "");
-  const order = [mine, ...pool.filter(v => v !== mine)];
-  const speed = [1, 1.12, 0.9, 1.06];
-  return Array.from({length: n}, (_, k) => order.length > 1 ? {name: order[k % order.length], rate: rate * speed[Math.floor(k / order.length) % 4]}
-                                                            : {name: order[0] || "", rate: rate * speed[k % 4]}); }
-function speakTurns(turns){ stopTurns(); const id = TURNS.id, n = Math.max(...turns.map(t => t.who)) + 1, rate = +S().rate || 0.9;
-  if (native && native.speakWith){ const vs = turnVoices(n); let i = 0;
-    const next = () => { if (id !== TURNS.id || i >= turns.length) return; const t = turns[i++], v = vs[t.who];
-      native.speakWith(t.text, v.name, v.rate); TURNS.timer = setTimeout(next, speechMs(t.text, v.rate)); };
-    next(); return; }
-  if (!native && window.speechSynthesis && window.SpeechSynthesisUtterance){ speechSynthesis.cancel();
-    const de = speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang));
-    turns.forEach(t => { const u = new SpeechSynthesisUtterance(t.text); u.lang = "de-DE"; u.rate = rate;
-      if (de.length) u.voice = de[t.who % de.length]; u.pitch = [1, 1.45, 0.75, 1.2][t.who % 4]; speechSynthesis.speak(u); });
-    return; }
-  speakDe(turns.map(t => t.text).join(" … ")); }
-// "A – B – A" (exam listening texts): the speakers take turns
-const dashTurns = s => s.split(/ – /).map((text, i) => ({text, who: i % 2}));
-// "Name: text" lines (conversation stories): one voice per name
-function nameTurns(lines){ const names = [];
-  return lines.map(l => { const m = l.match(/^([^:]{1,20}):\s/); const who = m ? (names.includes(m[1]) ? names.indexOf(m[1]) : names.push(m[1]) - 1) : 0; return {text: l, who}; }); }
+const saysMale = n => /(^|[^e])male|smtm\d/i.test(n);
+function voicePool(){ const list = VOICES || (VOICES = voiceList()) || [], local = list.filter(v => v.local); return (local.length >= 2 ? local : list).map(v => v.name); }
+function manVoice(pool){ const m = S().voiceM; return m && pool.includes(m) ? m : (pool.find(saysMale) || ""); }
+function voiceFor(who, pool){ const rate = +S().rate || 0.9, g = who[0], k = +who.slice(1) || 1;
+  const main = S().voice && pool.includes(S().voice) && S().voice !== S().voiceM ? S().voice : (pool.find(n => !saysMale(n) && n !== S().voiceM) || pool[0] || S().voice || "");
+  const man = manVoice(pool) !== main ? manVoice(pool) : "", others = pool.filter(n => n !== main && n !== man && !saysMale(n));
+  if (g === "m"){ if (man) return {name: man, rate: rate * [1, 0.88, 1.1][(k - 1) % 3]};
+    return {name: others[others.length - 1] || main, rate: rate * [0.86, 0.8, 0.95][(k - 1) % 3]}; }   // no man's voice known: another voice, slower
+  if (g === "f" && k > 1) return others[k - 2] && (man || others.length > 1) ? {name: others[k - 2], rate} : {name: main, rate: rate * [1.12, 0.94, 1.06][(k - 2) % 3]};
+  return {name: main, rate}; }
+/* play / pause / continue: key = which text (one button per text, data-play="key") */
+function playTurns(key, turns, from){ stopTurns(true); hush();
+  TURNS.key = key; TURNS.list = turns; TURNS.pos = from || 0; TURNS.playing = true; const id = TURNS.id, pool = voicePool();
+  if (!(native && native.speakWith) && !(window.speechSynthesis && !native)){ TURNS.key = ""; TURNS.playing = false; speakDe(turns.map(t => t.text).join(" … ")); return; }
+  const end = () => { TURNS.key = ""; TURNS.playing = false; TURNS.pos = 0; TURNS.busy = 0; playUi(); };
+  const next = () => { if (id !== TURNS.id) return; if (TURNS.pos >= turns.length) return end();
+    const t = turns[TURNS.pos], v = voiceFor(t.who, pool), go = () => { if (id === TURNS.id){ TURNS.pos++; next(); } };
+    if (native){ const ms = speechMs(t.text, v.rate); native.speakWith(t.text, v.name, v.rate); TURNS.busy = Date.now() + ms; TURNS.timer = setTimeout(go, ms); return; }
+    const u = new SpeechSynthesisUtterance(t.text), de = speechSynthesis.getVoices().filter(x => /^de/i.test(x.lang)); u.lang = "de-DE"; u.rate = v.rate;
+    if (de.length) u.voice = de[(pool.indexOf(v.name) + 1) % de.length]; u.pitch = t.who[0] === "m" ? 0.7 : t.who === "f2" ? 1.35 : 1; u.onend = go; speechSynthesis.speak(u); };
+  next(); playUi(); }
+function pauseTurns(){ if (!TURNS.key) return; TURNS.id++; clearTimeout(TURNS.timer); hush(); TURNS.playing = false; playUi(); }
+function playToggle(key, make){ if (TURNS.key === key && TURNS.playing) return pauseTurns();
+  if (TURNS.key === key && TURNS.list) return playTurns(key, TURNS.list, TURNS.pos);
+  playTurns(key, make()); }
+function playBtn(key, label, make, cls){ const on = TURNS.key === key;
+  return `<button class="btn ${cls || "gold"}" data-play="${key}" data-label="${label}" onclick="playToggle('${key}', ${make})">${on && TURNS.playing ? "⏸ Pause" : on ? "▶ Weiter" : label}</button>
+    <button class="btn ghost small" data-replay="${key}" ${on ? "" : "hidden"} onclick="playTurns('${key}', (${make})())" aria-label="Start again">↺</button>`; }
+function playUi(){ document.querySelectorAll("[data-play]").forEach(b => { const on = TURNS.key === b.dataset.play;
+    b.textContent = on && TURNS.playing ? "⏸ Pause" : on ? "▶ Weiter" : b.dataset.label; });
+  document.querySelectorAll("[data-replay]").forEach(b => b.hidden = TURNS.key !== b.dataset.replay); }
+function speakTurns(turns){ playTurns("say", turns); }
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopTurns(); });   // app closed or phone locked: stop talking
+// "A – B – A" (exam listening texts): sp = one tag per turn, e.g. ["f1","m1","f1"] (default: a woman and a man take turns)
+const dashTurns = (s, sp) => s.split(/ – /).map((text, i) => ({text, who: sp ? sp[i % sp.length] : ["f1", "m1"][i % 2]}));
+// one speaker: sentence by sentence, so Pause and Weiter work
+const sentTurns = s => (s.match(/[^.!?]+[.!?]+[“”"]?\s*|[^.!?]+$/g) || [s]).map(text => ({text: text.trim(), who: "n"})).filter(t => t.text);
+// "Name: text" lines (conversation stories): women and men by name, one voice per person
+const NAMES_F = /^(Frau|Lena|Amira|Sara|Maria|Jana|Leyla|Sophie|Claudia|Elif|Sabine|Leonie|Anna|Julia|Lisa|Laura|Emma|Mia|Nina|Eva|Hanna|Sandra|Petra|Aylin|Fatma)\b|(in|innen)$/;
+const NAMES_M = /^(Dr\. |(Herr|Murat|Tom|Ali|Jonas|Karim|Kofi|Daniel|Ben|Markus|Jan|Frank|Max|Paul|Lukas|Felix|Peter|Thomas|Stefan|Ahmed|Omar|Kellner|Kunde|Hausmeister|Verkäufer|Lehrer|Arzt|Chef)\b)/;
+const NAMES_N = /^(Durchsage|Thema der Woche|Anzeige|Person|Situation|Tipp|Alle)\b/;
+function nameTurns(lines){ const tag = {}, n = {f: 0, m: 0}; let alt = 0;
+  return lines.map(l => { const m = l.match(/^([^:]{1,20}):\s/); if (!m) return {text: l, who: "n"};
+    const name = m[1].replace(/,.*$/, "").trim();
+    if (!(name in tag)){ const g = NAMES_N.test(name) ? "n" : NAMES_F.test(name) ? "f" : NAMES_M.test(name) ? "m" : ["f", "m"][alt++ % 2];
+      tag[name] = g === "n" ? "n" : g + (++n[g]); }
+    return {text: l, who: tag[name]}; }); }
 window.onTtsError = msg => toast(msg || "German voice not available on this phone");
 
 /* ---------- choosing the German voice (needs app 1.3.0: AndroidApp.ttsVoices / speakWith) ----------
@@ -180,6 +210,21 @@ function voiceSheet(){
   openSheet(`<h3>🗣️ Choose a voice</h3><p class="sub">Tap ▶ to listen. Android doesn't say which voices are male or female, so pick the one that sounds clearest to you.</p>
     <div class="list" style="margin-top:10px">${row("", "Phone default", "The voice your phone normally uses")}
     ${VOICES.map((v, i) => row(v.name, "Voice " + (i + 1), `${v.local ? "Works offline" : "Needs internet"} · <span style="opacity:.7">${esc(v.name)}</span>`)).join("")}</div>
+    <button class="btn ghost full" style="margin-top:12px" onclick="manVoiceSheet()">♂ Man's voice in conversations: ${manVoiceLabel()} ›</button>
     ${native.ttsSettings ? `<button class="btn ghost full" style="margin-top:12px" onclick="native.ttsSettings()">More voices: phone text-to-speech settings ›</button>` : ""}`); }
+function manVoiceLabel(){ const pool = voicePool(), m = manVoice(pool), i = (VOICES || []).findIndex(x => x.name === m);
+  return m ? (S().voiceM ? "" : "auto · ") + "Voice " + (i + 1) : "not chosen"; }
+const MAN_SAMPLE = "Hallo, ich bin Murat. Ich komme aus Berlin.";
+function manVoiceSheet(){ VOICES = voiceList(); if (!VOICES) return voiceSheet();
+  const row = (v, i) => { const on = S().voiceM === v.name;
+    return `<div class="item voiceRow ${on ? "on" : ""}"><button class="spk" onclick="native.speakWith(MAN_SAMPLE, '${esc(v.name)}', +S().rate || 0.9)" aria-label="Listen to voice ${i + 1}">▶</button>
+      <div class="grow" style="cursor:pointer" onclick="manVoicePick('${esc(v.name)}')"><div class="t">Voice ${i + 1}${on ? " ✓" : ""}</div><div class="d">${v.local ? "Works offline" : "Needs internet"} · <span style="opacity:.7">${esc(v.name)}</span></div></div>
+      <button class="btn small ${on ? "" : "ghost"}" onclick="manVoicePick('${esc(v.name)}')">${on ? "Chosen" : "Man"}</button></div>`; };
+  openSheet(`<h3>♂ Man's voice</h3><p class="sub">In listening texts and conversations, men speak with this voice and women with your main voice. Tap ▶ and choose the voice that sounds like a man.</p>
+    <div class="list" style="margin-top:10px">${VOICES.map(row).join("")}</div>
+    ${VOICES.length < 2 ? `<p class="sub" style="margin-top:10px">Your phone has only one German voice. Men will speak more slowly so you can tell them apart. More voices: phone text-to-speech settings.</p>` : ""}
+    ${S().voiceM ? `<button class="btn ghost full" style="margin-top:10px" onclick="manVoicePick('')">Choose automatically</button>` : ""}
+    ${native.ttsSettings ? `<button class="btn ghost full" style="margin-top:8px" onclick="native.ttsSettings()">More voices: phone text-to-speech settings ›</button>` : ""}`); }
+function manVoicePick(name){ S().voiceM = name; save(); if (name) native.speakWith(MAN_SAMPLE, name, +S().rate || 0.9); manVoiceSheet(); }
 function voiceTry(name){ native.speakWith(VOICE_SAMPLE, name, +S().rate || 0.9); }
 function voicePick(name){ S().voice = name; save(); voiceTry(name); voiceSheet(); if (cur().s === "settings") render(); }

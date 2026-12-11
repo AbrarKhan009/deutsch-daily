@@ -3,8 +3,8 @@
    Popups are shown after a screen is drawn (never in the middle of a quiz): funCheck() is called from render(). */
 
 /* --- levels (by points, not an official exam level) --- */
-const LEVELS = [[0,"A1 Beginner"],[300,"A1 Learner"],[800,"A1 Pro"],[1500,"A2 Beginner"],[2500,"A2 Learner"],[4000,"A2 Pro"],
-  [6000,"B1 Beginner"],[8500,"B1 Learner"],[12000,"B1 Pro"],[20000,"German Star ⭐"]];
+const LEVELS = [[0,"A1 Beginner"],[4000,"A1 Learner"],[10000,"A1 Pro"],[13000,"A2 Beginner"],[16000,"A2 Learner"],[20000,"A2 Pro"],
+  [28000,"B1 Beginner"],[38000,"B1 Learner"],[50000,"B1 Pro"],[100000,"German Star ⭐"]];
 function levelInfo(xp){ let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[i + 1][0]) i++;
   const from = LEVELS[i][0], to = LEVELS[i + 1] ? LEVELS[i + 1][0] : null;
   return {i, n: i + 1, name: LEVELS[i][1], next: to, need: to ? to - xp : 0, p: to ? Math.round((xp - from) * 100 / (to - from)) : 100}; }
@@ -30,8 +30,8 @@ const BADGES = [
   ["read10","📖","Bookworm","Read 10 stories", () => Object.keys(ST.read || {}).length >= 10],
   ["exam1","🎓","Exam practice","Do your first exam exercise", () => Object.keys(ST.exam || {}).length >= 1],
   ["wk1","🏆","Challenge done","Complete a weekly challenge", () => Object.keys(ST.badges || {}).includes("wk1") || (ST.wk && ST.wk.done === weekStart())],
-  ["lvA2","🥈","A2 Beginner","Reach the level A2 Beginner", () => xpTotal() >= 1500],
-  ["lvB1","🥇","B1 Beginner","Reach the level B1 Beginner", () => xpTotal() >= 6000]];
+  ["lvA2","🥈","A2 Beginner","Reach the level A2 Beginner", () => xpTotal() >= 13000],
+  ["lvB1","🥇","B1 Beginner","Reach the level B1 Beginner", () => xpTotal() >= 28000]];
 function vBadges(){ const got = ST.badges || {};
   const n = BADGES.filter(b => got[b[0]]).length;
   return header("🏅 Badges", `${n} of ${BADGES.length} earned`) + `<div class="wrap"><div class="bgGrid">${BADGES.map(([id, ico, name, how]) =>
@@ -86,7 +86,7 @@ function wotdCard(){ const w = wotd(); if (!w) return ""; const lv = S().wotdLv 
       <button class="spk" onclick="speakDe(${esc(JSON.stringify(label(w)))})" aria-label="Listen">🔊</button></div>
     <div class="wotdEx">${esc(w.ex)}<span>${esc(w.exEn)}</span></div>
     <button class="btn ${done ? "ghost" : ""} small full" style="margin-top:10px" onclick="wotdLearn()" ${done ? "disabled" : ""}>${done ? "✓ Learned" : "✓ Mark as learned"}</button></div>`; }
-function wotdLearn(){ const w = wotd(); if (!w || isLearned(w.id)) return; ST.learned[w.id] = Date.now(); addXP(XP.word); markDay(); save(); SFX.pop(); render(); }
+function wotdLearn(){ const w = wotd(); if (!w || isLearned(w.id)) return; addXP(wordXP(w.id)); ST.learned[w.id] = Date.now(); markDay(); save(); SFX.pop(); render(); }
 function wotdLevel(){ const row = (lv, d) => `<div class="pack ${S().wotdLv === lv ? "on" : ""}" onclick="setS('wotdLv','${lv}');closeSheet()"><span class="radio"></span><div class="grow"><b>${lv}</b><span>${d}</span></div></div>`;
   openSheet(`<h3>⭐ Word of the day</h3><p class="sub">Which level should your word of the day be?</p><div class="packs">
     ${row("A1", "Beginner — everyday basics")}${row("A2", "Elementary — more everyday topics")}${row("B1", "Intermediate — work, society, opinions")}</div>`); }

@@ -41,13 +41,13 @@ A1: {
   hoeren: [
   { id:"a1-h1", title:"Kurze Gespräche", en:"Short conversations", instr:"Hören Sie die Gespräche. Kreuzen Sie an: a, b oder c.", instrEn:"Listen to the conversations. Choose a, b or c.",
     items:[
-      { audio:"Entschuldigung, wie viel kostet das Brot? – Das kostet zwei Euro dreißig. – Gut, dann nehme ich zwei.",
+      { sp:["f1","m1"], audio:"Entschuldigung, wie viel kostet das Brot? – Das kostet zwei Euro dreißig. – Gut, dann nehme ich zwei.",
         q:[["Wie viel kostet ein Brot?", ["2,30 €","3,20 €","2,13 €"], 0, "“zwei Euro dreißig” = 2.30 €."]]},
-      { audio:"Wann fährt der nächste Bus zum Bahnhof? – Um Viertel nach drei. – Also um fünfzehn Uhr fünfzehn? – Ja, genau.",
+      { sp:["m1","f1"], audio:"Wann fährt der nächste Bus zum Bahnhof? – Um Viertel nach drei. – Also um fünfzehn Uhr fünfzehn? – Ja, genau.",
         q:[["Wann fährt der Bus?", ["14:15 Uhr","15:45 Uhr","15:15 Uhr"], 2, "“Viertel nach drei” = a quarter past three = 15:15."]]},
-      { audio:"Was möchtest du trinken, Tee oder Kaffee? – Lieber ein Wasser, bitte. Ich trinke heute keinen Kaffee.",
+      { sp:["f1","m1"], audio:"Was möchtest du trinken, Tee oder Kaffee? – Lieber ein Wasser, bitte. Ich trinke heute keinen Kaffee.",
         q:[["Was trinkt die Frau?", ["Tee","Wasser","Kaffee"], 1, "“Lieber ein Wasser, bitte.”"]]},
-      { audio:"Wo ist hier die Toilette? – Gehen Sie geradeaus und dann die zweite Tür links.",
+      { sp:["m1","f1"], audio:"Wo ist hier die Toilette? – Gehen Sie geradeaus und dann die zweite Tür links.",
         q:[["Wo ist die Toilette?", ["Die zweite Tür links","Die erste Tür rechts","Oben im ersten Stock"], 0, "“die zweite Tür links”"]]}]},
   { id:"a1-h2", title:"Nachrichten am Telefon", en:"Phone messages", instr:"Hören Sie die Nachrichten und lösen Sie die Aufgaben.", instrEn:"Listen to the messages and answer.",
     items:[
@@ -143,7 +143,7 @@ A2: {
            ["Wie warm wird es am Sonntag?", ["18 Grad","8 Grad","12 Grad"], 2, "“nur noch zwölf Grad”"]]}]},
   { id:"a2-h2", title:"Ein Gespräch: das Wochenende planen", en:"A conversation: planning the weekend", instr:"Hören Sie das Gespräch. Wählen Sie die richtige Lösung.", instrEn:"Listen to the conversation and choose.",
     items:[
-      { audio:"Hallo Murat, hier ist Lena. Hast du am Samstag Zeit? Wir könnten ins Schwimmbad gehen. – Hallo Lena! Am Samstag muss ich leider meiner Schwester beim Umzug helfen. Aber am Sonntag habe ich Zeit. – Sonntag ist gut. Aber das Wetter soll schlecht werden. Wollen wir lieber ins Kino gehen? – Gute Idee! Der neue Krimi läuft um siebzehn Uhr. – Prima, dann treffen wir uns um halb fünf vor dem Kino.",
+      { sp:["f1","m1"], audio:"Hallo Murat, hier ist Lena. Hast du am Samstag Zeit? Wir könnten ins Schwimmbad gehen. – Hallo Lena! Am Samstag muss ich leider meiner Schwester beim Umzug helfen. Aber am Sonntag habe ich Zeit. – Sonntag ist gut. Aber das Wetter soll schlecht werden. Wollen wir lieber ins Kino gehen? – Gute Idee! Der neue Krimi läuft um siebzehn Uhr. – Prima, dann treffen wir uns um halb fünf vor dem Kino.",
         q:[["Warum hat Murat am Samstag keine Zeit?", ["Er muss arbeiten.","Er hilft seiner Schwester beim Umzug.","Er geht schwimmen."], 1, "“muss ich … meiner Schwester beim Umzug helfen”"],
            ["Was machen die beiden am Sonntag?", ["Sie gehen ins Kino.","Sie gehen ins Schwimmbad.","Sie bleiben zu Hause."], 0, "Bad weather, so: “ins Kino gehen”."],
            ["Wann treffen sie sich?", ["Um 17 Uhr","Um 16:30 Uhr","Um 17:30 Uhr"], 1, "“um halb fünf” = 16:30, half an hour before the film."]]}]},
@@ -241,7 +241,7 @@ B1: {
            ["Was dürfen die Besucher in der Backstube nicht machen?", ["Brot probieren","Fotos machen","Schutzkleidung tragen"], 1, "“Fotografieren ist leider nicht erlaubt.”"]]}]},
   { id:"b1-h3", title:"Eine Radiodiskussion", en:"A radio discussion", instr:"Sie hören eine Diskussion zum Thema „Handys in der Schule“. Richtig oder falsch?", instrEn:"You hear a discussion about “mobile phones at school”. True or false?",
     items:[
-      { audio:"Willkommen zu unserer Sendung. Heute sprechen wir über Handys in der Schule. Frau Kaya, Sie sind Lehrerin. Was meinen Sie? – Ich finde, Handys gehören im Unterricht in die Tasche. Die Schüler können sich sonst nicht konzentrieren. In den Pausen ist das für mich aber in Ordnung. – Herr Vogel, Sie sind Vater von zwei Kindern. Sehen Sie das auch so? – Nicht ganz. Ich möchte, dass meine Kinder mich in einem Notfall erreichen können. Außerdem kann man mit dem Handy auch gut lernen, zum Beispiel mit Sprach-Apps. Ein komplettes Verbot finde ich deshalb falsch.",
+      { sp:["f2","f1","f2","m1"], audio:"Willkommen zu unserer Sendung. Heute sprechen wir über Handys in der Schule. Frau Kaya, Sie sind Lehrerin. Was meinen Sie? – Ich finde, Handys gehören im Unterricht in die Tasche. Die Schüler können sich sonst nicht konzentrieren. In den Pausen ist das für mich aber in Ordnung. – Herr Vogel, Sie sind Vater von zwei Kindern. Sehen Sie das auch so? – Nicht ganz. Ich möchte, dass meine Kinder mich in einem Notfall erreichen können. Außerdem kann man mit dem Handy auch gut lernen, zum Beispiel mit Sprach-Apps. Ein komplettes Verbot finde ich deshalb falsch.",
         q:[["Frau Kaya möchte Handys auch in den Pausen verbieten.", ["Richtig","Falsch"], 1, "In the breaks it is “in Ordnung” for her."],
            ["Herr Vogel findet, dass man mit dem Handy auch lernen kann.", ["Richtig","Falsch"], 0, "“mit dem Handy auch gut lernen, zum Beispiel mit Sprach-Apps”"],
            ["Herr Vogel ist für ein komplettes Handyverbot.", ["Richtig","Falsch"], 1, "“Ein komplettes Verbot finde ich deshalb falsch.”"]]}]}],

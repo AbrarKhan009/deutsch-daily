@@ -18,10 +18,14 @@ function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e
   for (const k in DEFAULTS) if (ST[k] === undefined) ST[k] = JSON.parse(JSON.stringify(DEFAULTS[k]));
   for (const k in DEFAULTS.settings) if (ST.settings[k] === undefined) ST.settings[k] = DEFAULTS.settings[k]; }
 function migrate(){ if (ST.settings.soundPack === "bubbly") ST.settings.soundPack = "gameshow";
+  if (!ST.flags.xpLv) ST.flags.xpLv = Date.now();
   // Points for progress made before the leaderboard existed: 10 per learned word, about 40 per finished quiz
   if (ST.xp.base == null){ ST.xp.base = learnedCount() * 10 + (ST.quiz.taken || 0) * 40; save(); } }
 /* ---------- points (XP) for the leaderboard ---------- */
 const XP = {word: 10, correct: 10, quiz: 20, perfect: 30};
+// learning a word: harder levels give more points (A1 10, A2 15, B1 20). Words learned before this rule came (ST.flags.xpLv) were worth 10.
+const WORD_XP = {A1: 10, A2: 15, B1: 20};
+const wordXP = id => ST.learned[id] && ST.learned[id] < (ST.flags.xpLv || 0) ? XP.word : (WORD_XP[(W[id] || {}).lvl] || XP.word);
 function addXP(n){ const d = todayStr(); ST.xp.days[d] = (ST.xp.days[d] || 0) + n; }
 const xpTotal = () => Math.max(0, (ST.xp.base || 0) + Object.values(ST.xp.days).reduce((a, b) => a + b, 0) - spentTotal());
 function weekStart(){ const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7);   // Monday of this week
@@ -300,7 +304,7 @@ function render(scrollTop){ const c = cur(); const app = $("#app");
     `<button class="${sec===k?"on":""}" onclick="navTo('${k==="quiz"?"quizhub":k}')"><span class="pill">${ICON[k]}</span>${l}</button>`).join("");
   if (scrollTop) window.scrollTo(0, 0);
   if (c.s === "quiz"){ startTimer(); picAutoSay(); if (QZ.qs[QZ.i].kind === "build") bDraw(); } else { stopTimer(); flushUpdates(); }
-  if (c.s !== "exset" && c.s !== "story") stopTurns();
+  if (c.s !== "exset" && c.s !== "story") stopTurns(); else if (TURNS.key && !TURNS.key.endsWith("-" + c.id) && !TURNS.key.includes("-" + c.id + "-")) stopTurns();   // left the text: stop the voice
   if (FUN_SCREENS.includes(c.s)) setTimeout(funCheck, 350);   // levels, badges, goals: only on calm screens, never mid-task   // leaving the screen stops a conversation
   if (c.s === "trick") tSwipe();
   if (c.after){ const f = c.after; c.after = null; f(); } }
@@ -315,7 +319,8 @@ function vHome(c){
     <button class="chip skChip" onclick="streakSheet()" aria-label="Your streak">🔥 ${streak()} day${streak()===1?"":"s"}</button></div>
     <div class="tabs">${tabs.map(([k,l,n]) => `<button class="tab ${c.tab===k?"on":""}" onclick="cur().tab='${k}';render(true)">${l}${n?`<span class="cnt">${n}</span>`:""}</button>`).join("")}</div></div>
     <div class="wrap">${body}</div>`; }
-function todayCard(){ const ids = todayWords(); const done = ids.filter(isLearned).length; const p = Math.round(done*100/Math.max(1, ids.length));
+function todayCard(){ const ids = todayWords(); const done = ids.filter(isLearned).length; if (ids.length && done >= ids.length) return "";   // all learned: make room
+  const p = Math.round(done*100/Math.max(1, ids.length));
   return `<div class="hero"><div class="flag"></div><div class="row"><div class="grow"><h3>Today's words</h3><p>${done} of ${ids.length} learned · daily goal ${S().daily}</p></div>
     <div class="ring" style="--p:${p}"><b>${p}%</b></div></div>
     <button class="btn gold full" onclick="go('today')">${done >= ids.length && ids.length ? "Review today's words" : done ? "Continue" : "Start learning"}</button></div>`; }
@@ -376,7 +381,7 @@ function vToday(){ const ids = todayWords(); const done = ids.filter(isLearned).
   CARD_CTX = {ids, done:fin, today:true};
   return header("Today's words", `${done} of ${ids.length} learned`) + `<div class="wrap"><div class="bar" style="margin-bottom:14px"><i id="pbar" style="width:${done*100/Math.max(1,ids.length)}%"></i></div>${cardList(ids, fin)}</div>`; }
 function learnWord(btn){ const card = btn.closest(".wcard"); const id = card.dataset.id; if (isLearned(id)) return;
-  ST.learned[id] = Date.now(); addXP(XP.word); markDay(); save(); SFX.pop();
+  addXP(wordXP(id)); ST.learned[id] = Date.now(); markDay(); save(); SFX.pop();
   btn.classList.add("learned"); btn.innerHTML = "✓ Learned!";
   const plus = document.createElement("span"); plus.className = "plusOne"; plus.textContent = COMBO.n >= 2 ? `+1 · ${COMBO.n + 1} in a row 🔥` : "+1 ⭐"; btn.appendChild(plus);
   setTimeout(() => card.classList.add("out"), 260);
@@ -437,7 +442,7 @@ const spokenWord = w => w.type === "n" ? (w.pl === "PL" ? "die " : w.art + " ") 
 function wdeRow(w){ return canSpeak() ? `<div class="row wdeRow"><div class="wde grow">${gw(w)}</div><button class="spk" onclick="speakW(this,'w')" aria-label="Listen to the word">🔊</button></div>` : `<div class="wde">${gw(w)}</div>`; }
 function wexBox(w){ return `<div class="wex">${canSpeak() ? `<button class="spk spkS" onclick="speakW(this,'ex')" aria-label="Listen to the example">🔊</button>` : ""}<div class="a">${esc(w.ex)}</div><div class="b">${esc(w.exEn)}</div></div>`; }
 function speakW(el, part){ const card = el.closest("[data-id]"), w = card && W[card.dataset.id]; if (w) speakDe(part === "ex" ? w.ex : spokenWord(w)); }
-function unlearn(id){ delete ST.learned[id]; addXP(-XP.word); save(); toast("Moved back to new words"); render(); }
+function unlearn(id){ addXP(-wordXP(id)); delete ST.learned[id]; save(); toast("Moved back to new words"); render(); }
 
 /* ---------- GRAMMAR ---------- */
 function vGrammar(){ return `<div class="top"><h1>Grammar</h1><div class="sub">Clear rules with examples, then a short quiz</div></div><div class="wrap">${tricksEntry()}${prepEntry()}${groupCards()}</div>`; }

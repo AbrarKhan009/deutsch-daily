@@ -503,3 +503,7 @@ button.chip{border:0;cursor:pointer;font-family:inherit} .skChip:active{transfor
 .bgItem{background:var(--card);border-radius:16px;padding:14px 12px;text-align:center;opacity:.55}
 .bgItem.on{opacity:1;box-shadow:0 0 0 2px var(--gold) inset}
 .bgIco{font-size:2.2rem} .bgItem b{display:block;margin-top:4px} .bgItem span{display:block;font-size:.78rem;color:var(--muted);margin-top:2px}
+/* play / pause buttons, man's voice hint */
+[hidden]{display:none !important}
+[data-play]{white-space:nowrap}
+.manHint{display:block;margin-top:8px;background:none;border:0;padding:0;text-align:left;font:inherit;font-size:.88rem;font-weight:600;color:var(--der);cursor:pointer}

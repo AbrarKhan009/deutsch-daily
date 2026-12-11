@@ -39,7 +39,9 @@ function vExSet(c){ const [k, x] = exFind(c.lv, c.id); if (!x) return header("Ex
         return `<button class="rqO ${cls}" ${a !== undefined ? "disabled" : ""} onclick="exAns('${key}',${oi})">${esc(o)}</button>`; }).join("")}
         ${a !== undefined ? `<div class="rqWhy ${a === q[2] ? "ok" : "bad"}"><b>${a === q[2] ? "Richtig!" : "Leider falsch."}</b> ${esc(q[3])}</div>` : ""}</div>`; }).join("");
     const allDone = it.q.every((q, qi) => c.ans[ii + "-" + qi] !== undefined);
-    const audio = it.audio ? `<div class="exAudio"><button class="btn gold" onclick="exPlay(${ii})">▶ Abspielen</button><span class="sub">Text ${ii + 1} · read by your phone's German voice</span></div>
+    const men = it.audio && it.audio.includes(" – ") && exTurns(it, 0).some(t => t.who[0] === "m");
+    const audio = it.audio ? `<div class="exAudio">${playBtn(`ex-${c.id}-${ii}`, "▶ Abspielen", `()=>exTurns(${ii})`)}<span class="sub">Text ${ii + 1} · read by your phone's German voice</span></div>
+      ${men && native && native.ttsVoices && !manVoice(voicePool()) && voicePool().length > 1 ? `<button class="manHint" onclick="manVoiceSheet()">🗣️ Men sound like women? Choose a man's voice ›</button>` : ""}
       ${c.tr[ii] || allDone ? "" : `<button class="link exTr" onclick="cur().tr[${ii}]=true;exKeep()">Show transcript</button>`}
       ${c.tr[ii] || allDone ? `<div class="exScript">${exLines(it.audio)}</div>` : ""}` : "";
     return `<div class="card exItem">${it.title ? `<div class="typ">${esc(it.title)}</div>` : ""}${it.text ? `<div class="exText">${exLines(it.text)}</div>` : ""}${audio}</div>${qs}`; }).join("");
@@ -54,7 +56,9 @@ function exKeep(){ const y = window.scrollY; render(); window.scrollTo(0, y); }
 function exAns(key, oi){ const c = cur(); if (c.ans[key] !== undefined) return; c.ans[key] = oi;
   const [ii, qi] = key.split("-").map(Number), [, x] = exFind(c.lv, c.id);
   if (oi === x.items[ii].q[qi][2]) SFX.right(); else SFX.wrong(); exKeep(); }
-function exPlay(ii){ const c = cur(), [, x] = exFind(c.lv, c.id), a = x.items[ii].audio; if (a.includes(" – ")) speakTurns(dashTurns(a)); else speakDe(a); }
+// turns of a listening text: dialogues ("A – B") with one voice per person (it.sp), other texts sentence by sentence
+function exTurns(it){ if (typeof it === "number"){ const c = cur(); it = exFind(c.lv, c.id)[1].items[it]; }
+  return it.audio.includes(" – ") ? dashTurns(it.audio, it.sp) : sentTurns(it.audio); }
 function exRetry(){ const c = cur(); c.ans = {}; c.tr = {}; render(); window.scrollTo(0, 0); }
 function exFinish(score, total){ const c = cur();
   if (!ST.exam[c.id]){ ST.exam[c.id] = {score, total, at: Date.now()}; const p = XP.quiz + score * XP.correct; addXP(p); markDay(); save(); SFX.celebrate(); toast(`+${p} points 🎉`); }

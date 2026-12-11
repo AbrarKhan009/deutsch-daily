@@ -18,7 +18,7 @@ async def main():
             await pg.wait_for_timeout(900); return pg, errs
         J = None
         # ---- existing user with progress: no popup flood on the first start
-        pg, errs = await phone({"settings": {"theme": "light"}, "days": [day(0)], "xp": {"base": 700, "days": {}}, "quiz": {"taken": 12, "pctSum": 900, "best": 100}})
+        pg, errs = await phone({"settings": {"theme": "light"}, "days": [day(0)], "xp": {"base": 4700, "days": {}}, "quiz": {"taken": 12, "pctSum": 900, "best": 100}})
         J = pg.evaluate
         check("first start: no popups for old progress", await pg.locator(".sheet").count() == 0)
         check("first start: old badges are given silently", await J("['q1','q10','perfect'].every(k => ST.badges[k])"))
@@ -26,7 +26,7 @@ async def main():
         check("home shows the word of the day (A1)", await pg.locator(".wotd").count() == 1 and await J("wotd().lvl") == "A1")
         await pg.screenshot(path=str(SHOTS / "f1_home.png"))
         # level up
-        await J("ST.xp.base = 900; render()"); await pg.wait_for_timeout(800)
+        await J("ST.xp.base = 10500; render()"); await pg.wait_for_timeout(800)
         check("level up popup", "Level up" in await pg.locator(".sheet").inner_text() and "A1 Pro" in await pg.locator(".sheet").inner_text())
         await pg.screenshot(path=str(SHOTS / "f2_levelup.png"))
         await J("closeSheet(true)"); await pg.wait_for_timeout(200)

@@ -35,7 +35,7 @@ async def main():
         await pg.goto("http://127.0.0.1:8771/index.html")
         await pg.evaluate("localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'light'}})); location.reload()")
         await pg.wait_for_timeout(600)
-        await pg.evaluate("window.__spoken=[]; window.speakDe = t => window.__spoken.push(t); 0")
+        await pg.evaluate("window.__spoken=[]; window.speakDe = t => window.__spoken.push(t); window.playTurns = (k, turns) => window.__spoken.push(turns.map(x => x.text).join(' ')); 0")
         st = await pg.evaluate(STRUCT); print("exercises:", st["n"]); check("structure ok " + str(st["bad"]), not st["bad"])
         cov = await pg.evaluate(COV); print("words:", cov["total"], "without meaning:", cov["miss"])
         check("every word in exam texts has a meaning", not cov["miss"])

@@ -204,10 +204,18 @@ Quiz → **Picture quiz**: picture → word, word → picture, listen → pictur
 
 ## Motivation (content v34+)
 Code in `web/src/fun.js`, test `scripts/test_fun.py`.
-- **Levels** by points: A1 Beginner (0) … B1 Pro (12,000), German Star (20,000). Not an official exam level.
+- **Levels** by points: A1 Pro 10,000 · A2 Pro 20,000 · B1 Pro 50,000 · German Star 100,000 (content v35). Not an official exam level.
+- **Points per word** by level (v35): A1 10, A2 15, B1 20 (`wordXP`); words learned before v35 count 10 when unlearned.
 - **Badges** (20): words, streaks, quizzes, stories, exam, weekly challenge, levels (`ST.badges`, synced). On the first start with v34, badges and level for old progress are given silently.
 - **Daily goal**: learning all of today's words gives +50 once a day. **Weekly challenge**: a different task every Monday (quizzes, words, stories, days, perfect quizzes, exam exercises), +300 once (`ST.wk`).
 - **Streak freeze**: when the app is opened after missing exactly one day (streak of 2+), the learner can save the streak for 500 points. Spent points (`ST.spent`) are taken off the all-time total only.
 - **Word of the day** on the home screen; level A1/A2/B1 in Settings or on the card (`S().wotdLv`). A reminder notification needs a new APK.
 - Popups (level up, badge, challenge, freeze) appear only on calm screens (home, lists, settings …), never during a quiz, story or exam exercise.
+
+## Voices in listening texts (content v35+)
+Code in `web/src/dict.js` (`playTurns`, `voiceFor`, `nameTurns`), test `scripts/test_listen.py`.
+- Every speaker has a tag: `f1`, `f2` … (women), `m1` … (men), `n` (narrator). Exam dialogues set it with `sp:[…]` on the item; stories by the speaker's name (`NAMES_F`, `NAMES_M`).
+- Android doesn't say which voice is a man's: the learner picks one once (Settings → Voice → Man's voice, `S().voiceM`), and the Hören screen shows a hint until then. With one German voice only, men speak more slowly.
+- Abspielen becomes Pause / Weiter / ↺. App 1.3.0 can't pause: Pause stops the voice by speaking an invisible character (`HUSH`), Weiter starts that sentence again. The voice also stops when leaving the screen or closing the app.
+- Today's words card is hidden once all of today's words are learned.
 
