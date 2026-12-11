@@ -54,7 +54,7 @@ function exKeep(){ const y = window.scrollY; render(); window.scrollTo(0, y); }
 function exAns(key, oi){ const c = cur(); if (c.ans[key] !== undefined) return; c.ans[key] = oi;
   const [ii, qi] = key.split("-").map(Number), [, x] = exFind(c.lv, c.id);
   if (oi === x.items[ii].q[qi][2]) SFX.right(); else SFX.wrong(); exKeep(); }
-function exPlay(ii){ const c = cur(), [, x] = exFind(c.lv, c.id); speakDe(x.items[ii].audio.replace(/ – /g, " … ")); }
+function exPlay(ii){ const c = cur(), [, x] = exFind(c.lv, c.id), a = x.items[ii].audio; if (a.includes(" – ")) speakTurns(dashTurns(a)); else speakDe(a); }
 function exRetry(){ const c = cur(); c.ans = {}; c.tr = {}; render(); window.scrollTo(0, 0); }
 function exFinish(score, total){ const c = cur();
   if (!ST.exam[c.id]){ ST.exam[c.id] = {score, total, at: Date.now()}; const p = XP.quiz + score * XP.correct; addXP(p); markDay(); save(); SFX.celebrate(); toast(`+${p} points 🎉`); }

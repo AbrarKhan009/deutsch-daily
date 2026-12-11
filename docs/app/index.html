@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="33">
+<meta name="content-version" content="34">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -493,13 +493,37 @@ html.dark .rdSp.sp3{color:#A78BFA} html.dark .rdSp.sp4{color:#FB923C}
 .cjCol{background:var(--card);border-radius:10px;padding:8px 10px;font-size:.88rem;line-height:1.6}
 .cjH{font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .cjP{color:var(--muted);font-size:.8rem}
+/* streak sheet */
+button.chip{border:0;cursor:pointer;font-family:inherit} .skChip:active{transform:scale(.95)}
+.skTop{display:flex;align-items:center;gap:14px;margin-bottom:12px} .skFire{font-size:3rem;line-height:1}
+.skNum{font-size:1.7rem;font-weight:800}
+.skCard{padding:14px 16px;margin:0}
+.skDots{display:flex;gap:6px;margin:10px 0 8px} .skDot{flex:1;height:34px;border-radius:10px;background:var(--card2);display:grid;place-items:center;font-weight:700;font-size:.85rem;color:var(--muted)}
+.skDot.on{background:var(--gold);color:#1C2132}
+.skCal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px;text-align:center} .skCal b{font-size:.72rem;color:var(--muted)}
+.skDay{aspect-ratio:1;border-radius:9px;display:grid;place-items:center;font-size:.8rem;color:var(--muted);background:var(--card2)}
+.skDay.on{background:var(--goldSoft);color:var(--text);font-size:1rem} .skDay.today{outline:2px solid var(--gold)}
+.skBonus{font-size:2rem;font-weight:800;color:var(--gold);margin-top:6px}
+/* levels, badges, weekly challenge, word of the day */
+.funCard{padding:14px 16px}
+.lvBadge{width:46px;height:46px;border-radius:14px;background:var(--gold);color:#1C2132;display:grid;place-items:center;font-weight:800;font-size:1.25rem;flex:none}
+.wkCh{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.wotd .typ{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.wotd .typ .link{text-transform:none}
+.wotdW{font-size:1.5rem;font-weight:800;margin-top:4px}
+.wotdEx{margin-top:10px;background:var(--card2);border-radius:12px;padding:10px 12px;font-weight:600;font-size:.95rem}
+.wotdEx span{display:block;font-weight:400;color:var(--muted);font-size:.85rem;margin-top:2px}
+.bgGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bgItem{background:var(--card);border-radius:16px;padding:14px 12px;text-align:center;opacity:.55}
+.bgItem.on{opacity:1;box-shadow:0 0 0 2px var(--gold) inset}
+.bgIco{font-size:2.2rem} .bgItem b{display:block;margin-top:4px} .bgItem span{display:block;font-size:.78rem;color:var(--muted);margin-top:2px}
 
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const CONTENT_VERSION = 33, CONTENT_DATE = "2026-12-10";
+const CONTENT_VERSION = 34, CONTENT_DATE = "2026-12-11";
 const LOGO_SVG = `<defs>
   <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>
@@ -4790,6 +4814,541 @@ n|der|Überblick|Überblicke|overview|Ich habe keinen Überblick mehr.|I've lost
 n|die|Vorbereitung|Vorbereitungen|preparation|Die Vorbereitung auf die Prüfung dauert drei Monate.|Preparing for the exam takes three months.|B1|
 n|die|Vermutung|Vermutungen|assumption, guess|Das ist nur eine Vermutung.|That's just a guess.|B1|
 n|das|Verständnis|–|understanding|Vielen Dank für Ihr Verständnis.|Thank you for your understanding.|B1|
+`);
+
+// Batch 24 — cooking, holidays & celebrations, media (content v34)
+cat("cooking","Cooking","Kochen","🍳",`
+n|der|Teig|Teige|dough, batter|Der Teig muss eine Stunde ruhen.|The dough has to rest for an hour.|B1|
+n|die|Hefe|–|yeast|Ohne Hefe wird das Brot nicht locker.|Without yeast the bread doesn't become light.|B1|
+n|das|Backpulver|–|baking powder|Gib ein Päckchen Backpulver in den Teig.|Add a packet of baking powder to the batter.|B1|
+n|die|Scheibe|Scheiben|slice|Möchtest du noch eine Scheibe Brot?|Would you like another slice of bread?|A2|
+v||abschmecken||to season to taste|Zum Schluss die Suppe mit Salz und Pfeffer abschmecken.|Finally, season the soup to taste with salt and pepper.|B1|
+v||vorheizen||to preheat|Du musst den Ofen zehn Minuten vorheizen.|You have to preheat the oven for ten minutes.|B1|
+v||auftauen||to defrost|Ich lasse das Hähnchen über Nacht auftauen.|I let the chicken defrost overnight.|B1|
+v||anbrennen||to burn (food)|Pass auf, der Reis brennt an!|Careful, the rice is burning!|B1|
+a||knusprig||crispy|Die Pommes sind schön knusprig.|The chips are nice and crispy.|B1|
+a||vegan||vegan|Der Kuchen ist vegan, ohne Eier und Milch.|The cake is vegan, without eggs or milk.|A2|
+`);
+cat("celebrate","Holidays & Celebrations","Feste & Feiertage","🎉",`
+n|das|Fastenbrechen|–|breaking the fast (iftar)|Zum Fastenbrechen essen wir zuerst Datteln.|To break the fast we eat dates first.|B1|
+n|die|Geburtstagsfeier|Geburtstagsfeiern|birthday party|Ich lade dich zu meiner Geburtstagsfeier ein.|I'm inviting you to my birthday party.|A2|
+n|die|Braut|Bräute|bride|Die Braut trägt ein rotes Kleid.|The bride is wearing a red dress.|B1|
+n|der|Bräutigam|Bräutigame|bridegroom|Der Bräutigam ist sehr nervös.|The bridegroom is very nervous.|B1|
+v||sich verloben||to get engaged|Sie haben sich im Sommer verlobt.|They got engaged in the summer.|B1|
+v||anstoßen||to clink glasses, to toast|Lasst uns auf das Brautpaar anstoßen!|Let's drink a toast to the bride and groom!|B1|
+p||Guten Rutsch!||Happy New Year! (before New Year)|Tschüss und guten Rutsch ins neue Jahr!|Bye, and have a good start to the new year!|A2|
+p||Ramadan Kareem!||Ramadan Kareem!|Ramadan Kareem! Ich wünsche dir einen schönen Fastenmonat.|Ramadan Kareem! I wish you a blessed month of fasting.|A1|
+p||Frohes Fest!||Happy holidays!|Ich wünsche euch ein frohes Fest!|I wish you happy holidays!|A2|
+`);
+cat("media","Media & Entertainment","Medien & Unterhaltung","🎬",`
+n|der|Kanal|Kanäle|channel|Auf welchem Kanal läuft das Spiel?|Which channel is the match on?|A2|
+n|die|Dokumentation|Dokumentationen|documentary|Gestern habe ich eine Dokumentation über Wale gesehen.|Yesterday I watched a documentary about whales.|B1|
+n|die|Komödie|Komödien|comedy|Ich möchte lieber eine Komödie sehen.|I'd rather watch a comedy.|B1|
+n|der|Zeichentrickfilm|Zeichentrickfilme|cartoon|Die Kinder sehen einen Zeichentrickfilm.|The children are watching a cartoon.|A2|
+n|der|Untertitel|Untertitel|subtitle|Ich sehe deutsche Filme mit Untertiteln.|I watch German films with subtitles.|A2|
+n|die|Hauptrolle|Hauptrollen|lead role|Wer spielt die Hauptrolle in dem Film?|Who plays the lead role in the film?|B1|
+n|der|Regisseur|Regisseure|film director|Der Regisseur hat schon viele Preise gewonnen.|The director has already won many awards.|B1|
+n|der|Star|Stars|star (famous person)|Viele Fans warten auf den Star.|Many fans are waiting for the star.|A2|
+n|das|Hörbuch|Hörbücher|audiobook|Hörbücher helfen beim Deutschlernen.|Audiobooks help with learning German.|A2|
+n|die|Konzerthalle|Konzerthallen|concert hall|Die Konzerthalle war ausverkauft.|The concert hall was sold out.|B1|
+v||veröffentlichen||to publish|Die Band hat ein neues Album veröffentlicht.|The band has released a new album.|B1|
+a||live||live|Das Spiel wird live im Fernsehen gezeigt.|The match is shown live on TV.|A2|
+`);
+
+// Batch 25 — exam words, countries & languages, computer & internet, offices & insurance (content v34)
+cat("examwords","Exam Words","Prüfungswörter","📝",`
+n|die|Anweisung|Anweisungen|instruction|Hören Sie die Anweisung und kreuzen Sie an.|Listen to the instruction and tick.|B1|
+n|die|Punktzahl|Punktzahlen|score|Für die Prüfung braucht man eine Punktzahl von 60.|You need a score of 60 for the exam.|B1|
+n|der|Hörtext|Hörtexte|listening text|Sie hören jeden Hörtext zweimal.|You hear each listening text twice.|A2|
+n|der|Lesetext|Lesetexte|reading text|Lesen Sie zuerst die Fragen und dann den Lesetext.|First read the questions and then the reading text.|A2|
+p||Hören Sie den Text zweimal.||You will hear the text twice.|Hören Sie den Text zweimal. Lösen Sie dann die Aufgaben.|You will hear the text twice. Then do the tasks.|A2|
+`);
+cat("countries","Countries & Languages","Länder & Sprachen","🌍",`
+n|das|Heimatland|Heimatländer|home country|Wie feiert man das in Ihrem Heimatland?|How is that celebrated in your home country?|A2|
+n|der|Akzent|Akzente|accent|Sie spricht Deutsch mit einem leichten Akzent.|She speaks German with a slight accent.|B1|
+n|der|Dialekt|Dialekte|dialect|In Bayern sprechen viele Leute Dialekt.|In Bavaria many people speak dialect.|B1|
+n|der|Kontinent|Kontinente|continent|Afrika ist ein großer Kontinent.|Africa is a big continent.|A2|
+p||Europa||Europe (no article)|Deutschland liegt in der Mitte von Europa.|Germany is in the middle of Europe.|A1|
+p||Asien||Asia (no article)|Pakistan liegt in Asien.|Pakistan is in Asia.|A1|
+n|die|Niederlande|PL|the Netherlands|Wir fahren im Sommer in die Niederlande.|We are going to the Netherlands in the summer.|A2|
+n|die|USA|PL|the USA|Meine Tante wohnt in den USA.|My aunt lives in the USA.|A1|
+p||Afghanistan||Afghanistan (no article: in Afghanistan)|Mein Kollege kommt aus Afghanistan.|My colleague is from Afghanistan.|A1|
+p||Saudi-Arabien||Saudi Arabia (no article)|Viele Pilger reisen nach Saudi-Arabien.|Many pilgrims travel to Saudi Arabia.|A2|
+p||Bangladesch||Bangladesh (no article)|Er hat lange in Bangladesch gelebt.|He lived in Bangladesh for a long time.|A1|
+p||China||China (no article)|Mein Handy wurde in China gebaut.|My mobile was made in China.|A1|
+p||Russland||Russia (no article)|Russland ist das größte Land der Welt.|Russia is the largest country in the world.|A1|
+p||Griechenland||Greece (no article)|Im Urlaub fliegen wir nach Griechenland.|On holiday we're flying to Greece.|A1|
+p||Ägypten||Egypt (no article)|In Ägypten gibt es die Pyramiden.|There are the pyramids in Egypt.|A1|
+a||pakistanisch||Pakistani|Wir kochen heute pakistanisch.|We're cooking Pakistani food today.|A1|
+a||französisch||French|Sie liest gern französische Bücher.|She likes reading French books.|A1|
+a||spanisch||Spanish|Wir essen heute in einem spanischen Restaurant.|We're eating in a Spanish restaurant today.|A1|
+a||russisch||Russian|Er hört gern russische Musik.|He likes listening to Russian music.|A1|
+a||persisch||Persian|Persisch und Urdu haben viele gemeinsame Wörter.|Persian and Urdu have many words in common.|A2|
+`);
+cat("it","Computer & Internet","Computer & Internet","💻",`
+n|die|Taste|Tasten|key (on a keyboard)|Drücken Sie die Taste Enter.|Press the Enter key.|A2|
+n|die|Cloud|Clouds|cloud (storage)|Meine Fotos sind in der Cloud gespeichert.|My photos are stored in the cloud.|B1|
+n|die|künstliche Intelligenz|–|artificial intelligence|Die künstliche Intelligenz kann schon gut übersetzen.|Artificial intelligence can translate texts.|B1|
+`);
+cat("amt","Offices & Insurance","Ämter & Versicherungen","🏛️",`
+`);
+
+// Batch 26 — everyday things: food, home, travel, health, free time (content v34)
+cat("food","Food & Drink","Essen & Trinken","🍎",`
+n|die|Aprikose|Aprikosen|apricot|Im Sommer gibt es auf dem Markt frische Aprikosen.|In summer there are fresh apricots at the market.|A2|
+n|die|Blaubeere|Blaubeeren|blueberry|Ich esse mein Müsli mit Blaubeeren.|I eat my muesli with blueberries.|A2|
+n|der|Granatapfel|Granatäpfel|pomegranate|Granatäpfel kommen oft aus der Türkei.|Pomegranates often come from Turkey.|B1|
+n|die|Kokosnuss|Kokosnüsse|coconut|Am Strand trinken wir Wasser aus einer Kokosnuss.|At the beach we drink water from a coconut.|A2|
+n|die|Walnuss|Walnüsse|walnut|Im Kuchen sind Walnüsse.|There are walnuts in the cake.|A2|
+n|die|Erdnuss|Erdnüsse|peanut|Mein Sohn ist allergisch gegen Erdnüsse.|My son is allergic to peanuts.|A2|
+n|der|Kürbis|Kürbisse|pumpkin|Im Herbst koche ich gern Kürbissuppe aus einem großen Kürbis.|In autumn I like making pumpkin soup from a big pumpkin.|A2|
+n|der|Lauch|–|leek|Für die Suppe brauche ich noch Lauch.|I still need leek for the soup.|B1|
+n|das|Radieschen|Radieschen|radish|Radieschen sind scharf und gesund.|Radishes are spicy and healthy.|B1|
+n|die|Kräuter|PL|herbs|Frische Kräuter machen das Essen besser.|Fresh herbs make food better.|A2|
+n|das|Basilikum|–|basil|Auf die Tomaten kommt frisches Basilikum.|Fresh basil goes on the tomatoes.|B1|
+n|der|Chili|Chilis|chilli|Ohne Chili schmeckt mir das Essen nicht.|I don't like food without chilli.|A2|
+n|das|Olivenöl|–|olive oil|Ich brate das Gemüse in Olivenöl.|I fry the vegetables in olive oil.|A2|
+n|das|Sonnenblumenöl|–|sunflower oil|Sonnenblumenöl ist billiger als Olivenöl.|Sunflower oil is cheaper than olive oil.|B1|
+n|der|Brühwürfel|Brühwürfel|stock cube|Gib einen Brühwürfel in das Wasser.|Put a stock cube in the water.|B1|
+n|die|Haferflocken|PL|oats, porridge oats|Zum Frühstück esse ich Haferflocken mit Milch.|For breakfast I eat oats with milk.|A2|
+n|das|Croissant|Croissants|croissant|Beim Bäcker kaufe ich zwei Croissants.|I buy two croissants at the baker's.|A1|
+n|das|Fladenbrot|Fladenbrote|flatbread|Zum Essen gibt es frisches Fladenbrot.|There is fresh flatbread with the meal.|A2|
+n|das|Rührei|–|scrambled eggs|Am Sonntag mache ich Rührei zum Frühstück.|On Sunday I make scrambled eggs for breakfast.|A2|
+n|das|Spiegelei|Spiegeleier|fried egg|Ich hätte gern ein Spiegelei mit Brot.|I'd like a fried egg with bread.|A2|
+n|das|Schnitzel|Schnitzel|schnitzel (breaded cutlet)|Ein Schnitzel mit Pommes, bitte.|A schnitzel with chips, please.|A1|
+n|die|Bratwurst|Bratwürste|fried sausage|Auf dem Weihnachtsmarkt essen wir eine Bratwurst.|At the Christmas market we eat a sausage.|A2|
+n|der|Knödel|Knödel|dumpling|In Bayern isst man oft Knödel.|In Bavaria people often eat dumplings.|B1|
+n|die|Spätzle|PL|spaetzle (egg noodles)|Spätzle mit Käse sind typisch für Schwaben.|Spaetzle with cheese are typical of Swabia.|B1|
+n|der|Hackbraten|Hackbraten|meatloaf|Meine Oma macht den besten Hackbraten.|My grandma makes the best meatloaf.|B1|
+n|der|Smoothie|Smoothies|smoothie|Morgens trinke ich einen Smoothie aus Banane und Spinat.|In the morning I drink a banana and spinach smoothie.|A2|
+n|der|Nachtisch|Nachtische|dessert|Zum Nachtisch gibt es Eis.|There is ice cream for dessert.|A2|= die Nachspeise
+n|die|Bedienung|Bedienungen|waiter, waitress; service|Die Bedienung war sehr freundlich.|The service was very friendly.|A2|
+n|die|Theke|Theken|counter, bar|Bitte bestellen Sie an der Theke.|Please order at the counter.|B1|
+n|die|Tischreservierung|Tischreservierungen|table reservation|Für Samstag brauchen wir eine Tischreservierung.|We need a table reservation for Saturday.|B1|
+n|der|Lieferdienst|Lieferdienste|delivery service|Heute bestellen wir Pizza beim Lieferdienst.|Today we're ordering pizza from the delivery service.|A2|
+`);
+cat("kitchen","Kitchen & Household","Küche & Haushalt","🍽️",`
+n|die|Kelle|Kellen|ladle|Nimm die Kelle für die Suppe.|Use the ladle for the soup.|B1|
+n|das|Nudelholz|Nudelhölzer|rolling pin|Den Teig rollst du mit dem Nudelholz aus.|You roll out the dough with the rolling pin.|B1|
+n|der|Pfannenwender|Pfannenwender|spatula|Dreh den Pfannkuchen mit dem Pfannenwender um.|Turn the pancake over with the spatula.|B1|
+n|die|Reibe|Reiben|grater|Den Käse machst du mit der Reibe klein.|You grate the cheese with the grater.|B1|
+n|der|Lappen|Lappen|cloth, rag|Wisch den Tisch mit einem feuchten Lappen ab.|Wipe the table with a damp cloth.|A2|
+n|die|Putzfrau|Putzfrauen|cleaner|Unsere Putzfrau kommt jeden Freitag.|Our cleaner comes every Friday.|A2|
+n|die|Haushaltshilfe|Haushaltshilfen|home help|Meine Mutter hat eine Haushaltshilfe.|My mother has a home help.|B1|
+`);
+cat("housing","Housing","Wohnen","🏠",`
+n|die|Matratze|Matratzen|mattress|Die neue Matratze ist sehr bequem.|The new mattress is very comfortable.|A2|
+n|die|Bettdecke|Bettdecken|duvet|Im Winter brauche ich eine dicke Bettdecke.|In winter I need a thick duvet.|A2|
+n|der|Sessel|Sessel|armchair|Mein Opa sitzt gern in seinem Sessel.|My grandpa likes sitting in his armchair.|A2|
+n|die|Haarbürste|Haarbürsten|hairbrush|Wo ist meine Haarbürste?|Where is my hairbrush?|A2|
+n|das|Verlängerungskabel|Verlängerungskabel|extension cable|Das Kabel ist zu kurz, wir brauchen ein Verlängerungskabel.|The cable is too short, we need an extension cable.|B1|
+n|die|Biotonne|Biotonnen|organic waste bin|Kartoffelschalen kommen in die Biotonne.|Potato peel goes in the organic waste bin.|A2|
+n|der|Sperrmüll|–|bulky waste|Das alte Sofa stellen wir zum Sperrmüll.|We'll put the old sofa out for bulky waste collection.|B1|
+n|das|Studentenwohnheim|Studentenwohnheime|student hall of residence|Im ersten Semester wohne ich im Studentenwohnheim.|In my first semester I live in a student hall.|B1|
+n|der|Blumentopf|Blumentöpfe|flowerpot|Auf dem Balkon stehen viele Blumentöpfe.|There are lots of flowerpots on the balcony.|A2|
+n|die|Gießkanne|Gießkannen|watering can|Die Gießkanne steht im Garten.|The watering can is in the garden.|B1|
+n|der|Gartenschlauch|Gartenschläuche|garden hose|Die Kinder spielen mit dem Gartenschlauch.|The children are playing with the garden hose.|B1|
+n|der|Gemüsegarten|Gemüsegärten|vegetable garden|In unserem Gemüsegarten wachsen Tomaten und Gurken.|Tomatoes and cucumbers grow in our vegetable garden.|B1|
+n|der|Rasenmäher|Rasenmäher|lawnmower|Der Nachbar leiht mir seinen Rasenmäher.|The neighbour lends me his lawnmower.|B1|
+n|das|Unkraut|–|weeds|Am Samstag zupfe ich Unkraut im Garten.|On Saturday I pull weeds in the garden.|B1|
+n|der|Kompost|–|compost|Die Gemüsereste kommen auf den Kompost.|The vegetable scraps go on the compost.|B1|
+`);
+cat("transport","Transport","Verkehr","🚌",`
+n|der|Fahrradweg|Fahrradwege|cycle path|Bitte fahr auf dem Fahrradweg, nicht auf der Straße.|Please ride on the cycle path, not on the road.|A2|
+n|der|Pendler|Pendler|commuter|Morgens ist der Zug voller Pendler.|In the morning the train is full of commuters.|B1|
+n|der|Umstieg|Umstiege|change (of trains)|Die Fahrt dauert drei Stunden mit einem Umstieg.|The journey takes three hours with one change.|B1|
+n|der|Schwarzfahrer|Schwarzfahrer|fare dodger|Schwarzfahrer müssen 60 Euro bezahlen.|Fare dodgers have to pay 60 euros.|B1|
+n|der|Mietwagen|Mietwagen|hire car|Am Flughafen holen wir einen Mietwagen ab.|We're picking up a hire car at the airport.|A2|
+n|der|Blitzer|Blitzer|speed camera|Fahr langsam, da vorne ist ein Blitzer.|Drive slowly, there's a speed camera up ahead.|B1|
+`);
+cat("travel","Travel","Reisen","✈️",`
+n|das|Handgepäck|–|hand luggage|Wie viel Handgepäck darf ich mitnehmen?|How much hand luggage can I take?|A2|
+n|die|Passkontrolle|Passkontrollen|passport control|An der Passkontrolle mussten wir lange warten.|We had to wait a long time at passport control.|A2|
+n|die|Sicherheitskontrolle|Sicherheitskontrollen|security check|Flüssigkeiten sind bei der Sicherheitskontrolle verboten.|Liquids are not allowed at the security check.|B1|
+n|die|Reiseversicherung|Reiseversicherungen|travel insurance|Hast du eine Reiseversicherung abgeschlossen?|Have you taken out travel insurance?|B1|
+n|die|Rundfahrt|Rundfahrten|tour (by bus or boat)|Wir machen eine Rundfahrt mit dem Schiff.|We're taking a boat tour.|A2|
+n|die|Stadtführung|Stadtführungen|guided city tour|Die Stadtführung beginnt am Rathaus.|The city tour starts at the town hall.|A2|
+n|die|Vollpension|–|full board|Das Hotel bietet Vollpension an.|The hotel offers full board.|B1|
+n|die|Wechselstube|Wechselstuben|bureau de change|Am Bahnhof gibt es eine Wechselstube.|There is a bureau de change at the station.|B1|
+n|der|Zimmerschlüssel|Zimmerschlüssel|room key|Bitte geben Sie den Zimmerschlüssel an der Rezeption ab.|Please hand in the room key at reception.|A2|
+n|das|Konsulat|Konsulate|consulate|Das Visum bekommt man beim Konsulat.|You get the visa at the consulate.|B1|
+`);
+cat("shop","Shopping","Einkaufen","🛒",`
+n|die|Drogerie|Drogerien|chemist's (toiletries shop)|Zahnpasta kaufe ich in der Drogerie.|I buy toothpaste at the chemist's.|A2|
+n|der|Wochenmarkt|Wochenmärkte|weekly market|Samstags gehen wir auf den Wochenmarkt.|On Saturdays we go to the weekly market.|A2|
+n|das|Schnäppchen|Schnäppchen|bargain|Die Jacke war ein echtes Schnäppchen.|The jacket was a real bargain.|B1|
+n|die|Anprobe|Anproben|fitting room; trying on|Die Anprobe ist dort hinten links.|The fitting room is at the back on the left.|B1|
+n|die|Rückgabe|Rückgaben|return (of goods)|Die Rückgabe ist innerhalb von 14 Tagen möglich.|Returns are possible within 14 days.|B1|
+n|die|Abholung|Abholungen|collection, pick-up|Die Bestellung ist bereit zur Abholung.|The order is ready for collection.|B1|
+n|die|Paketstation|Paketstationen|parcel locker|Ich lasse das Paket an die Paketstation schicken.|I have the parcel sent to the parcel locker.|B1|
+n|die|Ratenzahlung|Ratenzahlungen|payment by instalments|Den Fernseher kann man auch in Ratenzahlung kaufen.|You can also buy the TV in instalments.|B1|
+n|die|Geldbörse|Geldbörsen|purse, wallet|Ich habe meine Geldbörse im Bus verloren.|I lost my purse on the bus.|A2|
+`);
+cat("health","Health & Doctor","Gesundheit","🩺",`
+n|der|Überweisungsschein|Überweisungsscheine|referral (to a specialist)|Für den Facharzt brauchen Sie einen Überweisungsschein.|You need a referral for the specialist.|B1|
+n|die|Arbeitsunfähigkeitsbescheinigung|Arbeitsunfähigkeitsbescheinigungen|sick note (AU)|Ab dem dritten Tag braucht der Chef eine Arbeitsunfähigkeitsbescheinigung.|From the third day the boss needs a sick note.|B1|
+n|die|Blutabnahme|Blutabnahmen|blood test (taking blood)|Zur Blutabnahme müssen Sie nüchtern kommen.|For the blood test you must come without eating.|B1|
+n|der|Impfpass|Impfpässe|vaccination card|Bringen Sie bitte Ihren Impfpass mit.|Please bring your vaccination card.|B1|
+n|das|Röntgen|–|X-ray (examination)|Nach dem Unfall schickt mich der Arzt zum Röntgen.|After the accident the doctor sends me for an X-ray.|B1|
+n|der|Ultraschall|–|ultrasound|Beim Ultraschall sieht man das Baby.|You can see the baby on the ultrasound.|B1|
+n|die|Vorsorge|–|check-up, prevention|Einmal im Jahr gehe ich zur Vorsorge.|Once a year I go for a check-up.|B1|
+n|die|Verstopfung|–|constipation|Bei Verstopfung hilft viel Wasser.|Drinking a lot of water helps with constipation.|B1|
+n|der|Darm|Därme|intestine, bowel|Ballaststoffe sind gut für den Darm.|Fibre is good for the bowel.|B1|
+n|die|Müdigkeit|–|tiredness|Ich leide in letzter Zeit unter Müdigkeit.|I've been suffering from tiredness lately.|B1|
+n|die|Erschöpfung|–|exhaustion|Nach der Nachtschicht spüre ich große Erschöpfung.|After the night shift I feel very exhausted.|B1|
+n|der|Muskelkater|–|sore muscles|Nach dem Training habe ich Muskelkater.|After training I have sore muscles.|A2|
+n|der|Mückenstich|Mückenstiche|mosquito bite|Der Mückenstich juckt sehr.|The mosquito bite is very itchy.|A2|
+n|der|Sonnenbrand|Sonnenbrände|sunburn|Ohne Sonnencreme bekommst du einen Sonnenbrand.|Without sun cream you'll get sunburnt.|A2|
+n|der|Pickel|Pickel|spot, pimple|Vor der Hochzeit habe ich einen Pickel bekommen.|I got a spot before the wedding.|A2|
+n|die|Narbe|Narben|scar|Er hat eine Narbe am Knie.|He has a scar on his knee.|B1|
+`);
+cat("work","Work","Arbeit","💼",`
+n|die|Überstunden|PL|overtime|Diesen Monat habe ich zwanzig Überstunden gemacht.|This month I've done twenty hours of overtime.|A2|
+n|die|Fortbildung|Fortbildungen|further training|Die Firma bezahlt mir eine Fortbildung.|The company is paying for further training for me.|B1|
+n|die|Lohnabrechnung|Lohnabrechnungen|payslip|Auf der Lohnabrechnung steht, wie viel Steuern ich zahle.|The payslip shows how much tax I pay.|B1|
+n|die|Steuerklasse|Steuerklassen|tax bracket (in Germany)|Nach der Hochzeit haben wir die Steuerklasse gewechselt.|After the wedding we changed our tax bracket.|B1|
+n|die|Sozialabgaben|PL|social security contributions|Vom Bruttolohn gehen Steuern und Sozialabgaben ab.|Tax and social security contributions are deducted from gross pay.|B1|
+n|der|Aufstieg|Aufstiege|promotion, rise|Er hofft auf einen beruflichen Aufstieg.|He hopes for a career promotion.|B1|
+`);
+cat("school","School & University","Schule & Uni","🎓",`
+n|der|Sprachkurs|Sprachkurse|language course|Ich besuche einen Sprachkurs an der Volkshochschule.|I'm attending a language course at the adult education centre.|A1|
+n|der|Kursleiter|Kursleiter|course teacher|Unser Kursleiter erklärt die Grammatik sehr gut.|Our course teacher explains grammar very well.|A2|
+n|die|Vokabel|Vokabeln|vocabulary word|Jeden Tag lerne ich zehn neue Vokabeln.|Every day I learn ten new words.|A2|
+n|der|Schulhof|Schulhöfe|schoolyard|In der Pause spielen die Kinder auf dem Schulhof.|At break the children play in the schoolyard.|A2|
+n|die|Turnhalle|Turnhallen|gym (school sports hall)|Der Sportunterricht ist in der Turnhalle.|PE takes place in the gym.|A2|
+`);
+cat("people","People & Relationships","Menschen & Beziehungen","👥",`
+n|der|Schwager|Schwäger|brother-in-law|Mein Schwager wohnt in Hamburg.|My brother-in-law lives in Hamburg.|A2|
+n|die|Schwägerin|Schwägerinnen|sister-in-law|Meine Schwägerin hat gestern ein Baby bekommen.|My sister-in-law had a baby yesterday.|A2|
+n|die|Schwiegermutter|Schwiegermütter|mother-in-law|Meine Schwiegermutter kocht sehr gut.|My mother-in-law cooks very well.|A2|
+n|der|Schwiegervater|Schwiegerväter|father-in-law|Mein Schwiegervater ist schon in Rente.|My father-in-law is already retired.|A2|
+n|der|Zwilling|Zwillinge|twin|Meine Schwester hat Zwillinge bekommen.|My sister has had twins.|A2|
+n|die|Trennung|Trennungen|separation, break-up|Nach der Trennung ist er umgezogen.|After the break-up he moved out.|B1|
+n|die|Versöhnung|Versöhnungen|reconciliation|Nach dem Streit gab es eine Versöhnung.|After the argument there was a reconciliation.|B1|
+n|der|Babysitter|Babysitter|babysitter|Am Samstag kommt ein Babysitter, dann gehen wir aus.|A babysitter is coming on Saturday, then we're going out.|A2|
+n|die|Tagesmutter|Tagesmütter|childminder|Unser Sohn ist tagsüber bei einer Tagesmutter.|Our son is with a childminder during the day.|B1|
+n|der|Schnuller|Schnuller|dummy, pacifier|Das Baby schläft nur mit Schnuller.|The baby only sleeps with a dummy.|B1|
+n|das|Mitleid|–|pity, sympathy|Ich habe Mitleid mit den Tieren im Tierheim.|I feel sorry for the animals in the shelter.|B1|
+`);
+cat("hobbies","Hobbies & Free Time","Hobbys & Freizeit","⚽",`
+n|die|Fotografie|Fotografien|photography|Fotografie ist mein liebstes Hobby.|Photography is my favourite hobby.|A2|
+n|die|Malerei|Malereien|painting (art)|Sie interessiert sich für moderne Malerei.|She is interested in modern painting.|B1|
+n|die|Handarbeit|Handarbeiten|handicraft; handmade|Die Tasche ist reine Handarbeit.|The bag is entirely handmade.|B1|
+n|die|Sammlung|Sammlungen|collection|Mein Vater hat eine große Sammlung alter Münzen.|My father has a big collection of old coins.|B1|
+n|die|Radtour|Radtouren|bike ride, cycling tour|Am Wochenende machen wir eine Radtour am Rhein.|At the weekend we're going on a bike ride along the Rhine.|A2|
+n|die|Grillparty|Grillpartys|barbecue party|Am Samstag machen wir eine Grillparty im Garten.|On Saturday we're having a barbecue party in the garden.|A2|
+n|der|Tierpark|Tierparks|zoo, wildlife park|Mit den Kindern gehen wir in den Tierpark.|We're going to the zoo with the children.|A2|
+n|das|Aquarium|Aquarien|aquarium|Im Aquarium gibt es bunte Fische.|There are colourful fish in the aquarium.|A2|
+n|der|Zirkus|Zirkusse|circus|Der Zirkus ist diese Woche in der Stadt.|The circus is in town this week.|A2|
+n|die|Kirmes|Kirmessen|funfair|Am Wochenende ist Kirmes im Dorf.|There's a funfair in the village at the weekend.|B1|= der Jahrmarkt
+n|der|Jahrmarkt|Jahrmärkte|funfair|Auf dem Jahrmarkt kaufen wir gebrannte Mandeln.|At the funfair we buy roasted almonds.|B1|= die Kirmes
+n|die|Achterbahn|Achterbahnen|roller coaster|Ich habe Angst vor der Achterbahn.|I'm scared of the roller coaster.|A2|
+n|das|Karussell|Karussells|merry-go-round|Die Kleine will noch einmal Karussell fahren.|The little one wants to go on the merry-go-round again.|A2|
+n|die|Schaukel|Schaukeln|swing|Die Kinder streiten um die Schaukel.|The children are fighting over the swing.|A2|
+n|die|Rutsche|Rutschen|slide|Auf dem Spielplatz gibt es eine lange Rutsche.|There's a long slide in the playground.|A2|
+n|der|Sandkasten|Sandkästen|sandpit|Der Kleine spielt im Sandkasten.|The little boy is playing in the sandpit.|A2|
+n|die|Puppe|Puppen|doll|Meine Tochter spielt gern mit Puppen.|My daughter likes playing with dolls.|A1|
+n|das|Kuscheltier|Kuscheltiere|cuddly toy|Ohne sein Kuscheltier schläft er nicht.|He doesn't sleep without his cuddly toy.|A2|
+n|der|Schlitten|Schlitten|sledge|Wenn es schneit, fahren wir Schlitten.|When it snows, we go sledging.|A2|
+n|der|Schlittschuh|Schlittschuhe|ice skate|Im Winter laufen wir Schlittschuh.|In winter we go ice skating.|A2|
+n|das|Surfbrett|Surfbretter|surfboard|Wir leihen am Strand ein Surfbrett.|We're hiring a surfboard at the beach.|B1|
+n|der|Federball|Federbälle|badminton; shuttlecock|Im Park spielen wir Federball.|We play badminton in the park.|A2|
+n|das|Eishockey|–|ice hockey|In Kanada ist Eishockey sehr beliebt.|Ice hockey is very popular in Canada.|A2|
+n|das|Kricket|–|cricket|In Pakistan ist Kricket der beliebteste Sport.|In Pakistan cricket is the most popular sport.|A2|
+n|das|Bowling|–|bowling|Am Freitag gehen wir mit Kollegen zum Bowling.|On Friday we're going bowling with colleagues.|A2|
+n|das|Darts|–|darts|In der Kneipe spielen sie Darts.|They play darts in the pub.|B1|
+n|der|Liegestütz|Liegestütze|press-up|Jeden Morgen mache ich zwanzig Liegestütze.|Every morning I do twenty press-ups.|B1|
+n|die|Ausdauer|–|stamina, endurance|Für einen Marathon braucht man viel Ausdauer.|You need a lot of stamina for a marathon.|B1|
+n|das|Trikot|Trikots|(sports) shirt, jersey|Er trägt das Trikot seiner Lieblingsmannschaft.|He's wearing his favourite team's shirt.|B1|
+n|die|Halbzeit|Halbzeiten|half-time; half|Nach der ersten Halbzeit steht es 1:0.|After the first half it's 1–0.|A2|
+n|der|Elfmeter|Elfmeter|penalty (football)|Der Schiedsrichter gibt einen Elfmeter.|The referee awards a penalty.|B1|
+n|der|Sieger|Sieger|winner|Der Sieger bekommt einen Pokal.|The winner gets a cup.|B1|≠ der Verlierer
+n|der|Verlierer|Verlierer|loser|Er ist ein schlechter Verlierer.|He's a bad loser.|B1|≠ der Sieger
+n|der|Weltmeister|Weltmeister|world champion|Deutschland wurde 2014 Weltmeister im Fußball.|Germany became football world champions in 2014.|B1|
+n|der|Kompass|Kompasse|compass|Ohne Kompass haben wir uns im Wald verlaufen.|Without a compass we got lost in the forest.|B1|
+n|die|Landkarte|Landkarten|map|Auf der Landkarte suche ich den Weg.|I look for the way on the map.|A2|
+n|das|Fernglas|Ferngläser|binoculars|Mit dem Fernglas sieht man die Vögel gut.|You can see the birds well with the binoculars.|B1|
+n|die|Flöte|Flöten|flute, recorder|Meine Tochter lernt Flöte in der Schule.|My daughter is learning the recorder at school.|A2|
+n|das|Orchester|Orchester|orchestra|Er spielt Geige in einem Orchester.|He plays the violin in an orchestra.|B1|
+n|die|Melodie|Melodien|melody, tune|Die Melodie habe ich den ganzen Tag im Kopf.|I've had the tune in my head all day.|B1|
+n|der|Rhythmus|Rhythmen|rhythm|Zu diesem Rhythmus kann man gut tanzen.|You can dance well to this rhythm.|B1|
+`);
+cat("weather","Weather & Nature","Wetter & Natur","🌦️",`
+n|die|Hitzewelle|Hitzewellen|heatwave|Im August hatten wir eine lange Hitzewelle.|In August we had a long heatwave.|B1|
+n|die|Dürre|Dürren|drought|Wegen der Dürre gibt es wenig Wasser.|Because of the drought there is little water.|B1|
+n|der|Waldbrand|Waldbrände|forest fire|Im Sommer gibt es oft Waldbrände.|There are often forest fires in summer.|B1|
+n|der|Wolkenbruch|Wolkenbrüche|cloudburst, downpour|Auf dem Heimweg kam ein Wolkenbruch.|On the way home there was a downpour.|B1|
+n|die|Pfütze|Pfützen|puddle|Die Kinder springen in die Pfützen.|The children jump into the puddles.|A2|
+n|der|Schneemann|Schneemänner|snowman|Wir bauen einen Schneemann im Garten.|We're building a snowman in the garden.|A2|
+n|der|Vollmond|–|full moon|Heute Nacht ist Vollmond.|Tonight there's a full moon.|A2|
+n|der|Vulkan|Vulkane|volcano|Der Ätna ist ein aktiver Vulkan.|Etna is an active volcano.|B1|
+n|der|Gipfel|Gipfel|summit, peak|Nach drei Stunden waren wir auf dem Gipfel.|After three hours we were at the summit.|B1|
+n|der|Horizont|Horizonte|horizon|Die Sonne verschwindet am Horizont.|The sun disappears on the horizon.|B1|
+n|das|Weltall|–|space, universe|Wie viele Sterne gibt es im Weltall?|How many stars are there in the universe?|B1|
+`);
+cat("clothes","Clothes","Kleidung","👕",`
+n|die|Regenjacke|Regenjacken|raincoat, rain jacket|Nimm deine Regenjacke mit, es soll regnen.|Take your rain jacket, it's supposed to rain.|A2|
+n|die|Kappe|Kappen|cap|Im Sommer trägt er immer eine Kappe.|He always wears a cap in summer.|A2|
+n|die|Halskette|Halsketten|necklace|Die Halskette ist ein Geschenk von meiner Mutter.|The necklace is a present from my mother.|A2|
+n|der|Bikini|Bikinis|bikini|Sie kauft einen neuen Bikini für den Urlaub.|She's buying a new bikini for the holiday.|A2|
+`);
+cat("phone","Phone & Internet","Telefon & Internet","📱",`
+n|der|Anrufbeantworter|Anrufbeantworter|answering machine|Bitte sprechen Sie auf den Anrufbeantworter.|Please leave a message on the answering machine.|A2|
+n|das|Funkloch|Funklöcher|dead zone (no signal)|Im Zug war ich oft im Funkloch.|On the train I often had no signal.|B1|
+n|die|Flatrate|Flatrates|flat rate|Mit der Flatrate kann ich unbegrenzt telefonieren.|With the flat rate I can make unlimited calls.|B1|
+n|die|Prepaidkarte|Prepaidkarten|prepaid SIM card|Ich habe eine Prepaidkarte, keinen Vertrag.|I have a prepaid card, not a contract.|A2|
+n|der|Gruppenchat|Gruppenchats|group chat|Im Gruppenchat der Klasse gibt es viele Nachrichten.|There are lots of messages in the class group chat.|A2|
+n|das|Selfie|Selfies|selfie|Lass uns ein Selfie vor dem Brandenburger Tor machen!|Let's take a selfie in front of the Brandenburg Gate!|A2|
+n|der|Hashtag|Hashtags|hashtag|Unter welchem Hashtag hast du das Foto gepostet?|Which hashtag did you post the photo under?|B1|
+n|der|Follower|Follower|follower|Sie hat über tausend Follower.|She has over a thousand followers.|B1|
+n|der|Influencer|Influencer|influencer|Viele Jugendliche wollen Influencer werden.|Many young people want to become influencers.|B1|
+`);
+cat("emergency","Emergencies & Safety","Notfälle & Sicherheit","🚨",`
+n|der|Rettungswagen|Rettungswagen|ambulance|Der Rettungswagen war in fünf Minuten da.|The ambulance was there in five minutes.|A2|
+n|der|Verbandskasten|Verbandskästen|first-aid kit|In jedem Auto muss ein Verbandskasten sein.|Every car must have a first-aid kit.|B1|
+n|der|Unfallort|Unfallorte|scene of the accident|Die Polizei ist schon am Unfallort.|The police are already at the scene of the accident.|B1|
+n|der|Taschendieb|Taschendiebe|pickpocket|Vorsicht vor Taschendieben am Bahnhof!|Beware of pickpockets at the station!|B1|
+n|der|Betrüger|Betrüger|fraudster, con man|Der Betrüger hat am Telefon nach meiner PIN gefragt.|The fraudster asked for my PIN on the phone.|B1|
+n|der|Täter|Täter|offender, culprit|Die Polizei sucht den Täter.|The police are looking for the culprit.|B1|
+n|das|Opfer|Opfer|victim|Das Opfer wurde ins Krankenhaus gebracht.|The victim was taken to hospital.|B1|
+`);
+cat("society","Society & Politics","Gesellschaft & Politik","🏛️",`
+n|der|Rechtsanwalt|Rechtsanwälte|lawyer|Bei diesem Problem sollten Sie einen Rechtsanwalt fragen.|You should ask a lawyer about this problem.|B1|
+n|der|Prozess|Prozesse|trial; process|Der Prozess beginnt nächste Woche.|The trial starts next week.|B1|
+n|das|Testament|Testamente|will (last will)|Mein Opa hat ein Testament geschrieben.|My grandpa has written a will.|B1|
+n|das|Rentenalter|–|retirement age|Das Rentenalter in Deutschland liegt bei 67 Jahren.|The retirement age in Germany is 67.|B1|
+n|das|Altersheim|Altersheime|old people's home|Meine Oma lebt in einem Altersheim.|My grandma lives in an old people's home.|B1|
+n|der|Koran|–|Quran|Er liest jeden Tag im Koran.|He reads the Quran every day.|A2|
+n|die|Bibel|Bibeln|Bible|Die Bibel gibt es in vielen Sprachen.|The Bible exists in many languages.|A2|
+n|der|Imam|Imame|imam|Der Imam hält am Freitag die Predigt.|The imam gives the sermon on Friday.|B1|
+n|der|Pfarrer|Pfarrer|priest, vicar|Der Pfarrer begrüßt die Gäste vor der Kirche.|The priest greets the guests outside the church.|B1|
+n|der|Gebetsteppich|Gebetsteppiche|prayer mat|Er legt den Gebetsteppich auf den Boden.|He puts the prayer mat on the floor.|B1|
+n|die|Pilgerfahrt|Pilgerfahrten|pilgrimage|Meine Eltern machen dieses Jahr die Pilgerfahrt nach Mekka.|My parents are going on the pilgrimage to Mecca this year.|B1|
+n|die|Fastenzeit|Fastenzeiten|period of fasting, Lent|In der Fastenzeit essen manche Christen kein Fleisch.|During Lent some Christians don't eat meat.|B1|
+`);
+
+// Batch 27 — B1 nouns, adverbs and phrases (content v34)
+cat("b1","Key B1 Words","Wichtige B1-Wörter","🎯",`
+n|die|Abwechslung|Abwechslungen|change, variety|Zur Abwechslung kochen wir heute mal italienisch.|For a change we're cooking Italian today.|B1|
+n|der|Anlass|Anlässe|occasion, reason|Aus welchem Anlass feiert ihr?|What's the occasion for your party?|B1|
+n|die|Anleitung|Anleitungen|instructions, guide|Lies zuerst die Anleitung, dann bau den Schrank auf.|Read the instructions first, then assemble the wardrobe.|B1|
+n|die|Ansage|Ansagen|announcement|Achtung, eine Ansage: Der Zug hat zehn Minuten Verspätung.|Attention, an announcement: the train is ten minutes late.|B1|
+n|die|Anschrift|Anschriften|address (formal)|Bitte geben Sie Ihre vollständige Anschrift an.|Please give your full address.|B1|
+n|die|Anstrengung|Anstrengungen|effort|Mit etwas Anstrengung schaffst du die Prüfung.|With a little effort you'll pass the exam.|B1|
+n|der|Anteil|Anteile|share, proportion|Der Anteil der Frauen in der Firma ist gestiegen.|The proportion of women in the company has risen.|B1|
+n|die|Aufregung|Aufregungen|excitement, agitation|Vor lauter Aufregung konnte ich nicht schlafen.|I couldn't sleep for sheer excitement.|B1|
+n|der|Ausbildungsplatz|Ausbildungsplätze|apprenticeship place|Er sucht einen Ausbildungsplatz als Mechaniker.|He is looking for an apprenticeship as a mechanic.|B1|
+n|die|Ausrede|Ausreden|excuse|Das ist doch nur eine Ausrede!|That's just an excuse!|B1|
+n|die|Ausrüstung|Ausrüstungen|equipment, gear|Für die Bergtour brauchen wir eine gute Ausrüstung.|We need good equipment for the mountain hike.|B1|
+n|die|Ausstattung|Ausstattungen|equipment, furnishings|Die Wohnung hat eine moderne Ausstattung.|The flat has modern fittings.|B1|
+n|der|Autor|Autoren|author|Der Autor liest heute Abend aus seinem neuen Buch.|The author is reading from his new book this evening.|B1|
+n|die|Begegnung|Begegnungen|encounter, meeting|Das war eine schöne Begegnung.|That was a nice encounter.|B1|
+n|die|Begründung|Begründungen|reason, justification|Bitte schreiben Sie eine kurze Begründung.|Please write a short justification.|B1|
+n|die|Behinderung|Behinderungen|disability|Der Eingang ist auch für Menschen mit Behinderung geeignet.|The entrance is also suitable for people with disabilities.|B1|
+n|die|Belohnung|Belohnungen|reward|Als Belohnung gehen wir ein Eis essen.|As a reward we're going for an ice cream.|B1|
+n|die|Beobachtung|Beobachtungen|observation|Er schreibt seine Beobachtungen in ein Heft.|He writes his observations in a notebook.|B1|
+n|die|Beschreibung|Beschreibungen|description|Die Beschreibung der Wohnung klingt gut.|The description of the flat sounds good.|B1|
+n|der|Besitzer|Besitzer|owner|Der Besitzer des Hundes ist nicht da.|The dog's owner isn't here.|B1|
+n|die|Betreuung|–|care, supervision|Die Betreuung der Kinder ist bis 16 Uhr.|The children are looked after until 4 pm.|B1|
+n|die|Bevölkerung|Bevölkerungen|population|Ein Drittel der Bevölkerung lebt in Städten.|A third of the population lives in cities.|B1|
+n|der|Bewohner|Bewohner|resident, inhabitant|Alle Bewohner des Hauses haben einen Brief bekommen.|All the residents of the building got a letter.|B1|
+n|die|Bezahlung|Bezahlungen|payment, pay|Die Bezahlung ist auch mit Karte möglich.|Payment by card is also possible.|B1|
+n|die|Ehrlichkeit|–|honesty|Ehrlichkeit ist mir in einer Freundschaft wichtig.|Honesty is important to me in a friendship.|B1|
+n|die|Einrichtung|Einrichtungen|furnishings; facility|Die Einrichtung des Zimmers ist sehr modern.|The furnishings of the room are very modern.|B1|
+n|die|Einstellung|Einstellungen|attitude; setting|Du kannst die Sprache in den Einstellungen ändern.|You can change the language in the settings.|B1|
+n|die|Einzelheit|Einzelheiten|detail|Ich erzähle dir die Einzelheiten später.|I'll tell you the details later.|B1|
+n|die|Empfehlung|Empfehlungen|recommendation|Haben Sie eine Empfehlung für ein gutes Restaurant?|Do you have a recommendation for a good restaurant?|B1|
+n|die|Erfindung|Erfindungen|invention|Das Handy ist eine praktische Erfindung.|The mobile phone is a practical invention.|B1|
+n|die|Erholung|–|rest, recovery|Nach der Arbeit brauche ich etwas Erholung.|After work I need some rest.|B1|
+n|der|Ersatz|–|replacement, substitute|Als Ersatz für den kaputten Akku bekommen Sie einen neuen.|As a replacement for the broken battery you'll get a new one.|B1|
+n|die|Erziehung|–|upbringing, education|Beide Eltern kümmern sich um die Erziehung der Kinder.|Both parents take care of the children's upbringing.|B1|
+n|das|Freizeitangebot|Freizeitangebote|leisure activities on offer|Die Stadt hat ein großes Freizeitangebot.|The town has a wide range of leisure activities.|B1|
+n|das|Fremdwort|Fremdwörter|foreign word|Im Deutschen gibt es viele englische Fremdwörter.|There are many English loanwords in German.|B1|
+n|der|Gebrauch|–|use|Vor Gebrauch schütteln!|Shake before use!|B1|
+n|die|Gebrauchsanweisung|Gebrauchsanweisungen|instructions for use|Die Gebrauchsanweisung ist leider nur auf Deutsch.|Unfortunately the instructions are only in German.|B1|
+n|der|Gegenstand|Gegenstände|object, item|Wertvolle Gegenstände bitte nicht im Auto lassen.|Please don't leave valuables in the car.|B1|
+n|die|Geschwindigkeitsbegrenzung|Geschwindigkeitsbegrenzungen|speed limit|In der Stadt gibt es eine Geschwindigkeitsbegrenzung von 50 km/h.|In town there is a speed limit of 50 km/h.|B1|
+n|der|Gewinn|Gewinne|profit; prize|Die Firma hat dieses Jahr viel Gewinn gemacht.|The company made a lot of profit this year.|B1|
+n|das|Gleichgewicht|–|balance|Beim Radfahren musst du das Gleichgewicht halten.|When cycling you have to keep your balance.|B1|
+n|die|Grundlage|Grundlagen|basis, foundation|Im Kurs lernen wir die Grundlagen der Grammatik.|In the course we learn the basics of grammar.|B1|
+n|die|Handlung|Handlungen|plot; action|Die Handlung des Films ist sehr spannend.|The plot of the film is very exciting.|B1|
+n|der|Humor|–|humour|Mein Kollege hat viel Humor.|My colleague has a great sense of humour.|B1|
+n|der|Höhepunkt|Höhepunkte|highlight, climax|Der Höhepunkt der Reise war der Besuch in Wien.|The highlight of the trip was the visit to Vienna.|B1|
+n|der|Inhaber|Inhaber|owner, holder|Der Inhaber des Restaurants kommt aus Syrien.|The owner of the restaurant is from Syria.|B1|
+n|die|Kleinigkeit|Kleinigkeiten|small thing, trifle|Ich habe dir eine Kleinigkeit mitgebracht.|I've brought you a little something.|B1|
+n|die|Kreativität|–|creativity|Für diesen Beruf braucht man Kreativität.|You need creativity for this job.|B1|
+n|der|Luxus|–|luxury|Ein eigenes Auto ist für mich Luxus.|My own car is a luxury for me.|B1|
+n|die|Maßnahme|Maßnahmen|measure, step|Die Stadt plant neue Maßnahmen gegen den Lärm.|The city is planning new measures against noise.|B1|
+n|das|Mittel|Mittel|means; remedy|Haben Sie ein Mittel gegen Kopfschmerzen?|Do you have something for a headache?|B1|
+n|die|Nachfrage|Nachfragen|demand; enquiry|Die Nachfrage nach Wohnungen ist sehr groß.|The demand for flats is very high.|B1|
+n|die|Phase|Phasen|phase, stage|Das Projekt ist in der letzten Phase.|The project is in its final phase.|B1|
+n|die|Reihenfolge|Reihenfolgen|order, sequence|Bringen Sie die Sätze in die richtige Reihenfolge.|Put the sentences in the right order.|B1|
+n|der|Ruf|Rufe|reputation; call|Die Schule hat einen sehr guten Ruf.|The school has a very good reputation.|B1|
+n|die|Schuld|–|guilt, fault|Das ist nicht deine Schuld.|That's not your fault.|B1|
+n|das|Selbstvertrauen|–|self-confidence|Der Kurs hat mir mehr Selbstvertrauen gegeben.|The course has given me more self-confidence.|B1|
+n|der|Standpunkt|Standpunkte|point of view|Ich verstehe deinen Standpunkt, aber ich sehe das anders.|I understand your point of view, but I see it differently.|B1|
+n|die|Statistik|Statistiken|statistics|Laut Statistik lesen junge Leute weniger Bücher.|According to statistics young people read fewer books.|B1|
+n|die|Studie|Studien|study (research)|Eine neue Studie zeigt, dass Schlaf wichtig ist.|A new study shows that sleep is important.|B1|
+n|die|Stufe|Stufen|step; level|Vorsicht, Stufe!|Mind the step!|B1|
+n|die|Technik|Techniken|technology; technique|Mit der Technik kenne ich mich nicht aus.|I don't know much about technology.|B1|
+n|die|Teilnahme|Teilnahmen|participation|Die Teilnahme am Kurs ist kostenlos.|Participation in the course is free.|B1|
+n|das|Tempo|Tempos|speed, pace|Der Lehrer spricht in einem langsamen Tempo.|The teacher speaks at a slow pace.|B1|
+n|der|Treffpunkt|Treffpunkte|meeting point|Unser Treffpunkt ist vor dem Bahnhof.|Our meeting point is in front of the station.|A2|
+n|der|Trend|Trends|trend|Vegan essen ist ein großer Trend.|Eating vegan is a big trend.|B1|
+n|der|Umgang|–|dealing (with), contact|Der Umgang mit Kunden macht mir Spaß.|I enjoy dealing with customers.|B1|
+n|der|Umstand|Umstände|circumstance|Unter diesen Umständen kann ich nicht kommen.|Under these circumstances I can't come.|B1|
+n|das|Urteil|Urteile|verdict, judgement|Das Gericht hat heute das Urteil gesprochen.|The court gave its verdict today.|B1|
+n|der|Veranstalter|Veranstalter|organiser|Der Veranstalter hat das Konzert abgesagt.|The organiser has cancelled the concert.|B1|
+n|die|Verbesserung|Verbesserungen|improvement|Das ist eine deutliche Verbesserung.|That's a clear improvement.|B1|
+n|das|Verhältnis|Verhältnisse|relationship; ratio|Ich habe ein gutes Verhältnis zu meinen Eltern.|I have a good relationship with my parents.|B1|
+n|die|Vernunft|–|reason, common sense|Sei vernünftig und hör auf die Stimme der Vernunft.|Be sensible and listen to the voice of reason.|B1|
+n|die|Verwandtschaft|Verwandtschaften|relatives|Zur Hochzeit kommt die ganze Verwandtschaft.|All the relatives are coming to the wedding.|B1|
+n|der|Wechsel|Wechsel|change, switch|Der Wechsel in die neue Firma war eine gute Entscheidung.|Switching to the new company was a good decision.|B1|
+n|die|Zufriedenheit|–|satisfaction|Die Zufriedenheit der Kunden ist uns wichtig.|Customer satisfaction is important to us.|B1|
+n|die|Zusammenarbeit|–|cooperation, teamwork|Vielen Dank für die gute Zusammenarbeit!|Thank you for the good cooperation!|B1|
+n|die|Zuverlässigkeit|–|reliability|Der Chef schätzt ihre Zuverlässigkeit.|The boss values her reliability.|B1|
+n|die|Öffentlichkeit|–|public|Das Museum ist ab Montag für die Öffentlichkeit geöffnet.|The museum is open to the public from Monday.|B1|
+n|die|Übersicht|Übersichten|overview|Hier finden Sie eine Übersicht über alle Kurse.|Here you'll find an overview of all courses.|B1|
+n|die|Überzeugung|Überzeugungen|conviction, belief|Er hat aus Überzeugung so gehandelt.|He acted out of conviction.|B1|
+`);
+cat("adv","Adverbs","Adverbien","⏩",`
+d||anschließend||afterwards|Wir essen zuerst und gehen anschließend spazieren.|We'll eat first and go for a walk afterwards.|B1|
+d||mittlerweile||meanwhile, by now|Mittlerweile spreche ich ganz gut Deutsch.|By now I speak German quite well.|B1|
+d||nebenan||next door|Die Familie nebenan hat drei Kinder.|The family next door has three children.|A2|
+d||seitdem||since then|Ich habe ihn 2020 getroffen, seitdem sind wir Freunde.|I met him in 2020, and we've been friends since then.|B1|
+`);
+cat("phrases","Everyday Phrases","Alltagssätze","💬",`
+p||Ehrlich gesagt …||To be honest …|Ehrlich gesagt habe ich keine Lust.|To be honest, I don't feel like it.|A2|
+`);
+cat("colours","Colours & Shapes","Farben & Formen","🎨",`
+a||dunkelgrün||dark green|Er hat ein dunkelgrünes Auto.|He has a dark green car.|A2|
+a||gepunktet||spotted, polka-dot|Sie trägt ein gepunktetes Kleid.|She's wearing a polka-dot dress.|B1|
+`);
+
+// Batch 28 — more verbs and adjectives (A2/B1) (content v34)
+cat("verbs","Common Verbs","Wichtige Verben","🏃",`
+v||anfassen||to touch|Bitte die Bilder nicht anfassen!|Please don't touch the pictures!|A2|
+v||befürchten||to fear (that)|Ich befürchte, dass wir den Zug verpassen.|I'm afraid we'll miss the train.|B1|
+v||blättern||to leaf through|Im Wartezimmer blättere ich in einer Zeitschrift.|In the waiting room I leaf through a magazine.|B1|
+v||töten||to kill|Das Gift tötet die Insekten.|The poison kills the insects.|B1|
+v||verraten||to give away, to betray|Verrat bitte niemandem das Geheimnis!|Please don't tell anyone the secret!|B1|
+v||winken||to wave|Die Kinder winken dem Zug.|The children wave at the train.|A2|
+v||abbrechen||to break off, to stop|Wegen des Regens mussten wir das Spiel abbrechen.|Because of the rain we had to stop the game.|B1|
+v||abschleppen||to tow away|Falsch geparkte Autos werden abgeschleppt.|Wrongly parked cars are towed away.|B1|
+v||abwarten||to wait and see|Wir müssen abwarten, was der Arzt sagt.|We have to wait and see what the doctor says.|B1|
+v||anbauen||to grow (plants)|Im Garten bauen wir Tomaten und Kartoffeln an.|We grow tomatoes and potatoes in the garden.|B1|
+v||angreifen||to attack|Der Hund hat den Briefträger angegriffen.|The dog attacked the postman.|B1|
+v||auftreten||to perform, to appear|Die Band tritt heute Abend im Stadtpark auf.|The band is performing in the city park tonight.|B1|
+v||auslachen||to laugh at (someone)|Man soll niemanden auslachen.|You shouldn't laugh at anyone.|B1|
+v||begeistern||to inspire, to thrill|Das Konzert hat alle begeistert.|The concert thrilled everyone.|B1|
+v||bekämpfen||to fight, to combat|Die Regierung will die Armut bekämpfen.|The government wants to fight poverty.|B1|
+v||bezweifeln||to doubt|Ich bezweifle, dass er pünktlich kommt.|I doubt that he'll come on time.|B1|
+v||drängeln||to push, to jostle|Bitte nicht drängeln, alle kommen in den Bus!|Please don't push, everyone will get on the bus!|B1|
+v||einsammeln||to collect|Der Lehrer sammelt die Hefte ein.|The teacher collects the exercise books.|B1|
+v||einschränken||to limit, to cut down on|Wir müssen unsere Ausgaben einschränken.|We have to cut down on our spending.|B1|
+v||eintragen||to enter, to write in|Tragen Sie Ihren Namen in die Liste ein.|Enter your name on the list.|B1|
+v||einwerfen||to post (a letter); to insert|Kannst du den Brief einwerfen?|Can you post the letter?|A2|
+v||entsorgen||to dispose of|Alte Batterien muss man richtig entsorgen.|Old batteries must be disposed of properly.|B1|
+v||erben||to inherit|Sie hat das Haus von ihrer Tante geerbt.|She inherited the house from her aunt.|B1|
+v||ermahnen||to warn, to tell off|Der Lehrer hat ihn wegen seiner Verspätung ermahnt.|The teacher told him off for being late.|B1|
+v||fressen||to eat (animals)|Unsere Katze frisst am liebsten Fisch.|Our cat likes eating fish best.|A2|
+v||garantieren||to guarantee|Wir garantieren die Lieferung innerhalb von zwei Tagen.|We guarantee delivery within two days.|B1|
+v||gestehen||to confess, to admit|Er hat den Diebstahl gestanden.|He confessed to the theft.|B1|
+v||gründen||to found, to set up|Sie hat eine eigene Firma gegründet.|She set up her own company.|B1|
+v||gähnen||to yawn|Er gähnt, weil er müde ist.|He's yawning because he's tired.|A2|
+v||gönnen||to treat (oneself); not to begrudge|Nach der Prüfung gönne ich mir einen Kuchen.|After the exam I'll treat myself to a cake.|B1|
+v||heben||to lift|Ich kann den schweren Koffer nicht heben.|I can't lift the heavy suitcase.|B1|
+v||hinzufügen||to add|Fügen Sie noch etwas Salz hinzu.|Add a little more salt.|B1|
+v||hüpfen||to hop, to jump|Die Kinder hüpfen vor Freude.|The children jump for joy.|A2|
+v||knien||to kneel|Beim Beten knien viele Menschen.|Many people kneel when praying.|B1|
+v||kriechen||to crawl|Das Baby kriecht schon durch die ganze Wohnung.|The baby already crawls all over the flat.|B1|
+v||pfeifen||to whistle|Der Schiedsrichter pfeift das Spiel ab.|The referee blows the final whistle.|B1|
+v||protestieren||to protest|Die Studenten protestieren gegen die hohen Mieten.|The students are protesting against the high rents.|B1|
+v||präsentieren||to present|Morgen präsentiere ich mein Projekt.|Tomorrow I'm presenting my project.|B1|
+v||quatschen||to chat, to natter|Wir haben stundenlang am Telefon gequatscht.|We chatted on the phone for hours.|B1|
+v||reißen||to tear, to rip|Pass auf, die Tüte reißt gleich!|Careful, the bag is about to tear!|B1|
+v||rutschen||to slide, to slip|Im Winter rutscht man leicht auf dem Eis.|In winter it's easy to slip on the ice.|A2|
+v||schaukeln||to swing|Die Kinder schaukeln auf dem Spielplatz.|The children are swinging in the playground.|A2|
+v||schmelzen||to melt|Der Schnee schmilzt in der Sonne.|The snow is melting in the sun.|B1|
+v||schnarchen||to snore|Mein Mann schnarcht so laut!|My husband snores so loudly!|B1|
+v||schubsen||to push, to shove|Hör auf, deinen Bruder zu schubsen!|Stop pushing your brother!|B1|
+v||schwören||to swear (an oath)|Ich schwöre, ich habe nichts gesagt!|I swear I didn't say anything!|B1|
+v||schütteln||to shake|Er schüttelt den Kopf.|He shakes his head.|B1|
+v||seufzen||to sigh|„Schon wieder Montag“, seufzt sie.|"Monday again," she sighs.|B1|
+v||sortieren||to sort|Ich sortiere die Wäsche nach Farben.|I sort the laundry by colour.|A2|
+v||spucken||to spit|Auf den Boden spucken ist verboten.|Spitting on the floor is forbidden.|B1|
+v||staunen||to be amazed|Die Kinder staunen über die Tiere im Zoo.|The children are amazed by the animals at the zoo.|B1|
+v||stillen||to breastfeed; to satisfy|Sie stillt ihr Baby.|She is breastfeeding her baby.|B1|
+v||stolpern||to trip, to stumble|Ich bin über eine Wurzel gestolpert.|I tripped over a root.|B1|
+v||strahlen||to shine; to beam|Die Braut strahlt vor Glück.|The bride is beaming with happiness.|B1|
+v||toben||to romp; to rage|Die Kinder toben im Garten.|The children are romping in the garden.|B1|
+v||umfallen||to fall over|Pass auf, die Vase fällt gleich um!|Careful, the vase is about to fall over!|A2|
+v||verbrennen||to burn|Im Kamin verbrennen wir Holz.|We burn wood in the fireplace.|B1|
+v||verdächtigen||to suspect|Die Polizei verdächtigt den Nachbarn.|The police suspect the neighbour.|B1|
+v||verfolgen||to follow, to pursue|Die Polizei verfolgt das Auto.|The police are pursuing the car.|B1|
+v||vergrößern||to enlarge|Kannst du das Foto vergrößern?|Can you enlarge the photo?|B1|
+v||verhaften||to arrest|Die Polizei hat den Dieb verhaftet.|The police arrested the thief.|B1|
+v||verheimlichen||to keep secret, to hide|Du verheimlichst mir doch etwas!|You're hiding something from me!|B1|
+v||verpacken||to wrap, to pack|Können Sie das als Geschenk verpacken?|Can you gift-wrap it?|A2|
+v||verringern||to reduce|Wir wollen den Energieverbrauch verringern.|We want to reduce energy consumption.|B1|
+v||verschlafen||to oversleep|Heute habe ich verschlafen und den Bus verpasst.|Today I overslept and missed the bus.|A2|
+v||verschmutzen||to pollute, to dirty|Autos verschmutzen die Luft.|Cars pollute the air.|B1|
+v||versäumen||to miss, to fail to do|Er hat den Termin beim Amt versäumt.|He missed the appointment at the office.|B1|
+v||verwöhnen||to spoil, to pamper|Die Großeltern verwöhnen die Enkel.|The grandparents spoil the grandchildren.|B1|
+v||vorziehen||to prefer; to bring forward|Ich ziehe Tee dem Kaffee vor.|I prefer tea to coffee.|B1|
+v||wackeln||to wobble|Der Tisch wackelt.|The table wobbles.|B1|
+v||weitergeben||to pass on|Bitte geben Sie die Information an Ihre Kollegen weiter.|Please pass the information on to your colleagues.|B1|
+v||wärmen||to warm|Der Tee wärmt mich im Winter.|The tea warms me up in winter.|A2|
+v||zusammenstoßen||to collide|Zwei Autos sind an der Kreuzung zusammengestoßen.|Two cars collided at the junction.|B1|
+v||überfallen||to rob, to attack|Gestern wurde eine Bank überfallen.|A bank was robbed yesterday.|B1|
+v||überleben||to survive|Alle Passagiere haben den Unfall überlebt.|All the passengers survived the accident.|B1|
+v||sich schminken||to put on make-up|Sie schminkt sich jeden Morgen.|She puts on make-up every morning.|A2|
+v||sich verkleiden||to dress up|Zum Karneval verkleiden sich die Kinder.|The children dress up for carnival.|B1|
+v||sich vertragen||to get on (with each other)|Meine Kinder vertragen sich gut.|My children get on well.|B1|
+v||sich ekeln||to be disgusted|Ich ekle mich vor Spinnen.|Spiders disgust me.|B1|
+`);
+cat("adj","Adjectives","Adjektive","🎨",`
+a||betroffen||affected; upset|Viele Familien sind von der Krise betroffen.|Many families are affected by the crisis.|B1|
+a||dreckig||dirty|Deine Schuhe sind ganz dreckig!|Your shoes are really dirty!|A2|≠ sauber
+a||frech||cheeky|Sei nicht so frech zu deiner Mutter!|Don't be so cheeky to your mother!|A2|≠ höflich
+a||kräftig||strong, powerful|Er ist groß und kräftig.|He's tall and strong.|B1|
+a||neutral||neutral|Die Schweiz ist ein neutrales Land.|Switzerland is a neutral country.|B1|
+a||stressig||stressful|Die Woche war sehr stressig.|The week was very stressful.|A2|≠ entspannt
+a||unpünktlich||unpunctual|Der Bus ist oft unpünktlich.|The bus is often late.|A2|≠ pünktlich
+a||zornig||angry, furious|Der Vater war zornig auf seinen Sohn.|The father was furious with his son.|B1|
+a||aussichtslos||hopeless|Die Situation ist nicht aussichtslos.|The situation is not hopeless.|B1|
+a||barfuß||barefoot|Im Sommer laufen die Kinder barfuß.|In summer the children run around barefoot.|B1|
+a||bemerkenswert||remarkable|Das ist eine bemerkenswerte Leistung.|That's a remarkable achievement.|B1|
+a||brav||good, well-behaved|Die Kinder waren heute sehr brav.|The children were very good today.|A2|
+a||eindeutig||clear, unambiguous|Die Antwort ist eindeutig falsch.|The answer is clearly wrong.|B1|
+a||empfindlich||sensitive|Meine Haut ist sehr empfindlich.|My skin is very sensitive.|B1|
+a||endgültig||final, definitive|Das ist meine endgültige Entscheidung.|That's my final decision.|B1|
+a||erstaunlich||amazing, astonishing|Es ist erstaunlich, wie schnell du lernst.|It's amazing how quickly you learn.|B1|
+a||genervt||annoyed|Ich bin total genervt von dem Lärm.|I'm really annoyed by the noise.|B1|
+a||gewalttätig||violent|Der Mann wurde gewalttätig.|The man became violent.|B1|
+a||grausam||cruel|Es ist grausam, Tiere so zu behandeln.|It's cruel to treat animals like that.|B1|
+a||harmlos||harmless|Die Spinne ist völlig harmlos.|The spider is completely harmless.|B1|≠ gefährlich
+a||heiser||hoarse|Nach dem Konzert war ich ganz heiser.|After the concert I was completely hoarse.|B1|
+a||hektisch||hectic|Am Morgen ist es bei uns immer hektisch.|It's always hectic at our place in the morning.|B1|
+a||hilflos||helpless|Ohne Brille bin ich hilflos.|Without my glasses I'm helpless.|B1|
+a||kinderlos||childless|Das Paar ist kinderlos.|The couple have no children.|B1|
+a||kitschig||kitschy, tacky|Der Film war mir zu kitschig.|The film was too cheesy for me.|B1|
+a||kostbar||precious, valuable|Zeit ist kostbar.|Time is precious.|B1|
+a||krumm||crooked, bent|Der Nagel ist krumm.|The nail is bent.|B1|≠ gerade
+a||leidenschaftlich||passionate|Sie ist eine leidenschaftliche Köchin.|She is a passionate cook.|B1|
+a||lustlos||listless, unmotivated|Er macht seine Hausaufgaben lustlos.|He does his homework without any enthusiasm.|B1|
+a||nackt||naked|Das Baby liegt nackt auf dem Handtuch.|The baby is lying naked on the towel.|B1|
+a||naiv||naive|Es war naiv, ihm zu glauben.|It was naive to believe him.|B1|
+a||obdachlos||homeless|In der Stadt leben viele obdachlose Menschen.|Many homeless people live in the city.|B1|
+a||originell||original, unusual|Das ist eine originelle Idee!|That's an original idea!|B1|
+a||pflegeleicht||easy-care, low-maintenance|Diese Pflanze ist sehr pflegeleicht.|This plant is very easy to look after.|B1|
+a||rücksichtslos||inconsiderate, reckless|Er fährt rücksichtslos.|He drives recklessly.|B1|≠ rücksichtsvoll
+a||rücksichtsvoll||considerate|Unsere Nachbarn sind sehr rücksichtsvoll.|Our neighbours are very considerate.|B1|≠ rücksichtslos
+a||stur||stubborn|Mein Opa ist manchmal sehr stur.|My grandpa is sometimes very stubborn.|B1|
+a||verständnisvoll||understanding|Meine Chefin war sehr verständnisvoll.|My boss was very understanding.|B1|
+a||verwitwet||widowed|Meine Großmutter ist seit fünf Jahren verwitwet.|My grandmother has been widowed for five years.|B1|
+a||verärgert||annoyed, angry|Die Kunden sind verärgert über die Verspätung.|The customers are annoyed about the delay.|B1|
+a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The mother tenderly strokes her baby.|B1|
 `);
 
 // Deutsch Daily — parse all vocabulary batches into WORDS
@@ -9124,7 +9683,7 @@ function fsRead(f){ if (!f) return null; if ("stringValue" in f) return f.string
 function summary(){ const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum / ST.quiz.taken) : 0; const ai = appInfo();
   return {name: SES.name || "", email: SES.email || "", words: learnedCount(), quizzes: ST.quiz.taken, avg, best: ST.quiz.best || 0,
     streak: streak(), days: ST.days.length, xp: xpTotal(), weekXp: xpWeek(), last: new Date(), app: (ai ? ai.versionName : "web") + " · content v" + APP.contentVersion,
-    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords, tricks: ST.tricks})}; }
+    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords, tricks: ST.tricks, lbNick: ST.lbNick, bonus: ST.bonus, badges: ST.badges, spent: ST.spent, freezes: ST.freezes, wk: ST.wk})}; }
 async function cloudPush(keepalive){ if (!cloudOn() || !SES) return;
   CLOUD.saving = true; CLOUD.dirty = false; updateSavedLine();
   try{ const f = {}; const s = summary(); for (const k in s) f[k] = fsVal(s[k]);
@@ -9157,6 +9716,12 @@ function mergeCloud(c){ if (!c) return false; let changed = false;
   for (const [k, v] of Object.entries(c.tricks || {})) if (!(ST.tricks[k] >= v)){ ST.tricks[k] = v; changed = true; }
   ST.picOk = ST.picOk || {};
   for (const [k, v] of Object.entries(c.picOk || {})) if (!ST.picOk[k]){ ST.picOk[k] = v; changed = true; }
+  ST.bonus = ST.bonus || {};
+  for (const key of ["badges", "freezes"]) if (c[key]){ ST[key] = ST[key] || {}; for (const [k, v] of Object.entries(c[key])) if (!ST[key][k]){ ST[key][k] = v; changed = true; } }
+  if (c.spent){ ST.spent = ST.spent || {}; for (const [k, v] of Object.entries(c.spent)) if (v > (ST.spent[k] || 0)){ ST.spent[k] = v; changed = true; } }
+  if (c.wk && c.wk.w === weekStart()){ const s = wkState(); for (const k of ["quiz", "perfect"]) if ((c.wk[k] || 0) > s[k]){ s[k] = c.wk[k]; changed = true; } if (c.wk.done && !s.done){ s.done = c.wk.done; changed = true; } }
+  for (const [k, v] of Object.entries(c.bonus || {})) if (!ST.bonus[k]){ ST.bonus[k] = v; changed = true; }
+  if (c.lbNick && (c.lbNick.at || 0) > ((ST.lbNick && ST.lbNick.at) || 0)){ ST.lbNick = Object.assign({}, c.lbNick); changed = true; }
   if (c.xp){ if ((c.xp.base || 0) > (ST.xp.base || 0)){ ST.xp.base = c.xp.base; changed = true; }
     for (const [d, n] of Object.entries(c.xp.days || {})) if (n > (ST.xp.days[d] || 0)){ ST.xp.days[d] = n; changed = true; } }
   if (changed){ ST.days.sort(); try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
@@ -9260,6 +9825,7 @@ function accountSection(){
     ${needVerify ? `<div class="tip" style="margin:12px 0 0"><b>Please verify your email</b>We sent you a link. Open it, then tap "I have verified".
       <div class="row" style="margin-top:10px;gap:8px"><button class="btn small ghost" onclick="resendVerify()">Send link again</button><button class="btn small" onclick="checkVerified()">I have verified</button></div></div>` : ""}
     <div class="set" style="padding:12px 0 0"><div class="l"><b>Show me on the leaderboard</b><span>Other learners see your name, points and streak</span></div><button class="sw ${S().lbShow?"on":""}" onclick="setS('lbShow',!S().lbShow)" aria-label="Show me on the leaderboard"></button></div>
+    ${S().lbShow ? `<div class="set" style="padding:12px 0 0;cursor:pointer" onclick="lbNameSheet()"><div class="l"><b>Name on the leaderboard</b><span>${esc(lbName())}</span></div><span class="link">Change</span></div>` : ""}
     ${isAdminUser() ? `<button class="btn gold full" style="margin-top:12px" onclick="go('admin')">📊 Learner progress</button>` : ""}
     <button class="btn ghost full" style="margin-top:10px" onclick="signOut()">Sign out</button>
     <div class="notice">🔒 ${NOTICE}</div></div>`; }
@@ -9297,7 +9863,31 @@ function vAdmin(){ if (!isAdminUser()) return header("Learner progress") + `<div
 
 /* ---------- Leaderboard (all signed-in learners) ---------- */
 const lbUrl = uid => `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/leaderboard${uid ? "/" + uid : ""}`;
-const lbName = () => (SES.name || "").trim().slice(0, 40) || (isUsernameEmail(SES.email) ? "@" + SES.email.split("@")[0] : "Learner");
+const realLbName = () => (SES.name || "").trim().slice(0, 40) || (isUsernameEmail(SES.email) ? "@" + SES.email.split("@")[0] : "Learner");
+const lbName = () => ST.lbNick && ST.lbNick.on && ST.lbNick.nick ? ST.lbNick.nick : realLbName();
+// Leaderboard name: the real name or a nickname the learner types (synced to their other phones in ST.lbNick)
+function nickError(s){ if (s.length < 2) return "Please use at least 2 characters.";
+  if (/@|https?:|www\.|\.(com|net|org|de)\b/i.test(s)) return "Please don't use an email or web address.";
+  if (!/^[\p{L}\p{N} ._'-]+$/u.test(s)) return "Please use only letters, numbers, spaces and . _ ' -";
+  return ""; }
+let NICK_ON = false;
+function lbNameSheet(){ ST.flags.lbNameSeen = 1; save(); NICK_ON = !!(ST.lbNick && ST.lbNick.on && ST.lbNick.nick);
+  const real = realLbName(), nick = (ST.lbNick && ST.lbNick.nick) || "";
+  openSheet(`<h3>Name on the leaderboard</h3><p class="sub">Other learners see this name. Your account and your progress stay the same.</p>
+    <div class="packs" id="nickPacks">
+      <div class="pack ${NICK_ON ? "" : "on"}" data-m="0" onclick="pickNick(false)"><span class="radio"></span><div class="grow"><b>My name</b><span>${esc(real)}</span></div></div>
+      <div class="pack ${NICK_ON ? "on" : ""}" data-m="1" onclick="pickNick(true)"><span class="radio"></span><div class="grow"><b>A nickname</b><span>Hide your real name</span></div></div></div>
+    <input class="inp" id="nickInp" maxlength="20" placeholder="Your nickname (2–20 characters)" value="${esc(nick)}" style="margin-top:10px;${NICK_ON ? "" : "display:none"}" autocomplete="off" oninput="$('#nickErr').textContent=''">
+    <div id="nickErr" style="color:var(--bad);font-size:.85rem;min-height:1.2em;margin-top:4px"></div>
+    <button class="btn full" style="margin-top:6px" onclick="saveNick()">Save</button>`); }
+function pickNick(on){ NICK_ON = on; document.querySelectorAll("#nickPacks .pack").forEach(p => p.classList.toggle("on", (p.dataset.m === "1") === on));
+  const i = $("#nickInp"); i.style.display = on ? "" : "none"; $("#nickErr").textContent = ""; if (on) i.focus(); }
+function saveNick(){ let nick = ($("#nickInp").value || "").replace(/\s+/g, " ").trim();
+  if (NICK_ON){ const e = nickError(nick); if (e){ $("#nickErr").textContent = e; return; } }
+  else nick = (ST.lbNick && ST.lbNick.nick) || "";
+  ST.lbNick = {on: NICK_ON, nick, at: Date.now()}; save(); closeSheet();
+  if (LB.list){ const me = LB.list.find(u => u.uid === SES.uid); if (me) me.name = lbName(); }
+  lbPush(); render(); toast(NICK_ON ? "You now appear as " + nick : "You now appear with your name"); }
 async function lbPush(keepalive){ if (!SES) return;
   try{ const h = {"Content-Type":"application/json", Authorization:"Bearer " + await token()};
     if (!S().lbShow){ if (!ST.flags.lbHidden){ const r = await fetch(lbUrl(SES.uid), {method:"DELETE", keepalive: !!keepalive, headers:h}); if (r.ok){ ST.flags.lbHidden = 1; try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} } } return; }
@@ -9337,7 +9927,7 @@ function shareApp(){ const t = "Let's learn German together! 🇩🇪 Join me on
 function setLbTab(t){ LB.tab = t; render(); }
 function vLeaderboard(){
   const head = header("🏆 Leaderboard", LB.tab === "week" ? "This week · starts again every Monday" : "All-time points");
-  const how = `<div class="tip"><b>How to earn points</b>Each correct quiz answer: +${XP.correct} · finish a quiz: +${XP.quiz} · all answers right: +${XP.perfect} bonus · learn a word: +${XP.word}</div>`;
+  const how = `<div class="tip"><b>How to earn points</b>Each correct quiz answer: +${XP.correct} · finish a quiz: +${XP.quiz} · all answers right: +${XP.perfect} bonus · learn a word: +${XP.word} · every 7-day streak: +${STREAK_BONUS} bonus · daily goal: +${GOAL_BONUS} · weekly challenge: +${CHALLENGE_BONUS}</div>`;
   if (!cloudOn()) return head + `<div class="wrap"><div class="empty"><div class="e">🏆</div>The leaderboard is available in the Android app.</div></div>`;
   if (!SES) return head + `<div class="wrap"><div class="empty"><div class="e">🏆</div>Sign in to join the leaderboard and compete with other learners.</div>
     <button class="btn full" onclick="authSheet('in')">Sign in</button><button class="btn ghost full" style="margin-top:8px" onclick="authSheet('up')">Create account</button>${how}</div>`;
@@ -9353,6 +9943,8 @@ function vLeaderboard(){
       <div class="lbPts">${u.pts}<small>pts</small></div></div>`).join("");
   return head + `<div class="wrap">
     <div class="seg" style="margin:0 0 14px"><button class="${LB.tab === "week" ? "on" : ""}" onclick="setLbTab('week')">This week</button><button class="${LB.tab === "all" ? "on" : ""}" onclick="setLbTab('all')">All time</button></div>
+    ${S().lbShow && !ST.flags.lbNameSeen ? `<div class="tip"><b>New: choose your leaderboard name</b>Use your real name or a nickname. <span class="link" onclick="lbNameSheet()">Choose name</span></div>` : ""}
+    ${S().lbShow ? `<div class="sub" style="margin:-4px 0 12px;text-align:center">You appear as <b>${esc(lbName())}</b> · <span class="link" onclick="lbNameSheet()">Change</span></div>` : ""}
     ${!S().lbShow ? `<div class="tip"><b>You are hidden</b>Turn on "Show me on the leaderboard" in Settings → Account to compete.</div>` : ""}
     ${LB.error ? `<div class="err">${esc(LB.error)}</div>` : ""}
     ${LB.loading && !LB.list ? `<div class="empty">Loading…</div>` : podium + (rows.length ? `<div class="card lbList">${list}</div>` : `<div class="empty">No one is here yet. Be the first!</div>`)}
@@ -9485,12 +10077,42 @@ function vDict(c){
 const dictBar = () => `<div class="dictBar" onclick="go('dict')" role="button"><span>🔍</span><span class="grow">Dictionary: search any word…</span>${native ? `<span class="dOff">offline</span>` : ""}</div>`;
 
 /* ---------- German text-to-speech ---------- */
-function speakDe(text){
+function speakDe(text){ stopTurns();
   if (native && native.speakWith){ native.speakWith(text, S().voice || "", +S().rate || 0.9); return; }
   if (native && native.speak){ native.speak(text); return; }
   if (window.speechSynthesis && window.SpeechSynthesisUtterance){ const u = new SpeechSynthesisUtterance(text); u.lang = "de-DE"; u.rate = +S().rate || .9;
     speechSynthesis.cancel(); speechSynthesis.speak(u); return; }
   toast(native ? "Update the app to hear words" : "Speech isn't available here"); }
+/* ---------- conversations: each person gets their own voice ----------
+   turns = [{text, who}] (who = 0, 1, 2 … one number per person). In the app every person gets a different German voice of
+   the phone (if it has several); with only one voice the speed differs. The app (1.3.0) can't tell us when a sentence is
+   finished, so the next one starts after an estimated time. */
+let TURNS = {id: 0, timer: null};
+function stopTurns(){ TURNS.id++; clearTimeout(TURNS.timer); }
+const speechMs = (t, rate) => Math.round(t.length * 78 / rate) + 650;
+function turnVoices(n){ const rate = +S().rate || 0.9, list = VOICES || (VOICES = voiceList()) || [];
+  const local = list.filter(v => v.local), pool = (local.length >= 2 ? local : list).map(v => v.name);
+  const mine = S().voice && pool.includes(S().voice) ? S().voice : (pool[0] || S().voice || "");
+  const order = [mine, ...pool.filter(v => v !== mine)];
+  const speed = [1, 1.12, 0.9, 1.06];
+  return Array.from({length: n}, (_, k) => order.length > 1 ? {name: order[k % order.length], rate: rate * speed[Math.floor(k / order.length) % 4]}
+                                                            : {name: order[0] || "", rate: rate * speed[k % 4]}); }
+function speakTurns(turns){ stopTurns(); const id = TURNS.id, n = Math.max(...turns.map(t => t.who)) + 1, rate = +S().rate || 0.9;
+  if (native && native.speakWith){ const vs = turnVoices(n); let i = 0;
+    const next = () => { if (id !== TURNS.id || i >= turns.length) return; const t = turns[i++], v = vs[t.who];
+      native.speakWith(t.text, v.name, v.rate); TURNS.timer = setTimeout(next, speechMs(t.text, v.rate)); };
+    next(); return; }
+  if (!native && window.speechSynthesis && window.SpeechSynthesisUtterance){ speechSynthesis.cancel();
+    const de = speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang));
+    turns.forEach(t => { const u = new SpeechSynthesisUtterance(t.text); u.lang = "de-DE"; u.rate = rate;
+      if (de.length) u.voice = de[t.who % de.length]; u.pitch = [1, 1.45, 0.75, 1.2][t.who % 4]; speechSynthesis.speak(u); });
+    return; }
+  speakDe(turns.map(t => t.text).join(" … ")); }
+// "A – B – A" (exam listening texts): the speakers take turns
+const dashTurns = s => s.split(/ – /).map((text, i) => ({text, who: i % 2}));
+// "Name: text" lines (conversation stories): one voice per name
+function nameTurns(lines){ const names = [];
+  return lines.map(l => { const m = l.match(/^([^:]{1,20}):\s/); const who = m ? (names.includes(m[1]) ? names.indexOf(m[1]) : names.push(m[1]) - 1) : 0; return {text: l, who}; }); }
 window.onTtsError = msg => toast(msg || "German voice not available on this phone");
 
 /* ---------- choosing the German voice (needs app 1.3.0: AndroidApp.ttsVoices / speakWith) ----------
@@ -9758,7 +10380,7 @@ function vStory(c){ const r = RD[c.id]; if (!r) return header("Reading") + `<div
   const answered = Object.keys(c.ans).length === r.q.length, score = r.q.filter((q, qi) => c.ans[qi] === q[2]).length;
   const prev = ST.read[r.id];
   return header(r.title, `${r.lvl} · ${esc(r.en)}`) + `<div class="wrap">
-    <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn ghost small grow" onclick="speakDe(RD['${r.id}'].s.map(x=>x[0]).join(' '))">🔊 Read aloud</button>
+    <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn ghost small grow" onclick="${r.dlg ? `speakTurns(nameTurns(RD['${r.id}'].s.map(x=>x[0])))` : `speakDe(RD['${r.id}'].s.map(x=>x[0]).join(' '))`}">🔊 Read aloud</button>
       <button class="btn ${showEn ? "" : "ghost"} small grow" onclick="cur().en=!cur().en;render()">${showEn ? "Hide" : "Show"} English</button></div>
     ${r.tip && !r.hard ? `<div class="tip rdTip"><b>${r.hard ? "🎯 Exam training" : "📝 Exam practice"} · ${esc(r.type)}</b>${esc(r.tip)}</div>` : ""}
     <div class="card rdText">${sents}</div>
@@ -9915,7 +10537,7 @@ function exKeep(){ const y = window.scrollY; render(); window.scrollTo(0, y); }
 function exAns(key, oi){ const c = cur(); if (c.ans[key] !== undefined) return; c.ans[key] = oi;
   const [ii, qi] = key.split("-").map(Number), [, x] = exFind(c.lv, c.id);
   if (oi === x.items[ii].q[qi][2]) SFX.right(); else SFX.wrong(); exKeep(); }
-function exPlay(ii){ const c = cur(), [, x] = exFind(c.lv, c.id); speakDe(x.items[ii].audio.replace(/ – /g, " … ")); }
+function exPlay(ii){ const c = cur(), [, x] = exFind(c.lv, c.id), a = x.items[ii].audio; if (a.includes(" – ")) speakTurns(dashTurns(a)); else speakDe(a); }
 function exRetry(){ const c = cur(); c.ans = {}; c.tr = {}; render(); window.scrollTo(0, 0); }
 function exFinish(score, total){ const c = cur();
   if (!ST.exam[c.id]){ ST.exam[c.id] = {score, total, at: Date.now()}; const p = XP.quiz + score * XP.correct; addXP(p); markDay(); save(); SFX.celebrate(); toast(`+${p} points 🎉`); }
@@ -10204,6 +10826,130 @@ function prepSvg(k){
   };
   return `<svg viewBox="0 0 200 150" role="img" aria-hidden="true"><path d="M0 130 H200" stroke="#B8B2A6" stroke-width="2"/>${S[k] || ""}</svg>`; }
 
+/* ---------- Motivation: levels, badges, daily goal, weekly challenge, streak freeze, word of the day (content v34) ----------
+   State (synced): ST.badges {id: date}, ST.spent {date: points spent}, ST.freezes {date: 1}, ST.wk {w, quiz, perfect, done}.
+   Popups are shown after a screen is drawn (never in the middle of a quiz): funCheck() is called from render(). */
+
+/* --- levels (by points, not an official exam level) --- */
+const LEVELS = [[0,"A1 Beginner"],[300,"A1 Learner"],[800,"A1 Pro"],[1500,"A2 Beginner"],[2500,"A2 Learner"],[4000,"A2 Pro"],
+  [6000,"B1 Beginner"],[8500,"B1 Learner"],[12000,"B1 Pro"],[20000,"German Star ⭐"]];
+function levelInfo(xp){ let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[i + 1][0]) i++;
+  const from = LEVELS[i][0], to = LEVELS[i + 1] ? LEVELS[i + 1][0] : null;
+  return {i, n: i + 1, name: LEVELS[i][1], next: to, need: to ? to - xp : 0, p: to ? Math.round((xp - from) * 100 / (to - from)) : 100}; }
+
+/* --- badges --- */
+const wkStartMs = () => new Date(weekStart() + "T00:00:00").getTime();
+const BADGES = [
+  ["w1","🌱","First word","Learn your first word", () => learnedCount() >= 1],
+  ["w50","📗","50 words","Learn 50 words", () => learnedCount() >= 50],
+  ["w100","📘","100 words","Learn 100 words", () => learnedCount() >= 100],
+  ["w250","📙","250 words","Learn 250 words", () => learnedCount() >= 250],
+  ["w500","📚","500 words","Learn 500 words", () => learnedCount() >= 500],
+  ["w1000","🏛️","1000 words","Learn 1000 words", () => learnedCount() >= 1000],
+  ["s3","🔥","3-day streak","Learn 3 days in a row", () => bestStreak() >= 3],
+  ["s7","🔥","7-day streak","Learn 7 days in a row", () => bestStreak() >= 7],
+  ["s30","🌟","30-day streak","Learn 30 days in a row", () => bestStreak() >= 30],
+  ["s100","👑","100-day streak","Learn 100 days in a row", () => bestStreak() >= 100],
+  ["q1","✅","First quiz","Finish your first quiz", () => ST.quiz.taken >= 1],
+  ["q10","🎯","10 quizzes","Finish 10 quizzes", () => ST.quiz.taken >= 10],
+  ["q50","🏹","50 quizzes","Finish 50 quizzes", () => ST.quiz.taken >= 50],
+  ["perfect","💯","Perfect!","Get every answer right in a quiz", () => (ST.quiz.best || 0) >= 100],
+  ["read1","📰","First story","Read a story and answer its questions", () => Object.keys(ST.read || {}).length >= 1],
+  ["read10","📖","Bookworm","Read 10 stories", () => Object.keys(ST.read || {}).length >= 10],
+  ["exam1","🎓","Exam practice","Do your first exam exercise", () => Object.keys(ST.exam || {}).length >= 1],
+  ["wk1","🏆","Challenge done","Complete a weekly challenge", () => Object.keys(ST.badges || {}).includes("wk1") || (ST.wk && ST.wk.done === weekStart())],
+  ["lvA2","🥈","A2 Beginner","Reach the level A2 Beginner", () => xpTotal() >= 1500],
+  ["lvB1","🥇","B1 Beginner","Reach the level B1 Beginner", () => xpTotal() >= 6000]];
+function vBadges(){ const got = ST.badges || {};
+  const n = BADGES.filter(b => got[b[0]]).length;
+  return header("🏅 Badges", `${n} of ${BADGES.length} earned`) + `<div class="wrap"><div class="bgGrid">${BADGES.map(([id, ico, name, how]) =>
+    `<div class="bgItem ${got[id] ? "on" : ""}"><div class="bgIco">${got[id] ? ico : "🔒"}</div><b>${name}</b><span>${got[id] ? "Earned " + got[id].split("-").reverse().join(".") : how}</span></div>`).join("")}</div>
+    <div class="card" style="margin-top:14px"><div class="typ">Levels</div><div class="sub" style="margin-top:6px">${LEVELS.map(([p, n], i) => `${i + 1}. ${n} — ${p} points`).join("<br>")}</div>
+    <p class="sub" style="font-size:.8rem;margin-top:8px">Levels are based on your points in the app. They are not an official exam level.</p></div></div>`; }
+
+/* --- weekly challenge (a different one every Monday) --- */
+const CHALLENGES = [
+  ["quiz", 5, "Finish 5 quizzes", "🎯"], ["words", 30, "Learn 30 new words", "📚"], ["stories", 3, "Read 3 stories", "📰"],
+  ["days", 5, "Practise on 5 different days", "📅"], ["perfect", 2, "Get all answers right in 2 quizzes", "💯"], ["exam", 2, "Do 2 exam exercises", "🎓"]];
+const CHALLENGE_BONUS = 300, GOAL_BONUS = 50, FREEZE_COST = 500;
+function wkState(){ const w = weekStart(); if (!ST.wk || ST.wk.w !== w) ST.wk = {w, quiz: 0, perfect: 0, done: ""}; return ST.wk; }
+function challenge(){ const w = weekStart(), k = Math.round(new Date(w + "T12:00:00").getTime() / 6048e5) % CHALLENGES.length;
+  const [id, goal, text, ico] = CHALLENGES[k], s = wkState(), from = wkStartMs();
+  const val = {quiz: s.quiz, perfect: s.perfect,
+    words: Object.values(ST.learned).filter(t => t >= from).length,
+    stories: Object.values(ST.read || {}).filter(r => r.at >= from).length,
+    exam: Object.values(ST.exam || {}).filter(r => r.at >= from).length,
+    days: ST.days.filter(d => d >= w).length}[id];
+  return {id, goal, text, ico, val: Math.min(val, goal), done: s.done === w}; }
+function funQuiz(pct){ const s = wkState(); s.quiz++; if (pct >= 100) s.perfect++; }   // called when a quiz is finished
+
+/* --- spending points (streak freeze); spent points are taken off the all-time total, not the week --- */
+const spentTotal = () => Object.values(ST.spent || {}).reduce((a, b) => a + b, 0);
+
+/* --- streak freeze: offered when the app is opened after missing exactly one day --- */
+let FREEZE_OFFER = null;
+function streakUntil(day){ const set = new Set(ST.days); let n = 0; const d = new Date(day + "T12:00:00");
+  while (set.has(dayKey(d))){ n++; d.setDate(d.getDate() - 1); } return n; }
+function checkFreeze(){ const d = new Date(); const today = dayKey(d); d.setDate(d.getDate() - 1); const y = dayKey(d); d.setDate(d.getDate() - 1); const y2 = dayKey(d);
+  if (ST.days.includes(today) || ST.days.includes(y) || !ST.days.includes(y2) || ST.flags.freezeAsked === today) return;
+  const n = streakUntil(y2); if (n >= 2) FREEZE_OFFER = {n, day: y}; }
+function freezeSheet(){ const o = FREEZE_OFFER; FREEZE_OFFER = null; ST.flags.freezeAsked = todayStr(); save();
+  const can = xpTotal() >= FREEZE_COST;
+  openSheet(`<div style="text-align:center"><div style="font-size:3.2rem">🥶</div><h3>You missed yesterday</h3>
+    <p class="sub">Your ${o.n}-day streak is about to end.${can ? ` Save it with a streak freeze for ${FREEZE_COST} points?` : ` A streak freeze costs ${FREEZE_COST} points — you have ${xpTotal()}.`}</p>
+    ${can ? `<button class="btn gold full" style="margin-top:12px" onclick="useFreeze('${o.day}')">❄️ Save my streak (−${FREEZE_COST} points)</button>` : ""}
+    <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">${can ? "No, start again" : "OK"}</button></div>`); }
+function useFreeze(day){ if (xpTotal() < FREEZE_COST || ST.days.includes(day)) return closeSheet();
+  ST.days.push(day); ST.days.sort(); ST.freezes = ST.freezes || {}; ST.freezes[day] = 1;
+  ST.spent = ST.spent || {}; ST.spent[todayStr()] = (ST.spent[todayStr()] || 0) + FREEZE_COST;
+  save(); closeSheet(); toast(`❄️ Streak saved: ${streak()} days`); checkStreakBonus(); render(); }
+
+/* --- word of the day (level chosen in Settings or on the card) --- */
+function wotd(){ const lv = S().wotdLv || "A1", list = WORDS.filter(w => w.lvl === lv && w.type !== "p"), k = todayStr() + lv;
+  let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0; return list[h % list.length]; }
+function wotdCard(){ const w = wotd(); if (!w) return ""; const lv = S().wotdLv || "A1", done = isLearned(w.id);
+  const art = w.type === "n" && S().colors ? `<span class="c-${w.art}">${w.art}</span> ` : w.type === "n" ? w.art + " " : "";
+  return `<div class="card wotd"><div class="row"><div class="grow"><div class="typ">⭐ Word of the day · <span class="link" onclick="wotdLevel()">${lv} ▾</span></div>
+      <div class="wotdW">${art}${esc(w.de)}</div><div class="sub">${esc(w.en)}</div></div>
+      <button class="spk" onclick="speakDe(${esc(JSON.stringify(label(w)))})" aria-label="Listen">🔊</button></div>
+    <div class="wotdEx">${esc(w.ex)}<span>${esc(w.exEn)}</span></div>
+    <button class="btn ${done ? "ghost" : ""} small full" style="margin-top:10px" onclick="wotdLearn()" ${done ? "disabled" : ""}>${done ? "✓ Learned" : "✓ Mark as learned"}</button></div>`; }
+function wotdLearn(){ const w = wotd(); if (!w || isLearned(w.id)) return; ST.learned[w.id] = Date.now(); addXP(XP.word); markDay(); save(); SFX.pop(); render(); }
+function wotdLevel(){ const row = (lv, d) => `<div class="pack ${S().wotdLv === lv ? "on" : ""}" onclick="setS('wotdLv','${lv}');closeSheet()"><span class="radio"></span><div class="grow"><b>${lv}</b><span>${d}</span></div></div>`;
+  openSheet(`<h3>⭐ Word of the day</h3><p class="sub">Which level should your word of the day be?</p><div class="packs">
+    ${row("A1", "Beginner — everyday basics")}${row("A2", "Elementary — more everyday topics")}${row("B1", "Intermediate — work, society, opinions")}</div>`); }
+
+/* --- the motivation card on the home screen --- */
+function funCard(){ const xp = xpTotal(), L = levelInfo(xp), c = challenge(), nb = Object.keys(ST.badges || {}).length;
+  return `<div class="card funCard">
+    <div class="row" onclick="go('badges')" style="cursor:pointer"><div class="lvBadge">${L.n}</div><div class="grow"><div style="font-weight:800">${L.name}</div>
+      <div class="bar" style="margin-top:6px"><i style="width:${L.p}%"></i></div><div class="sub" style="font-size:.78rem;margin-top:4px">${L.next ? `${L.need} points to ${LEVELS[L.i + 1][1]}` : "Top level reached!"} · 🏅 ${nb} badge${nb === 1 ? "" : "s"} ›</div></div></div>
+    <div class="wkCh"><div class="row"><span style="font-size:1.3rem">${c.done ? "🏆" : c.ico}</span><div class="grow"><div style="font-weight:700;font-size:.9rem">Weekly challenge: ${c.text}</div>
+      <div class="sub" style="font-size:.78rem">${c.done ? `Done! +${CHALLENGE_BONUS} points` : `${c.val} of ${c.goal} · +${CHALLENGE_BONUS} points · new challenge every Monday`}</div></div></div>
+      <div class="bar" style="margin-top:6px"><i style="width:${c.val * 100 / c.goal}%"></i></div></div></div>`; }
+
+/* --- check for new levels, badges, goals; one popup at a time --- */
+const FUN_SCREENS = ["home", "words", "category", "today", "learned", "bookmarks", "grammar", "quizhub", "settings", "badges", "leaderboard", "reading", "exam"];
+function funCheck(){ if (typeof cur !== "function" || !FUN_SCREENS.includes(cur().s) || sheetOpen || window.__noFun) return;   // __noFun: set by tests of other features
+  if (FREEZE_OFFER) return freezeSheet();
+  const d = todayStr(), xp = xpTotal(), L = levelInfo(xp);
+  const first = !ST.badges; ST.badges = ST.badges || {};
+  const fresh = BADGES.filter(b => !ST.badges[b[0]] && (() => { try { return b[4](); } catch (e) { return false; } })());
+  fresh.forEach(b => ST.badges[b[0]] = d);
+  if (first || ST.flags.lvl === undefined){ ST.flags.lvl = L.i; save(); render(); return; }   // first start with this version: no flood of popups
+  const ids = todayWords(), done = ids.filter(isLearned).length;
+  if (ids.length && done >= ids.length && ST.flags.goalDay !== d){ ST.flags.goalDay = d; addXP(GOAL_BONUS); save(); SFX.celebrate();
+    return toast(`🎯 Daily goal reached! +${GOAL_BONUS} points`); }
+  const c = challenge(); if (c.val >= c.goal && !c.done){ wkState().done = weekStart(); addXP(CHALLENGE_BONUS); ST.badges.wk1 = ST.badges.wk1 || d; save();
+    return celebrateSheet("🏆", "Weekly challenge done!", c.text, `+${CHALLENGE_BONUS} points`); }
+  if (L.i > ST.flags.lvl){ ST.flags.lvl = L.i; save(); return celebrateSheet("⬆️", "Level up!", `You are now <b>${L.name}</b>.`, `Level ${L.n}`); }
+  if (L.i < ST.flags.lvl) ST.flags.lvl = L.i;
+  if (fresh.length){ save(); const b = fresh[0];
+    return celebrateSheet(b[1], "New badge!", `<b>${b[2]}</b> — ${b[3]}.${fresh.length > 1 ? ` And ${fresh.length - 1} more.` : ""}`, `<span class="link" onclick="closeSheet();go('badges')">See all badges ›</span>`); } }
+function celebrateSheet(ico, title, text, big){ SFX.celebrate(); confetti();
+  openSheet(`<div style="text-align:center"><div style="font-size:3.4rem">${ico}</div><h3>${title}</h3><p class="sub">${text}</p><div class="skBonus" style="font-size:1.5rem">${big}</div>
+    <button class="btn full" style="margin-top:14px" onclick="closeSheet()">Great!</button></div>`); }
+
 // Deutsch Daily — app logic
 "use strict";
 const APP = {name:"Deutsch Daily", contentVersion: CONTENT_VERSION, contentDate: CONTENT_DATE,
@@ -10217,8 +10963,8 @@ const native = window.AndroidApp || null;
 /* ---------- storage ---------- */
 const KEY = "dd_state_v1";
 const DEFAULTS = {settings:{sound:true, volume:"medium", vibrate:true, daily:10, qlen:10, colors:true,
-  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true, examLv:"A1", picSkip:true, voice:"", rate:0.9}, learned:{}, bookmarks:{}, saved:[], wrong:[],
-  quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}, read:{}, exam:{}, exText:{}, picOk:{}, storyWords:{}, tricks:{}};
+  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true, examLv:"A1", picSkip:true, voice:"", rate:0.9, wotdLv:"A1"}, learned:{}, bookmarks:{}, saved:[], wrong:[],
+  quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}, read:{}, exam:{}, exText:{}, picOk:{}, storyWords:{}, tricks:{}, spent:{}, freezes:{}};
 let ST;
 function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ ST = {}; }
   for (const k in DEFAULTS) if (ST[k] === undefined) ST[k] = JSON.parse(JSON.stringify(DEFAULTS[k]));
@@ -10229,7 +10975,7 @@ function migrate(){ if (ST.settings.soundPack === "bubbly") ST.settings.soundPac
 /* ---------- points (XP) for the leaderboard ---------- */
 const XP = {word: 10, correct: 10, quiz: 20, perfect: 30};
 function addXP(n){ const d = todayStr(); ST.xp.days[d] = (ST.xp.days[d] || 0) + n; }
-const xpTotal = () => Math.max(0, (ST.xp.base || 0) + Object.values(ST.xp.days).reduce((a, b) => a + b, 0));
+const xpTotal = () => Math.max(0, (ST.xp.base || 0) + Object.values(ST.xp.days).reduce((a, b) => a + b, 0) - spentTotal());
 function weekStart(){ const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7);   // Monday of this week
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 const quizXP = () => QZ.score * XP.correct + XP.quiz + (QZ.score === QZ.qs.length ? XP.perfect : 0);
@@ -10366,7 +11112,13 @@ const SFX = {};
   const pack = SOUND_PACKS[S().soundPack] || SOUND_PACKS.classic;
   let r = 1;
   if (k === "pop"){ const now = Date.now(); COMBO.n = now - COMBO.at < 10000 ? Math.min(COMBO.n + 1, 6) : 0; COMBO.at = now; r = Math.pow(2, [0, 2, 4, 5, 7, 9, 12][COMBO.n] / 12); }
-  try{ (pack[k] || SOUND_PACKS.classic[k])(AC.currentTime, r); }catch(e){} });
+  const play = () => { try{ (pack[k] || SOUND_PACKS.classic[k])(AC.currentTime + .02, r); }catch(e){} };
+  if (AC.state !== "running" && AC.resume) AC.resume().then(play, play); else play(); });
+// Phones start the audio output only after a touch, and that takes a moment. Start it on the very first touch (before the
+// tap's click runs), so the first sound of a session is not lost.
+function unlockAudio(){ if (AC && AC.state === "running") return; const a = audio(); if (!a) return;
+  try{ const s = a.createBufferSource(); s.buffer = a.createBuffer(1, 1, 22050); s.connect(a.destination); s.start(0); }catch(e){} }
+["pointerdown", "touchstart", "keydown"].forEach(ev => document.addEventListener(ev, unlockAudio, {capture: true, passive: true}));
 const COMBO = {n: 0, at: 0};
 function previewPack(id){ const play = k => { if (!audio()) return; try{ (SOUND_PACKS[id] || SOUND_PACKS.classic)[k](AC.currentTime, 1); }catch(e){} };
   play("right"); setTimeout(() => play("wrong"), 750); setTimeout(() => play("done"), 1700); }
@@ -10421,7 +11173,32 @@ function trackStart(){ const f = ST.flags, d = todayStr();
   save(); }
 
 /* ---------- progress ---------- */
-function markDay(){ const d = todayStr(); if (!ST.days.includes(d)){ ST.days.push(d); if (ST.days.length > 400) ST.days = ST.days.slice(-400); save(); } }
+function markDay(){ const d = todayStr(); if (!ST.days.includes(d)){ ST.days.push(d); if (ST.days.length > 400) ST.days = ST.days.slice(-400); save(); checkStreakBonus(); } }
+// Every full week of the streak (7, 14, 21 … days in a row) gives a bonus, once per day
+const STREAK_BONUS = 1000;
+function checkStreakBonus(){ const s = streak(), d = todayStr(); ST.bonus = ST.bonus || {};
+  if (s > 0 && s % 7 === 0 && ST.days.includes(d) && !ST.bonus[d]){ ST.bonus[d] = s; addXP(STREAK_BONUS); save(); setTimeout(() => streakBonusSheet(s), 900); } }
+function bestStreak(){ const ds = [...new Set(ST.days)].sort(); let best = 0, run = 0, prev = null;
+  for (const k of ds){ const t = new Date(k + "T12:00:00"); run = prev && Math.round((t - prev) / 864e5) === 1 ? run + 1 : 1; prev = t; best = Math.max(best, run); }
+  return Math.max(best, streak()); }
+const dayKey = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+function streakSheet(){ const s = streak(), today = ST.days.includes(todayStr()), set = new Set(ST.days);
+  const inWeek = s % 7 === 0 && s > 0 && today ? 7 : s % 7, left = 7 - inWeek;
+  const dots = Array.from({length: 7}, (_, i) => `<span class="skDot ${i < inWeek ? "on" : ""}">${i === 6 ? "🎁" : i + 1}</span>`).join("");
+  const cells = Array.from({length: 28}, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 27 + i); const k = dayKey(d);
+    return `<span class="skDay ${set.has(k) ? "on" : ""} ${k === todayStr() ? "today" : ""}" title="${k}">${set.has(k) ? (ST.freezes && ST.freezes[k] ? "❄️" : "🔥") : d.getDate()}</span>`; }).join("");
+  const bonuses = Object.keys(ST.bonus || {}).length;
+  openSheet(`<div class="skTop"><div class="skFire">🔥</div><div><div class="skNum">${s} day${s === 1 ? "" : "s"}</div><div class="sub">${s ? "in a row — keep it going!" : "Start your streak today"}</div></div></div>
+    <div class="card skCard"><div style="font-weight:800">${inWeek === 7 ? "🎉 Week complete! +" + STREAK_BONUS + " bonus points" : `${left} more day${left === 1 ? "" : "s"} to a +${STREAK_BONUS} points bonus`}</div>
+      <div class="skDots">${dots}</div><div class="sub" style="font-size:.8rem">Every 7 days in a row (day 7, 14, 21 …) gives +${STREAK_BONUS} points.</div></div>
+    ${today ? "" : `<div class="tip" style="margin:10px 0 0"><b>Keep your streak!</b>Open the app and learn something today, or your streak starts again at 0.</div>`}
+    <div class="skCal">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = new Date(); d.setDate(d.getDate() - 27 + i); return `<b>${["Su","Mo","Tu","We","Th","Fr","Sa"][d.getDay()]}</b>`; }).join("")}${cells}</div>
+    <div class="stats" style="margin-top:12px"><div class="stat"><b>${bestStreak()}</b><span>Best streak</span></div><div class="stat"><b>${bonuses}</b><span>Week bonuses</span></div></div>
+    <button class="btn full" style="margin-top:12px" onclick="closeSheet();startQuiz('mixed')">Practise now</button>`); }
+function streakBonusSheet(s){ SFX.celebrate(); confetti();
+  openSheet(`<div style="text-align:center"><div style="font-size:3.4rem">🔥🎁</div><h3>${s}-day streak!</h3>
+    <p class="sub">You learned ${s} days in a row. Here is your bonus:</p><div class="skBonus">+${STREAK_BONUS} points</div>
+    <button class="btn full" style="margin-top:14px" onclick="closeSheet()">Great!</button></div>`); }
 function streak(){ const set = new Set(ST.days); let n = 0; const d = new Date();
   if (!set.has(todayStr())) d.setDate(d.getDate() - 1);
   for (;;){ const k = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); if (set.has(k)){ n++; d.setDate(d.getDate()-1); } else break; }
@@ -10463,7 +11240,7 @@ function section(){ for (let i = STACK.length - 1; i >= 0; i--){ const s = STACK
   return cur().tab === "quiz" ? "quiz" : "home"; }
 
 function render(scrollTop){ const c = cur(); const app = $("#app");
-  const R = {tricks:vTricks, tgroup:vTGroup, trick:vTrick, admin:vAdmin, leaderboard:vLeaderboard, dict:vDict, reading:vReading, story:vStory, exam:vExam, exset:vExSet, exwrite:vExWrite, exspeak:vExSpeak, home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
+  const R = {badges:vBadges, tricks:vTricks, tgroup:vTGroup, trick:vTrick, admin:vAdmin, leaderboard:vLeaderboard, dict:vDict, reading:vReading, story:vStory, exam:vExam, exset:vExSet, exwrite:vExWrite, exspeak:vExSpeak, home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
     lesson:vLesson, quizhub:vQuizHub, settings:vSettings, quiz:vQuiz, result:vResult}[c.s];
   app.innerHTML = R(c);
   const noNav = c.s === "quiz" || c.s === "result";
@@ -10475,6 +11252,8 @@ function render(scrollTop){ const c = cur(); const app = $("#app");
     `<button class="${sec===k?"on":""}" onclick="navTo('${k==="quiz"?"quizhub":k}')"><span class="pill">${ICON[k]}</span>${l}</button>`).join("");
   if (scrollTop) window.scrollTo(0, 0);
   if (c.s === "quiz"){ startTimer(); picAutoSay(); if (QZ.qs[QZ.i].kind === "build") bDraw(); } else { stopTimer(); flushUpdates(); }
+  if (c.s !== "exset" && c.s !== "story") stopTurns();
+  if (FUN_SCREENS.includes(c.s)) setTimeout(funCheck, 350);   // levels, badges, goals: only on calm screens, never mid-task   // leaving the screen stops a conversation
   if (c.s === "trick") tSwipe();
   if (c.after){ const f = c.after; c.after = null; f(); } }
 const header = (title, sub) => `<div class="top"><div class="hdr"><button class="iconBtn" onclick="appBack()" aria-label="Back">${ICON.back}</button><h2>${esc(title)}</h2></div>${sub?`<div class="sub" style="padding-left:48px">${sub}</div>`:""}</div>`;
@@ -10485,7 +11264,7 @@ function vHome(c){
   const tabs = [["learn","Learn"],["quiz","Quiz"],["saved","Saved",ST.saved.length + bmIds().length],["wrong","Wrong",ST.wrong.length]];
   let body = c.tab === "learn" ? learnTab() : c.tab === "quiz" ? quizHubBody() : c.tab === "saved" ? qListTab("saved") : qListTab("wrong");
   return `<div class="top"><div class="row"><div class="grow"><h1><svg class="logo" viewBox="28 26 146 160">${LOGO_SVG.replace(/font-family="J"/g,'font-family="Plus Jakarta Sans"')}</svg>${APP.name}</h1><div class="sub">${greeting()} Ready to learn?</div></div>
-    <span class="chip">🔥 ${streak()} day${streak()===1?"":"s"}</span></div>
+    <button class="chip skChip" onclick="streakSheet()" aria-label="Your streak">🔥 ${streak()} day${streak()===1?"":"s"}</button></div>
     <div class="tabs">${tabs.map(([k,l,n]) => `<button class="tab ${c.tab===k?"on":""}" onclick="cur().tab='${k}';render(true)">${l}${n?`<span class="cnt">${n}</span>`:""}</button>`).join("")}</div></div>
     <div class="wrap">${body}</div>`; }
 function todayCard(){ const ids = todayWords(); const done = ids.filter(isLearned).length; const p = Math.round(done*100/Math.max(1, ids.length));
@@ -10494,7 +11273,7 @@ function todayCard(){ const ids = todayWords(); const done = ids.filter(isLearne
     <button class="btn gold full" onclick="go('today')">${done >= ids.length && ids.length ? "Review today's words" : done ? "Continue" : "Start learning"}</button></div>`; }
 function learnTab(){
   const total = WORDS.length, n = learnedCount();
-  let h = dictBar() + tipCard() + examCard() + lbCard() + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() +
+  let h = dictBar() + funCard() + wotdCard() + tipCard() + examCard() + lbCard() + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() +
     `<div class="card" onclick="navTo('words')" style="cursor:pointer"><div class="row"><div class="ico">📚</div><div class="grow"><div style="font-weight:800">All words & categories</div>
     <div class="sub">${n} of ${total} learned · ${CATEGORIES.length} categories</div><div class="bar" style="margin-top:8px"><i style="width:${n*100/total}%"></i></div></div><span class="chev">›</span></div></div>`;
   h += readingCard() + `<div class="sec">Grammar</div>` + tricksEntry() + prepEntry() + groupCards();
@@ -10764,7 +11543,7 @@ function confirmQuit(){ openSheet(`<h3>Leave the quiz?</h3><p class="sub">Your p
   <button class="btn full" style="margin-top:16px" onclick="closeSheet();STACK.pop();restoreView()">Leave quiz</button>
   <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Keep going</button>`); return false; }
 function finishQuiz(){ const pct = Math.round(QZ.score*100/QZ.qs.length);
-  ST.quiz.taken++; ST.quiz.pctSum += pct; if (QZ.type === "trick"){ ST.tricks = ST.tricks || {}; ST.tricks[QZ.id] = Math.max(ST.tricks[QZ.id] || 0, pct); } ST.quiz.best = Math.max(ST.quiz.best || 0, pct); addXP(quizXP()); markDay(); save();
+  ST.quiz.taken++; ST.quiz.pctSum += pct; if (QZ.type === "trick"){ ST.tricks = ST.tricks || {}; ST.tricks[QZ.id] = Math.max(ST.tricks[QZ.id] || 0, pct); } ST.quiz.best = Math.max(ST.quiz.best || 0, pct); addXP(quizXP()); funQuiz(pct); markDay(); save();
   STACK[STACK.length-1] = {s:"result", pct, xp: quizXP(), perfect: QZ.score === QZ.qs.length}; render(true);
   setTimeout(() => { const r = $(".bigRing"); if (r) r.style.setProperty("--p", pct); }, 60);
   if (pct >= 70){ SFX.celebrate(); confetti(); } else if (pct >= 40) SFX.done(); else SFX.soft(); }
@@ -10834,13 +11613,13 @@ function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.rou
     <div class="set"><div class="l" style="cursor:pointer" onclick="voiceSheet()"><b>Voice</b><span>${esc(voiceLabel())} · <u>change</u> ›</span></div></div>
     ${seg("rate","Speaking speed",[[0.7,"Slow"],[0.9,"Normal"],[1.05,"Fast"]])}</div>
   <div class="sec">Learning</div><div class="card" style="padding:4px 16px">
-    ${seg("daily","Daily new words",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]])}${seg("qlen","Quiz length",[[5,"5"],[10,"10"],[20,"20"]])}
+    ${seg("daily","Daily new words",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]])}${seg("wotdLv","Word of the day level",[["A1","A1"],["A2","A2"],["B1","B1"]])}${seg("qlen","Quiz length",[[5,"5"],[10,"10"],[20,"20"]])}
     ${sw("timer","Question timer",`${timeLimit()} seconds per question, with ticking sound`)}${S().timer ? seg("timerSecs","Time per question",TIME_OPTIONS.map(n => [n, n + " s"])) : ""}${sw("colors","Show article colours",'<span class="c-der">der</span> · <span class="c-die">die</span> · <span class="c-das">das</span>')}</div>
   <div class="sec">Appearance</div><div class="card" style="padding:4px 16px">
     ${seg("theme","Theme",[["system","System"],["light","Light"],["dark","Dark"]])}${seg("text","Text size",[["small","Small"],["medium","Medium"],["large","Large"]])}</div>
   <div class="sec">My progress</div><div class="card"><div class="stats">
     <div class="stat"><b>${learnedCount()}</b><span>Words learned</span></div><div class="stat"><b>${ST.quiz.taken}</b><span>Quizzes taken</span></div>
-    <div class="stat"><b>${avg}%</b><span>Average score</span></div><div class="stat"><b>🔥 ${streak()}</b><span>Day streak</span></div></div>
+    <div class="stat"><b>${avg}%</b><span>Average score</span></div><div class="stat" onclick="streakSheet()" style="cursor:pointer"><b>🔥 ${streak()}</b><span>Day streak ›</span></div></div>
     <button class="btn ghost full" onclick="confirmReset()">Reset progress</button></div>
   <div class="sec">Privacy</div><div class="card" style="padding:4px 16px">${sw("stats","Share anonymous usage stats","Only counts like “app opened”. No personal data, no cookies.")}</div>
   <div class="sec">Feedback</div><div class="card"><p class="sub" style="margin:0 0 12px">Found a mistake or have an idea? I read every message.</p><button class="btn full" onclick="feedbackSheet()">✍️ Write feedback</button></div>
@@ -10935,7 +11714,7 @@ function flushUpdates(){ if (!UPD_PENDING.length || cur().s === "quiz") return;
   const list = UPD_PENDING; UPD_PENDING = []; setTimeout(() => list.forEach(a => window.showUpdateBanner(...a)), 600); }
 
 /* ---------- start ---------- */
-load(); migrate(); sesLoad(); applyTheme(); markDay(); trackStart();
+load(); migrate(); sesLoad(); applyTheme(); checkFreeze(); markDay(); trackStart();
 if (matchMedia) try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme); }catch(e){}
 render();
 cloudInit();

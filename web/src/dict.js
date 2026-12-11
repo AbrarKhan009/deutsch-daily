@@ -119,12 +119,42 @@ function vDict(c){
 const dictBar = () => `<div class="dictBar" onclick="go('dict')" role="button"><span>🔍</span><span class="grow">Dictionary: search any word…</span>${native ? `<span class="dOff">offline</span>` : ""}</div>`;
 
 /* ---------- German text-to-speech ---------- */
-function speakDe(text){
+function speakDe(text){ stopTurns();
   if (native && native.speakWith){ native.speakWith(text, S().voice || "", +S().rate || 0.9); return; }
   if (native && native.speak){ native.speak(text); return; }
   if (window.speechSynthesis && window.SpeechSynthesisUtterance){ const u = new SpeechSynthesisUtterance(text); u.lang = "de-DE"; u.rate = +S().rate || .9;
     speechSynthesis.cancel(); speechSynthesis.speak(u); return; }
   toast(native ? "Update the app to hear words" : "Speech isn't available here"); }
+/* ---------- conversations: each person gets their own voice ----------
+   turns = [{text, who}] (who = 0, 1, 2 … one number per person). In the app every person gets a different German voice of
+   the phone (if it has several); with only one voice the speed differs. The app (1.3.0) can't tell us when a sentence is
+   finished, so the next one starts after an estimated time. */
+let TURNS = {id: 0, timer: null};
+function stopTurns(){ TURNS.id++; clearTimeout(TURNS.timer); }
+const speechMs = (t, rate) => Math.round(t.length * 78 / rate) + 650;
+function turnVoices(n){ const rate = +S().rate || 0.9, list = VOICES || (VOICES = voiceList()) || [];
+  const local = list.filter(v => v.local), pool = (local.length >= 2 ? local : list).map(v => v.name);
+  const mine = S().voice && pool.includes(S().voice) ? S().voice : (pool[0] || S().voice || "");
+  const order = [mine, ...pool.filter(v => v !== mine)];
+  const speed = [1, 1.12, 0.9, 1.06];
+  return Array.from({length: n}, (_, k) => order.length > 1 ? {name: order[k % order.length], rate: rate * speed[Math.floor(k / order.length) % 4]}
+                                                            : {name: order[0] || "", rate: rate * speed[k % 4]}); }
+function speakTurns(turns){ stopTurns(); const id = TURNS.id, n = Math.max(...turns.map(t => t.who)) + 1, rate = +S().rate || 0.9;
+  if (native && native.speakWith){ const vs = turnVoices(n); let i = 0;
+    const next = () => { if (id !== TURNS.id || i >= turns.length) return; const t = turns[i++], v = vs[t.who];
+      native.speakWith(t.text, v.name, v.rate); TURNS.timer = setTimeout(next, speechMs(t.text, v.rate)); };
+    next(); return; }
+  if (!native && window.speechSynthesis && window.SpeechSynthesisUtterance){ speechSynthesis.cancel();
+    const de = speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang));
+    turns.forEach(t => { const u = new SpeechSynthesisUtterance(t.text); u.lang = "de-DE"; u.rate = rate;
+      if (de.length) u.voice = de[t.who % de.length]; u.pitch = [1, 1.45, 0.75, 1.2][t.who % 4]; speechSynthesis.speak(u); });
+    return; }
+  speakDe(turns.map(t => t.text).join(" … ")); }
+// "A – B – A" (exam listening texts): the speakers take turns
+const dashTurns = s => s.split(/ – /).map((text, i) => ({text, who: i % 2}));
+// "Name: text" lines (conversation stories): one voice per name
+function nameTurns(lines){ const names = [];
+  return lines.map(l => { const m = l.match(/^([^:]{1,20}):\s/); const who = m ? (names.includes(m[1]) ? names.indexOf(m[1]) : names.push(m[1]) - 1) : 0; return {text: l, who}; }); }
 window.onTtsError = msg => toast(msg || "German voice not available on this phone");
 
 /* ---------- choosing the German voice (needs app 1.3.0: AndroidApp.ttsVoices / speakWith) ----------

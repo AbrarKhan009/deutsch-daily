@@ -11,8 +11,8 @@ const native = window.AndroidApp || null;
 /* ---------- storage ---------- */
 const KEY = "dd_state_v1";
 const DEFAULTS = {settings:{sound:true, volume:"medium", vibrate:true, daily:10, qlen:10, colors:true,
-  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true, examLv:"A1", picSkip:true, voice:"", rate:0.9}, learned:{}, bookmarks:{}, saved:[], wrong:[],
-  quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}, read:{}, exam:{}, exText:{}, picOk:{}, storyWords:{}, tricks:{}};
+  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true, examLv:"A1", picSkip:true, voice:"", rate:0.9, wotdLv:"A1"}, learned:{}, bookmarks:{}, saved:[], wrong:[],
+  quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}, read:{}, exam:{}, exText:{}, picOk:{}, storyWords:{}, tricks:{}, spent:{}, freezes:{}};
 let ST;
 function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ ST = {}; }
   for (const k in DEFAULTS) if (ST[k] === undefined) ST[k] = JSON.parse(JSON.stringify(DEFAULTS[k]));
@@ -23,7 +23,7 @@ function migrate(){ if (ST.settings.soundPack === "bubbly") ST.settings.soundPac
 /* ---------- points (XP) for the leaderboard ---------- */
 const XP = {word: 10, correct: 10, quiz: 20, perfect: 30};
 function addXP(n){ const d = todayStr(); ST.xp.days[d] = (ST.xp.days[d] || 0) + n; }
-const xpTotal = () => Math.max(0, (ST.xp.base || 0) + Object.values(ST.xp.days).reduce((a, b) => a + b, 0));
+const xpTotal = () => Math.max(0, (ST.xp.base || 0) + Object.values(ST.xp.days).reduce((a, b) => a + b, 0) - spentTotal());
 function weekStart(){ const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7);   // Monday of this week
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 const quizXP = () => QZ.score * XP.correct + XP.quiz + (QZ.score === QZ.qs.length ? XP.perfect : 0);
@@ -160,7 +160,13 @@ const SFX = {};
   const pack = SOUND_PACKS[S().soundPack] || SOUND_PACKS.classic;
   let r = 1;
   if (k === "pop"){ const now = Date.now(); COMBO.n = now - COMBO.at < 10000 ? Math.min(COMBO.n + 1, 6) : 0; COMBO.at = now; r = Math.pow(2, [0, 2, 4, 5, 7, 9, 12][COMBO.n] / 12); }
-  try{ (pack[k] || SOUND_PACKS.classic[k])(AC.currentTime, r); }catch(e){} });
+  const play = () => { try{ (pack[k] || SOUND_PACKS.classic[k])(AC.currentTime + .02, r); }catch(e){} };
+  if (AC.state !== "running" && AC.resume) AC.resume().then(play, play); else play(); });
+// Phones start the audio output only after a touch, and that takes a moment. Start it on the very first touch (before the
+// tap's click runs), so the first sound of a session is not lost.
+function unlockAudio(){ if (AC && AC.state === "running") return; const a = audio(); if (!a) return;
+  try{ const s = a.createBufferSource(); s.buffer = a.createBuffer(1, 1, 22050); s.connect(a.destination); s.start(0); }catch(e){} }
+["pointerdown", "touchstart", "keydown"].forEach(ev => document.addEventListener(ev, unlockAudio, {capture: true, passive: true}));
 const COMBO = {n: 0, at: 0};
 function previewPack(id){ const play = k => { if (!audio()) return; try{ (SOUND_PACKS[id] || SOUND_PACKS.classic)[k](AC.currentTime, 1); }catch(e){} };
   play("right"); setTimeout(() => play("wrong"), 750); setTimeout(() => play("done"), 1700); }
@@ -215,7 +221,32 @@ function trackStart(){ const f = ST.flags, d = todayStr();
   save(); }
 
 /* ---------- progress ---------- */
-function markDay(){ const d = todayStr(); if (!ST.days.includes(d)){ ST.days.push(d); if (ST.days.length > 400) ST.days = ST.days.slice(-400); save(); } }
+function markDay(){ const d = todayStr(); if (!ST.days.includes(d)){ ST.days.push(d); if (ST.days.length > 400) ST.days = ST.days.slice(-400); save(); checkStreakBonus(); } }
+// Every full week of the streak (7, 14, 21 … days in a row) gives a bonus, once per day
+const STREAK_BONUS = 1000;
+function checkStreakBonus(){ const s = streak(), d = todayStr(); ST.bonus = ST.bonus || {};
+  if (s > 0 && s % 7 === 0 && ST.days.includes(d) && !ST.bonus[d]){ ST.bonus[d] = s; addXP(STREAK_BONUS); save(); setTimeout(() => streakBonusSheet(s), 900); } }
+function bestStreak(){ const ds = [...new Set(ST.days)].sort(); let best = 0, run = 0, prev = null;
+  for (const k of ds){ const t = new Date(k + "T12:00:00"); run = prev && Math.round((t - prev) / 864e5) === 1 ? run + 1 : 1; prev = t; best = Math.max(best, run); }
+  return Math.max(best, streak()); }
+const dayKey = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+function streakSheet(){ const s = streak(), today = ST.days.includes(todayStr()), set = new Set(ST.days);
+  const inWeek = s % 7 === 0 && s > 0 && today ? 7 : s % 7, left = 7 - inWeek;
+  const dots = Array.from({length: 7}, (_, i) => `<span class="skDot ${i < inWeek ? "on" : ""}">${i === 6 ? "🎁" : i + 1}</span>`).join("");
+  const cells = Array.from({length: 28}, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 27 + i); const k = dayKey(d);
+    return `<span class="skDay ${set.has(k) ? "on" : ""} ${k === todayStr() ? "today" : ""}" title="${k}">${set.has(k) ? (ST.freezes && ST.freezes[k] ? "❄️" : "🔥") : d.getDate()}</span>`; }).join("");
+  const bonuses = Object.keys(ST.bonus || {}).length;
+  openSheet(`<div class="skTop"><div class="skFire">🔥</div><div><div class="skNum">${s} day${s === 1 ? "" : "s"}</div><div class="sub">${s ? "in a row — keep it going!" : "Start your streak today"}</div></div></div>
+    <div class="card skCard"><div style="font-weight:800">${inWeek === 7 ? "🎉 Week complete! +" + STREAK_BONUS + " bonus points" : `${left} more day${left === 1 ? "" : "s"} to a +${STREAK_BONUS} points bonus`}</div>
+      <div class="skDots">${dots}</div><div class="sub" style="font-size:.8rem">Every 7 days in a row (day 7, 14, 21 …) gives +${STREAK_BONUS} points.</div></div>
+    ${today ? "" : `<div class="tip" style="margin:10px 0 0"><b>Keep your streak!</b>Open the app and learn something today, or your streak starts again at 0.</div>`}
+    <div class="skCal">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = new Date(); d.setDate(d.getDate() - 27 + i); return `<b>${["Su","Mo","Tu","We","Th","Fr","Sa"][d.getDay()]}</b>`; }).join("")}${cells}</div>
+    <div class="stats" style="margin-top:12px"><div class="stat"><b>${bestStreak()}</b><span>Best streak</span></div><div class="stat"><b>${bonuses}</b><span>Week bonuses</span></div></div>
+    <button class="btn full" style="margin-top:12px" onclick="closeSheet();startQuiz('mixed')">Practise now</button>`); }
+function streakBonusSheet(s){ SFX.celebrate(); confetti();
+  openSheet(`<div style="text-align:center"><div style="font-size:3.4rem">🔥🎁</div><h3>${s}-day streak!</h3>
+    <p class="sub">You learned ${s} days in a row. Here is your bonus:</p><div class="skBonus">+${STREAK_BONUS} points</div>
+    <button class="btn full" style="margin-top:14px" onclick="closeSheet()">Great!</button></div>`); }
 function streak(){ const set = new Set(ST.days); let n = 0; const d = new Date();
   if (!set.has(todayStr())) d.setDate(d.getDate() - 1);
   for (;;){ const k = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); if (set.has(k)){ n++; d.setDate(d.getDate()-1); } else break; }
@@ -257,7 +288,7 @@ function section(){ for (let i = STACK.length - 1; i >= 0; i--){ const s = STACK
   return cur().tab === "quiz" ? "quiz" : "home"; }
 
 function render(scrollTop){ const c = cur(); const app = $("#app");
-  const R = {tricks:vTricks, tgroup:vTGroup, trick:vTrick, admin:vAdmin, leaderboard:vLeaderboard, dict:vDict, reading:vReading, story:vStory, exam:vExam, exset:vExSet, exwrite:vExWrite, exspeak:vExSpeak, home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
+  const R = {badges:vBadges, tricks:vTricks, tgroup:vTGroup, trick:vTrick, admin:vAdmin, leaderboard:vLeaderboard, dict:vDict, reading:vReading, story:vStory, exam:vExam, exset:vExSet, exwrite:vExWrite, exspeak:vExSpeak, home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
     lesson:vLesson, quizhub:vQuizHub, settings:vSettings, quiz:vQuiz, result:vResult}[c.s];
   app.innerHTML = R(c);
   const noNav = c.s === "quiz" || c.s === "result";
@@ -269,6 +300,8 @@ function render(scrollTop){ const c = cur(); const app = $("#app");
     `<button class="${sec===k?"on":""}" onclick="navTo('${k==="quiz"?"quizhub":k}')"><span class="pill">${ICON[k]}</span>${l}</button>`).join("");
   if (scrollTop) window.scrollTo(0, 0);
   if (c.s === "quiz"){ startTimer(); picAutoSay(); if (QZ.qs[QZ.i].kind === "build") bDraw(); } else { stopTimer(); flushUpdates(); }
+  if (c.s !== "exset" && c.s !== "story") stopTurns();
+  if (FUN_SCREENS.includes(c.s)) setTimeout(funCheck, 350);   // levels, badges, goals: only on calm screens, never mid-task   // leaving the screen stops a conversation
   if (c.s === "trick") tSwipe();
   if (c.after){ const f = c.after; c.after = null; f(); } }
 const header = (title, sub) => `<div class="top"><div class="hdr"><button class="iconBtn" onclick="appBack()" aria-label="Back">${ICON.back}</button><h2>${esc(title)}</h2></div>${sub?`<div class="sub" style="padding-left:48px">${sub}</div>`:""}</div>`;
@@ -279,7 +312,7 @@ function vHome(c){
   const tabs = [["learn","Learn"],["quiz","Quiz"],["saved","Saved",ST.saved.length + bmIds().length],["wrong","Wrong",ST.wrong.length]];
   let body = c.tab === "learn" ? learnTab() : c.tab === "quiz" ? quizHubBody() : c.tab === "saved" ? qListTab("saved") : qListTab("wrong");
   return `<div class="top"><div class="row"><div class="grow"><h1><svg class="logo" viewBox="28 26 146 160">${LOGO_SVG.replace(/font-family="J"/g,'font-family="Plus Jakarta Sans"')}</svg>${APP.name}</h1><div class="sub">${greeting()} Ready to learn?</div></div>
-    <span class="chip">🔥 ${streak()} day${streak()===1?"":"s"}</span></div>
+    <button class="chip skChip" onclick="streakSheet()" aria-label="Your streak">🔥 ${streak()} day${streak()===1?"":"s"}</button></div>
     <div class="tabs">${tabs.map(([k,l,n]) => `<button class="tab ${c.tab===k?"on":""}" onclick="cur().tab='${k}';render(true)">${l}${n?`<span class="cnt">${n}</span>`:""}</button>`).join("")}</div></div>
     <div class="wrap">${body}</div>`; }
 function todayCard(){ const ids = todayWords(); const done = ids.filter(isLearned).length; const p = Math.round(done*100/Math.max(1, ids.length));
@@ -288,7 +321,7 @@ function todayCard(){ const ids = todayWords(); const done = ids.filter(isLearne
     <button class="btn gold full" onclick="go('today')">${done >= ids.length && ids.length ? "Review today's words" : done ? "Continue" : "Start learning"}</button></div>`; }
 function learnTab(){
   const total = WORDS.length, n = learnedCount();
-  let h = dictBar() + tipCard() + examCard() + lbCard() + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() +
+  let h = dictBar() + funCard() + wotdCard() + tipCard() + examCard() + lbCard() + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() +
     `<div class="card" onclick="navTo('words')" style="cursor:pointer"><div class="row"><div class="ico">📚</div><div class="grow"><div style="font-weight:800">All words & categories</div>
     <div class="sub">${n} of ${total} learned · ${CATEGORIES.length} categories</div><div class="bar" style="margin-top:8px"><i style="width:${n*100/total}%"></i></div></div><span class="chev">›</span></div></div>`;
   h += readingCard() + `<div class="sec">Grammar</div>` + tricksEntry() + prepEntry() + groupCards();
@@ -558,7 +591,7 @@ function confirmQuit(){ openSheet(`<h3>Leave the quiz?</h3><p class="sub">Your p
   <button class="btn full" style="margin-top:16px" onclick="closeSheet();STACK.pop();restoreView()">Leave quiz</button>
   <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Keep going</button>`); return false; }
 function finishQuiz(){ const pct = Math.round(QZ.score*100/QZ.qs.length);
-  ST.quiz.taken++; ST.quiz.pctSum += pct; if (QZ.type === "trick"){ ST.tricks = ST.tricks || {}; ST.tricks[QZ.id] = Math.max(ST.tricks[QZ.id] || 0, pct); } ST.quiz.best = Math.max(ST.quiz.best || 0, pct); addXP(quizXP()); markDay(); save();
+  ST.quiz.taken++; ST.quiz.pctSum += pct; if (QZ.type === "trick"){ ST.tricks = ST.tricks || {}; ST.tricks[QZ.id] = Math.max(ST.tricks[QZ.id] || 0, pct); } ST.quiz.best = Math.max(ST.quiz.best || 0, pct); addXP(quizXP()); funQuiz(pct); markDay(); save();
   STACK[STACK.length-1] = {s:"result", pct, xp: quizXP(), perfect: QZ.score === QZ.qs.length}; render(true);
   setTimeout(() => { const r = $(".bigRing"); if (r) r.style.setProperty("--p", pct); }, 60);
   if (pct >= 70){ SFX.celebrate(); confetti(); } else if (pct >= 40) SFX.done(); else SFX.soft(); }
@@ -628,13 +661,13 @@ function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.rou
     <div class="set"><div class="l" style="cursor:pointer" onclick="voiceSheet()"><b>Voice</b><span>${esc(voiceLabel())} · <u>change</u> ›</span></div></div>
     ${seg("rate","Speaking speed",[[0.7,"Slow"],[0.9,"Normal"],[1.05,"Fast"]])}</div>
   <div class="sec">Learning</div><div class="card" style="padding:4px 16px">
-    ${seg("daily","Daily new words",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]])}${seg("qlen","Quiz length",[[5,"5"],[10,"10"],[20,"20"]])}
+    ${seg("daily","Daily new words",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]])}${seg("wotdLv","Word of the day level",[["A1","A1"],["A2","A2"],["B1","B1"]])}${seg("qlen","Quiz length",[[5,"5"],[10,"10"],[20,"20"]])}
     ${sw("timer","Question timer",`${timeLimit()} seconds per question, with ticking sound`)}${S().timer ? seg("timerSecs","Time per question",TIME_OPTIONS.map(n => [n, n + " s"])) : ""}${sw("colors","Show article colours",'<span class="c-der">der</span> · <span class="c-die">die</span> · <span class="c-das">das</span>')}</div>
   <div class="sec">Appearance</div><div class="card" style="padding:4px 16px">
     ${seg("theme","Theme",[["system","System"],["light","Light"],["dark","Dark"]])}${seg("text","Text size",[["small","Small"],["medium","Medium"],["large","Large"]])}</div>
   <div class="sec">My progress</div><div class="card"><div class="stats">
     <div class="stat"><b>${learnedCount()}</b><span>Words learned</span></div><div class="stat"><b>${ST.quiz.taken}</b><span>Quizzes taken</span></div>
-    <div class="stat"><b>${avg}%</b><span>Average score</span></div><div class="stat"><b>🔥 ${streak()}</b><span>Day streak</span></div></div>
+    <div class="stat"><b>${avg}%</b><span>Average score</span></div><div class="stat" onclick="streakSheet()" style="cursor:pointer"><b>🔥 ${streak()}</b><span>Day streak ›</span></div></div>
     <button class="btn ghost full" onclick="confirmReset()">Reset progress</button></div>
   <div class="sec">Privacy</div><div class="card" style="padding:4px 16px">${sw("stats","Share anonymous usage stats","Only counts like “app opened”. No personal data, no cookies.")}</div>
   <div class="sec">Feedback</div><div class="card"><p class="sub" style="margin:0 0 12px">Found a mistake or have an idea? I read every message.</p><button class="btn full" onclick="feedbackSheet()">✍️ Write feedback</button></div>
@@ -729,7 +762,7 @@ function flushUpdates(){ if (!UPD_PENDING.length || cur().s === "quiz") return;
   const list = UPD_PENDING; UPD_PENDING = []; setTimeout(() => list.forEach(a => window.showUpdateBanner(...a)), 600); }
 
 /* ---------- start ---------- */
-load(); migrate(); sesLoad(); applyTheme(); markDay(); trackStart();
+load(); migrate(); sesLoad(); applyTheme(); checkFreeze(); markDay(); trackStart();
 if (matchMedia) try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme); }catch(e){}
 render();
 cloudInit();

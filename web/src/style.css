@@ -479,3 +479,27 @@ html.dark .rdSp.sp3{color:#A78BFA} html.dark .rdSp.sp4{color:#FB923C}
 .cjCol{background:var(--card);border-radius:10px;padding:8px 10px;font-size:.88rem;line-height:1.6}
 .cjH{font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .cjP{color:var(--muted);font-size:.8rem}
+/* streak sheet */
+button.chip{border:0;cursor:pointer;font-family:inherit} .skChip:active{transform:scale(.95)}
+.skTop{display:flex;align-items:center;gap:14px;margin-bottom:12px} .skFire{font-size:3rem;line-height:1}
+.skNum{font-size:1.7rem;font-weight:800}
+.skCard{padding:14px 16px;margin:0}
+.skDots{display:flex;gap:6px;margin:10px 0 8px} .skDot{flex:1;height:34px;border-radius:10px;background:var(--card2);display:grid;place-items:center;font-weight:700;font-size:.85rem;color:var(--muted)}
+.skDot.on{background:var(--gold);color:#1C2132}
+.skCal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px;text-align:center} .skCal b{font-size:.72rem;color:var(--muted)}
+.skDay{aspect-ratio:1;border-radius:9px;display:grid;place-items:center;font-size:.8rem;color:var(--muted);background:var(--card2)}
+.skDay.on{background:var(--goldSoft);color:var(--text);font-size:1rem} .skDay.today{outline:2px solid var(--gold)}
+.skBonus{font-size:2rem;font-weight:800;color:var(--gold);margin-top:6px}
+/* levels, badges, weekly challenge, word of the day */
+.funCard{padding:14px 16px}
+.lvBadge{width:46px;height:46px;border-radius:14px;background:var(--gold);color:#1C2132;display:grid;place-items:center;font-weight:800;font-size:1.25rem;flex:none}
+.wkCh{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.wotd .typ{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.wotd .typ .link{text-transform:none}
+.wotdW{font-size:1.5rem;font-weight:800;margin-top:4px}
+.wotdEx{margin-top:10px;background:var(--card2);border-radius:12px;padding:10px 12px;font-weight:600;font-size:.95rem}
+.wotdEx span{display:block;font-weight:400;color:var(--muted);font-size:.85rem;margin-top:2px}
+.bgGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bgItem{background:var(--card);border-radius:16px;padding:14px 12px;text-align:center;opacity:.55}
+.bgItem.on{opacity:1;box-shadow:0 0 0 2px var(--gold) inset}
+.bgIco{font-size:2.2rem} .bgItem b{display:block;margin-top:4px} .bgItem span{display:block;font-size:.78rem;color:var(--muted);margin-top:2px}

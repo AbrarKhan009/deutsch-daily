@@ -59,7 +59,7 @@ function fsRead(f){ if (!f) return null; if ("stringValue" in f) return f.string
 function summary(){ const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum / ST.quiz.taken) : 0; const ai = appInfo();
   return {name: SES.name || "", email: SES.email || "", words: learnedCount(), quizzes: ST.quiz.taken, avg, best: ST.quiz.best || 0,
     streak: streak(), days: ST.days.length, xp: xpTotal(), weekXp: xpWeek(), last: new Date(), app: (ai ? ai.versionName : "web") + " · content v" + APP.contentVersion,
-    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords, tricks: ST.tricks})}; }
+    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords, tricks: ST.tricks, lbNick: ST.lbNick, bonus: ST.bonus, badges: ST.badges, spent: ST.spent, freezes: ST.freezes, wk: ST.wk})}; }
 async function cloudPush(keepalive){ if (!cloudOn() || !SES) return;
   CLOUD.saving = true; CLOUD.dirty = false; updateSavedLine();
   try{ const f = {}; const s = summary(); for (const k in s) f[k] = fsVal(s[k]);
@@ -92,6 +92,12 @@ function mergeCloud(c){ if (!c) return false; let changed = false;
   for (const [k, v] of Object.entries(c.tricks || {})) if (!(ST.tricks[k] >= v)){ ST.tricks[k] = v; changed = true; }
   ST.picOk = ST.picOk || {};
   for (const [k, v] of Object.entries(c.picOk || {})) if (!ST.picOk[k]){ ST.picOk[k] = v; changed = true; }
+  ST.bonus = ST.bonus || {};
+  for (const key of ["badges", "freezes"]) if (c[key]){ ST[key] = ST[key] || {}; for (const [k, v] of Object.entries(c[key])) if (!ST[key][k]){ ST[key][k] = v; changed = true; } }
+  if (c.spent){ ST.spent = ST.spent || {}; for (const [k, v] of Object.entries(c.spent)) if (v > (ST.spent[k] || 0)){ ST.spent[k] = v; changed = true; } }
+  if (c.wk && c.wk.w === weekStart()){ const s = wkState(); for (const k of ["quiz", "perfect"]) if ((c.wk[k] || 0) > s[k]){ s[k] = c.wk[k]; changed = true; } if (c.wk.done && !s.done){ s.done = c.wk.done; changed = true; } }
+  for (const [k, v] of Object.entries(c.bonus || {})) if (!ST.bonus[k]){ ST.bonus[k] = v; changed = true; }
+  if (c.lbNick && (c.lbNick.at || 0) > ((ST.lbNick && ST.lbNick.at) || 0)){ ST.lbNick = Object.assign({}, c.lbNick); changed = true; }
   if (c.xp){ if ((c.xp.base || 0) > (ST.xp.base || 0)){ ST.xp.base = c.xp.base; changed = true; }
     for (const [d, n] of Object.entries(c.xp.days || {})) if (n > (ST.xp.days[d] || 0)){ ST.xp.days[d] = n; changed = true; } }
   if (changed){ ST.days.sort(); try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
@@ -195,6 +201,7 @@ function accountSection(){
     ${needVerify ? `<div class="tip" style="margin:12px 0 0"><b>Please verify your email</b>We sent you a link. Open it, then tap "I have verified".
       <div class="row" style="margin-top:10px;gap:8px"><button class="btn small ghost" onclick="resendVerify()">Send link again</button><button class="btn small" onclick="checkVerified()">I have verified</button></div></div>` : ""}
     <div class="set" style="padding:12px 0 0"><div class="l"><b>Show me on the leaderboard</b><span>Other learners see your name, points and streak</span></div><button class="sw ${S().lbShow?"on":""}" onclick="setS('lbShow',!S().lbShow)" aria-label="Show me on the leaderboard"></button></div>
+    ${S().lbShow ? `<div class="set" style="padding:12px 0 0;cursor:pointer" onclick="lbNameSheet()"><div class="l"><b>Name on the leaderboard</b><span>${esc(lbName())}</span></div><span class="link">Change</span></div>` : ""}
     ${isAdminUser() ? `<button class="btn gold full" style="margin-top:12px" onclick="go('admin')">📊 Learner progress</button>` : ""}
     <button class="btn ghost full" style="margin-top:10px" onclick="signOut()">Sign out</button>
     <div class="notice">🔒 ${NOTICE}</div></div>`; }
@@ -232,7 +239,31 @@ function vAdmin(){ if (!isAdminUser()) return header("Learner progress") + `<div
 
 /* ---------- Leaderboard (all signed-in learners) ---------- */
 const lbUrl = uid => `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/leaderboard${uid ? "/" + uid : ""}`;
-const lbName = () => (SES.name || "").trim().slice(0, 40) || (isUsernameEmail(SES.email) ? "@" + SES.email.split("@")[0] : "Learner");
+const realLbName = () => (SES.name || "").trim().slice(0, 40) || (isUsernameEmail(SES.email) ? "@" + SES.email.split("@")[0] : "Learner");
+const lbName = () => ST.lbNick && ST.lbNick.on && ST.lbNick.nick ? ST.lbNick.nick : realLbName();
+// Leaderboard name: the real name or a nickname the learner types (synced to their other phones in ST.lbNick)
+function nickError(s){ if (s.length < 2) return "Please use at least 2 characters.";
+  if (/@|https?:|www\.|\.(com|net|org|de)\b/i.test(s)) return "Please don't use an email or web address.";
+  if (!/^[\p{L}\p{N} ._'-]+$/u.test(s)) return "Please use only letters, numbers, spaces and . _ ' -";
+  return ""; }
+let NICK_ON = false;
+function lbNameSheet(){ ST.flags.lbNameSeen = 1; save(); NICK_ON = !!(ST.lbNick && ST.lbNick.on && ST.lbNick.nick);
+  const real = realLbName(), nick = (ST.lbNick && ST.lbNick.nick) || "";
+  openSheet(`<h3>Name on the leaderboard</h3><p class="sub">Other learners see this name. Your account and your progress stay the same.</p>
+    <div class="packs" id="nickPacks">
+      <div class="pack ${NICK_ON ? "" : "on"}" data-m="0" onclick="pickNick(false)"><span class="radio"></span><div class="grow"><b>My name</b><span>${esc(real)}</span></div></div>
+      <div class="pack ${NICK_ON ? "on" : ""}" data-m="1" onclick="pickNick(true)"><span class="radio"></span><div class="grow"><b>A nickname</b><span>Hide your real name</span></div></div></div>
+    <input class="inp" id="nickInp" maxlength="20" placeholder="Your nickname (2–20 characters)" value="${esc(nick)}" style="margin-top:10px;${NICK_ON ? "" : "display:none"}" autocomplete="off" oninput="$('#nickErr').textContent=''">
+    <div id="nickErr" style="color:var(--bad);font-size:.85rem;min-height:1.2em;margin-top:4px"></div>
+    <button class="btn full" style="margin-top:6px" onclick="saveNick()">Save</button>`); }
+function pickNick(on){ NICK_ON = on; document.querySelectorAll("#nickPacks .pack").forEach(p => p.classList.toggle("on", (p.dataset.m === "1") === on));
+  const i = $("#nickInp"); i.style.display = on ? "" : "none"; $("#nickErr").textContent = ""; if (on) i.focus(); }
+function saveNick(){ let nick = ($("#nickInp").value || "").replace(/\s+/g, " ").trim();
+  if (NICK_ON){ const e = nickError(nick); if (e){ $("#nickErr").textContent = e; return; } }
+  else nick = (ST.lbNick && ST.lbNick.nick) || "";
+  ST.lbNick = {on: NICK_ON, nick, at: Date.now()}; save(); closeSheet();
+  if (LB.list){ const me = LB.list.find(u => u.uid === SES.uid); if (me) me.name = lbName(); }
+  lbPush(); render(); toast(NICK_ON ? "You now appear as " + nick : "You now appear with your name"); }
 async function lbPush(keepalive){ if (!SES) return;
   try{ const h = {"Content-Type":"application/json", Authorization:"Bearer " + await token()};
     if (!S().lbShow){ if (!ST.flags.lbHidden){ const r = await fetch(lbUrl(SES.uid), {method:"DELETE", keepalive: !!keepalive, headers:h}); if (r.ok){ ST.flags.lbHidden = 1; try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} } } return; }
@@ -272,7 +303,7 @@ function shareApp(){ const t = "Let's learn German together! 🇩🇪 Join me on
 function setLbTab(t){ LB.tab = t; render(); }
 function vLeaderboard(){
   const head = header("🏆 Leaderboard", LB.tab === "week" ? "This week · starts again every Monday" : "All-time points");
-  const how = `<div class="tip"><b>How to earn points</b>Each correct quiz answer: +${XP.correct} · finish a quiz: +${XP.quiz} · all answers right: +${XP.perfect} bonus · learn a word: +${XP.word}</div>`;
+  const how = `<div class="tip"><b>How to earn points</b>Each correct quiz answer: +${XP.correct} · finish a quiz: +${XP.quiz} · all answers right: +${XP.perfect} bonus · learn a word: +${XP.word} · every 7-day streak: +${STREAK_BONUS} bonus · daily goal: +${GOAL_BONUS} · weekly challenge: +${CHALLENGE_BONUS}</div>`;
   if (!cloudOn()) return head + `<div class="wrap"><div class="empty"><div class="e">🏆</div>The leaderboard is available in the Android app.</div></div>`;
   if (!SES) return head + `<div class="wrap"><div class="empty"><div class="e">🏆</div>Sign in to join the leaderboard and compete with other learners.</div>
     <button class="btn full" onclick="authSheet('in')">Sign in</button><button class="btn ghost full" style="margin-top:8px" onclick="authSheet('up')">Create account</button>${how}</div>`;
@@ -288,6 +319,8 @@ function vLeaderboard(){
       <div class="lbPts">${u.pts}<small>pts</small></div></div>`).join("");
   return head + `<div class="wrap">
     <div class="seg" style="margin:0 0 14px"><button class="${LB.tab === "week" ? "on" : ""}" onclick="setLbTab('week')">This week</button><button class="${LB.tab === "all" ? "on" : ""}" onclick="setLbTab('all')">All time</button></div>
+    ${S().lbShow && !ST.flags.lbNameSeen ? `<div class="tip"><b>New: choose your leaderboard name</b>Use your real name or a nickname. <span class="link" onclick="lbNameSheet()">Choose name</span></div>` : ""}
+    ${S().lbShow ? `<div class="sub" style="margin:-4px 0 12px;text-align:center">You appear as <b>${esc(lbName())}</b> · <span class="link" onclick="lbNameSheet()">Change</span></div>` : ""}
     ${!S().lbShow ? `<div class="tip"><b>You are hidden</b>Turn on "Show me on the leaderboard" in Settings → Account to compete.</div>` : ""}
     ${LB.error ? `<div class="err">${esc(LB.error)}</div>` : ""}
     ${LB.loading && !LB.list ? `<div class="empty">Loading…</div>` : podium + (rows.length ? `<div class="card lbList">${list}</div>` : `<div class="empty">No one is here yet. Be the first!</div>`)}

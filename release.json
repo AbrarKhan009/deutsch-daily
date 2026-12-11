@@ -5,10 +5,23 @@
     "notes": "New: 🗣️ choose the German voice (male or female) and the speaking speed in Settings → Pronunciation, and 🔊 on every word card."
   },
   "content": {
-    "version": 33,
-    "date": "2026-12-10",
+    "version": 34,
+    "date": "2026-12-11",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 34,
+        "notes": [
+          "🏆 Choose your leaderboard name: your real name or a nickname (Settings → Account or on the leaderboard)",
+          "📚 467 new words (now 4,435): cooking, holidays, media, health, free time, B1 words and more",
+          "🔥 Tap your streak to see your calendar · every 7 days in a row gives +1000 bonus points",
+          "🎧 Conversations in Hören and in the stories: each person now has a different voice",
+          "🔊 Fixed: the first sound after opening the app was sometimes missing",
+          "⭐ Word of the day on the home screen — choose A1, A2 or B1",
+          "⬆️ Levels from A1 Beginner to B1 Pro, 🏅 20 badges, 🏆 a weekly challenge (+300) and +50 for your daily goal",
+          "❄️ Streak freeze: missed one day? Save your streak for 500 points"
+        ]
+      },
       {
         "version": 33,
         "notes": [

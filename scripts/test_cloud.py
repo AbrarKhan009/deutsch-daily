@@ -56,6 +56,7 @@ async def main():
             ctx = await b.new_context(viewport={"width": 393, "height": 852}, device_scale_factor=2)
             if not native and not web: await ctx.add_init_script("window.AndroidApp={setDark(){},appInfo(){return JSON.stringify({versionName:'1.0.0',versionCode:1})},checkUpdates(){},reloadApp(){},openUrl(){}};")   # older APK without Google sign-in
             if native: await ctx.add_init_script("window.__g=[];window.AndroidApp={setDark(){},appInfo(){return JSON.stringify({versionName:'1.1.0',versionCode:4})},checkUpdates(){},reloadApp(){},openUrl(){},googleSignIn(c,r){__g.push([c,r])}};")
+            await ctx.add_init_script("window.__noFun = 1")   # no badge popups here
             await ctx.route("**/*", handle); pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
             await pg.goto(URL); await pg.evaluate(CFG + "render()"); await pg.wait_for_timeout(300); return pg, errs
         # ---- phone A: create account with a username, learn, auto-save

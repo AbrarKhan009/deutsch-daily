@@ -47,7 +47,7 @@ function vStory(c){ const r = RD[c.id]; if (!r) return header("Reading") + `<div
   const answered = Object.keys(c.ans).length === r.q.length, score = r.q.filter((q, qi) => c.ans[qi] === q[2]).length;
   const prev = ST.read[r.id];
   return header(r.title, `${r.lvl} · ${esc(r.en)}`) + `<div class="wrap">
-    <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn ghost small grow" onclick="speakDe(RD['${r.id}'].s.map(x=>x[0]).join(' '))">🔊 Read aloud</button>
+    <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn ghost small grow" onclick="${r.dlg ? `speakTurns(nameTurns(RD['${r.id}'].s.map(x=>x[0])))` : `speakDe(RD['${r.id}'].s.map(x=>x[0]).join(' '))`}">🔊 Read aloud</button>
       <button class="btn ${showEn ? "" : "ghost"} small grow" onclick="cur().en=!cur().en;render()">${showEn ? "Hide" : "Show"} English</button></div>
     ${r.tip && !r.hard ? `<div class="tip rdTip"><b>${r.hard ? "🎯 Exam training" : "📝 Exam practice"} · ${esc(r.type)}</b>${esc(r.tip)}</div>` : ""}
     <div class="card rdText">${sents}</div>

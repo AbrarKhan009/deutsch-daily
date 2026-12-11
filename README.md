@@ -29,7 +29,7 @@
 | | |
 |---|---|
 | 🎨 **der · die · das colours** | Every noun is colour-coded by gender (der = blue, die = red, das = green) everywhere in the app |
-| 📚 **Vocabulary** | 3,968 words in 47 categories (Daily Life, Food, Shopping, Computer & Internet, Offices & Insurance, Character …) with article, plural, example sentence and translation |
+| 📚 **Vocabulary** | 4,435 words in 47 categories (Daily Life, Food, Shopping, Computer & Internet, Offices & Insurance, Character …) with article, plural, example sentence and translation |
 | 🎯 **Today's words** | Daily goal (5–20 words), cards slide away when learned, streak counter, learned list with undo, search |
 | 🧩 **Grammar lessons** | "When to use", forms table, examples, a *Remember* tip and the most common mistake — then a 5-question quiz |
 | 🔤 **Verb forms** | Tapping a verb in a story explains the form (person, tense, separable prefix, Perfekt/Partizip, Konjunktiv II) and shows all forms (`web/src/conj.js`) |
@@ -159,6 +159,7 @@ Also by me: **Bolo English** — my English-learning app.
 Signed-in learners earn points (correct quiz answer +10, finished quiz +20, perfect quiz +30 bonus, learned word +10) and see a weekly and an all-time ranking.
 Each learner writes only their own entry in the Firestore collection `leaderboard/{uid}` (name, points, words, streak — no email).
 Learners can hide themselves in Settings → Account. The rules are in `firebase/firestore.rules`.
+Since content v34 learners can choose the name shown on the leaderboard: their real name or a nickname (2–20 characters, no email or web address). The choice is stored in `ST.lbNick` and synced with the progress, so it follows them to another phone.
 
 ## Pronunciation (app 1.3.0+)
 
@@ -194,3 +195,19 @@ Quiz → **Picture quiz**: picture → word, word → picture, listen → pictur
 - 165 nouns from the app's vocabulary, each matched by hand with an emoji in `web/src/content/pics.js`. Words with the same `#group` are never options in the same question, because their pictures could be confused.
 - Emoji the phone can't display are left out automatically. Listening uses the phone's German voice and is hidden if the phone has no speech.
 - Screens and questions in `web/src/pics.js`. Test: `scripts/test_pics.py`.
+
+## Streak and conversations (content v34+)
+- Tap the 🔥 streak (home screen, or Settings → My progress) to see the last 4 weeks, the best streak and the progress to the next bonus. A day counts when the app is opened. Every 7 days in a row (day 7, 14, 21 …) gives +1000 points once (`ST.bonus`, synced).
+- Conversations get one voice per person: exam listening texts (turns separated by " – ") and conversation stories ("Name: text"). In the app this uses different German voices of the phone (`speakWith`); the app can't report the end of a sentence, so the next one starts after an estimated time. In browsers the pitch differs too.
+- Sounds: the audio starts on the very first touch, so the first sound of a session is not lost.
+- Test: `scripts/test_streak_voices.py`.
+
+## Motivation (content v34+)
+Code in `web/src/fun.js`, test `scripts/test_fun.py`.
+- **Levels** by points: A1 Beginner (0) … B1 Pro (12,000), German Star (20,000). Not an official exam level.
+- **Badges** (20): words, streaks, quizzes, stories, exam, weekly challenge, levels (`ST.badges`, synced). On the first start with v34, badges and level for old progress are given silently.
+- **Daily goal**: learning all of today's words gives +50 once a day. **Weekly challenge**: a different task every Monday (quizzes, words, stories, days, perfect quizzes, exam exercises), +300 once (`ST.wk`).
+- **Streak freeze**: when the app is opened after missing exactly one day (streak of 2+), the learner can save the streak for 500 points. Spent points (`ST.spent`) are taken off the all-time total only.
+- **Word of the day** on the home screen; level A1/A2/B1 in Settings or on the card (`S().wotdLv`). A reminder notification needs a new APK.
+- Popups (level up, badge, challenge, freeze) appear only on calm screens (home, lists, settings …), never during a quiz, story or exam exercise.
+

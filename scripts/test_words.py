@@ -18,7 +18,7 @@ async def main():
         await pg.evaluate("localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'light'}})); location.reload()")
         await pg.wait_for_timeout(600)
         J = pg.evaluate
-        check("3968 words in 47 categories", await J("[WORDS.length, CATEGORIES.length]") == [3968, 47])
+        check("4435 words in 47 categories", await J("[WORDS.length, CATEGORIES.length]") == [4435, 47])
         check("new categories exist", await J("['media','celebrate','cooking','countries','examwords','nature'].every(id => CAT[id] && CAT[id].words.length >= 13)"))
         check("every word has example, translation and level", await J("WORDS.every(w => w.ex && w.exEn && ['A1','A2','B1'].includes(w.lvl))"))
         await J("go('category',{id:'countries'})"); await pg.wait_for_timeout(300)
@@ -37,8 +37,12 @@ async def main():
         check("app word: card with star, no duplicate save button", await pg.locator(".sheet .bm").count() >= 1 and await pg.locator(".swBtn").count() == 0)
         await J("closeSheet()"); await pg.wait_for_timeout(200)
         # question word
-        await pg.locator(".rqQ .tw", has_text="befürchtet").first.click(); await pg.wait_for_timeout(600)
-        check("words in questions can be saved too", await pg.locator(".swBtn").count() == 1)
+        found = False   # first word in the questions that is not an app word
+        for i in range(min(25, await pg.locator(".rqQ .tw").count())):
+            await pg.locator(".rqQ .tw").nth(i).click(); await pg.wait_for_timeout(300)
+            if await pg.locator(".swBtn").count() == 1: found = True; break
+            await J("closeSheet(true)"); await pg.wait_for_timeout(100)
+        check("words in questions can be saved too", found)
         await J("closeSheet()"); await pg.wait_for_timeout(200)
         await J("go('bookmarks')"); await pg.wait_for_timeout(300)
         t = await pg.locator("#app").inner_text()
