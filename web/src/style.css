@@ -522,3 +522,20 @@ button.chip{border:0;cursor:pointer;font-family:inherit} .skChip:active{transfor
 .shApps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .shApp{background:var(--card2);border:0;border-radius:14px;padding:10px 4px;font:inherit;font-size:.78rem;font-weight:700;color:inherit;cursor:pointer}
 .shApp span{display:block;font-size:1.5rem;margin-bottom:2px}
+/* welcome screen and level test */
+.welcome{padding:28px 20px 40px;max-width:520px;margin:0 auto}
+.welcome h1{font-size:2rem;margin:10px 0 6px;text-align:center} .welcome>.sub{text-align:center}
+.welcome h2{font-size:1.5rem;margin:8px 0 6px}
+.wLogo{display:block;width:76px;height:84px;margin:14px auto 2px}
+.wDots{display:flex;gap:6px;justify-content:center} .wDots i{width:8px;height:8px;border-radius:4px;background:var(--line)} .wDots i.on{width:22px;background:var(--gold)}
+.wBtns{margin-top:26px} .wBtns .btn+.btn{margin-top:10px}
+.wLab{display:block;font-weight:700;margin:18px 2px 8px}
+.wTest{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:12px 14px;border-radius:16px;border:2px dashed var(--gold);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.wTest>span:first-child{font-size:1.6rem} .wTest b{display:block} .wTest .grow>span{display:block;font-size:.8rem;color:var(--muted)} .wTest .chev{font-size:1.4rem;color:var(--muted)}
+.hpick small{display:block;font-weight:400;font-size:.78rem;color:var(--muted)}
+.ltQ{font-size:1.15rem;font-weight:800;margin-bottom:12px}
+.ltLv{font-size:3.2rem;font-weight:800;color:var(--gold);line-height:1.1;margin-top:6px}
+.ltBars{margin:14px 0 6px;text-align:left} .ltBars>div{display:flex;align-items:center;gap:10px;margin-top:8px} .ltBars .bar{flex:1;margin:0} .ltBars span{font-weight:700;font-size:.85rem;min-width:30px}
+.wFeat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.wFeat>div{background:var(--card);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow)}
+.wFeat span{font-size:1.4rem;display:block} .wFeat b{display:block;font-size:.9rem;margin-top:2px} .wFeat small{display:block;font-size:.74rem;color:var(--muted);line-height:1.3;margin-top:2px}

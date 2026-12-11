@@ -17,7 +17,7 @@ async def main():
         async def phone(voices, state=None):
             ctx = await b.new_context(viewport={"width": 393, "height": 852}, device_scale_factor=2)
             await ctx.add_init_script(mock(voices)); await ctx.add_init_script("window.__noFun = 1")
-            pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg = await ctx.new_page(); await pg.add_init_script("window.__noWelcome = 1"); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
             await pg.clock.install(); await pg.goto(URL)
             if state: await pg.evaluate(f"localStorage.setItem('dd_state_v1', JSON.stringify({json.dumps(state)})); location.reload()")
             await pg.clock.run_for(1500); return pg, errs

@@ -5,10 +5,18 @@
     "notes": "New: 🗣️ choose the German voice (male or female) and the speaking speed in Settings → Pronunciation, and 🔊 on every word card."
   },
   "content": {
-    "version": 37,
+    "version": 38,
     "date": "2026-12-11",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 38,
+        "notes": [
+          "👋 New welcome screen for new learners: what the app offers, sign in with Google or email (or skip), your name, your level and words per day",
+          "🎯 Not sure about your level? Take a 20-question level test",
+          "📈 New words now start at your level (Settings → My level)"
+        ]
+      },
       {
         "version": 37,
         "notes": [

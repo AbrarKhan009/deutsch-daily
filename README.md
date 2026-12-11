@@ -225,3 +225,9 @@ Settings → Home screen switches `hWotd`, `hTip`, `hExam` (word of the day, Tip
 ## Share this app (content v37+)
 Settings → Share this app (`shareSheet()` in `web/src/share_qr.js`): a QR code for the download page, Copy link, and buttons that open WhatsApp, Gmail/Email, Messenger, Telegram and SMS with a ready message (app 1.3.0 can't open Android's share menu, so each app is opened directly). The QR code is made by `scripts/make_share_qr.py` (needs `segno`); `scripts/test_share.py` scans it with OpenCV (`opencv-python-headless`).
 
+## Welcome screen and level test (content v38+)
+`web/src/welcome.js`, test `scripts/test_welcome.py`. Shown once to people with no progress who aren't signed in: 1) Google / create account / sign in / skip, 2) name, level A1/A2/B1 or a 20-question level test, new words per day, 3) home screen cards. An account with progress signed in here goes straight to the app.
+- Level test: 7 A1, 7 A2, 6 B1 questions — grammar from the lesson quizzes (`LT_TOPICS`) and word meanings from the app. Suggested level = the first level with under 60 % right; all passed → B1.
+- `S().myLv` (Settings → My level): today's words start at this level. The name appears in the greeting (`ST.profile`).
+- Other tests set `window.__noWelcome` to skip the screen.
+

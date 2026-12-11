@@ -12,7 +12,7 @@ async def main():
         b = await p.chromium.launch(channel="chrome", args=["--no-sandbox"])
         async def phone(script, w=393, h=852):
             ctx = await b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2); await ctx.add_init_script(script)
-            pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg = await ctx.new_page(); await pg.add_init_script("window.__noWelcome = 1"); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
             await pg.goto(URL); await pg.wait_for_timeout(400); return pg, errs
         pg, errs = await phone(APP)
         # ---- data

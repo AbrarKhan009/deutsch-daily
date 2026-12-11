@@ -1,0 +1,99 @@
+/* ---------- Welcome screen for new learners (content v38) ----------
+   Shown once, the first time someone with no progress opens the app: 1) sign in / create account / skip,
+   2) name, German level (or a 20-question level test), new words per day, 3) home screen cards.
+   ST.profile = {name, lv}; S().myLv = the learner's level (today's words start there). ST.flags.welcomed = done. */
+const LV_NAMES = {A1: ["A1 · Beginner", "I'm just starting with German"], A2: ["A2 · Elementary", "I know the basics and simple sentences"],
+  B1: ["B1 · Intermediate", "I can talk about everyday things"]};
+let WD = null;   // the answers while the welcome screen is open
+function needsWelcome(){ return !window.__noWelcome && !ST.flags.welcomed && !learnedCount() && !ST.quiz.taken && !xpTotal() && !(typeof SES !== "undefined" && SES); }
+function welcomeCheck(){ if (needsWelcome()) STACK = [{s: "welcome", step: 1}]; }
+function wdInit(){ if (!WD) WD = {name: (ST.profile && ST.profile.name) || "", lv: (ST.profile && ST.profile.lv) || "", daily: S().daily || 10}; return WD; }
+function vWelcome(c){ const d = wdInit();
+  if (c.step === 1 && typeof SES !== "undefined" && SES){   // signed in from the welcome screen
+    if (learnedCount() || xpTotal()) { welcomeDone(true); return ""; }   // an account with progress: straight to the app
+    c.step = 2; if (!d.name && SES.name) d.name = SES.name; }
+  const dots = `<div class="wDots">${[1, 2, 3].map(i => `<i class="${i === c.step ? "on" : ""}"></i>`).join("")}</div>`;
+  if (c.step === 1){ const google = native && native.googleSignIn && typeof cloudOn === "function" && cloudOn() && FIREBASE.webClientId;
+    return `<div class="welcome">${dots}<svg class="wLogo" viewBox="28 26 146 160">${LOGO_SVG.replace(/font-family="J"/g, 'font-family="Plus Jakarta Sans"')}</svg>
+      <h1>Willkommen! 👋</h1><p class="sub">Learn German in simple English, from A1 to B1. Free, and most of it works offline.</p>
+      ${wFeatures()}
+      <div class="wBtns">${google ? `<button class="btn full gbtn" onclick="googleStart()">${GOOGLE_G}Continue with Google</button>` : ""}
+        ${typeof cloudOn === "function" && cloudOn() ? `<button class="btn full ${google ? "ghost" : ""}" onclick="authSheet('up')">Create account with email</button>
+        <p class="sub" style="text-align:center;margin:10px 0 0">Already have an account? <span class="link" onclick="authSheet('in')">Sign in</span></p>` : ""}
+        <button class="btn ghost full" style="margin-top:14px" onclick="wStep(2)">Skip for now</button>
+        <p class="sub" style="text-align:center;font-size:.8rem;margin-top:8px">An account keeps your progress safe online. You can also create one later in Settings.</p></div></div>`; }
+  if (c.step === 2){ const lvRow = lv => `<div class="pack ${d.lv === lv ? "on" : ""}" onclick="wLv('${lv}')"><span class="radio"></span><div class="grow"><b>${LV_NAMES[lv][0]}</b><span>${LV_NAMES[lv][1]}</span></div></div>`;
+    return `<div class="welcome">${dots}<h2>About you</h2>
+      <label class="wLab">What should we call you?</label><input class="inp" id="wName" maxlength="30" placeholder="Your first name (optional)" value="${esc(d.name)}" oninput="WD.name=this.value">
+      <label class="wLab">Your German level</label><div class="packs">${["A1", "A2", "B1"].map(lvRow).join("")}</div>
+      <button class="wTest" onclick="ltStart()"><span>🤔</span><span class="grow"><b>Not sure? Take a short test</b><span>20 questions, about 5 minutes. We suggest your level.</span></span><span class="chev">›</span></button>
+      <label class="wLab">New words per day</label><div class="seg">${[5, 10, 15, 20].map(n => `<button class="${d.daily === n ? "on" : ""}" onclick="WD.daily=${n};render()">${n}</button>`).join("")}</div>
+      <div id="wErr"></div>
+      <button class="btn full" style="margin-top:18px" onclick="wNext2()">Next</button>
+      <button class="btn ghost full" style="margin-top:8px" onclick="wStep(1)">Back</button></div>`; }
+  return `<div class="welcome">${dots}<h2>Your home screen</h2><p class="sub">What would you like to see every day? You can change this any time in Settings → Home screen.</p>
+    <div class="hpick" style="margin-top:14px">${[["hWotd", "⭐ Word of the day", "One new word every day"], ["hTip", "💡 Tipp des Tages", "A short German tip every day"], ["hExam", "🎓 Exam preparation", "Goethe and telc practice"]]
+      .map(([k, l, s]) => `<label><input type="checkbox" data-home="${k}" ${S()[k] ? "checked" : ""}><span class="grow">${l}<small>${s}</small></span></label>`).join("")}</div>
+    <button class="btn gold full" style="margin-top:18px" onclick="welcomeDone()">Start learning 🚀</button>
+    <button class="btn ghost full" style="margin-top:8px" onclick="wStep(2)">Back</button></div>`; }
+// what the app has (the numbers come from the app's own content)
+function wFeatures(){ const round = n => n >= 1000 ? (Math.floor(n / 100) * 100).toLocaleString("en") + "+" : n >= 50 ? Math.floor(n / 10) * 10 + "+" : String(n);
+  const f = [["📚", round(WORDS.length) + " words", "with articles, plurals, examples and sound"], ["📝", round(Object.keys(LESSONS).length) + " grammar lessons", "explained in simple English"],
+    ["🎯", "Quizzes", "articles, words, grammar and a picture quiz"], ["📖", round(READING.length) + " stories", "with questions and read aloud"],
+    ["🎓", "Exam practice", "Goethe and telc A1–B1: Lesen, Hören, Schreiben, Sprechen"], ["🔍", "Offline dictionary", "look up any word, even without internet"],
+    ["🔥", "Streaks and badges", "daily goals, levels and weekly challenges"], ["🏆", "Leaderboard", "learn together with other learners"]];
+  return `<div class="wFeat">${f.map(([i, h, s]) => `<div><span>${i}</span><b>${h}</b><small>${s}</small></div>`).join("")}</div>`; }
+function wStep(n){ cur().step = n; render(); window.scrollTo(0, 0); }
+function wLv(lv){ WD.lv = lv; render(); }
+function wNext2(){ if (!WD.lv){ $("#wErr").innerHTML = `<div class="err">Choose your level, or take the short test.</div>`; return; } wStep(3); }
+function welcomeDone(back){ const d = wdInit();
+  document.querySelectorAll("[data-home]").forEach(x => S()[x.dataset.home] = x.checked);
+  if (!back){ const lv = d.lv || "A1", name = d.name.trim().slice(0, 30);
+    ST.profile = {name, lv}; Object.assign(ST.settings, {myLv: lv, examLv: lv, wotdLv: lv, daily: d.daily}); ST.today = null; }
+  ST.flags.welcomed = 1; save(); WD = null; STACK = [{s: "home", tab: "learn"}]; render(); window.scrollTo(0, 0);
+  if (!back){ SFX.celebrate(); toast(`Viel Erfolg${ST.profile.name ? ", " + ST.profile.name : ""}! 🇩🇪`); } }
+
+/* ---------- level test: 20 questions (7 A1, 7 A2, 6 B1), grammar from the lessons and words from the app ----------
+   Suggested level = the first level with less than 60 % right (all passed: B1). */
+const LT_TOPICS = {A1: ["articles", "present", "v2", "plural", "pronouns", "negation", "seinhaben", "irregular", "modal", "separable", "questions", "imperative", "akkusativ"],
+  A2: ["perfekt", "reflexive", "subclause", "dativ", "prepositions", "comparison", "praeteritum"],
+  B1: ["passive", "connectors", "relative", "futur", "konjunktiv", "genitiv", "adjendings"]};
+const LT_PLAN = {A1: [4, 3], A2: [4, 3], B1: [3, 3]};   // [grammar, words] per level
+let LT = null;
+function ltQuestions(){ const qs = [];
+  for (const lv of ["A1", "A2", "B1"]){ const [ng, nw] = LT_PLAN[lv];
+    const gram = shuffle(LT_TOPICS[lv].filter(t => LESSONS[t]).flatMap(t => LESSONS[t].quiz.filter(q => q.options && q.options.includes(q.a)).map(q => ({lv, q: q.q, options: shuffle(q.options.slice()), a: q.a, topic: t}))));
+    const used = new Set(); for (const g of gram){ if (qs.filter(x => x.lv === lv && x.topic).length >= ng) break; if (used.has(g.topic)) continue; used.add(g.topic); qs.push(g); }
+    const pool = WORDS.filter(w => w.lvl === lv && "nva".includes(w.type) && w.en.length < 40 && !w.en.toLowerCase().includes(w.de.toLowerCase().replace(/^sich /, "").slice(0, 4)));   // no look-alikes (der Arm = arm)
+    for (const w of shuffle(pool.slice()).slice(0, nw)){ const wrong = [];
+      for (const o of shuffle(pool.filter(x => x.type === w.type && x.en !== w.en))){ if (!wrong.includes(o.en) && !o.en.includes(w.en) && !w.en.includes(o.en)) wrong.push(o.en); if (wrong.length === 3) break; }
+      qs.push({lv, q: `What does „${label(w)}“ mean?`, options: shuffle([w.en, ...wrong]), a: w.en}); } }
+  return qs; }
+function ltStart(){ LT = {qs: ltQuestions(), i: 0, right: {A1: 0, A2: 0, B1: 0}, picked: null}; STACK.push({s: "lvtest"}); render(); }
+function vLvTest(){ if (!LT) return (STACK.pop(), vWelcome(cur()));
+  if (LT.i >= LT.qs.length) return ltResult();
+  const q = LT.qs[LT.i], n = LT.qs.length, p = LT.picked;
+  return `<div class="top"><div class="hdr"><button class="iconBtn" onclick="ltQuit()" aria-label="Back">${ICON.back}</button><h2>Level test</h2></div>
+      <div class="sub" style="padding-left:48px">Question ${LT.i + 1} of ${n}</div></div><div class="wrap">
+    <div class="bar" style="margin-bottom:16px"><i style="width:${LT.i * 100 / n}%"></i></div>
+    <div class="card"><div class="ltQ">${esc(q.q)}</div>
+      ${q.options.map((o, oi) => `<button class="rqO ${p === null ? "" : o === q.a ? "ok" : oi === p ? "bad" : "dim"}" ${p !== null ? "disabled" : ""} onclick="ltPick(${oi})">${esc(o)}</button>`).join("")}
+      <button class="link" style="margin-top:12px;background:none;border:0;font:inherit" ${p !== null ? "disabled" : ""} onclick="ltPick(-1)">I don't know</button></div>
+    <p class="sub" style="text-align:center;font-size:.8rem">Don't guess: “I don't know” gives a better result.</p></div>`; }
+function ltPick(oi){ if (LT.picked !== null) return; const q = LT.qs[LT.i]; LT.picked = oi;
+  if (oi >= 0 && q.options[oi] === q.a){ LT.right[q.lv]++; SFX.right(); } else if (oi >= 0) SFX.wrong();
+  render(); setTimeout(() => { if (!LT) return; LT.i++; LT.picked = null; render(); }, oi < 0 ? 150 : 700); }
+function ltLevel(){ const of = lv => LT.qs.filter(q => q.lv === lv).length, ok = lv => LT.right[lv] >= 0.6 * of(lv);
+  return !ok("A1") ? "A1" : !ok("A2") ? "A2" : "B1"; }
+function ltResult(){ const lv = ltLevel(), of = l => LT.qs.filter(q => q.lv === l).length, all = Object.values(LT.right).reduce((a, b) => a + b, 0);
+  const why = {A1: LT.right.A1 >= 0.6 * of("A1") ? "" : "Start from the beginning — the basics come quickly.",
+    A2: "You know most A1 basics. A2 is the right next step.", B1: LT.right.B1 >= 0.6 * of("B1") ? "Great! You already know a lot — B1 is the highest level in this app." : "You know A1 and A2 well. Continue with B1."}[lv] || "Start from the beginning — the basics come quickly.";
+  return `<div class="top"><div class="hdr"><button class="iconBtn" onclick="ltQuit()" aria-label="Back">${ICON.back}</button><h2>Your result</h2></div></div><div class="wrap">
+    <div class="card" style="text-align:center"><div style="font-size:3rem">🎯</div><div class="sub">${all} of ${LT.qs.length} right</div>
+      <div class="ltLv">${lv}</div><b>${LV_NAMES[lv][0]}</b><p class="sub">${why}</p>
+      <div class="ltBars">${["A1", "A2", "B1"].map(l => `<div><span>${l}</span><div class="bar"><i style="width:${LT.right[l] * 100 / of(l)}%"></i></div><span>${LT.right[l]}/${of(l)}</span></div>`).join("")}</div>
+      <p class="sub" style="font-size:.78rem">This is a short guide, not an official exam result.</p></div>
+    <button class="btn gold full" onclick="ltUse('${lv}')">Use ${lv}</button>
+    <button class="btn ghost full" style="margin-top:8px" onclick="ltQuit()">Choose myself</button></div>`; }
+function ltUse(lv){ wdInit().lv = lv; LT = null; STACK.pop(); render(); }
+function ltQuit(){ LT = null; STACK.pop(); render(); }

@@ -11,7 +11,7 @@ const native = window.AndroidApp || null;
 /* ---------- storage ---------- */
 const KEY = "dd_state_v1";
 const DEFAULTS = {settings:{sound:true, volume:"medium", vibrate:true, daily:10, qlen:10, colors:true,
-  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true, examLv:"A1", picSkip:true, voice:"", rate:0.9, wotdLv:"A1", hWotd:false, hTip:false, hExam:false}, learned:{}, bookmarks:{}, saved:[], wrong:[],
+  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true, examLv:"A1", picSkip:true, voice:"", rate:0.9, wotdLv:"A1", myLv:"A1", hWotd:false, hTip:false, hExam:false}, learned:{}, bookmarks:{}, saved:[], wrong:[],
   quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}, read:{}, exam:{}, exText:{}, picOk:{}, storyWords:{}, tricks:{}, spent:{}, freezes:{}};
 let ST;
 function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ ST = {}; }
@@ -261,8 +261,9 @@ const isLearned = id => !!ST.learned[id];
 const learnedCount = () => Object.keys(ST.learned).filter(id => W[id]).length;
 function todayWords(){ const d = todayStr();
   if (!ST.today || ST.today.date !== d || ST.today.n !== S().daily){
-    const lvl = {A1:0, A2:1, B1:2};
-    const pool = shuffle(WORDS.filter(w => !isLearned(w.id))).sort((a,b) => lvl[a.lvl]-lvl[b.lvl]);
+    // the learner's level first, then the harder ones, the easier ones last (level A1: A1, A2, B1 as before)
+    const lvl = {A1:0, A2:1, B1:2}, me = lvl[S().myLv] || 0, rank = w => lvl[w.lvl] >= me ? lvl[w.lvl] - me : 3 + me - lvl[w.lvl];
+    const pool = shuffle(WORDS.filter(w => !isLearned(w.id))).sort((a,b) => rank(a) - rank(b));
     ST.today = {date:d, n:S().daily, ids:pool.slice(0, S().daily).map(w => w.id)}; save(); }
   return ST.today.ids.filter(id => W[id]); }
 function catProgress(c){ const n = c.words.filter(isLearned).length; return {n, t:c.words.length, p:Math.round(n*100/c.words.length)}; }
@@ -294,10 +295,10 @@ function section(){ for (let i = STACK.length - 1; i >= 0; i--){ const s = STACK
   return cur().tab === "quiz" ? "quiz" : "home"; }
 
 function render(scrollTop){ const c = cur(); const app = $("#app");
-  const R = {badges:vBadges, tricks:vTricks, tgroup:vTGroup, trick:vTrick, admin:vAdmin, leaderboard:vLeaderboard, dict:vDict, reading:vReading, story:vStory, exam:vExam, exset:vExSet, exwrite:vExWrite, exspeak:vExSpeak, home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
+  const R = {welcome:vWelcome, lvtest:vLvTest, badges:vBadges, tricks:vTricks, tgroup:vTGroup, trick:vTrick, admin:vAdmin, leaderboard:vLeaderboard, dict:vDict, reading:vReading, story:vStory, exam:vExam, exset:vExSet, exwrite:vExWrite, exspeak:vExSpeak, home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
     lesson:vLesson, quizhub:vQuizHub, settings:vSettings, quiz:vQuiz, result:vResult}[c.s];
   app.innerHTML = R(c);
-  const noNav = c.s === "quiz" || c.s === "result";
+  const noNav = c.s === "quiz" || c.s === "result" || c.s === "welcome" || c.s === "lvtest";
   app.classList.toggle("noNav", noNav);
   let nav = $(".nav"); if (!nav){ nav = document.createElement("nav"); nav.className = "nav"; document.body.appendChild(nav); }
   nav.classList.toggle("hide", noNav);
@@ -313,7 +314,7 @@ function render(scrollTop){ const c = cur(); const app = $("#app");
 const header = (title, sub) => `<div class="top"><div class="hdr"><button class="iconBtn" onclick="appBack()" aria-label="Back">${ICON.back}</button><h2>${esc(title)}</h2></div>${sub?`<div class="sub" style="padding-left:48px">${sub}</div>`:""}</div>`;
 
 /* ---------- HOME ---------- */
-function greeting(){ const h = new Date().getHours(); return h < 11 ? "Guten Morgen!" : h < 18 ? "Guten Tag!" : "Guten Abend!"; }
+function greeting(){ const h = new Date().getHours(), n = ST.profile && ST.profile.name ? ", " + esc(ST.profile.name) : ""; return (h < 11 ? "Guten Morgen" : h < 18 ? "Guten Tag" : "Guten Abend") + n + "!"; }
 function vHome(c){
   const tabs = [["learn","Learn"],["quiz","Quiz"],["saved","Saved",ST.saved.length + bmIds().length],["wrong","Wrong",ST.wrong.length]];
   let body = c.tab === "learn" ? learnTab() : c.tab === "quiz" ? quizHubBody() : c.tab === "saved" ? qListTab("saved") : qListTab("wrong");
@@ -657,7 +658,7 @@ function savedList(kind, L){
 /* ---------- SETTINGS ---------- */
 function sw(key, label, desc){ return `<div class="set"><div class="l"><b>${label}</b>${desc?`<span>${desc}</span>`:""}</div><button class="sw ${S()[key]?"on":""}" onclick="setS('${key}',!S().${key})" aria-label="${label}"></button></div>`; }
 function seg(key, label, opts){ return `<div class="setBlock"><b>${label}</b><div class="seg">${opts.map(([v, l]) => `<button class="${String(S()[key])===String(v)?"on":""}" onclick='setS("${key}",${JSON.stringify(v)})'>${l}</button>`).join("")}</div></div>`; }
-function setS(k, v){ S()[k] = v; save(); if (["theme","text","colors"].includes(k)) applyTheme(); if (k === "sound" && v) SFX.pop(); if (k === "volume") SFX.right(); render(); }
+function setS(k, v){ S()[k] = v; if (k === "myLv") ST.today = null; save(); if (["theme","text","colors"].includes(k)) applyTheme(); if (k === "sound" && v) SFX.pop(); if (k === "volume") SFX.right(); render(); }
 function appInfo(){ try{ if (native && native.appInfo) return JSON.parse(native.appInfo()); }catch(e){} return null; }
 function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum/ST.quiz.taken) : 0;
   const lessons = Object.keys(LESSONS).length;
@@ -669,7 +670,7 @@ function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.rou
     <div class="set"><div class="l" style="cursor:pointer" onclick="voiceSheet()"><b>Voice</b><span>${esc(voiceLabel())} · <u>change</u> ›</span></div></div>
     ${seg("rate","Speaking speed",[[0.7,"Slow"],[0.9,"Normal"],[1.05,"Fast"]])}</div>
   <div class="sec">Learning</div><div class="card" style="padding:4px 16px">
-    ${seg("daily","Daily new words",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]])}${seg("qlen","Quiz length",[[5,"5"],[10,"10"],[20,"20"]])}
+    ${seg("myLv","My level (new words start here)",[["A1","A1"],["A2","A2"],["B1","B1"]])}${seg("daily","Daily new words",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]])}${seg("qlen","Quiz length",[[5,"5"],[10,"10"],[20,"20"]])}
     ${sw("timer","Question timer",`${timeLimit()} seconds per question, with ticking sound`)}${S().timer ? seg("timerSecs","Time per question",TIME_OPTIONS.map(n => [n, n + " s"])) : ""}${sw("colors","Show article colours",'<span class="c-der">der</span> · <span class="c-die">die</span> · <span class="c-das">das</span>')}</div>
   <div class="sec">Home screen</div><div class="card" style="padding:4px 16px">
     ${sw("hWotd","⭐ Word of the day","One new word every day")}${S().hWotd ? seg("wotdLv","Word of the day level",[["A1","A1"],["A2","A2"],["B1","B1"]]) : ""}
@@ -773,7 +774,7 @@ function flushUpdates(){ if (!UPD_PENDING.length || cur().s === "quiz") return;
   const list = UPD_PENDING; UPD_PENDING = []; setTimeout(() => list.forEach(a => window.showUpdateBanner(...a)), 600); }
 
 /* ---------- start ---------- */
-load(); migrate(); sesLoad(); applyTheme(); checkFreeze(); markDay(); trackStart();
+load(); migrate(); sesLoad(); welcomeCheck(); applyTheme(); checkFreeze(); markDay(); trackStart();
 if (matchMedia) try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme); }catch(e){}
 render();
 cloudInit();

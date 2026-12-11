@@ -16,7 +16,7 @@ async def main():
         b = await p.chromium.launch(channel="chrome", args=["--no-sandbox", "--autoplay-policy=user-gesture-required"])
         async def phone(state, mock=MOCK):
             ctx = await b.new_context(viewport={"width": 393, "height": 852}, device_scale_factor=2); await ctx.add_init_script(mock)
-            pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg = await ctx.new_page(); await pg.add_init_script("window.__noWelcome = 1"); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
             await pg.goto(URL); await pg.evaluate(f"localStorage.setItem('dd_state_v1', JSON.stringify({json.dumps(state)})); location.reload()")
             await pg.wait_for_timeout(700); return pg, errs
         # ---- 6 days in a row before today: opening the app today makes 7 → bonus
@@ -58,7 +58,7 @@ async def main():
         check("no JS errors (sound)", not errs3); errs3 and print(errs3)
         # ---- conversations: one voice per person (fast clock so we don't wait for the speech)
         ctx = await b.new_context(viewport={"width": 393, "height": 852}); await ctx.add_init_script(MOCK)
-        pg4 = await ctx.new_page(); errs4 = []; pg4.on("pageerror", lambda e: errs4.append(str(e)))
+        pg4 = await ctx.new_page(); await pg4.add_init_script("window.__noWelcome = 1"); errs4 = []; pg4.on("pageerror", lambda e: errs4.append(str(e)))
         await pg4.clock.install(); await pg4.goto(URL); await pg4.clock.run_for(800)
         await pg4.evaluate("closeSheet(true); go('exset',{lv:'A1',id:'a1-h1'})"); await pg4.clock.run_for(300)
         await pg4.evaluate("__said = []"); await pg4.locator(".exAudio .btn").first.click()
