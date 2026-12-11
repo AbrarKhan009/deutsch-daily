@@ -79,14 +79,15 @@ function useFreeze(day){ if (xpTotal() < FREEZE_COST || ST.days.includes(day)) r
 /* --- word of the day (level chosen in Settings or on the card) --- */
 function wotd(){ const lv = S().wotdLv || "A1", list = WORDS.filter(w => w.lvl === lv && w.type !== "p"), k = todayStr() + lv;
   let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0; return list[h % list.length]; }
-function wotdCard(){ const w = wotd(); if (!w) return ""; const lv = S().wotdLv || "A1", done = isLearned(w.id);
+const HOME_CARDS = ["hWotd", "hTip", "hExam"];
+function wotdCard(){ const w = wotd(); if (!w || isLearned(w.id)) return ""; const lv = S().wotdLv || "A1", done = false;   // learned: the card goes away until tomorrow
   const art = w.type === "n" && S().colors ? `<span class="c-${w.art}">${w.art}</span> ` : w.type === "n" ? w.art + " " : "";
   return `<div class="card wotd"><div class="row"><div class="grow"><div class="typ">⭐ Word of the day · <span class="link" onclick="wotdLevel()">${lv} ▾</span></div>
       <div class="wotdW">${art}${esc(w.de)}</div><div class="sub">${esc(w.en)}</div></div>
       <button class="spk" onclick="speakDe(${esc(JSON.stringify(label(w)))})" aria-label="Listen">🔊</button></div>
     <div class="wotdEx">${esc(w.ex)}<span>${esc(w.exEn)}</span></div>
     <button class="btn ${done ? "ghost" : ""} small full" style="margin-top:10px" onclick="wotdLearn()" ${done ? "disabled" : ""}>${done ? "✓ Learned" : "✓ Mark as learned"}</button></div>`; }
-function wotdLearn(){ const w = wotd(); if (!w || isLearned(w.id)) return; addXP(wordXP(w.id)); ST.learned[w.id] = Date.now(); markDay(); save(); SFX.pop(); render(); }
+function wotdLearn(){ const w = wotd(); if (!w || isLearned(w.id)) return; addXP(wordXP(w.id)); ST.learned[w.id] = Date.now(); markDay(); save(); SFX.pop(); toast(`✓ ${w.de} learned · new word tomorrow`); render(); }
 function wotdLevel(){ const row = (lv, d) => `<div class="pack ${S().wotdLv === lv ? "on" : ""}" onclick="setS('wotdLv','${lv}');closeSheet()"><span class="radio"></span><div class="grow"><b>${lv}</b><span>${d}</span></div></div>`;
   openSheet(`<h3>⭐ Word of the day</h3><p class="sub">Which level should your word of the day be?</p><div class="packs">
     ${row("A1", "Beginner — everyday basics")}${row("A2", "Elementary — more everyday topics")}${row("B1", "Intermediate — work, society, opinions")}</div>`); }
@@ -96,9 +97,9 @@ function funCard(){ const xp = xpTotal(), L = levelInfo(xp), c = challenge(), nb
   return `<div class="card funCard">
     <div class="row" onclick="go('badges')" style="cursor:pointer"><div class="lvBadge">${L.n}</div><div class="grow"><div style="font-weight:800">${L.name}</div>
       <div class="bar" style="margin-top:6px"><i style="width:${L.p}%"></i></div><div class="sub" style="font-size:.78rem;margin-top:4px">${L.next ? `${L.need} points to ${LEVELS[L.i + 1][1]}` : "Top level reached!"} · 🏅 ${nb} badge${nb === 1 ? "" : "s"} ›</div></div></div>
-    <div class="wkCh"><div class="row"><span style="font-size:1.3rem">${c.done ? "🏆" : c.ico}</span><div class="grow"><div style="font-weight:700;font-size:.9rem">Weekly challenge: ${c.text}</div>
+    ${c.done ? "" : `<div class="wkCh"><div class="row"><span style="font-size:1.3rem">${c.done ? "🏆" : c.ico}</span><div class="grow"><div style="font-weight:700;font-size:.9rem">Weekly challenge: ${c.text}</div>
       <div class="sub" style="font-size:.78rem">${c.done ? `Done! +${CHALLENGE_BONUS} points` : `${c.val} of ${c.goal} · +${CHALLENGE_BONUS} points · new challenge every Monday`}</div></div></div>
-      <div class="bar" style="margin-top:6px"><i style="width:${c.val * 100 / c.goal}%"></i></div></div></div>`; }
+      <div class="bar" style="margin-top:6px"><i style="width:${c.val * 100 / c.goal}%"></i></div></div>`}</div>`; }
 
 /* --- check for new levels, badges, goals; one popup at a time --- */
 const FUN_SCREENS = ["home", "words", "category", "today", "learned", "bookmarks", "grammar", "quizhub", "settings", "badges", "leaderboard", "reading", "exam"];

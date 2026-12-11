@@ -11,10 +11,12 @@ const native = window.AndroidApp || null;
 /* ---------- storage ---------- */
 const KEY = "dd_state_v1";
 const DEFAULTS = {settings:{sound:true, volume:"medium", vibrate:true, daily:10, qlen:10, colors:true,
-  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true, examLv:"A1", picSkip:true, voice:"", rate:0.9, wotdLv:"A1"}, learned:{}, bookmarks:{}, saved:[], wrong:[],
+  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true, examLv:"A1", picSkip:true, voice:"", rate:0.9, wotdLv:"A1", hWotd:false, hTip:false, hExam:false}, learned:{}, bookmarks:{}, saved:[], wrong:[],
   quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}, read:{}, exam:{}, exText:{}, picOk:{}, storyWords:{}, tricks:{}, spent:{}, freezes:{}};
 let ST;
 function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ ST = {}; }
+  // home screen cards (v36): off for new learners, on for people who already used the app (they had them before)
+  if (ST.settings) for (const k of HOME_CARDS) if (ST.settings[k] === undefined) ST.settings[k] = true;
   for (const k in DEFAULTS) if (ST[k] === undefined) ST[k] = JSON.parse(JSON.stringify(DEFAULTS[k]));
   for (const k in DEFAULTS.settings) if (ST.settings[k] === undefined) ST.settings[k] = DEFAULTS.settings[k]; }
 function migrate(){ if (ST.settings.soundPack === "bubbly") ST.settings.soundPack = "gameshow";
@@ -326,7 +328,7 @@ function todayCard(){ const ids = todayWords(); const done = ids.filter(isLearne
     <button class="btn gold full" onclick="go('today')">${done >= ids.length && ids.length ? "Review today's words" : done ? "Continue" : "Start learning"}</button></div>`; }
 function learnTab(){
   const total = WORDS.length, n = learnedCount();
-  let h = dictBar() + funCard() + wotdCard() + tipCard() + examCard() + lbCard() + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() +
+  let h = dictBar() + funCard() + (S().hWotd ? wotdCard() : "") + (S().hTip ? tipCard() : "") + (S().hExam ? examCard() : "") + lbCard() + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() +
     `<div class="card" onclick="navTo('words')" style="cursor:pointer"><div class="row"><div class="ico">📚</div><div class="grow"><div style="font-weight:800">All words & categories</div>
     <div class="sub">${n} of ${total} learned · ${CATEGORIES.length} categories</div><div class="bar" style="margin-top:8px"><i style="width:${n*100/total}%"></i></div></div><span class="chev">›</span></div></div>`;
   h += readingCard() + `<div class="sec">Grammar</div>` + tricksEntry() + prepEntry() + groupCards();
@@ -666,8 +668,11 @@ function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.rou
     <div class="set"><div class="l" style="cursor:pointer" onclick="voiceSheet()"><b>Voice</b><span>${esc(voiceLabel())} · <u>change</u> ›</span></div></div>
     ${seg("rate","Speaking speed",[[0.7,"Slow"],[0.9,"Normal"],[1.05,"Fast"]])}</div>
   <div class="sec">Learning</div><div class="card" style="padding:4px 16px">
-    ${seg("daily","Daily new words",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]])}${seg("wotdLv","Word of the day level",[["A1","A1"],["A2","A2"],["B1","B1"]])}${seg("qlen","Quiz length",[[5,"5"],[10,"10"],[20,"20"]])}
+    ${seg("daily","Daily new words",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]])}${seg("qlen","Quiz length",[[5,"5"],[10,"10"],[20,"20"]])}
     ${sw("timer","Question timer",`${timeLimit()} seconds per question, with ticking sound`)}${S().timer ? seg("timerSecs","Time per question",TIME_OPTIONS.map(n => [n, n + " s"])) : ""}${sw("colors","Show article colours",'<span class="c-der">der</span> · <span class="c-die">die</span> · <span class="c-das">das</span>')}</div>
+  <div class="sec">Home screen</div><div class="card" style="padding:4px 16px">
+    ${sw("hWotd","⭐ Word of the day","One new word every day")}${S().hWotd ? seg("wotdLv","Word of the day level",[["A1","A1"],["A2","A2"],["B1","B1"]]) : ""}
+    ${sw("hTip","💡 Tipp des Tages","A short German tip every day")}${sw("hExam","🎓 Exam preparation","Goethe and telc practice: Lesen, Hören, Schreiben, Sprechen")}</div>
   <div class="sec">Appearance</div><div class="card" style="padding:4px 16px">
     ${seg("theme","Theme",[["system","System"],["light","Light"],["dark","Dark"]])}${seg("text","Text size",[["small","Small"],["medium","Medium"],["large","Large"]])}</div>
   <div class="sec">My progress</div><div class="card"><div class="stats">

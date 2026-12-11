@@ -61,7 +61,7 @@ async def main():
             check(f"weekly challenge '{c}': popup and +300", "Weekly challenge done" in await pg.locator(".sheet").inner_text() and await J("xpTotal()") - xp >= 300)
             await pg.screenshot(path=str(SHOTS / "f4_challenge.png"))
             await J("closeSheet(true); render()"); await pg.wait_for_timeout(800)
-            check("weekly challenge: reward only once", await J("challenge().done") and "Done!" in await pg.locator(".funCard").inner_text())
+            check("weekly challenge: reward only once, then hidden", await J("challenge().done") and await pg.locator(".funCard .wkCh").count() == 0)
         else: print(f"  (challenge '{c}' can't be finished on this weekday — skipped)")
         # finishing a quiz counts for the week and no popup appears during the quiz
         await J("closeSheet(true); startQuiz('article')"); await pg.wait_for_timeout(300)

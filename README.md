@@ -219,3 +219,6 @@ Code in `web/src/dict.js` (`playTurns`, `voiceFor`, `nameTurns`), test `scripts/
 - Abspielen becomes Pause / Weiter / ↺. App 1.3.0 can't pause: Pause stops the voice by speaking an invisible character (`HUSH`), Weiter starts that sentence again. The voice also stops when leaving the screen or closing the app.
 - Today's words card is hidden once all of today's words are learned.
 
+## Home screen cards (content v36+)
+Settings → Home screen switches `hWotd`, `hTip`, `hExam` (word of the day, Tipp des Tages, exam preparation). New learners start with all three off and can tick them on the Create account form; people who used the app before v36 keep them on (`load()`). The word of the day card disappears once learned, the weekly challenge once done. Test: `scripts/test_home.py`.
+

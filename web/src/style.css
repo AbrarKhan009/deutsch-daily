@@ -507,3 +507,7 @@ button.chip{border:0;cursor:pointer;font-family:inherit} .skChip:active{transfor
 [hidden]{display:none !important}
 [data-play]{white-space:nowrap}
 .manHint{display:block;margin-top:8px;background:none;border:0;padding:0;text-align:left;font:inherit;font-size:.88rem;font-weight:600;color:var(--der);cursor:pointer}
+.hpick{background:var(--card2);border-radius:14px;padding:10px 12px;margin:2px 0 10px}
+.hpick b{display:block;font-size:.9rem} .hpick span{display:block;font-size:.78rem;color:var(--muted);margin-bottom:4px}
+.hpick label{display:flex;align-items:center;gap:10px;padding:7px 0;font-weight:600;font-size:.92rem;cursor:pointer}
+.hpick input{width:20px;height:20px;accent-color:var(--gold)}

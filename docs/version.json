@@ -5,10 +5,17 @@
     "notes": "New: 🗣️ choose the German voice (male or female) and the speaking speed in Settings → Pronunciation, and 🔊 on every word card."
   },
   "content": {
-    "version": 35,
+    "version": 36,
     "date": "2026-12-11",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 36,
+        "notes": [
+          "🏠 Choose your home screen: Word of the day, Tipp des Tages and Exam preparation can be switched on or off (Settings → Home screen)",
+          "✅ Word of the day disappears once you've learned it, and the weekly challenge once it's done"
+        ]
+      },
       {
         "version": 35,
         "notes": [

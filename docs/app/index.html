@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="35">
+<meta name="content-version" content="36">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -521,13 +521,17 @@ button.chip{border:0;cursor:pointer;font-family:inherit} .skChip:active{transfor
 [hidden]{display:none !important}
 [data-play]{white-space:nowrap}
 .manHint{display:block;margin-top:8px;background:none;border:0;padding:0;text-align:left;font:inherit;font-size:.88rem;font-weight:600;color:var(--der);cursor:pointer}
+.hpick{background:var(--card2);border-radius:14px;padding:10px 12px;margin:2px 0 10px}
+.hpick b{display:block;font-size:.9rem} .hpick span{display:block;font-size:.78rem;color:var(--muted);margin-bottom:4px}
+.hpick label{display:flex;align-items:center;gap:10px;padding:7px 0;font-weight:600;font-size:.92rem;cursor:pointer}
+.hpick input{width:20px;height:20px;accent-color:var(--gold)}
 
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const CONTENT_VERSION = 35, CONTENT_DATE = "2026-12-11";
+const CONTENT_VERSION = 36, CONTENT_DATE = "2026-12-11";
 const LOGO_SVG = `<defs>
   <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>
@@ -9756,6 +9760,8 @@ function authSheet(tab){ if (!cloudOn()) return; AUTH_TAB = tab || AUTH_TAB;
   const google = native && native.googleSignIn && FIREBASE.webClientId;
   openSheet(`<h3>${AUTH_TAB === "up" ? "Create account" : "Sign in"}</h3>
     <p class="sub" style="margin:2px 0 12px">Save your progress online and continue on any phone.</p>
+    ${AUTH_TAB === "up" ? `<div class="hpick"><b>Show on my home screen</b><span>You can change this any time in Settings → Home screen.</span>
+      ${[["hWotd", "⭐ Word of the day"], ["hTip", "💡 Tipp des Tages"], ["hExam", "🎓 Exam preparation"]].map(([k, l]) => `<label><input type="checkbox" data-home="${k}" ${S()[k] ? "checked" : ""}> ${l}</label>`).join("")}</div>` : ""}
     ${google ? `<button class="btn full gbtn" onclick="googleStart()"><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
       <div class="or"><span>or</span></div>` : ""}
     ${AUTH_TAB === "up" ? `<input class="inp" id="auName" placeholder="Your name" autocomplete="name">` : ""}
@@ -9770,6 +9776,7 @@ function authSheet(tab){ if (!cloudOn()) return; AUTH_TAB = tab || AUTH_TAB;
 function authBusy(on, msg){ const b = $("#auGo"); if (b){ b.disabled = on; if (msg) b.textContent = msg; } }
 function authErr(m){ const e = $("#auErr"); if (e) e.innerHTML = m ? `<div class="err">${esc(m)}</div>` : ""; }
 async function doSignUp(){ const name = $("#auName").value.trim(), id = $("#auId").value.trim(), pw = $("#auPw").value;
+  saveHomePick();
   authErr(""); if (!name) return authErr("Please enter your name."); if (!id) return authErr("Please enter an email or a username.");
   if (pw.length < 6) return authErr("The password must have at least 6 characters.");
   let email; try{ email = toAuthEmail(id); }catch(e){ return authErr(e.message); }
@@ -9798,7 +9805,10 @@ function signOut(){ openSheet(`<h3>Sign out?</h3><p class="sub">Your progress st
 async function doSignOut(){ closeSheet(); if (CLOUD.dirty) await cloudPush(); SES = null; sesSave(); CLOUD.lastSaved = 0; toast("Signed out"); if (cur().s === "admin") STACK = [{s:"home", tab:"learn"}, {s:"settings"}]; render(); }
 
 /* ---------- Google sign-in (native Custom Tab → docs/auth page → back to app) ---------- */
+// home screen cards ticked on the Create account form (email or Google)
+function saveHomePick(){ const c = document.querySelectorAll(".sheet [data-home]"); c.forEach(x => S()[x.dataset.home] = x.checked); if (c.length) save(); }
 function googleStart(){ if (!(native && native.googleSignIn)) return; authErr(""); authBusy(true);
+  saveHomePick();
   try{ native.googleSignIn(FIREBASE.webClientId, FIREBASE.authRedirect); toast("Opening Google…"); }catch(e){ authErr("Could not open Google sign-in."); } }
 window.onGoogleToken = async function(idToken){
   toast("Signing in with Google…");
@@ -10960,14 +10970,15 @@ function useFreeze(day){ if (xpTotal() < FREEZE_COST || ST.days.includes(day)) r
 /* --- word of the day (level chosen in Settings or on the card) --- */
 function wotd(){ const lv = S().wotdLv || "A1", list = WORDS.filter(w => w.lvl === lv && w.type !== "p"), k = todayStr() + lv;
   let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0; return list[h % list.length]; }
-function wotdCard(){ const w = wotd(); if (!w) return ""; const lv = S().wotdLv || "A1", done = isLearned(w.id);
+const HOME_CARDS = ["hWotd", "hTip", "hExam"];
+function wotdCard(){ const w = wotd(); if (!w || isLearned(w.id)) return ""; const lv = S().wotdLv || "A1", done = false;   // learned: the card goes away until tomorrow
   const art = w.type === "n" && S().colors ? `<span class="c-${w.art}">${w.art}</span> ` : w.type === "n" ? w.art + " " : "";
   return `<div class="card wotd"><div class="row"><div class="grow"><div class="typ">⭐ Word of the day · <span class="link" onclick="wotdLevel()">${lv} ▾</span></div>
       <div class="wotdW">${art}${esc(w.de)}</div><div class="sub">${esc(w.en)}</div></div>
       <button class="spk" onclick="speakDe(${esc(JSON.stringify(label(w)))})" aria-label="Listen">🔊</button></div>
     <div class="wotdEx">${esc(w.ex)}<span>${esc(w.exEn)}</span></div>
     <button class="btn ${done ? "ghost" : ""} small full" style="margin-top:10px" onclick="wotdLearn()" ${done ? "disabled" : ""}>${done ? "✓ Learned" : "✓ Mark as learned"}</button></div>`; }
-function wotdLearn(){ const w = wotd(); if (!w || isLearned(w.id)) return; addXP(wordXP(w.id)); ST.learned[w.id] = Date.now(); markDay(); save(); SFX.pop(); render(); }
+function wotdLearn(){ const w = wotd(); if (!w || isLearned(w.id)) return; addXP(wordXP(w.id)); ST.learned[w.id] = Date.now(); markDay(); save(); SFX.pop(); toast(`✓ ${w.de} learned · new word tomorrow`); render(); }
 function wotdLevel(){ const row = (lv, d) => `<div class="pack ${S().wotdLv === lv ? "on" : ""}" onclick="setS('wotdLv','${lv}');closeSheet()"><span class="radio"></span><div class="grow"><b>${lv}</b><span>${d}</span></div></div>`;
   openSheet(`<h3>⭐ Word of the day</h3><p class="sub">Which level should your word of the day be?</p><div class="packs">
     ${row("A1", "Beginner — everyday basics")}${row("A2", "Elementary — more everyday topics")}${row("B1", "Intermediate — work, society, opinions")}</div>`); }
@@ -10977,9 +10988,9 @@ function funCard(){ const xp = xpTotal(), L = levelInfo(xp), c = challenge(), nb
   return `<div class="card funCard">
     <div class="row" onclick="go('badges')" style="cursor:pointer"><div class="lvBadge">${L.n}</div><div class="grow"><div style="font-weight:800">${L.name}</div>
       <div class="bar" style="margin-top:6px"><i style="width:${L.p}%"></i></div><div class="sub" style="font-size:.78rem;margin-top:4px">${L.next ? `${L.need} points to ${LEVELS[L.i + 1][1]}` : "Top level reached!"} · 🏅 ${nb} badge${nb === 1 ? "" : "s"} ›</div></div></div>
-    <div class="wkCh"><div class="row"><span style="font-size:1.3rem">${c.done ? "🏆" : c.ico}</span><div class="grow"><div style="font-weight:700;font-size:.9rem">Weekly challenge: ${c.text}</div>
+    ${c.done ? "" : `<div class="wkCh"><div class="row"><span style="font-size:1.3rem">${c.done ? "🏆" : c.ico}</span><div class="grow"><div style="font-weight:700;font-size:.9rem">Weekly challenge: ${c.text}</div>
       <div class="sub" style="font-size:.78rem">${c.done ? `Done! +${CHALLENGE_BONUS} points` : `${c.val} of ${c.goal} · +${CHALLENGE_BONUS} points · new challenge every Monday`}</div></div></div>
-      <div class="bar" style="margin-top:6px"><i style="width:${c.val * 100 / c.goal}%"></i></div></div></div>`; }
+      <div class="bar" style="margin-top:6px"><i style="width:${c.val * 100 / c.goal}%"></i></div></div>`}</div>`; }
 
 /* --- check for new levels, badges, goals; one popup at a time --- */
 const FUN_SCREENS = ["home", "words", "category", "today", "learned", "bookmarks", "grammar", "quizhub", "settings", "badges", "leaderboard", "reading", "exam"];
@@ -11016,10 +11027,12 @@ const native = window.AndroidApp || null;
 /* ---------- storage ---------- */
 const KEY = "dd_state_v1";
 const DEFAULTS = {settings:{sound:true, volume:"medium", vibrate:true, daily:10, qlen:10, colors:true,
-  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true, examLv:"A1", picSkip:true, voice:"", rate:0.9, wotdLv:"A1"}, learned:{}, bookmarks:{}, saved:[], wrong:[],
+  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true, examLv:"A1", picSkip:true, voice:"", rate:0.9, wotdLv:"A1", hWotd:false, hTip:false, hExam:false}, learned:{}, bookmarks:{}, saved:[], wrong:[],
   quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}, read:{}, exam:{}, exText:{}, picOk:{}, storyWords:{}, tricks:{}, spent:{}, freezes:{}};
 let ST;
 function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ ST = {}; }
+  // home screen cards (v36): off for new learners, on for people who already used the app (they had them before)
+  if (ST.settings) for (const k of HOME_CARDS) if (ST.settings[k] === undefined) ST.settings[k] = true;
   for (const k in DEFAULTS) if (ST[k] === undefined) ST[k] = JSON.parse(JSON.stringify(DEFAULTS[k]));
   for (const k in DEFAULTS.settings) if (ST.settings[k] === undefined) ST.settings[k] = DEFAULTS.settings[k]; }
 function migrate(){ if (ST.settings.soundPack === "bubbly") ST.settings.soundPack = "gameshow";
@@ -11331,7 +11344,7 @@ function todayCard(){ const ids = todayWords(); const done = ids.filter(isLearne
     <button class="btn gold full" onclick="go('today')">${done >= ids.length && ids.length ? "Review today's words" : done ? "Continue" : "Start learning"}</button></div>`; }
 function learnTab(){
   const total = WORDS.length, n = learnedCount();
-  let h = dictBar() + funCard() + wotdCard() + tipCard() + examCard() + lbCard() + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() +
+  let h = dictBar() + funCard() + (S().hWotd ? wotdCard() : "") + (S().hTip ? tipCard() : "") + (S().hExam ? examCard() : "") + lbCard() + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() +
     `<div class="card" onclick="navTo('words')" style="cursor:pointer"><div class="row"><div class="ico">📚</div><div class="grow"><div style="font-weight:800">All words & categories</div>
     <div class="sub">${n} of ${total} learned · ${CATEGORIES.length} categories</div><div class="bar" style="margin-top:8px"><i style="width:${n*100/total}%"></i></div></div><span class="chev">›</span></div></div>`;
   h += readingCard() + `<div class="sec">Grammar</div>` + tricksEntry() + prepEntry() + groupCards();
@@ -11671,8 +11684,11 @@ function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.rou
     <div class="set"><div class="l" style="cursor:pointer" onclick="voiceSheet()"><b>Voice</b><span>${esc(voiceLabel())} · <u>change</u> ›</span></div></div>
     ${seg("rate","Speaking speed",[[0.7,"Slow"],[0.9,"Normal"],[1.05,"Fast"]])}</div>
   <div class="sec">Learning</div><div class="card" style="padding:4px 16px">
-    ${seg("daily","Daily new words",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]])}${seg("wotdLv","Word of the day level",[["A1","A1"],["A2","A2"],["B1","B1"]])}${seg("qlen","Quiz length",[[5,"5"],[10,"10"],[20,"20"]])}
+    ${seg("daily","Daily new words",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]])}${seg("qlen","Quiz length",[[5,"5"],[10,"10"],[20,"20"]])}
     ${sw("timer","Question timer",`${timeLimit()} seconds per question, with ticking sound`)}${S().timer ? seg("timerSecs","Time per question",TIME_OPTIONS.map(n => [n, n + " s"])) : ""}${sw("colors","Show article colours",'<span class="c-der">der</span> · <span class="c-die">die</span> · <span class="c-das">das</span>')}</div>
+  <div class="sec">Home screen</div><div class="card" style="padding:4px 16px">
+    ${sw("hWotd","⭐ Word of the day","One new word every day")}${S().hWotd ? seg("wotdLv","Word of the day level",[["A1","A1"],["A2","A2"],["B1","B1"]]) : ""}
+    ${sw("hTip","💡 Tipp des Tages","A short German tip every day")}${sw("hExam","🎓 Exam preparation","Goethe and telc practice: Lesen, Hören, Schreiben, Sprechen")}</div>
   <div class="sec">Appearance</div><div class="card" style="padding:4px 16px">
     ${seg("theme","Theme",[["system","System"],["light","Light"],["dark","Dark"]])}${seg("text","Text size",[["small","Small"],["medium","Medium"],["large","Large"]])}</div>
   <div class="sec">My progress</div><div class="card"><div class="stats">
