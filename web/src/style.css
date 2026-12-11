@@ -511,3 +511,14 @@ button.chip{border:0;cursor:pointer;font-family:inherit} .skChip:active{transfor
 .hpick b{display:block;font-size:.9rem} .hpick span{display:block;font-size:.78rem;color:var(--muted);margin-bottom:4px}
 .hpick label{display:flex;align-items:center;gap:10px;padding:7px 0;font-weight:600;font-size:.92rem;cursor:pointer}
 .hpick input{width:20px;height:20px;accent-color:var(--gold)}
+/* share this app */
+.shareRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;font:inherit;color:inherit;cursor:pointer;padding:14px 16px}
+.shareRow b{display:block} .shareRow .grow>span{display:block;font-size:.82rem;color:var(--muted);margin-top:2px}
+.shIco{font-size:1.6rem} .shareRow .chev{font-size:1.4rem;color:var(--muted)}
+.shQr{background:#fff;border-radius:18px;padding:14px;margin:12px auto 0;width:230px;text-align:center}
+.shQr svg{width:200px;height:200px;display:block;margin:0 auto} .shQr span{display:block;color:#1C2132;font-size:.82rem;font-weight:600;margin-top:4px}
+.shLink{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:12px;padding:8px 8px 8px 12px;margin-top:14px}
+.shLink span{flex:1;font-size:.82rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;user-select:all}
+.shApps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.shApp{background:var(--card2);border:0;border-radius:14px;padding:10px 4px;font:inherit;font-size:.78rem;font-weight:700;color:inherit;cursor:pointer}
+.shApp span{display:block;font-size:1.5rem;margin-bottom:2px}

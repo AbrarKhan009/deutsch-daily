@@ -222,3 +222,6 @@ Code in `web/src/dict.js` (`playTurns`, `voiceFor`, `nameTurns`), test `scripts/
 ## Home screen cards (content v36+)
 Settings → Home screen switches `hWotd`, `hTip`, `hExam` (word of the day, Tipp des Tages, exam preparation). New learners start with all three off and can tick them on the Create account form; people who used the app before v36 keep them on (`load()`). The word of the day card disappears once learned, the weekly challenge once done. Test: `scripts/test_home.py`.
 
+## Share this app (content v37+)
+Settings → Share this app (`shareSheet()` in `web/src/share_qr.js`): a QR code for the download page, Copy link, and buttons that open WhatsApp, Gmail/Email, Messenger, Telegram and SMS with a ready message (app 1.3.0 can't open Android's share menu, so each app is opened directly). The QR code is made by `scripts/make_share_qr.py` (needs `segno`); `scripts/test_share.py` scans it with OpenCV (`opencv-python-headless`).
+

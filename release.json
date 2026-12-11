@@ -5,10 +5,16 @@
     "notes": "New: 🗣️ choose the German voice (male or female) and the speaking speed in Settings → Pronunciation, and 🔊 on every word card."
   },
   "content": {
-    "version": 36,
+    "version": 37,
     "date": "2026-12-11",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 37,
+        "notes": [
+          "📤 Share this app with friends: QR code, WhatsApp, Gmail, Messenger, Telegram or SMS (Settings → Share this app)"
+        ]
+      },
       {
         "version": 36,
         "notes": [

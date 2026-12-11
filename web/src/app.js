@@ -662,6 +662,7 @@ function appInfo(){ try{ if (native && native.appInfo) return JSON.parse(native.
 function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum/ST.quiz.taken) : 0;
   const lessons = Object.keys(LESSONS).length;
   return `<div class="top"><h1>Settings</h1></div><div class="wrap">${accountSection()}
+  <button class="card shareRow" onclick="shareSheet()"><span class="shIco">📤</span><span class="grow"><b>Share this app</b><span>Send Deutsch Daily to friends: WhatsApp, Gmail, Messenger or a QR code</span></span><span class="chev">›</span></button>
   <div class="sec" style="margin-top:8px">Sound & feedback</div><div class="card" style="padding:4px 16px">
     <div class="set"><div class="l" style="cursor:pointer" onclick="${S().sound ? "packSheet()" : "toast('Turn on sound effects first')"}"><b>Sound effects</b><span>${S().sound ? `Style: ${esc(curPack().name)} · <u>change</u> ›` : "Off"}</span></div><button class="sw ${S().sound?"on":""}" onclick="setS('sound',!S().sound)" aria-label="Sound effects"></button></div>${seg("volume","Volume",[["low","Low"],["medium","Medium"],["high","High"]])}${sw("vibrate","Vibrate on wrong answer","")}</div>
   <div class="sec">Pronunciation</div><div class="card" style="padding:4px 16px">

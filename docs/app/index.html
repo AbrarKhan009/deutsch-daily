@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="36">
+<meta name="content-version" content="37">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -525,13 +525,24 @@ button.chip{border:0;cursor:pointer;font-family:inherit} .skChip:active{transfor
 .hpick b{display:block;font-size:.9rem} .hpick span{display:block;font-size:.78rem;color:var(--muted);margin-bottom:4px}
 .hpick label{display:flex;align-items:center;gap:10px;padding:7px 0;font-weight:600;font-size:.92rem;cursor:pointer}
 .hpick input{width:20px;height:20px;accent-color:var(--gold)}
+/* share this app */
+.shareRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;font:inherit;color:inherit;cursor:pointer;padding:14px 16px}
+.shareRow b{display:block} .shareRow .grow>span{display:block;font-size:.82rem;color:var(--muted);margin-top:2px}
+.shIco{font-size:1.6rem} .shareRow .chev{font-size:1.4rem;color:var(--muted)}
+.shQr{background:#fff;border-radius:18px;padding:14px;margin:12px auto 0;width:230px;text-align:center}
+.shQr svg{width:200px;height:200px;display:block;margin:0 auto} .shQr span{display:block;color:#1C2132;font-size:.82rem;font-weight:600;margin-top:4px}
+.shLink{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:12px;padding:8px 8px 8px 12px;margin-top:14px}
+.shLink span{flex:1;font-size:.82rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;user-select:all}
+.shApps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.shApp{background:var(--card2);border:0;border-radius:14px;padding:10px 4px;font:inherit;font-size:.78rem;font-weight:700;color:inherit;cursor:pointer}
+.shApp span{display:block;font-size:1.5rem;margin-bottom:2px}
 
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const CONTENT_VERSION = 36, CONTENT_DATE = "2026-12-11";
+const CONTENT_VERSION = 37, CONTENT_DATE = "2026-12-11";
 const LOGO_SVG = `<defs>
   <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>
@@ -11014,6 +11025,30 @@ function celebrateSheet(ico, title, text, big){ SFX.celebrate(); confetti();
   openSheet(`<div style="text-align:center"><div style="font-size:3.4rem">${ico}</div><h3>${title}</h3><p class="sub">${text}</p><div class="skBonus" style="font-size:1.5rem">${big}</div>
     <button class="btn full" style="margin-top:14px" onclick="closeSheet()">Great!</button></div>`); }
 
+/* made by scripts/make_share_qr.py: QR code for https://abrarkhan009.github.io/deutsch-daily/ */
+const SHARE_URL = 'https://abrarkhan009.github.io/deutsch-daily/';
+const SHARE_QR = '<svg shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" class="segno"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#1c2132" d="M2 2.5h7m3 0h3m1 0h2m1 0h5m1 0h1m2 0h7m-33 1h1m5 0h1m1 0h2m3 0h1m1 0h2m1 0h1m1 0h2m1 0h1m2 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h4m3 0h2m1 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m1 0h1m1 0h1m3 0h2m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m2 0h1m1 0h1m1 0h1m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m2 0h3m1 0h1m3 0h6m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-24 1h1m3 0h2m2 0h2m1 0h1m1 0h1m-22 1h3m1 0h2m2 0h2m1 0h1m1 0h1m2 0h2m2 0h1m2 0h1m5 0h2m-31 1h1m1 0h1m4 0h4m2 0h3m1 0h2m3 0h1m2 0h2m1 0h4m-30 1h1m2 0h3m1 0h1m1 0h6m5 0h3m1 0h3m1 0h2m-33 1h1m2 0h2m2 0h1m1 0h1m2 0h1m6 0h1m2 0h1m3 0h2m1 0h1m1 0h1m-32 1h2m1 0h2m1 0h2m1 0h5m4 0h3m4 0h1m1 0h3m2 0h1m-33 1h1m4 0h1m1 0h2m1 0h2m1 0h5m1 0h1m1 0h1m2 0h1m6 0h1m-30 1h10m3 0h1m2 0h2m2 0h1m3 0h2m1 0h1m-30 1h1m1 0h2m1 0h1m1 0h2m3 0h1m1 0h2m4 0h2m3 0h2m1 0h3m-31 1h4m2 0h1m1 0h2m2 0h1m1 0h2m2 0h2m1 0h3m1 0h2m1 0h3m-30 1h1m1 0h1m4 0h2m1 0h4m2 0h1m3 0h6m1 0h2m1 0h2m-31 1h2m1 0h3m1 0h1m2 0h4m1 0h2m2 0h2m1 0h2m1 0h2m1 0h2m-30 1h1m1 0h1m2 0h1m6 0h2m1 0h1m2 0h1m1 0h1m3 0h1m1 0h1m3 0h1m-29 1h1m1 0h2m2 0h3m2 0h1m2 0h2m1 0h1m2 0h1m4 0h2m-31 1h1m1 0h1m1 0h1m2 0h10m2 0h3m1 0h1m2 0h1m3 0h1m1 0h1m-31 1h1m3 0h1m1 0h1m3 0h1m1 0h3m6 0h2m1 0h2m1 0h4m-32 1h4m2 0h4m2 0h1m2 0h1m1 0h2m4 0h1m-25 1h1m4 0h6m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h5m2 0h2m-25 1h1m3 0h1m6 0h2m3 0h1m3 0h2m1 0h1m-32 1h7m2 0h1m4 0h2m2 0h2m3 0h2m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h2m1 0h1m3 0h3m3 0h1m1 0h2m3 0h4m-32 1h1m1 0h3m1 0h1m7 0h2m1 0h2m1 0h9m1 0h1m-31 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m2 0h3m1 0h1m2 0h1m1 0h4m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h1m4 0h2m1 0h1m1 0h1m1 0h1m1 0h2m-28 1h1m5 0h1m1 0h3m1 0h2m2 0h1m1 0h1m1 0h1m3 0h5m3 0h1m-33 1h7m2 0h1m2 0h1m1 0h2m1 0h1m1 0h5m4 0h1m1 0h1"/></svg>';
+
+/* ---------- Settings → Share this app ----------
+   App 1.3.0 can't open Android's share menu, so each button opens that app directly (openUrl). */
+const SHARE_TEXT = "I'm learning German with Deutsch Daily 🇩🇪 — a free Android app: 4,000+ words, quizzes, stories and Goethe/telc exam practice (A1–B1). Download it here: " + SHARE_URL;
+const SHARE_APPS = [
+  ["WhatsApp", "💬", () => "https://wa.me/?text=" + encodeURIComponent(SHARE_TEXT)],
+  ["Gmail / Email", "✉️", () => "mailto:?subject=" + encodeURIComponent("Learn German with Deutsch Daily") + "&body=" + encodeURIComponent(SHARE_TEXT)],
+  ["Messenger", "💭", () => "fb-messenger://share/?link=" + encodeURIComponent(SHARE_URL)],
+  ["Telegram", "✈️", () => "https://t.me/share/url?url=" + encodeURIComponent(SHARE_URL) + "&text=" + encodeURIComponent(SHARE_TEXT.replace(" " + SHARE_URL, ""))],
+  ["SMS", "📱", () => "sms:?body=" + encodeURIComponent(SHARE_TEXT)]];
+function shareSheet(){
+  openSheet(`<h3>📤 Share Deutsch Daily</h3><p class="sub">Friends can scan this code with their phone camera, or you send them the link.</p>
+    <div class="shQr">${SHARE_QR}<span>Scan to download the app</span></div>
+    <div class="shLink"><span>${esc(SHARE_URL)}</span><button class="btn small" onclick="shareCopy()">Copy</button></div>
+    <div class="shApps">${SHARE_APPS.map(([n, ico], i) => `<button class="shApp" onclick="shareTo(${i})"><span>${ico}</span>${n}</button>`).join("")}</div>`); }
+function shareTo(i){ const url = SHARE_APPS[i][2](); if (native && native.openUrl) native.openUrl(url); else window.open(url, "_blank"); }
+function shareCopy(){ const done = () => toast("Link copied — paste it anywhere");
+  const old = () => { const t = document.createElement("textarea"); t.value = SHARE_TEXT; t.style.position = "fixed"; t.style.opacity = "0"; document.body.append(t); t.select();
+    try { document.execCommand("copy"); done(); } catch (e) { toast("Couldn't copy — hold the link to copy it"); } t.remove(); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(SHARE_TEXT).then(done, old); else old(); }
+
 // Deutsch Daily — app logic
 "use strict";
 const APP = {name:"Deutsch Daily", contentVersion: CONTENT_VERSION, contentDate: CONTENT_DATE,
@@ -11678,6 +11713,7 @@ function appInfo(){ try{ if (native && native.appInfo) return JSON.parse(native.
 function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum/ST.quiz.taken) : 0;
   const lessons = Object.keys(LESSONS).length;
   return `<div class="top"><h1>Settings</h1></div><div class="wrap">${accountSection()}
+  <button class="card shareRow" onclick="shareSheet()"><span class="shIco">📤</span><span class="grow"><b>Share this app</b><span>Send Deutsch Daily to friends: WhatsApp, Gmail, Messenger or a QR code</span></span><span class="chev">›</span></button>
   <div class="sec" style="margin-top:8px">Sound & feedback</div><div class="card" style="padding:4px 16px">
     <div class="set"><div class="l" style="cursor:pointer" onclick="${S().sound ? "packSheet()" : "toast('Turn on sound effects first')"}"><b>Sound effects</b><span>${S().sound ? `Style: ${esc(curPack().name)} · <u>change</u> ›` : "Off"}</span></div><button class="sw ${S().sound?"on":""}" onclick="setS('sound',!S().sound)" aria-label="Sound effects"></button></div>${seg("volume","Volume",[["low","Low"],["medium","Medium"],["high","High"]])}${sw("vibrate","Vibrate on wrong answer","")}</div>
   <div class="sec">Pronunciation</div><div class="card" style="padding:4px 16px">
