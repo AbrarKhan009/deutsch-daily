@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="43">
+<meta name="content-version" content="44">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -576,13 +576,15 @@ button.chip{border:0;cursor:pointer;font-family:inherit} .skChip:active{transfor
 .tpNote{padding:4px 0 12px} .tpNote .sub{font-size:.8rem;margin-bottom:6px}
 .tpRow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px} .tpRow span{background:var(--card2);border-radius:10px;padding:6px 8px;font-size:.8rem;color:var(--muted);text-align:center}
 .tpRow b{display:block;color:var(--text);font-size:.95rem} .tpRow span.on{background:var(--goldSoft);color:var(--text);font-weight:700}
+.rsBm{display:flex;gap:10px;align-items:flex-start;margin:12px 2px 0;font-size:.92rem;line-height:1.35}
+.rsBm input{width:20px;height:20px;flex:none;margin-top:1px}
 
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const CONTENT_VERSION = 43, CONTENT_DATE = "2026-12-12";
+const CONTENT_VERSION = 44, CONTENT_DATE = "2026-12-12";
 const LOGO_SVG = `<defs>
   <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>
@@ -9755,7 +9757,7 @@ function cleanDoc(o, nums, strs){ const c = {uid: o.uid};
 function summary(){ const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum / ST.quiz.taken) : 0; const ai = appInfo();
   return {name: SES.name || "", email: SES.email || "", words: learnedCount(), quizzes: ST.quiz.taken, avg, best: ST.quiz.best || 0,
     streak: streak(), days: ST.days.length, xp: xpTotal(), weekXp: xpWeek(), last: new Date(), app: (ai ? ai.versionName : "web") + " · content v" + APP.contentVersion,
-    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords, tricks: ST.tricks, lsDone: ST.lsDone, paid: ST.paid, lbNick: ST.lbNick, bonus: ST.bonus, badges: ST.badges, spent: ST.spent, freezes: ST.freezes, wk: ST.wk, cnt: ST.cnt})}; }
+    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords, tricks: ST.tricks, lsDone: ST.lsDone, paid: ST.paid, lbNick: ST.lbNick, profile: ST.profile, lbShow: !!S().lbShow, lbShowAt: ST.lbShowAt || 0, bonus: ST.bonus, badges: ST.badges, spent: ST.spent, freezes: ST.freezes, wk: ST.wk, cnt: ST.cnt})}; }
 async function cloudPush(keepalive){ if (!cloudOn() || !SES) return; if (!CLOUD.pulled){ CLOUD.dirty = true; return; }
   CLOUD.saving = true; CLOUD.dirty = false; updateSavedLine();
   try{ const f = {}; const s = summary(); for (const k in s) f[k] = fsVal(s[k]);
@@ -9794,13 +9796,20 @@ function mergeCloud(c){ if (!c) return false; let changed = false;
   if (c.wk && c.wk.w === weekStart()){ const s = wkState(); for (const k of ["quiz", "perfect"]) if ((c.wk[k] || 0) > s[k]){ s[k] = c.wk[k]; changed = true; } if (c.wk.done && !s.done){ s.done = c.wk.done; changed = true; } }
   if (c.cnt){ const m = cnt(); for (const [k, v] of Object.entries(c.cnt)) if (k === "since" ? v && (!m.since || v < m.since) : (+v || 0) > (+m[k] || 0)){ m[k] = v; changed = true; } }
   for (const [k, v] of Object.entries(c.bonus || {})) if (!ST.bonus[k]){ ST.bonus[k] = v; changed = true; }
+  if (c.profile && c.profile.name && !(ST.profile && ST.profile.name)){ ST.profile = Object.assign({}, c.profile); changed = true; }
+  // "Show me on the leaderboard" belongs to the account: the newer choice wins (a fresh phone takes the account's choice)
+  if (typeof c.lbShow === "boolean" && (ST.lbShowAt == null || (c.lbShowAt || 0) > ST.lbShowAt)){ S().lbShow = c.lbShow; ST.lbShowAt = c.lbShowAt || 0; changed = true; }
   if (c.lbNick && (c.lbNick.at || 0) > ((ST.lbNick && ST.lbNick.at) || 0)){ ST.lbNick = Object.assign({}, c.lbNick); changed = true; }
   if (c.xp){ if ((c.xp.base || 0) > (ST.xp.base || 0)){ ST.xp.base = c.xp.base; changed = true; }
     for (const [d, n] of Object.entries(c.xp.days || {})) if (n > (ST.xp.days[d] || 0)){ ST.xp.days[d] = n; changed = true; } }
   if (changed){ ST.days.sort(); try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
   return changed; }
 async function syncNow(){ if (!cloudOn() || !SES) return;
-  try{ const c = await cloudPull(); CLOUD.pulled = true; if (mergeCloud(c)) render(); await cloudPush(); }
+  try{ const c = await cloudPull();
+    if (c && typeof c.lbShow !== "boolean" && ST.lbShowAt == null){ const r = await fetch(docUrl(SES.uid).replace("/users/", "/leaderboard/"), {headers:{Authorization:"Bearer " + await token()}});
+      if (r.ok){ const j = await r.json().catch(() => ({})); if (j.fields && fsRead(j.fields.hidden) === true){ S().lbShow = false; ST.flags.lbHidden = 1; } }
+      else if (r.status !== 404) throw new Error("HTTP " + r.status); }
+    CLOUD.pulled = true; if (mergeCloud(c)) render(); await cloudPush(); }
   catch(e){ CLOUD.error = e.message; updateSavedLine(); } }
 
 /* ---------- automatic saving ---------- */
@@ -9906,7 +9915,7 @@ function accountSection(){
     <div class="savedLine" id="savedLine">${savedLineText()}</div>
     ${needVerify ? `<div class="tip" style="margin:12px 0 0"><b>Please verify your email</b>We sent you a link. Open it, then tap "I have verified".
       <div class="row" style="margin-top:10px;gap:8px"><button class="btn small ghost" onclick="resendVerify()">Send link again</button><button class="btn small" onclick="checkVerified()">I have verified</button></div></div>` : ""}
-    <div class="set" style="padding:12px 0 0"><div class="l"><b>Show me on the leaderboard</b><span>Other learners see your name, points and streak</span></div><button class="sw ${S().lbShow?"on":""}" onclick="setS('lbShow',!S().lbShow)" aria-label="Show me on the leaderboard"></button></div>
+    <div class="set" style="padding:12px 0 0"><div class="l"><b>Show me on the leaderboard</b><span>Other learners see your name, points and streak</span></div><button class="sw ${S().lbShow?"on":""}" onclick="lbShowSet(!S().lbShow)" aria-label="Show me on the leaderboard"></button></div>
     ${S().lbShow ? `<div class="set" style="padding:12px 0 0;cursor:pointer" onclick="lbNameSheet()"><div class="l"><b>Name on the leaderboard</b><span>${esc(lbName())}</span></div><span class="link">Change</span></div>` : ""}
     ${isAdminUser() ? `<button class="btn gold full" style="margin-top:12px" onclick="go('admin')">📊 Learner progress</button>` : ""}
     <button class="btn ghost full" style="margin-top:10px" onclick="signOut()">Sign out</button>
@@ -9978,6 +9987,7 @@ const commitUrl = () => `https://firestore.googleapis.com/v1/projects/${FIREBASE
 function fsCommit(writes, h, keepalive){ return fetch(commitUrl(), {method: "POST", keepalive: !!keepalive, headers: h, body: JSON.stringify({writes})}); }
 function lbWrite(d, h, keepalive){ const f = {}; for (const k in d) f[k] = fsVal(d[k]);
   return fsCommit([{update: {name: docName("leaderboard/" + SES.uid), fields: f}, updateTransforms: [{fieldPath: "updated", setToServerValue: "REQUEST_TIME"}]}], h, keepalive); }
+function lbShowSet(on){ ST.lbShowAt = Date.now(); setS('lbShow', on); }
 async function lbPush(keepalive){ if (!SES || !CLOUD.pulled) return;
   try{ const h = {"Content-Type":"application/json", Authorization:"Bearer " + await token()};
     if (!S().lbShow){ if (!ST.flags.lbHidden){ const r = await lbWrite({name: "", hidden: true, xp: xpTotal(), weekXp: xpWeek(), week: weekStart()}, h, keepalive);
@@ -11341,7 +11351,7 @@ function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e
 // Another account signs in on this phone: start with empty progress (only the settings stay), then that account's online progress is added.
 function freshProgress(){ const keep = ST.settings, welcomed = ST.flags && ST.flags.welcomed; ST = {settings: keep};
   for (const k in DEFAULTS) if (ST[k] === undefined) ST[k] = JSON.parse(JSON.stringify(DEFAULTS[k]));
-  Object.assign(ST.flags, {xpLv: Date.now(), bg40: 1}, welcomed ? {welcomed} : {}); ST.xp.base = 0;
+  Object.assign(ST.flags, {xpLv: Date.now(), bg40: 1}, welcomed ? {welcomed} : {}); ST.xp.base = 0; ST.settings.lbShow = true;
   try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
 function migrate(){ if (ST.settings.soundPack === "bubbly") ST.settings.soundPack = "gameshow";
   if (!ST.flags.xpLv) ST.flags.xpLv = Date.now();
@@ -12046,10 +12056,12 @@ function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.rou
     <div class="set"><div class="l"><b>Dictionary data</b><span>Wiktionary · CC BY-SA 4.0</span></div><span class="link" onclick="dictAbout()">Details</span></div>
     <div class="set"><div class="l"><b>Source code</b><span>Open source on GitHub</span></div><span class="link" onclick="openUrl('${APP.github}')">${ICON.github} GitHub</span></div>
   </div><p class="sub" style="text-align:center;margin:18px 0 6px">Made with ❤️ in Chemnitz</p></div>`; }
-function confirmReset(){ openSheet(`<h3>Reset all progress?</h3><p class="sub">Learned words, points, badges, streak, leaderboard name, quiz stats, saved questions and wrong answers will be deleted (also online). Your settings and bookmarked words stay. This cannot be undone.</p>
+function confirmReset(){ openSheet(`<h3>Reset all progress?</h3><p class="sub">Learned words, points, badges, streak, leaderboard name, quiz stats, saved questions and wrong answers will be deleted (also online). Your settings stay. This cannot be undone.</p>
+  <label class="rsBm"><input type="checkbox" id="rsBm"> Also delete my bookmarked words (words and story words)</label>
   <button class="btn full" style="margin-top:16px;background:var(--bad);color:#fff" onclick="doReset()">Yes, reset everything</button>
   <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`); }
-function doReset(){ const bm = ST.bookmarks, prof = ST.profile; freshProgress(); Object.assign(ST, {bookmarks: bm || {}}, prof ? {profile: prof} : {}); markDay(); save(); closeSheet(); toast("Progress reset"); render(); }
+function doReset(){ const all = !!($("#rsBm") && $("#rsBm").checked), bm = ST.bookmarks, sw = ST.storyWords, prof = ST.profile, show = S().lbShow, at = ST.lbShowAt;
+  freshProgress(); Object.assign(ST, all ? {} : {bookmarks: bm || {}, storyWords: sw || {}}, prof ? {profile: prof} : {}); S().lbShow = show; if (at != null) ST.lbShowAt = at; markDay(); save(); closeSheet(); toast("Progress reset"); render(); }
 function openUrl(u){ if (native && native.openUrl){ try{ native.openUrl(u); return; }catch(e){} } if (u.startsWith("mailto:")) location.href = u; else window.open(u, "_blank"); }
 function checkUpdates(){ if (native && native.checkUpdates){ try{ native.checkUpdates(); toast("Checking for updates…"); return; }catch(e){} } toast("You have the latest version"); }
 

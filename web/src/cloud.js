@@ -72,7 +72,7 @@ function cleanDoc(o, nums, strs){ const c = {uid: o.uid};
 function summary(){ const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum / ST.quiz.taken) : 0; const ai = appInfo();
   return {name: SES.name || "", email: SES.email || "", words: learnedCount(), quizzes: ST.quiz.taken, avg, best: ST.quiz.best || 0,
     streak: streak(), days: ST.days.length, xp: xpTotal(), weekXp: xpWeek(), last: new Date(), app: (ai ? ai.versionName : "web") + " · content v" + APP.contentVersion,
-    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords, tricks: ST.tricks, lsDone: ST.lsDone, paid: ST.paid, lbNick: ST.lbNick, bonus: ST.bonus, badges: ST.badges, spent: ST.spent, freezes: ST.freezes, wk: ST.wk, cnt: ST.cnt})}; }
+    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords, tricks: ST.tricks, lsDone: ST.lsDone, paid: ST.paid, lbNick: ST.lbNick, profile: ST.profile, lbShow: !!S().lbShow, lbShowAt: ST.lbShowAt || 0, bonus: ST.bonus, badges: ST.badges, spent: ST.spent, freezes: ST.freezes, wk: ST.wk, cnt: ST.cnt})}; }
 async function cloudPush(keepalive){ if (!cloudOn() || !SES) return; if (!CLOUD.pulled){ CLOUD.dirty = true; return; }
   CLOUD.saving = true; CLOUD.dirty = false; updateSavedLine();
   try{ const f = {}; const s = summary(); for (const k in s) f[k] = fsVal(s[k]);
@@ -111,13 +111,20 @@ function mergeCloud(c){ if (!c) return false; let changed = false;
   if (c.wk && c.wk.w === weekStart()){ const s = wkState(); for (const k of ["quiz", "perfect"]) if ((c.wk[k] || 0) > s[k]){ s[k] = c.wk[k]; changed = true; } if (c.wk.done && !s.done){ s.done = c.wk.done; changed = true; } }
   if (c.cnt){ const m = cnt(); for (const [k, v] of Object.entries(c.cnt)) if (k === "since" ? v && (!m.since || v < m.since) : (+v || 0) > (+m[k] || 0)){ m[k] = v; changed = true; } }
   for (const [k, v] of Object.entries(c.bonus || {})) if (!ST.bonus[k]){ ST.bonus[k] = v; changed = true; }
+  if (c.profile && c.profile.name && !(ST.profile && ST.profile.name)){ ST.profile = Object.assign({}, c.profile); changed = true; }
+  // "Show me on the leaderboard" belongs to the account: the newer choice wins (a fresh phone takes the account's choice)
+  if (typeof c.lbShow === "boolean" && (ST.lbShowAt == null || (c.lbShowAt || 0) > ST.lbShowAt)){ S().lbShow = c.lbShow; ST.lbShowAt = c.lbShowAt || 0; changed = true; }
   if (c.lbNick && (c.lbNick.at || 0) > ((ST.lbNick && ST.lbNick.at) || 0)){ ST.lbNick = Object.assign({}, c.lbNick); changed = true; }
   if (c.xp){ if ((c.xp.base || 0) > (ST.xp.base || 0)){ ST.xp.base = c.xp.base; changed = true; }
     for (const [d, n] of Object.entries(c.xp.days || {})) if (n > (ST.xp.days[d] || 0)){ ST.xp.days[d] = n; changed = true; } }
   if (changed){ ST.days.sort(); try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
   return changed; }
 async function syncNow(){ if (!cloudOn() || !SES) return;
-  try{ const c = await cloudPull(); CLOUD.pulled = true; if (mergeCloud(c)) render(); await cloudPush(); }
+  try{ const c = await cloudPull();
+    if (c && typeof c.lbShow !== "boolean" && ST.lbShowAt == null){ const r = await fetch(docUrl(SES.uid).replace("/users/", "/leaderboard/"), {headers:{Authorization:"Bearer " + await token()}});
+      if (r.ok){ const j = await r.json().catch(() => ({})); if (j.fields && fsRead(j.fields.hidden) === true){ S().lbShow = false; ST.flags.lbHidden = 1; } }
+      else if (r.status !== 404) throw new Error("HTTP " + r.status); }
+    CLOUD.pulled = true; if (mergeCloud(c)) render(); await cloudPush(); }
   catch(e){ CLOUD.error = e.message; updateSavedLine(); } }
 
 /* ---------- automatic saving ---------- */
@@ -223,7 +230,7 @@ function accountSection(){
     <div class="savedLine" id="savedLine">${savedLineText()}</div>
     ${needVerify ? `<div class="tip" style="margin:12px 0 0"><b>Please verify your email</b>We sent you a link. Open it, then tap "I have verified".
       <div class="row" style="margin-top:10px;gap:8px"><button class="btn small ghost" onclick="resendVerify()">Send link again</button><button class="btn small" onclick="checkVerified()">I have verified</button></div></div>` : ""}
-    <div class="set" style="padding:12px 0 0"><div class="l"><b>Show me on the leaderboard</b><span>Other learners see your name, points and streak</span></div><button class="sw ${S().lbShow?"on":""}" onclick="setS('lbShow',!S().lbShow)" aria-label="Show me on the leaderboard"></button></div>
+    <div class="set" style="padding:12px 0 0"><div class="l"><b>Show me on the leaderboard</b><span>Other learners see your name, points and streak</span></div><button class="sw ${S().lbShow?"on":""}" onclick="lbShowSet(!S().lbShow)" aria-label="Show me on the leaderboard"></button></div>
     ${S().lbShow ? `<div class="set" style="padding:12px 0 0;cursor:pointer" onclick="lbNameSheet()"><div class="l"><b>Name on the leaderboard</b><span>${esc(lbName())}</span></div><span class="link">Change</span></div>` : ""}
     ${isAdminUser() ? `<button class="btn gold full" style="margin-top:12px" onclick="go('admin')">📊 Learner progress</button>` : ""}
     <button class="btn ghost full" style="margin-top:10px" onclick="signOut()">Sign out</button>
@@ -295,6 +302,7 @@ const commitUrl = () => `https://firestore.googleapis.com/v1/projects/${FIREBASE
 function fsCommit(writes, h, keepalive){ return fetch(commitUrl(), {method: "POST", keepalive: !!keepalive, headers: h, body: JSON.stringify({writes})}); }
 function lbWrite(d, h, keepalive){ const f = {}; for (const k in d) f[k] = fsVal(d[k]);
   return fsCommit([{update: {name: docName("leaderboard/" + SES.uid), fields: f}, updateTransforms: [{fieldPath: "updated", setToServerValue: "REQUEST_TIME"}]}], h, keepalive); }
+function lbShowSet(on){ ST.lbShowAt = Date.now(); setS('lbShow', on); }
 async function lbPush(keepalive){ if (!SES || !CLOUD.pulled) return;
   try{ const h = {"Content-Type":"application/json", Authorization:"Bearer " + await token()};
     if (!S().lbShow){ if (!ST.flags.lbHidden){ const r = await lbWrite({name: "", hidden: true, xp: xpTotal(), weekXp: xpWeek(), week: weekStart()}, h, keepalive);

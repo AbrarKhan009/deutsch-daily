@@ -5,10 +5,17 @@
     "notes": "New: 🗣️ choose the German voice (male or female) and the speaking speed in Settings → Pronunciation, and 🔊 on every word card."
   },
   "content": {
-    "version": 43,
+    "version": 44,
     "date": "2026-12-12",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 44,
+        "notes": [
+          "🔖 Reset progress can now also delete bookmarked words (tick the box)",
+          "👤 Your greeting name and your \"Show me on the leaderboard\" choice now belong to your account, not to the phone"
+        ]
+      },
       {
         "version": 43,
         "notes": [

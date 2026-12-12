@@ -22,7 +22,7 @@ function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e
 // Another account signs in on this phone: start with empty progress (only the settings stay), then that account's online progress is added.
 function freshProgress(){ const keep = ST.settings, welcomed = ST.flags && ST.flags.welcomed; ST = {settings: keep};
   for (const k in DEFAULTS) if (ST[k] === undefined) ST[k] = JSON.parse(JSON.stringify(DEFAULTS[k]));
-  Object.assign(ST.flags, {xpLv: Date.now(), bg40: 1}, welcomed ? {welcomed} : {}); ST.xp.base = 0;
+  Object.assign(ST.flags, {xpLv: Date.now(), bg40: 1}, welcomed ? {welcomed} : {}); ST.xp.base = 0; ST.settings.lbShow = true;
   try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
 function migrate(){ if (ST.settings.soundPack === "bubbly") ST.settings.soundPack = "gameshow";
   if (!ST.flags.xpLv) ST.flags.xpLv = Date.now();
@@ -727,10 +727,12 @@ function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.rou
     <div class="set"><div class="l"><b>Dictionary data</b><span>Wiktionary · CC BY-SA 4.0</span></div><span class="link" onclick="dictAbout()">Details</span></div>
     <div class="set"><div class="l"><b>Source code</b><span>Open source on GitHub</span></div><span class="link" onclick="openUrl('${APP.github}')">${ICON.github} GitHub</span></div>
   </div><p class="sub" style="text-align:center;margin:18px 0 6px">Made with ❤️ in Chemnitz</p></div>`; }
-function confirmReset(){ openSheet(`<h3>Reset all progress?</h3><p class="sub">Learned words, points, badges, streak, leaderboard name, quiz stats, saved questions and wrong answers will be deleted (also online). Your settings and bookmarked words stay. This cannot be undone.</p>
+function confirmReset(){ openSheet(`<h3>Reset all progress?</h3><p class="sub">Learned words, points, badges, streak, leaderboard name, quiz stats, saved questions and wrong answers will be deleted (also online). Your settings stay. This cannot be undone.</p>
+  <label class="rsBm"><input type="checkbox" id="rsBm"> Also delete my bookmarked words (words and story words)</label>
   <button class="btn full" style="margin-top:16px;background:var(--bad);color:#fff" onclick="doReset()">Yes, reset everything</button>
   <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`); }
-function doReset(){ const bm = ST.bookmarks, prof = ST.profile; freshProgress(); Object.assign(ST, {bookmarks: bm || {}}, prof ? {profile: prof} : {}); markDay(); save(); closeSheet(); toast("Progress reset"); render(); }
+function doReset(){ const all = !!($("#rsBm") && $("#rsBm").checked), bm = ST.bookmarks, sw = ST.storyWords, prof = ST.profile, show = S().lbShow, at = ST.lbShowAt;
+  freshProgress(); Object.assign(ST, all ? {} : {bookmarks: bm || {}, storyWords: sw || {}}, prof ? {profile: prof} : {}); S().lbShow = show; if (at != null) ST.lbShowAt = at; markDay(); save(); closeSheet(); toast("Progress reset"); render(); }
 function openUrl(u){ if (native && native.openUrl){ try{ native.openUrl(u); return; }catch(e){} } if (u.startsWith("mailto:")) location.href = u; else window.open(u, "_blank"); }
 function checkUpdates(){ if (native && native.checkUpdates){ try{ native.checkUpdates(); toast("Checking for updates…"); return; }catch(e){} } toast("You have the latest version"); }
 

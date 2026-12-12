@@ -562,3 +562,5 @@ button.chip{border:0;cursor:pointer;font-family:inherit} .skChip:active{transfor
 .tpNote{padding:4px 0 12px} .tpNote .sub{font-size:.8rem;margin-bottom:6px}
 .tpRow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px} .tpRow span{background:var(--card2);border-radius:10px;padding:6px 8px;font-size:.8rem;color:var(--muted);text-align:center}
 .tpRow b{display:block;color:var(--text);font-size:.95rem} .tpRow span.on{background:var(--goldSoft);color:var(--text);font-weight:700}
+.rsBm{display:flex;gap:10px;align-items:flex-start;margin:12px 2px 0;font-size:.92rem;line-height:1.35}
+.rsBm input{width:20px;height:20px;flex:none;margin-top:1px}
