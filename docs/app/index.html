@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="39">
+<meta name="content-version" content="40">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -388,7 +388,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .picScreen{display:flex;flex-direction:column;min-height:calc(100vh - 20px);min-height:calc(100dvh - 20px)}
 .picScreen .qcard{padding-bottom:0} .picScreen .qhint{margin-bottom:8px}
 .picScreen .opts{margin-top:auto}
-.picFoot{flex:0 1 34vh;min-height:0;padding-top:6px}   /* the answer box covers about a third of the screen: the pictures stay just above it */
+.picFoot{flex:0 1 37vh;min-height:0;padding-top:6px}   /* the answer box covers about a third of the screen: the pictures stay just above it */
 .picFoot .picListen{margin:8px 0 0}
 .wotdBtns{display:flex;align-items:center;gap:6px;flex:none} .wotdBtns .bm{margin-left:0}
 .picSkip{padding:10px 0;border-bottom:1px solid var(--line)} .btn.warn{color:var(--die);border-color:var(--die)}
@@ -524,6 +524,14 @@ button.chip{border:0;cursor:pointer;font-family:inherit} .skChip:active{transfor
 .bgItem{background:var(--card);border-radius:16px;padding:14px 12px;text-align:center;opacity:.55}
 .bgItem.on{opacity:1;box-shadow:0 0 0 2px var(--gold) inset}
 .bgPts{display:block;font-style:normal;font-weight:800;font-size:.8rem;color:var(--gold);margin-top:6px}
+.bgCat{font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:16px 2px 8px}
+.bgProg{height:6px;background:var(--card2);border-radius:9px;margin:6px 8px 0;overflow:hidden} .bgProg i{display:block;height:100%;background:var(--gold)}
+.bgItem.next{opacity:1;box-shadow:0 0 0 2px var(--line) inset}
+.lbRow{cursor:pointer} .lvChip{font-size:.7rem;font-weight:800;background:var(--card2);border-radius:6px;padding:1px 6px;margin-left:6px;color:var(--text);vertical-align:middle}
+.pfHead{text-align:center} .pfHead .avatar{width:64px;height:64px;font-size:1.6rem;margin:0 auto 8px}
+.pfGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+.pfGrid div{background:var(--card2);border-radius:14px;padding:10px 4px;text-align:center} .pfGrid b{display:block;font-size:1.1rem} .pfGrid span{font-size:.72rem;color:var(--muted)}
+.pfBadges{display:flex;justify-content:center;gap:12px;font-size:1.8rem;margin-top:8px}
 .bgIco{font-size:2.2rem} .bgItem b{display:block;margin-top:4px} .bgItem span{display:block;font-size:.78rem;color:var(--muted);margin-top:2px}
 /* play / pause buttons, man's voice hint */
 [hidden]{display:none !important}
@@ -567,7 +575,7 @@ button.chip{border:0;cursor:pointer;font-family:inherit} .skChip:active{transfor
 <body>
 <div id="app"></div>
 <script>
-const CONTENT_VERSION = 39, CONTENT_DATE = "2026-12-12";
+const CONTENT_VERSION = 40, CONTENT_DATE = "2026-12-12";
 const LOGO_SVG = `<defs>
   <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>
@@ -9727,7 +9735,7 @@ function fsRead(f){ if (!f) return null; if ("stringValue" in f) return f.string
 function summary(){ const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum / ST.quiz.taken) : 0; const ai = appInfo();
   return {name: SES.name || "", email: SES.email || "", words: learnedCount(), quizzes: ST.quiz.taken, avg, best: ST.quiz.best || 0,
     streak: streak(), days: ST.days.length, xp: xpTotal(), weekXp: xpWeek(), last: new Date(), app: (ai ? ai.versionName : "web") + " · content v" + APP.contentVersion,
-    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords, tricks: ST.tricks, lbNick: ST.lbNick, bonus: ST.bonus, badges: ST.badges, spent: ST.spent, freezes: ST.freezes, wk: ST.wk})}; }
+    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords, tricks: ST.tricks, lbNick: ST.lbNick, bonus: ST.bonus, badges: ST.badges, spent: ST.spent, freezes: ST.freezes, wk: ST.wk, cnt: ST.cnt})}; }
 async function cloudPush(keepalive){ if (!cloudOn() || !SES) return;
   CLOUD.saving = true; CLOUD.dirty = false; updateSavedLine();
   try{ const f = {}; const s = summary(); for (const k in s) f[k] = fsVal(s[k]);
@@ -9764,6 +9772,7 @@ function mergeCloud(c){ if (!c) return false; let changed = false;
   for (const key of ["badges", "freezes"]) if (c[key]){ ST[key] = ST[key] || {}; for (const [k, v] of Object.entries(c[key])) if (!ST[key][k]){ ST[key][k] = v; changed = true; } }
   if (c.spent){ ST.spent = ST.spent || {}; for (const [k, v] of Object.entries(c.spent)) if (v > (ST.spent[k] || 0)){ ST.spent[k] = v; changed = true; } }
   if (c.wk && c.wk.w === weekStart()){ const s = wkState(); for (const k of ["quiz", "perfect"]) if ((c.wk[k] || 0) > s[k]){ s[k] = c.wk[k]; changed = true; } if (c.wk.done && !s.done){ s.done = c.wk.done; changed = true; } }
+  if (c.cnt){ const m = cnt(); for (const [k, v] of Object.entries(c.cnt)) if (k === "since" ? v && (!m.since || v < m.since) : (+v || 0) > (+m[k] || 0)){ m[k] = v; changed = true; } }
   for (const [k, v] of Object.entries(c.bonus || {})) if (!ST.bonus[k]){ ST.bonus[k] = v; changed = true; }
   if (c.lbNick && (c.lbNick.at || 0) > ((ST.lbNick && ST.lbNick.at) || 0)){ ST.lbNick = Object.assign({}, c.lbNick); changed = true; }
   if (c.xp){ if ((c.xp.base || 0) > (ST.xp.base || 0)){ ST.xp.base = c.xp.base; changed = true; }
@@ -9939,14 +9948,35 @@ function saveNick(){ let nick = ($("#nickInp").value || "").replace(/\s+/g, " ")
   ST.lbNick = {on: NICK_ON, nick, at: Date.now()}; save(); closeSheet();
   if (LB.list){ const me = LB.list.find(u => u.uid === SES.uid); if (me) me.name = lbName(); }
   lbPush(); render(); toast(NICK_ON ? "You now appear as " + nick : "You now appear with your name"); }
+/* Writing the leaderboard entry (content v40): "updated" is set by the server (REQUEST_TIME), so the database rules can check
+   that points don't grow faster than learning allows. Hiding keeps the entry but empties the name (learners can't delete entries). */
+const docName = path => `projects/${FIREBASE.projectId}/databases/(default)/documents/${path}`;
+const commitUrl = () => `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents:commit`;
+function fsCommit(writes, h, keepalive){ return fetch(commitUrl(), {method: "POST", keepalive: !!keepalive, headers: h, body: JSON.stringify({writes})}); }
+function lbWrite(d, h, keepalive){ const f = {}; for (const k in d) f[k] = fsVal(d[k]);
+  return fsCommit([{update: {name: docName("leaderboard/" + SES.uid), fields: f}, updateTransforms: [{fieldPath: "updated", setToServerValue: "REQUEST_TIME"}]}], h, keepalive); }
 async function lbPush(keepalive){ if (!SES) return;
   try{ const h = {"Content-Type":"application/json", Authorization:"Bearer " + await token()};
-    if (!S().lbShow){ if (!ST.flags.lbHidden){ const r = await fetch(lbUrl(SES.uid), {method:"DELETE", keepalive: !!keepalive, headers:h}); if (r.ok){ ST.flags.lbHidden = 1; try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} } } return; }
+    if (!S().lbShow){ if (!ST.flags.lbHidden){ const r = await lbWrite({name: "", hidden: true, xp: xpTotal(), weekXp: xpWeek(), week: weekStart()}, h, keepalive);
+        if (r.ok){ ST.flags.lbHidden = 1; try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} } } return; }
     ST.flags.lbHidden = 0;
-    const d = {name: lbName(), xp: xpTotal(), weekXp: xpWeek(), week: weekStart(), words: learnedCount(), streak: streak(), updated: new Date()};
-    const f = {}; for (const k in d) f[k] = fsVal(d[k]);
-    await fetch(lbUrl(SES.uid), {method:"PATCH", keepalive: !!keepalive, headers:h, body:JSON.stringify({fields:f})});
+    const base = {name: lbName(), xp: xpTotal(), weekXp: xpWeek(), week: weekStart(), words: learnedCount(), streak: streak()};
+    const r = await lbWrite(Object.assign({}, base, lbMore()), h, keepalive);
+    if (r.status === 403) await lbWrite(base, h, keepalive);   // older database rules don't take the extra numbers: keep the normal entry working
   }catch(e){} }
+/* developer only: remove a learner from the leaderboard and block them from coming back (the rules allow this only for the developer) */
+let LB_BAN = "";
+async function lbBan(uid){ if (!isAdminUser()) return; if (LB_BAN !== uid){ LB_BAN = uid; const b = $("#lbBanBtn"); if (b) b.textContent = "Tap again to remove and block"; return; }
+  LB_BAN = ""; const u = (LB.list || []).find(x => x.uid === uid);
+  try{ const h = {"Content-Type":"application/json", Authorization:"Bearer " + await token()};
+    const r = await fsCommit([{update: {name: docName("lbban/" + uid), fields: {name: fsVal(u ? u.name || "" : ""), at: fsVal(new Date())}}}, {delete: docName("leaderboard/" + uid)}], h);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    LB.list = (LB.list || []).filter(x => x.uid !== uid); closeSheet(); render(); toast("Removed and blocked from the leaderboard");
+  }catch(e){ toast("Could not remove: " + e.message); } }
+// more about each learner on the leaderboard (content v40): only learning numbers, never the email
+function lbMore(){ const got = Object.entries(ST.badges || {}).filter(([id]) => BADGE[id]).sort((a, b) => b[1].localeCompare(a[1]));
+  return {quizzes: ST.quiz.taken || 0, avg: ST.quiz.taken ? Math.round(ST.quiz.pctSum / ST.quiz.taken) : 0, perfect: perfN(), stories: readN(),
+    badges: got.length, top: got.slice(0, 4).map(([id]) => id).join(","), since: cnt().since || todayStr()}; }
 let LB = {list: null, error: "", loading: false, tab: "week"};
 async function loadBoard(){ if (!SES) return; LB.loading = true; LB.error = ""; if (cur().s === "leaderboard") render();
   try{ if (CLOUD.dirty) await cloudPush(); else await lbPush();
@@ -9959,10 +9989,27 @@ async function loadBoard(){ if (!SES) return; LB.loading = true; LB.error = ""; 
     LB.list = list; LB.at = Date.now();
   }catch(e){ LB.error = e.message; }
   LB.loading = false; if (cur().s === "leaderboard") render(); }
+const lvShort = xp => { const n = levelInfo(xp || 0).name; return n.startsWith("German") ? "⭐" : n.slice(0, 2); };
+function lbAgo(t){ if (!t) return ""; const d = Math.round((new Date(todayStr() + "T12:00:00") - new Date(new Date(t).toDateString() + " 12:00")) / 864e5);
+  return d <= 0 ? "active today" : d === 1 ? "active yesterday" : d < 30 ? `active ${d} days ago` : "not active for a while"; }
+function lbProfile(uid){ const u = lbRows().find(x => x.uid === uid); if (!u) return;
+  const L = levelInfo(u.xp || 0), num = v => v == null ? "—" : Number(v).toLocaleString("en"), old = u.quizzes == null;
+  const since = u.since ? new Date(u.since + "T12:00:00").toLocaleDateString("en", {month: "long", year: "numeric"}) : "";
+  const top = String(u.top || "").split(",").filter(id => BADGE[id]);
+  const box = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
+  openSheet(`<div class="pfHead"><div class="avatar">${esc((u.name || "?").trim().charAt(0).toUpperCase() || "?")}</div><h3 style="margin:0">${esc(u.name || "Learner")}${u.uid === (SES && SES.uid) ? ` <span class="you">You</span>` : ""}</h3>
+      <div class="sub">${esc(L.name)}${since ? " · learning since " + since : ""}${u.updated ? " · " + lbAgo(u.updated) : ""}</div></div>
+    <div class="pfGrid">${box(num(u.week === weekStart() ? u.weekXp || 0 : 0), "points this week")}${box(num(u.xp || 0), "points in all")}${box("🔥 " + num(u.streak || 0), "day streak")}
+      ${box(num(u.words || 0), "words")}${box(num(u.quizzes), "quizzes")}${box(u.avg == null || !u.quizzes ? "—" : u.avg + "%", "average quiz")}
+      ${box(num(u.stories), "stories")}${box(num(u.perfect), "perfect quizzes")}${box(num(u.badges), "badges")}</div>
+    ${top.length ? `<div class="sub" style="text-align:center;margin-top:14px;font-weight:700">Latest badges</div><div class="pfBadges">${top.map(id => `<span title="${esc(BADGE[id].name)}">${BADGE[id].ico}</span>`).join("")}</div>` : ""}
+    ${old ? `<p class="sub" style="text-align:center;font-size:.8rem;margin-top:12px">More numbers appear when ${esc(u.name || "this learner")} updates the app.</p>` : ""}
+    <button class="btn full" style="margin-top:14px" onclick="closeSheet()">Close</button>
+    ${isAdminUser() && u.uid !== SES.uid ? `<button class="btn ghost full warn" id="lbBanBtn" style="margin-top:8px" onclick="lbBan('${esc(u.uid)}')">🚫 Remove from leaderboard (developer)</button>` : ""}`); LB_BAN = ""; }
 function lbRows(){ const w = weekStart();
-  const rows = (LB.list || []).map(u => Object.assign({}, u, {pts: LB.tab === "week" ? (u.week === w ? u.weekXp || 0 : 0) : (u.xp || 0)}));
+  const rows = (LB.list || []).filter(u => !u.hidden && (u.name || u.uid === (SES && SES.uid))).map(u => Object.assign({}, u, {pts: LB.tab === "week" ? (u.week === w ? u.weekXp || 0 : 0) : (u.xp || 0)}));
   if (SES && S().lbShow){ const me = rows.find(u => u.uid === SES.uid);   // always show my latest numbers
-    const mine = {uid: SES.uid, name: lbName(), xp: xpTotal(), weekXp: xpWeek(), week: w, words: learnedCount(), streak: streak()};
+    const mine = Object.assign({uid: SES.uid, name: lbName(), xp: xpTotal(), weekXp: xpWeek(), week: w, words: learnedCount(), streak: streak(), updated: Date.now()}, lbMore());
     mine.pts = LB.tab === "week" ? mine.weekXp : mine.xp; if (me) Object.assign(me, mine); else if (LB.list) rows.push(mine); }
   rows.sort((a, b) => b.pts - a.pts || (b.streak || 0) - (a.streak || 0) || String(a.name).localeCompare(String(b.name)));
   let rank = 0, prev = null; rows.forEach((u, i) => { if (u.pts !== prev){ rank = i + 1; prev = u.pts; } u.rank = rank; });
@@ -9987,10 +10034,10 @@ function vLeaderboard(){
   const ini = u => esc((u.name || "?").trim().charAt(0).toUpperCase() || "?");
   const top = rows.slice(0, 3);
   const podium = top.length && top[0].pts ? `<div class="podium">${[1, 0, 2].map(i => { const u = top[i]; if (!u) return `<div class="pod empty"></div>`;
-      return `<div class="pod p${i + 1} ${u.uid === me ? "me" : ""}"><div class="pm">${medal[u.rank - 1] || ""}</div><div class="avatar">${ini(u)}</div>
+      return `<div class="pod p${i + 1} ${u.uid === me ? "me" : ""}" onclick="lbProfile('${esc(u.uid)}')" style="cursor:pointer"><div class="pm">${medal[u.rank - 1] || ""}</div><div class="avatar">${ini(u)}</div>
         <div class="pn">${esc(u.name || "Learner")}</div><div class="pp">${u.pts} pts</div><div class="pb">${u.rank}</div></div>`; }).join("")}</div>` : "";
-  const list = rows.map(u => `<div class="lbRow ${u.uid === me ? "me" : ""}"><div class="lbRank">${u.rank <= 3 && u.pts ? medal[u.rank - 1] : u.rank}</div><div class="avatar sm">${ini(u)}</div>
-      <div class="grow"><div class="lbName">${esc(u.name || "Learner")}${u.uid === me ? ` <span class="you">You</span>` : ""}</div><div class="sub">🔥 ${u.streak || 0} · ${u.words || 0} words</div></div>
+  const list = rows.map(u => `<div class="lbRow ${u.uid === me ? "me" : ""}" onclick="lbProfile('${esc(u.uid)}')"><div class="lbRank">${u.rank <= 3 && u.pts ? medal[u.rank - 1] : u.rank}</div><div class="avatar sm">${ini(u)}</div>
+      <div class="grow"><div class="lbName">${esc(u.name || "Learner")}<span class="lvChip">${lvShort(u.xp)}</span>${u.uid === me ? ` <span class="you">You</span>` : ""}</div><div class="sub">🔥 ${u.streak || 0} · ${u.words || 0} words${u.quizzes != null ? ` · ${u.quizzes} quizzes` : ""}</div></div>
       <div class="lbPts">${u.pts}<small>pts</small></div></div>`).join("");
   return head + `<div class="wrap">
     <div class="seg" style="margin:0 0 14px"><button class="${LB.tab === "week" ? "on" : ""}" onclick="setLbTab('week')">This week</button><button class="${LB.tab === "all" ? "on" : ""}" onclick="setLbTab('all')">All time</button></div>
@@ -10000,6 +10047,7 @@ function vLeaderboard(){
     ${LB.error ? `<div class="err">${esc(LB.error)}</div>` : ""}
     ${LB.loading && !LB.list ? `<div class="empty">Loading…</div>` : podium + (rows.length ? `<div class="card lbList">${list}</div>` : `<div class="empty">No one is here yet. Be the first!</div>`)}
     ${rows.length === 1 && rows[0].uid === me ? `<div class="tip"><b>Invite friends</b>Share the app so you have someone to compete with. <span class="link" onclick="shareApp()">Share app</span></div>` : ""}
+    ${rows.length ? `<p class="sub" style="text-align:center;font-size:.8rem;margin:-4px 0 10px">Tap a learner to see more</p>` : ""}
     <button class="btn ghost full" style="margin-top:4px" onclick="loadBoard()" ${LB.loading ? "disabled" : ""}>${LB.loading ? "Loading…" : "↻ Refresh"}</button>
     ${how}</div>`; }
 
@@ -10939,38 +10987,85 @@ function levelInfo(xp){ let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[
   const from = LEVELS[i][0], to = LEVELS[i + 1] ? LEVELS[i + 1][0] : null;
   return {i, n: i + 1, name: LEVELS[i][1], next: to, need: to ? to - xp : 0, p: to ? Math.round((xp - from) * 100 / (to - from)) : 100}; }
 
-/* --- badges --- */
+/* --- badges ---
+   Each badge: id, icon, name, how to get it, group, value() and goal: earned when value() >= goal; the next one in a group shows a progress bar.
+   Points: harder badges give more (content v39). Badges earned before v39 gave none; the badges new in v40 that a learner had
+   already reached when v40 arrived are given silently too (ST.flags.bg40), so nobody jumps up the leaderboard at once. */
 const wkStartMs = () => new Date(weekStart() + "T00:00:00").getTime();
+const cnt = () => (ST.cnt = ST.cnt || {});   // counters (synced): perfect quizzes, daily goals, weekly challenges, night, early, comeback, since
+const lvWords = lv => Object.keys(ST.learned).filter(id => W[id] && W[id].lvl === lv).length;
+const lvAll = lv => WORDS.filter(w => w.lvl === lv).length;
+const BADGE_GROUPS = [["words", "📚 Words"], ["streak", "🔥 Streaks"], ["quiz", "🎯 Quizzes"], ["more", "🖼️ Pictures, stories & exam"], ["level", "⬆️ Levels"], ["fun", "🌙 Fun"]];
+const BG = (id, ico, name, how, group, val, goal, pts) => { const b = {id, ico, name, how, group, val, pts};
+  Object.defineProperty(b, "goal", {get: () => typeof goal === "function" ? goal() : goal}); return b; };   // goals like "all A1 words" are counted when needed
+const wordN = () => learnedCount(), streakN = () => bestStreak(), xpN = () => xpTotal();   // app.js loads later: call these only when needed
+const quizN = () => ST.quiz.taken, perfN = () => cnt().perfect || 0, picN = () => Object.keys(ST.picOk || {}).length,
+  readN = () => Object.keys(ST.read || {}).length, examN = () => Object.keys(ST.exam || {}).length;
 const BADGES = [
-  ["w1","🌱","First word","Learn your first word", () => learnedCount() >= 1],
-  ["w50","📗","50 words","Learn 50 words", () => learnedCount() >= 50],
-  ["w100","📘","100 words","Learn 100 words", () => learnedCount() >= 100],
-  ["w250","📙","250 words","Learn 250 words", () => learnedCount() >= 250],
-  ["w500","📚","500 words","Learn 500 words", () => learnedCount() >= 500],
-  ["w1000","🏛️","1000 words","Learn 1000 words", () => learnedCount() >= 1000],
-  ["s3","🔥","3-day streak","Learn 3 days in a row", () => bestStreak() >= 3],
-  ["s7","🔥","7-day streak","Learn 7 days in a row", () => bestStreak() >= 7],
-  ["s30","🌟","30-day streak","Learn 30 days in a row", () => bestStreak() >= 30],
-  ["s100","👑","100-day streak","Learn 100 days in a row", () => bestStreak() >= 100],
-  ["q1","✅","First quiz","Finish your first quiz", () => ST.quiz.taken >= 1],
-  ["q10","🎯","10 quizzes","Finish 10 quizzes", () => ST.quiz.taken >= 10],
-  ["q50","🏹","50 quizzes","Finish 50 quizzes", () => ST.quiz.taken >= 50],
-  ["perfect","💯","Perfect!","Get every answer right in a quiz", () => (ST.quiz.best || 0) >= 100],
-  ["read1","📰","First story","Read a story and answer its questions", () => Object.keys(ST.read || {}).length >= 1],
-  ["read10","📖","Bookworm","Read 10 stories", () => Object.keys(ST.read || {}).length >= 10],
-  ["exam1","🎓","Exam practice","Do your first exam exercise", () => Object.keys(ST.exam || {}).length >= 1],
-  ["wk1","🏆","Challenge done","Complete a weekly challenge", () => Object.keys(ST.badges || {}).includes("wk1") || (ST.wk && ST.wk.done === weekStart())],
-  ["lvA2","🥈","A2 Beginner","Reach the level A2 Beginner", () => xpTotal() >= 13000],
-  ["lvB1","🥇","B1 Beginner","Reach the level B1 Beginner", () => xpTotal() >= 28000]];
-// points for unlocking a badge: harder badges give more (content v39). Badges earned before v39 gave none.
-const BADGE_PTS = {w1: 50, w50: 200, w100: 300, w250: 500, w500: 1000, w1000: 2000, s3: 100, s7: 300, s30: 1000, s100: 3000,
-  q1: 50, q10: 200, q50: 750, perfect: 200, read1: 50, read10: 400, exam1: 100, wk1: 100, lvA2: 1000, lvB1: 2000};
-const badgePts = id => BADGE_PTS[id] || 0;
+  BG("w1", "🌱", "First word", "Learn your first word", "words", wordN, 1, 50),
+  BG("w50", "📗", "50 words", "Learn 50 words", "words", wordN, 50, 200),
+  BG("w100", "📘", "100 words", "Learn 100 words", "words", wordN, 100, 300),
+  BG("w250", "📙", "250 words", "Learn 250 words", "words", wordN, 250, 500),
+  BG("w500", "📚", "500 words", "Learn 500 words", "words", wordN, 500, 1000),
+  BG("w1000", "🏛️", "1000 words", "Learn 1000 words", "words", wordN, 1000, 2000),
+  BG("w2000", "🏅", "2000 words", "Learn 2000 words", "words", wordN, 2000, 3000),
+  BG("w3000", "🎖️", "3000 words", "Learn 3000 words", "words", wordN, 3000, 4000),
+  BG("allA1", "🥉", "All A1 words", "Learn every A1 word", "words", () => lvWords("A1"), () => lvAll("A1"), 1500),
+  BG("allA2", "🥈", "All A2 words", "Learn every A2 word", "words", () => lvWords("A2"), () => lvAll("A2"), 2500),
+  BG("allB1", "🥇", "All B1 words", "Learn every B1 word", "words", () => lvWords("B1"), () => lvAll("B1"), 4000),
+  BG("s3", "🔥", "3-day streak", "Learn 3 days in a row", "streak", streakN, 3, 100),
+  BG("s7", "🔥", "7-day streak", "Learn 7 days in a row", "streak", streakN, 7, 300),
+  BG("s14", "⚡", "14-day streak", "Learn 14 days in a row", "streak", streakN, 14, 500),
+  BG("s30", "🌟", "30-day streak", "Learn 30 days in a row", "streak", streakN, 30, 1000),
+  BG("s60", "🗓️", "60-day streak", "Learn 60 days in a row", "streak", streakN, 60, 2000),
+  BG("s100", "👑", "100-day streak", "Learn 100 days in a row", "streak", streakN, 100, 3000),
+  BG("s365", "💎", "365-day streak", "Learn every day for a whole year", "streak", streakN, 365, 10000),
+  BG("q1", "✅", "First quiz", "Finish your first quiz", "quiz", quizN, 1, 50),
+  BG("q10", "🎯", "10 quizzes", "Finish 10 quizzes", "quiz", quizN, 10, 200),
+  BG("q50", "🏹", "50 quizzes", "Finish 50 quizzes", "quiz", quizN, 50, 750),
+  BG("q100", "🚀", "100 quizzes", "Finish 100 quizzes", "quiz", quizN, 100, 1500),
+  BG("perfect", "💯", "Perfect!", "Get every answer right in a quiz", "quiz", () => (ST.quiz.best || 0) >= 100 ? 1 : 0, 1, 200),
+  BG("p5", "✨", "5 perfect quizzes", "Get every answer right in 5 quizzes", "quiz", perfN, 5, 400),
+  BG("p25", "🏆", "25 perfect quizzes", "Get every answer right in 25 quizzes", "quiz", perfN, 25, 1500),
+  BG("pic50", "🖼️", "Picture fan", "Get 50 pictures right", "more", picN, 50, 300),
+  BG("picAll", "🎨", "Picture master", "Get every picture right", "more", picN, () => pics().length, 1500),
+  BG("read1", "📰", "First story", "Read a story and answer its questions", "more", readN, 1, 50),
+  BG("read10", "📖", "Bookworm", "Read 10 stories", "more", readN, 10, 400),
+  BG("read25", "📚", "Story lover", "Read 25 stories", "more", readN, 25, 800),
+  BG("readAll", "🗞️", "Every story", "Read every story", "more", () => Object.keys(ST.read || {}).filter(id => READING.some(r => r.id === id)).length, () => READING.length, 2500),
+  BG("exam1", "🎓", "Exam practice", "Do your first exam exercise", "more", examN, 1, 100),
+  BG("exam10", "📝", "Exam ready", "Do 10 exam exercises", "more", examN, 10, 600),
+  BG("lvA2", "🥈", "A2 Beginner", "Reach the level A2 Beginner", "level", xpN, 13000, 1000),
+  BG("lvA2p", "💪", "A2 Pro", "Reach the level A2 Pro", "level", xpN, 20000, 1500),
+  BG("lvB1", "🥇", "B1 Beginner", "Reach the level B1 Beginner", "level", xpN, 28000, 2000),
+  BG("lvB1p", "🧠", "B1 Pro", "Reach the level B1 Pro", "level", xpN, 50000, 3000),
+  BG("lvStar", "⭐", "German Star", "Reach 100,000 points", "level", xpN, 100000, 5000),
+  BG("night", "🦉", "Night owl", "Learn after 10 pm", "fun", () => cnt().night ? 1 : 0, 1, 100),
+  BG("early", "🌅", "Early bird", "Learn before 7 am", "fun", () => cnt().early ? 1 : 0, 1, 100),
+  BG("comeback", "↩️", "Comeback", "Come back after 7 days or more away", "fun", () => cnt().comeback ? 1 : 0, 1, 200),
+  BG("goal10", "🎯", "Goal getter", "Reach your daily goal 10 times", "fun", () => cnt().goals || 0, 10, 500),
+  BG("wk1", "🏆", "Challenge done", "Complete a weekly challenge", "fun", () => Object.keys(ST.badges || {}).includes("wk1") || (ST.wk && ST.wk.done === weekStart()) ? 1 : 0, 1, 100),
+  BG("wk4", "🏅", "Challenge champion", "Complete 4 weekly challenges", "fun", () => cnt().wks || 0, 4, 800)];
+const BADGES_V40 = ["w2000", "w3000", "allA1", "allA2", "allB1", "s14", "s60", "s365", "q100", "p5", "p25", "pic50", "picAll", "read25", "readAll", "exam10", "lvA2p", "lvB1p", "lvStar", "night", "early", "comeback", "goal10", "wk4"];
+const BADGE = Object.fromEntries(BADGES.map(b => [b.id, b]));
+const badgePts = id => BADGE[id] ? BADGE[id].pts : 0;
+const bgVal = b => { try { return +b.val() || 0; } catch (e) { return 0; } };
+const bgReached = b => b.goal > 0 && bgVal(b) >= b.goal;
+// time of day and coming back: noted whenever the learner learns (markDay)
+function noteLearnTime(){ const h = new Date().getHours(), c = cnt();
+  if (h >= 22 && !c.night){ c.night = 1; } if (h >= 4 && h < 7 && !c.early){ c.early = 1; }
+  const d = todayStr(); if (!c.since || d < c.since) c.since = ST.days.length ? [...ST.days].sort()[0] : d;
+  if (!ST.days.includes(d) && ST.days.length){ const last = [...ST.days].sort().pop(); if ((new Date(d + "T12:00:00") - new Date(last + "T12:00:00")) / 864e5 >= 8) c.comeback = 1; } }
 function vBadges(){ const got = ST.badges || {};
-  const n = BADGES.filter(b => got[b[0]]).length;
-  return header("🏅 Badges", `${n} of ${BADGES.length} earned`) + `<div class="wrap"><div class="bgGrid">${BADGES.map(([id, ico, name, how]) =>
-    `<div class="bgItem ${got[id] ? "on" : ""}"><div class="bgIco">${got[id] ? ico : "🔒"}</div><b>${name}</b><span>${got[id] ? "Earned " + got[id].split("-").reverse().join(".") : how}</span>${got[id] ? "" : `<em class="bgPts">🎁 +${badgePts(id)} points</em>`}</div>`).join("")}</div>
-    <p class="sub" style="text-align:center;font-size:.8rem;margin-top:10px">Unlock a badge to get its points. Harder badges give more.</p>
+  const n = BADGES.filter(b => got[b.id]).length;
+  const item = b => { const on = got[b.id], v = bgVal(b);
+    const next = !on && b.goal > 1 && BADGES.filter(x => x.group === b.group && !got[x.id] && x.goal > 1 && x.val === b.val)[0] === b;   // first locked one of its kind: show progress
+    return `<div class="bgItem ${on ? "on" : next ? "next" : ""}" data-bg="${b.id}"><div class="bgIco">${on || next ? b.ico : "🔒"}</div><b>${b.name}</b>
+      <span>${on ? "Earned " + on.split("-").reverse().join(".") : next ? `${Math.min(v, b.goal).toLocaleString("en")} of ${b.goal.toLocaleString("en")}` : b.how}</span>
+      ${next ? `<div class="bgProg"><i style="width:${Math.min(100, v * 100 / b.goal)}%"></i></div>` : ""}${on ? "" : `<em class="bgPts">🎁 +${b.pts.toLocaleString("en")} points</em>`}</div>`; };
+  return header("🏅 Badges", `${n} of ${BADGES.length} earned`) + `<div class="wrap">
+    <p class="sub" style="text-align:center;font-size:.85rem;margin:0 0 4px">Unlock a badge to get its points. Harder badges give more.</p>
+    ${BADGE_GROUPS.map(([g, t]) => `<div class="bgCat">${t}</div><div class="bgGrid">${BADGES.filter(b => b.group === g).map(item).join("")}</div>`).join("")}
     <div class="card" style="margin-top:14px"><div class="typ">Levels</div><div class="sub" style="margin-top:6px">${LEVELS.map(([p, n], i) => `${i + 1}. ${n} — ${p} points`).join("<br>")}</div>
     <p class="sub" style="font-size:.8rem;margin-top:8px">Levels are based on your points in the app. They are not an official exam level.</p></div></div>`; }
 
@@ -11042,20 +11137,23 @@ function funCheck(){ if (typeof cur !== "function" || !FUN_SCREENS.includes(cur(
   if (FREEZE_OFFER) return freezeSheet();
   const d = todayStr(), xp = xpTotal(), L = levelInfo(xp);
   const first = !ST.badges; ST.badges = ST.badges || {};
-  const fresh = BADGES.filter(b => !ST.badges[b[0]] && (() => { try { return b[4](); } catch (e) { return false; } })());
-  fresh.forEach(b => ST.badges[b[0]] = d);
-  const freshPts = fresh.reduce((a, b) => a + badgePts(b[0]), 0);
+  let fresh = BADGES.filter(b => !ST.badges[b.id] && bgReached(b));
+  fresh.forEach(b => ST.badges[b.id] = d);
+  if (!ST.flags.bg40){ ST.flags.bg40 = 1; const c0 = cnt();   // counters start with what we already know
+    if ((ST.quiz.best || 0) >= 100) c0.perfect = Math.max(c0.perfect || 0, 1); if (ST.badges.wk1) c0.wks = Math.max(c0.wks || 0, 1);
+    if (!c0.since && ST.days.length) c0.since = [...ST.days].sort()[0]; if (!first){ fresh = fresh.filter(b => !BADGES_V40.includes(b.id)); save(); } }   // v40 badges already reached: given silently
+  const freshPts = fresh.reduce((a, b) => a + b.pts, 0);
   if (!first && freshPts) addXP(freshPts);
   if (first || ST.flags.lvl === undefined){ ST.flags.lvl = L.i; save(); render(); return; }   // first start with this version: no flood of popups
   const ids = todayWords(), done = ids.filter(isLearned).length;
-  if (ids.length && done >= ids.length && ST.flags.goalDay !== d){ ST.flags.goalDay = d; addXP(GOAL_BONUS); save(); SFX.celebrate();
+  if (ids.length && done >= ids.length && ST.flags.goalDay !== d){ ST.flags.goalDay = d; cnt().goals = (cnt().goals || 0) + 1; addXP(GOAL_BONUS); save(); SFX.celebrate();
     return toast(`🎯 Daily goal reached! +${GOAL_BONUS} points`); }
-  const c = challenge(); if (c.val >= c.goal && !c.done){ wkState().done = weekStart(); const newBg = !ST.badges.wk1; addXP(CHALLENGE_BONUS + (newBg ? badgePts("wk1") : 0)); ST.badges.wk1 = ST.badges.wk1 || d; save();
+  const c = challenge(); if (c.val >= c.goal && !c.done){ wkState().done = weekStart(); cnt().wks = (cnt().wks || 0) + 1; const newBg = !ST.badges.wk1; addXP(CHALLENGE_BONUS + (newBg ? badgePts("wk1") : 0)); ST.badges.wk1 = ST.badges.wk1 || d; save();
     return celebrateSheet("🏆", "Weekly challenge done!", c.text + (newBg ? ` · New badge: <b>Challenge done</b> (+${badgePts("wk1")})` : ""), `+${CHALLENGE_BONUS + (newBg ? badgePts("wk1") : 0)} points`); }
   if (L.i > ST.flags.lvl){ ST.flags.lvl = L.i; save(); return celebrateSheet("⬆️", "Level up!", `You are now <b>${L.name}</b>.`, `Level ${L.n}`); }
   if (L.i < ST.flags.lvl) ST.flags.lvl = L.i;
   if (fresh.length){ save(); const b = fresh[0];
-    return celebrateSheet(b[1], "New badge!", `<b>${b[2]}</b> — ${b[3]}.${fresh.length > 1 ? ` And ${fresh.length - 1} more.` : ""}`, `+${freshPts} points<div><span class="link" style="font-size:.9rem" onclick="closeSheet();go('badges')">See all badges ›</span></div>`); } }
+    return celebrateSheet(b.ico, "New badge!", `<b>${b.name}</b> — ${b.how}.${fresh.length > 1 ? ` And ${fresh.length - 1} more.` : ""}`, `+${freshPts} points<div><span class="link" style="font-size:.9rem" onclick="closeSheet();go('badges')">See all badges ›</span></div>`); } }
 function celebrateSheet(ico, title, text, big){ SFX.celebrate(); confetti();
   openSheet(`<div style="text-align:center"><div style="font-size:3.4rem">${ico}</div><h3>${title}</h3><p class="sub">${text}</p><div class="skBonus" style="font-size:1.5rem">${big}</div>
     <button class="btn full" style="margin-top:14px" onclick="closeSheet()">Great!</button></div>`); }
@@ -11424,7 +11522,7 @@ function trackStart(){ const f = ST.flags, d = todayStr();
   save(); }
 
 /* ---------- progress ---------- */
-function markDay(){ const d = todayStr(); if (!ST.days.includes(d)){ ST.days.push(d); if (ST.days.length > 400) ST.days = ST.days.slice(-400); save(); checkStreakBonus(); } }
+function markDay(){ const d = todayStr(); noteLearnTime(); if (!ST.days.includes(d)){ ST.days.push(d); if (ST.days.length > 400) ST.days = ST.days.slice(-400); save(); checkStreakBonus(); } }
 // Every full week of the streak (7, 14, 21 … days in a row) gives a bonus, once per day
 const STREAK_BONUS = 1000;
 function checkStreakBonus(){ const s = streak(), d = todayStr(); ST.bonus = ST.bonus || {};
@@ -11797,7 +11895,7 @@ function confirmQuit(){ openSheet(`<h3>Leave the quiz?</h3><p class="sub">Your p
   <button class="btn full" style="margin-top:16px" onclick="closeSheet();STACK.pop();restoreView()">Leave quiz</button>
   <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Keep going</button>`); return false; }
 function finishQuiz(){ const pct = Math.round(QZ.score*100/QZ.qs.length);
-  ST.quiz.taken++; ST.quiz.pctSum += pct; if (QZ.type === "trick"){ ST.tricks = ST.tricks || {}; ST.tricks[QZ.id] = Math.max(ST.tricks[QZ.id] || 0, pct); } ST.quiz.best = Math.max(ST.quiz.best || 0, pct); addXP(quizXP()); funQuiz(pct); markDay(); save();
+  ST.quiz.taken++; ST.quiz.pctSum += pct; if (QZ.type === "trick"){ ST.tricks = ST.tricks || {}; ST.tricks[QZ.id] = Math.max(ST.tricks[QZ.id] || 0, pct); } ST.quiz.best = Math.max(ST.quiz.best || 0, pct); if (pct === 100) cnt().perfect = (cnt().perfect || 0) + 1; addXP(quizXP()); funQuiz(pct); markDay(); save();
   STACK[STACK.length-1] = {s:"result", pct, xp: quizXP(), perfect: QZ.score === QZ.qs.length}; render(true);
   setTimeout(() => { const r = $(".bigRing"); if (r) r.style.setProperty("--p", pct); }, 60);
   if (pct >= 70){ SFX.celebrate(); confetti(); } else if (pct >= 40) SFX.done(); else SFX.soft(); }

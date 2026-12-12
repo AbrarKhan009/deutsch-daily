@@ -6,10 +6,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 URL = (ROOT / "build" / "index.html").as_uri(); SHOTS = ROOT / "shots"
 def wk():
     import datetime; d = datetime.date.today(); return (d - datetime.timedelta(days=d.weekday())).isoformat()
-LB = {"sara": {"name": {"stringValue": "Sara Ahmed"}, "xp": {"integerValue": "1250"}, "weekXp": {"integerValue": "340"}, "week": {"stringValue": wk()}, "words": {"integerValue": "96"}, "streak": {"integerValue": "6"}},
+LB = {"sara": {"name": {"stringValue": "Sara Ahmed"}, "xp": {"integerValue": "1250"}, "weekXp": {"integerValue": "340"}, "week": {"stringValue": wk()}, "words": {"integerValue": "96"}, "streak": {"integerValue": "6"},
+               "quizzes": {"integerValue": "64"}, "avg": {"integerValue": "86"}, "perfect": {"integerValue": "11"}, "stories": {"integerValue": "18"}, "badges": {"integerValue": "14"},
+               "top": {"stringValue": "s14,w100,p5,night"}, "since": {"stringValue": "2026-03-04"}, "updated": {"timestampValue": "2020-01-01T10:00:00Z"}},
       "ali": {"name": {"stringValue": "Ali Raza"}, "xp": {"integerValue": "2100"}, "weekXp": {"integerValue": "120"}, "week": {"stringValue": wk()}, "words": {"integerValue": "180"}, "streak": {"integerValue": "2"}},
       "old": {"name": {"stringValue": "Hamza"}, "xp": {"integerValue": "900"}, "weekXp": {"integerValue": "500"}, "week": {"stringValue": "2020-01-06"}, "words": {"integerValue": "70"}, "streak": {"integerValue": "0"}}}
 PUSH = []
+COMMITS = []
+BANS = {}
+OLD_RULES = False
 async def handle(route):
     req = route.request; url = req.url
     def ok(o, s=200): return route.fulfill(status=s, content_type="application/json", body=json.dumps(o))
@@ -17,9 +22,24 @@ async def handle(route):
         path = urllib.parse.urlparse(url).path
         if path.endswith("/documents/leaderboard") and req.method == "GET":
             return await ok({"documents": [{"name": "x/leaderboard/" + k, "fields": v} for k, v in LB.items()]})
+        if path.endswith(":commit") and req.method == "POST":   # writes go through commit (server time for "updated")
+            writes = json.loads(req.post_data)["writes"]; COMMITS.append(writes)
+            for w in writes:
+                if "update" in w:
+                    coll, uid = w["update"]["name"].split("/")[-2:]; fields = dict(w["update"]["fields"])
+                    if coll == "leaderboard":
+                        if OLD_RULES and "quizzes" in fields: PUSH.append("refused"); return await ok({"error": {"code": 403}}, 403)
+                        if [t["fieldPath"] for t in w.get("updateTransforms", [])] != ["updated"] or "updated" in fields: PUSH.append("bad-time"); return await ok({"error": {"code": 400}}, 400)
+                        fields["updated"] = {"timestampValue": "2026-12-12T10:00:00Z"}; LB[uid] = fields; PUSH.append(fields)
+                    else: BANS[uid] = fields
+                elif "delete" in w: LB.pop(w["delete"].split("/")[-1], None)
+            return await ok({})
         if "/leaderboard/" in path:
             uid = path.split("/")[-1]
-            if req.method == "PATCH": LB[uid] = json.loads(req.post_data)["fields"]; PUSH.append(LB[uid])
+            if req.method == "PATCH":
+                fields = json.loads(req.post_data)["fields"]
+                if OLD_RULES and "quizzes" in fields: PUSH.append("refused"); return await ok({"error": {"code": 403}}, 403)
+                LB[uid] = fields; PUSH.append(LB[uid])
             if req.method == "DELETE": LB.pop(uid, None); PUSH.append("deleted")
             return await ok({})
         if req.method == "PATCH": return await ok({})
@@ -54,6 +74,24 @@ async def main():
         check("all time: Ali first", names[0].startswith("Ali")); check("me listed with You badge", any("You" in n for n in names))
         await pg.screenshot(path=str(SHOTS / "lb2_all.png"))
         check("my entry pushed without email", PUSH and "name" in PUSH[-1] and "email" not in PUSH[-1] and PUSH[-1]["xp"]["integerValue"] == "330")
+        f = PUSH[-1]
+        global OLD_RULES; OLD_RULES = True; n = len(PUSH); await pg.evaluate("lbPush()"); await pg.wait_for_timeout(800); OLD_RULES = False
+        after = PUSH[n:]; k = after.index("refused") if "refused" in after else -1
+        check("old database rules: extra numbers refused, normal entry still saved", k >= 0 and any(isinstance(x, dict) and "quizzes" not in x and x["xp"]["integerValue"] == "330" for x in after[k + 1:]))
+        await pg.evaluate("lbPush()"); await pg.wait_for_timeout(800); f = PUSH[-1]
+        check("my entry has the new numbers (and only allowed fields)", set(f) <= {"name","xp","weekXp","week","words","streak","updated","quizzes","avg","perfect","stories","badges","top","since"}
+              and f["quizzes"]["integerValue"] == "3" and f["avg"]["integerValue"] == "83" and "integerValue" in f["badges"] and "stringValue" in f["top"] and len(f["since"]["stringValue"]) == 10)
+        check("rows show level and quizzes", "64 quizzes" in await pg.locator(".lbRow", has_text="Sara").inner_text() and await pg.locator(".lbRow .lvChip").count() == 4)
+        await pg.locator(".lbRow", has_text="Sara").click(); await pg.wait_for_timeout(400)
+        t = await pg.locator(".sheet").inner_text()
+        check("tap a learner: profile card with all numbers", all(x in t for x in ["Sara Ahmed", "A1 Beginner", "March 2026", "64", "86%", "18", "11", "14", "Latest badges", "not active for a while"]))
+        check("profile shows the latest badges' icons", await pg.locator(".pfBadges span").count() == 4)
+        await pg.screenshot(path=str(SHOTS / "lb3_profile.png")); await pg.evaluate("closeSheet(true)"); await pg.wait_for_timeout(200)
+        await pg.locator(".lbRow", has_text="Ali").click(); await pg.wait_for_timeout(400)
+        t = await pg.locator(".sheet").inner_text()
+        check("learner on an old app: dashes and a note, no errors", "—" in t and "updates the app" in t); await pg.evaluate("closeSheet(true)")
+        await pg.locator(".lbRow.me").click(); await pg.wait_for_timeout(400)
+        check("my own card says You and active today", "You" in await pg.locator(".sheet").inner_text() and "active today" in await pg.locator(".sheet").inner_text()); await pg.evaluate("closeSheet(true)")
         # leaderboard name: tip for existing users, nickname hides the real name, back to real name
         check("existing user sees the new name tip", await pg.locator(".tip", has_text="choose your leaderboard name").count() == 1)
         await pg.locator(".tip .link", has_text="Choose name").click(); await pg.wait_for_timeout(300)
@@ -82,7 +120,8 @@ async def main():
         await pg.evaluate("addXP(XP.word); save()"); check("learning adds 10", await pg.evaluate("xpTotal()") == 340)
         # hide me
         await pg.evaluate("setS('lbShow', false)"); await pg.wait_for_timeout(5000)
-        check("hiding deletes my entry", "deleted" in PUSH and "me" not in LB)
+        check("hiding keeps the entry but removes the name (learners can't delete)", "deleted" not in PUSH and LB["me"]["name"]["stringValue"] == "" and LB["me"]["hidden"]["booleanValue"] is True)
+        check("hidden learners are not listed", await pg.evaluate("loadBoard().then(() => lbRows().every(u => u.uid !== 'me'))"))
         await pg.evaluate("go('leaderboard')"); await pg.wait_for_timeout(300)
         check("hidden tip shown", await pg.locator(".tip", has_text="You are hidden").count() == 1)
         # result screen shows points
@@ -90,6 +129,18 @@ async def main():
         await pg.evaluate("QZ.score = QZ.qs.length; QZ.i = QZ.qs.length - 1; finishQuiz()"); await pg.wait_for_timeout(500)
         check("result shows perfect points", "perfect" in (await pg.locator(".xpGain").inner_text()))
         await pg.screenshot(path=str(SHOTS / "lb3_result.png"))
+        # developer: remove and block a learner (two taps)
+        await pg.evaluate("window.__noFun = 1; closeSheet(true); STACK = [{s: 'home', tab: 'learn'}]; SES.email = 'engrabrar1990@gmail.com'; SES.verified = true; go('leaderboard')"); await pg.wait_for_timeout(1500)
+        await pg.screenshot(path=str(SHOTS / "lb7_dev.png"))
+        await pg.locator(".lbRow", has_text="Sara").first.click(); await pg.wait_for_timeout(400)
+        check("developer sees the remove button", await pg.locator("#lbBanBtn").count() == 1)
+        await pg.locator("#lbBanBtn").click(); await pg.wait_for_timeout(300)
+        check("first tap only asks", "sara" in LB and "Tap again" in await pg.locator("#lbBanBtn").inner_text())
+        await pg.locator("#lbBanBtn").click(); await pg.wait_for_timeout(800)
+        check("second tap: blocked and removed in one write", "sara" in BANS and "sara" not in LB and await pg.locator(".lbRow", has_text="Sara").count() == 0)
+        await pg.evaluate("closeSheet(true); SES.email = 'someone@else.de'; render()"); await pg.wait_for_timeout(600)
+        await pg.locator(".lbRow", has_text="Ali").first.click(); await pg.wait_for_timeout(400)
+        check("normal learners don't see the remove button", await pg.locator("#lbBanBtn").count() == 0); await pg.evaluate("closeSheet(true)")
         check("no JS errors", not errs); errs and print(errs)
         await b.close()
     print("FAILED:", fails) if fails else print("ALL PASSED")

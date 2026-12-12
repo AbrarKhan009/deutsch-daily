@@ -13,16 +13,51 @@ service cloud.firestore {
         && request.resource.data.size() <= 60;
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
-    // Leaderboard: every signed-in learner can read it; each learner can only write their own entry
+
+    // ---------- Leaderboard ----------
+    // Every signed-in learner can read it. Each learner can only write their own entry, with believable numbers:
+    // points can't grow faster than learning allows (300 + 3 per second since the last save), and only the
+    // developer can delete entries or block a learner (lbban). Learners hide themselves with hidden: true.
+    function optNum(d, k, max) {
+      return !(k in d) || (d[k] is int && d[k] >= 0 && d[k] <= max);
+    }
+    function validEntry(d, uid) {
+      return d.keys().hasOnly(['name', 'xp', 'weekXp', 'week', 'words', 'streak', 'updated',
+                               'quizzes', 'avg', 'perfect', 'stories', 'badges', 'top', 'since', 'hidden'])
+        && d.name is string && d.name.size() <= 40
+        && d.xp is int && d.xp >= 0 && d.xp <= 10000000
+        && d.weekXp is int && d.weekXp >= 0 && d.weekXp <= 1000000
+        && d.updated is timestamp
+        && d.updated > request.time - duration.value(15, 'm') && d.updated < request.time + duration.value(15, 'm')
+        && optNum(d, 'words', 6000) && optNum(d, 'streak', 4000) && optNum(d, 'quizzes', 100000)
+        && optNum(d, 'avg', 100) && optNum(d, 'perfect', 100000) && optNum(d, 'stories', 500) && optNum(d, 'badges', 100)
+        && (!('perfect' in d) || !('quizzes' in d) || d.perfect <= d.quizzes)
+        && (!('top' in d) || (d.top is string && d.top.size() <= 80))
+        && (!('since' in d) || (d.since is string && d.since.size() <= 10))
+        && (!('hidden' in d) || d.hidden is bool)
+        && !exists(/databases/$(database)/documents/lbban/$(uid));
+    }
+    function believableGrowth(d, old) {
+      return !(old.updated is timestamp) || !(old.xp is int) || !(old.weekXp is int)
+        || (d.xp <= old.xp + 300 + (request.time - old.updated).seconds() * 3
+            && d.weekXp <= old.weekXp + 300 + (request.time - old.updated).seconds() * 3);
+    }
     match /leaderboard/{uid} {
       allow read: if request.auth != null;
-      allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'xp', 'weekXp', 'week', 'words', 'streak', 'updated'])
-        && request.resource.data.name is string && request.resource.data.name.size() <= 40
-        && request.resource.data.xp is int && request.resource.data.xp >= 0 && request.resource.data.xp <= 10000000
-        && request.resource.data.weekXp is int && request.resource.data.weekXp >= 0 && request.resource.data.weekXp <= 1000000;
-      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && validEntry(request.resource.data, uid)
+        && request.resource.data.xp <= 100000 && request.resource.data.weekXp <= 100000;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && validEntry(request.resource.data, uid)
+        && believableGrowth(request.resource.data, resource.data);
+      allow delete: if isAdmin();
     }
+    // learners the developer removed from the leaderboard
+    match /lbban/{uid} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+
     // everything else is closed
     match /{document=**} {
       allow read, write: if false;

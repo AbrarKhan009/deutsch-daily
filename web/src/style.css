@@ -374,7 +374,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .picScreen{display:flex;flex-direction:column;min-height:calc(100vh - 20px);min-height:calc(100dvh - 20px)}
 .picScreen .qcard{padding-bottom:0} .picScreen .qhint{margin-bottom:8px}
 .picScreen .opts{margin-top:auto}
-.picFoot{flex:0 1 34vh;min-height:0;padding-top:6px}   /* the answer box covers about a third of the screen: the pictures stay just above it */
+.picFoot{flex:0 1 37vh;min-height:0;padding-top:6px}   /* the answer box covers about a third of the screen: the pictures stay just above it */
 .picFoot .picListen{margin:8px 0 0}
 .wotdBtns{display:flex;align-items:center;gap:6px;flex:none} .wotdBtns .bm{margin-left:0}
 .picSkip{padding:10px 0;border-bottom:1px solid var(--line)} .btn.warn{color:var(--die);border-color:var(--die)}
@@ -510,6 +510,14 @@ button.chip{border:0;cursor:pointer;font-family:inherit} .skChip:active{transfor
 .bgItem{background:var(--card);border-radius:16px;padding:14px 12px;text-align:center;opacity:.55}
 .bgItem.on{opacity:1;box-shadow:0 0 0 2px var(--gold) inset}
 .bgPts{display:block;font-style:normal;font-weight:800;font-size:.8rem;color:var(--gold);margin-top:6px}
+.bgCat{font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:16px 2px 8px}
+.bgProg{height:6px;background:var(--card2);border-radius:9px;margin:6px 8px 0;overflow:hidden} .bgProg i{display:block;height:100%;background:var(--gold)}
+.bgItem.next{opacity:1;box-shadow:0 0 0 2px var(--line) inset}
+.lbRow{cursor:pointer} .lvChip{font-size:.7rem;font-weight:800;background:var(--card2);border-radius:6px;padding:1px 6px;margin-left:6px;color:var(--text);vertical-align:middle}
+.pfHead{text-align:center} .pfHead .avatar{width:64px;height:64px;font-size:1.6rem;margin:0 auto 8px}
+.pfGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+.pfGrid div{background:var(--card2);border-radius:14px;padding:10px 4px;text-align:center} .pfGrid b{display:block;font-size:1.1rem} .pfGrid span{font-size:.72rem;color:var(--muted)}
+.pfBadges{display:flex;justify-content:center;gap:12px;font-size:1.8rem;margin-top:8px}
 .bgIco{font-size:2.2rem} .bgItem b{display:block;margin-top:4px} .bgItem span{display:block;font-size:.78rem;color:var(--muted);margin-top:2px}
 /* play / pause buttons, man's voice hint */
 [hidden]{display:none !important}

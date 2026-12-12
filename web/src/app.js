@@ -227,7 +227,7 @@ function trackStart(){ const f = ST.flags, d = todayStr();
   save(); }
 
 /* ---------- progress ---------- */
-function markDay(){ const d = todayStr(); if (!ST.days.includes(d)){ ST.days.push(d); if (ST.days.length > 400) ST.days = ST.days.slice(-400); save(); checkStreakBonus(); } }
+function markDay(){ const d = todayStr(); noteLearnTime(); if (!ST.days.includes(d)){ ST.days.push(d); if (ST.days.length > 400) ST.days = ST.days.slice(-400); save(); checkStreakBonus(); } }
 // Every full week of the streak (7, 14, 21 … days in a row) gives a bonus, once per day
 const STREAK_BONUS = 1000;
 function checkStreakBonus(){ const s = streak(), d = todayStr(); ST.bonus = ST.bonus || {};
@@ -600,7 +600,7 @@ function confirmQuit(){ openSheet(`<h3>Leave the quiz?</h3><p class="sub">Your p
   <button class="btn full" style="margin-top:16px" onclick="closeSheet();STACK.pop();restoreView()">Leave quiz</button>
   <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Keep going</button>`); return false; }
 function finishQuiz(){ const pct = Math.round(QZ.score*100/QZ.qs.length);
-  ST.quiz.taken++; ST.quiz.pctSum += pct; if (QZ.type === "trick"){ ST.tricks = ST.tricks || {}; ST.tricks[QZ.id] = Math.max(ST.tricks[QZ.id] || 0, pct); } ST.quiz.best = Math.max(ST.quiz.best || 0, pct); addXP(quizXP()); funQuiz(pct); markDay(); save();
+  ST.quiz.taken++; ST.quiz.pctSum += pct; if (QZ.type === "trick"){ ST.tricks = ST.tricks || {}; ST.tricks[QZ.id] = Math.max(ST.tricks[QZ.id] || 0, pct); } ST.quiz.best = Math.max(ST.quiz.best || 0, pct); if (pct === 100) cnt().perfect = (cnt().perfect || 0) + 1; addXP(quizXP()); funQuiz(pct); markDay(); save();
   STACK[STACK.length-1] = {s:"result", pct, xp: quizXP(), perfect: QZ.score === QZ.qs.length}; render(true);
   setTimeout(() => { const r = $(".bigRing"); if (r) r.style.setProperty("--p", pct); }, 60);
   if (pct >= 70){ SFX.celebrate(); confetti(); } else if (pct >= 40) SFX.done(); else SFX.soft(); }

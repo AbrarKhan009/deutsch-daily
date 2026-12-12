@@ -5,10 +5,19 @@
     "notes": "New: 🗣️ choose the German voice (male or female) and the speaking speed in Settings → Pronunciation, and 🔊 on every word card."
   },
   "content": {
-    "version": 39,
+    "version": 40,
     "date": "2026-12-12",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 40,
+        "notes": [
+          "🏅 24 new badges (44 in all): 2000 and 3000 words, all A1/A2/B1 words, 14/60/365-day streaks, 100 quizzes, perfect quizzes, pictures, stories, exam, A2 Pro, B1 Pro, German Star, Night owl, Early bird and more",
+          "📊 Badges are grouped, and the next badge shows how close you are",
+          "🏆 Leaderboard: see each learner's level and quizzes — tap a learner for their profile: points, streak, words, quizzes, stories, badges",
+          "🛡️ Fairer leaderboard: impossible point jumps are refused"
+        ]
+      },
       {
         "version": 39,
         "notes": [

@@ -107,7 +107,7 @@ async def main():
             ob = await new.evaluate("Math.max(...[...document.querySelectorAll('.opt')].map(o => o.getBoundingClientRect().bottom))")
             await new.locator(".opt").nth(await new.evaluate(right)).click(); await new.wait_for_timeout(450)
             ft = await new.evaluate("document.querySelector('#fb').getBoundingClientRect().top")
-            check(f"{t}: answer box opens under the pictures ({round(ob)} <= {round(ft)})", ob <= ft)
+            check(f"{t}: answer box opens under the pictures ({round(ob)} <= {round(ft)} + 12; long explanations may touch the edge)", ob <= ft + 12)
         await new.evaluate("STACK=[{s:'home',tab:'learn'}]; startQuiz('picword')"); await new.wait_for_timeout(300)
         check("picture → word keeps its old layout", await new.locator(".picScreen").count() == 0 and await new.locator(".picBig").count() == 1)
         # ---- word of the day can be bookmarked

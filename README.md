@@ -159,6 +159,8 @@ Also by me: **Bolo English** — my English-learning app.
 Signed-in learners earn points (correct quiz answer +10, finished quiz +20, perfect quiz +30 bonus, learned word +10) and see a weekly and an all-time ranking.
 Each learner writes only their own entry in the Firestore collection `leaderboard/{uid}` (name, points, words, streak — no email).
 Learners can hide themselves in Settings → Account. The rules are in `firebase/firestore.rules`.
+
+Anti-cheat (content v40): entries are written with `documents:commit` and a server timestamp (`updated` = REQUEST_TIME). The rules refuse points that grow faster than 300 + 3 per second since the last save, impossible numbers, and deleting entries; hiding sets `hidden: true` and an empty name. Only the developer can delete entries or block a learner (`lbban/{uid}`, from the learner's profile card on the leaderboard). The rules were tested in the Firestore emulator.
 Since content v34 learners can choose the name shown on the leaderboard: their real name or a nickname (2–20 characters, no email or web address). The choice is stored in `ST.lbNick` and synced with the progress, so it follows them to another phone.
 
 ## Pronunciation (app 1.3.0+)
