@@ -28,7 +28,7 @@ service cloud.firestore {
 
     // ---------- Leaderboard ----------
     // Every signed-in learner can read it. Each learner can only write their own entry, with believable numbers:
-    // points can't grow faster than learning allows (300 + 3 per second since the last save), and only the
+    // points can't grow faster than learning allows (1000 + 5 per second since the last save), and only the
     // developer can delete entries or block a learner (lbban). Learners hide themselves with hidden: true.
     function optNum(d, k, max) {
       return !(k in d) || (d[k] is int && d[k] >= 0 && d[k] <= max);
@@ -51,8 +51,8 @@ service cloud.firestore {
     }
     function believableGrowth(d, old) {
       return !(old.updated is timestamp) || !(old.xp is int) || !(old.weekXp is int)
-        || (d.xp <= old.xp + 300 + (request.time - old.updated).seconds() * 3
-            && d.weekXp <= old.weekXp + 300 + (request.time - old.updated).seconds() * 3);
+        || (d.xp <= old.xp + 1000 + (request.time - old.updated).seconds() * 5
+            && d.weekXp <= old.weekXp + 1000 + (request.time - old.updated).seconds() * 5);
     }
     match /leaderboard/{uid} {
       allow read: if request.auth != null;

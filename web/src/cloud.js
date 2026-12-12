@@ -358,7 +358,7 @@ function shareApp(){ const t = "Let's learn German together! 🇩🇪 Join me on
 function setLbTab(t){ LB.tab = t; render(); }
 function vLeaderboard(){
   const head = header("🏆 Leaderboard", LB.tab === "week" ? "This week · starts again every Monday" : "All-time points");
-  const how = `<div class="tip"><b>How to earn points</b>Quiz with all answers right: 5 questions +${quizFull(5)}, 10 questions +${quizFull(10)}, 20 questions +${quizFull(20)} (fewer right: that share) · grammar and trick quizzes: once per question · learn a word: A1 +${WORD_XP.A1}, A2 +${WORD_XP.A2}, B1 +${WORD_XP.B1} · every 7-day streak: +${STREAK_BONUS} bonus · daily goal: +${GOAL_BONUS} · weekly challenge: +${CHALLENGE_BONUS} · new badge: +50 to +3000</div>`;
+  const how = `<div class="tip"><b>How to earn points</b>Quiz with all answers right and the 30 s timer: 5 questions +${quizFull(5)}, 10 questions +${quizFull(10)}, 20 questions +${quizFull(20)} (fewer right: that share; shorter timer up to ×2, no timer ×0.6) · grammar and trick quizzes: once per question · learn a word: A1 +${WORD_XP.A1}, A2 +${WORD_XP.A2}, B1 +${WORD_XP.B1} · every 7-day streak: +${STREAK_BONUS} bonus · daily goal: +${GOAL_BONUS} · weekly challenge: +${CHALLENGE_BONUS} · new badge: +50 to +3000</div>`;
   if (!cloudOn()) return head + `<div class="wrap"><div class="empty"><div class="e">🏆</div>The leaderboard is available in the Android app.</div></div>`;
   if (!SES) return head + `<div class="wrap"><div class="empty"><div class="e">🏆</div>Sign in to join the leaderboard and compete with other learners.</div>
     <button class="btn full" onclick="authSheet('in')">Sign in</button><button class="btn ghost full" style="margin-top:8px" onclick="authSheet('up')">Create account</button>${how}</div>`;

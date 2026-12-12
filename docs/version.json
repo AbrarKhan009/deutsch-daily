@@ -5,10 +5,17 @@
     "notes": "New: 🗣️ choose the German voice (male or female) and the speaking speed in Settings → Pronunciation, and 🔊 on every word card."
   },
   "content": {
-    "version": 41,
+    "version": 42,
     "date": "2026-12-12",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 42,
+        "notes": [
+          "⏱ Faster timer = more points: 5 s ×2, 10 s ×1.7, 15 s ×1.4, 20 s ×1.2, 30 s normal, no timer ×0.6",
+          "📋 Settings show the points for each time per question"
+        ]
+      },
       {
         "version": 41,
         "notes": [

@@ -67,7 +67,7 @@ async def main():
         xp = await pg.evaluate("xpTotal()"); await pg.evaluate("STACK=[{s:'home',tab:'learn'}]; startQuiz('pics')")
         for _ in range(await pg.evaluate("QZ.qs.length")):
             await pg.locator(".opt").nth(await pg.evaluate(right)).click(); await pg.locator("#fb .btn").click()
-        check("perfect quiz of 10 gives 200 points", await pg.evaluate("cur().s") == "result" and await pg.evaluate("xpTotal()") - xp == 200)
+        check("perfect quiz of 10 without timer gives 120 points", await pg.evaluate("cur().s") == "result" and await pg.evaluate("xpTotal()") - xp == 120)
         # ---- pictures answered correctly are not repeated (option on by default)
         n_ok = await pg.evaluate("Object.keys(ST.picOk).length")
         check(f"correct answers are remembered ({n_ok})", n_ok >= 10)

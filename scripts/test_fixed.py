@@ -53,7 +53,7 @@ async def main():
         # first try: one wrong answer
         await J(f"startQuiz('lesson','{lid}')"); await run([WRONG] + [ANSWER] * (n - 1), 400)
         x1 = await J("xpTotal()")
-        full = await J(f"quizFull({n})")
+        full = await J(f"quizFull({n}) * quizMult(0)")
         check(f"first finish: {n-1} of {n} right = that share of {full}", x1 - x0 == round(full * (n - 1) / n))
         check("result shows 'Lesson learned'", await pg.locator(".lsDoneBox", has_text="Lesson learned").count() == 1)
         check("quiz counted", await J("ST.quiz.taken") == t0 + 1)
@@ -78,7 +78,7 @@ async def main():
         x4 = await J("xpTotal()")
         await J(f"startQuiz('group', GRAMMAR_GROUPS[0].id)"); paidIn = await J("QZ.qs.filter(q => ST.paid[q.key]).length"); total = await J("QZ.qs.length")
         await run(ANSWER, 400); x5 = await J("xpTotal()"); new = total - paidIn
-        check(f"group mix: points only for questions not paid before ({new} new)", x5 - x4 == round(await J(f"quizFull({total})") * new / total))
+        check(f"group mix: points only for questions not paid before ({new} new)", x5 - x4 == round(await J(f"quizFull({total}) * quizMult(0)") * new / total))
         await J("GRAMMAR_GROUPS[0].topics.filter(t => hasLesson(t.id)).flatMap(t => lessonQs(t.id)).forEach(q => ST.paid[q.key] = 1)")   # every question of the group answered right once
         await J("retry()"); await run(ANSWER, 400)
         check("group mix once every question was answered right: no points", await J("xpTotal()") == x5)
@@ -93,11 +93,26 @@ async def main():
         await J(f"STACK = [{{s:'home',tab:'learn'}}, {{s:'trick', id:'{tid}', card: 99}}]; render(true)"); await pg.wait_for_timeout(200)
         check("trick page says 'Revise quiz'", "Revise quiz" in await pg.locator(".sticky").inner_text())
         # quiz lengths: all right = 100 / 200 / 300
+        await J("setS('timer', true); setS('timerSecs', 30)")
         for n_, want in [(5, 100), (10, 200), (20, 300)]:
             await J(f"setS('qlen', {n_}); STACK = [{{s:'home',tab:'learn'}}]"); x = await J("xpTotal()"); await J("startQuiz('vocab')"); await run(ANSWER, 300)
             check(f"{n_}-question quiz all right: +{want}", await J("xpTotal()") - x == want and f"+{want} points" in await pg.locator(".xpGain").first.inner_text())
         await J("setS('qlen', 10); STACK = [{s:'home',tab:'learn'}]"); x = await J("xpTotal()"); await J("startQuiz('vocab')"); await run([ANSWER] * 5 + [WRONG] * 5, 300)
         check("10 questions, 5 right: +100", await J("xpTotal()") - x == 100)
+        # timer: no timer < 30 s < 20 s < 15 s < 10 s < 5 s
+        got = {}
+        for secs in [0, 30, 20, 15, 10, 5]:
+            await J(f"setS('timer', {'true' if secs else 'false'}); setS('timerSecs', {secs or 30}); STACK = [{{s:'home',tab:'learn'}}]"); x = await J("xpTotal()")
+            await J("startQuiz('vocab')"); await run(ANSWER, 300); got[secs] = await J("xpTotal()") - x
+        check(f"10 questions all right by timer {got}", got == {0: 120, 30: 200, 20: 240, 15: 280, 10: 340, 5: 400})
+        check("result shows the timer bonus", "⏱ 5 s ×2" in await pg.locator(".xpGain").first.inner_text())
+        await pg.screenshot(path=str(SHOTS / "fx6_result5s.png"))
+        await J("setS('timerSecs', 30); setS('timer', false); setS('qlen', 10)")
+        await J("STACK = [{s:'home',tab:'learn'}]; setS('timer', true); setS('timerSecs', 10); navTo('settings')"); await pg.wait_for_timeout(300)
+        note = await pg.locator(".tpNote").inner_text()
+        check("settings explain the points per time", "5 s" in note and "400" in note and "No timer" in note and "120" in note and await pg.locator(".tpRow span.on", has_text="10 s").count() == 1)
+        await pg.locator(".tpNote").scroll_into_view_if_needed(); await pg.screenshot(path=str(SHOTS / "fx7_settings.png"))
+        await J("setS('timer', false); setS('timerSecs', 30); STACK = [{s:'home',tab:'learn'}]; render(true)")
         # random vocab quizzes still give points every time
         x8 = await J("xpTotal()"); await J("startQuiz('vocab')"); await run(ANSWER, 400)
         check("normal vocabulary quiz still gives points", await J("xpTotal()") > x8)

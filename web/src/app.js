@@ -34,7 +34,13 @@ function weekStart(){ const d = new Date(); d.setDate(d.getDate() - (d.getDay() 
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 // All answers right: 5 questions = 100 points, 10 = 200, 20 = 300 (lengths in between are scaled); fewer right = that share
 const quizFull = n => n <= 5 ? 20 * n : n <= 10 ? 100 + 20 * (n - 5) : n <= 20 ? 200 + 10 * (n - 10) : 300;
-const quizShare = right => Math.round(quizFull(QZ.qs.length) * right / QZ.qs.length);
+// The question timer changes the points: no timer = fewer points, a shorter time per question = more points (30 s is the normal amount)
+const TIME_MULT = {0: 0.6, 30: 1, 20: 1.2, 15: 1.4, 10: 1.7, 5: 2};
+const quizMult = secs => TIME_MULT[secs] || 1;
+const quizSecs = () => S().timer ? timeLimit() : 0;
+const quizShare = right => Math.round(quizFull(QZ.qs.length) * quizMult(QZ.secs == null ? quizSecs() : QZ.secs) * right / QZ.qs.length);
+function timePtsNote(){ const n = +S().qlen || 10, row = s => `<span class="${quizSecs() === s ? "on" : ""}">${s ? s + " s" : "No timer"} <b>${Math.round(quizFull(n) * quizMult(s))}</b></span>`;
+  return `<div class="tpNote"><div class="sub">Points for a ${n}-question quiz with all answers right. Less time per question = more points:</div><div class="tpRow">${[5, 10, 15, 20, 30, 0].map(row).join("")}</div></div>`; }
 const quizXP = () => quizShare(QZ.score);
 const xpWeek = () => { const w = weekStart(); return Math.max(0, Object.entries(ST.xp.days).filter(([d]) => d >= w).reduce((a, [, n]) => a + n, 0)); };
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} if (typeof cloudDirty === "function") cloudDirty(); }
@@ -545,7 +551,7 @@ function startQuiz(type, id){ const n = S().qlen; let qs = [], title = "Quiz";
     qs = shuffle([...vocabQs(WORDS, Math.ceil(n*.6)), ...shuffle(g).slice(0, Math.floor(n*.3)), ...cj]).slice(0, n); }
   else if (type === "saved" || type === "wrong"){ title = type === "saved" ? "Saved questions" : "Wrong answers"; qs = shuffle(ST[type]).map(q => Object.assign({}, q, {options:shuffle(q.options)})); }
   if (!qs.length){ toast("No questions available yet"); return; }
-  QZ = {type, id, title, qs, i:0, score:0, answered:false};
+  QZ = {type, id, title, qs, i:0, score:0, answered:false, secs: quizSecs()};
   go("quiz"); }
 function vQuiz(){ const q = QZ.qs[QZ.i]; const saved = ST.saved.some(x => x.key === q.key);
   const isArt = q.kind === "art";
@@ -611,14 +617,14 @@ function finishQuiz(){ const pct = Math.round(QZ.score*100/QZ.qs.length), P = qu
   if (QZ.type === "trick"){ ST.tricks = ST.tricks || {}; ST.tricks[QZ.id] = Math.max(ST.tricks[QZ.id] || 0, pct); }
   if (QZ.type === "lesson"){ ST.lsDone = ST.lsDone || {}; ST.lsDone[QZ.id] = ST.lsDone[QZ.id] || todayStr(); }
   ST.quiz.best = Math.max(ST.quiz.best || 0, pct); addXP(P.xp); markDay(); save();
-  STACK[STACK.length-1] = {s:"result", pct, xp: P.xp, perfect: QZ.score === QZ.qs.length && P.xp > 0, revise, done: QZ.type === "lesson" || QZ.type === "trick"}; render(true);
+  STACK[STACK.length-1] = {s:"result", pct, xp: P.xp, perfect: QZ.score === QZ.qs.length && P.xp > 0, revise, done: QZ.type === "lesson" || QZ.type === "trick", secs: QZ.secs}; render(true);
   setTimeout(() => { const r = $(".bigRing"); if (r) r.style.setProperty("--p", pct); }, 60);
   if (pct >= 70){ SFX.celebrate(); confetti(); } else if (pct >= 40) SFX.done(); else SFX.soft(); }
 function vResult(c){ const pct = c.pct; const col = pct >= 70 ? "var(--ok)" : pct >= 40 ? "var(--gold)" : "var(--bad)";
   const msg = pct === 100 ? ["Perfekt! 🏆","Every answer was right."] : pct >= 70 ? ["Sehr gut! 🎉","Great work — keep it up."] : pct >= 40 ? ["Nicht schlecht! 💪","Good effort. Practise a bit more."] : ["Weiter üben! 🌱","Read the lesson again and try once more."];
   const lessonId = QZ.type === "lesson" ? QZ.id : null;
   return `<div class="result"><div class="bigRing" style="--p:0;--c:${col}"><b><span>${pct}%<small>${QZ.score} of ${QZ.qs.length}</small></span></b></div>
-    <h2>${msg[0]}</h2><p class="sub">${msg[1]}</p>${c.done ? `<div class="lsDoneBox" style="display:inline-block">✓ ${QZ.type === "trick" ? "Trick" : "Lesson"} learned</div><br>` : ""}${c.xp ? `<div class="xpGain">+${c.xp} points${c.perfect ? " · all right 🏆" : ""}</div>` : ""}${c.revise ? `<div class="xpGain rev">↻ Revision · no new points</div>` : ""}
+    <h2>${msg[0]}</h2><p class="sub">${msg[1]}</p>${c.done ? `<div class="lsDoneBox" style="display:inline-block">✓ ${QZ.type === "trick" ? "Trick" : "Lesson"} learned</div><br>` : ""}${c.xp ? `<div class="xpGain">+${c.xp} points${c.perfect ? " · all right 🏆" : ""}${c.secs !== 30 ? ` · ${c.secs ? "⏱ " + c.secs + " s" : "no timer"} ×${quizMult(c.secs)}` : ""}</div>` : ""}${c.revise ? `<div class="xpGain rev">↻ Revision · no new points</div>` : ""}
     <button class="btn full" style="margin-top:22px" onclick="retry()">Try again</button>
     ${lessonId ? `<button class="btn ghost full" onclick="STACK.pop();render(true)">Read lesson</button>` : ""}
     ${ST.wrong.length && QZ.type !== "wrong" ? `<button class="btn ghost full" onclick="STACK=[{s:'home',tab:'wrong'}];render(true)">Review wrong answers (${ST.wrong.length})</button>` : ""}
@@ -692,8 +698,8 @@ function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.rou
     <div class="set"><div class="l" style="cursor:pointer" onclick="voiceSheet()"><b>Voice</b><span>${esc(voiceLabel())} · <u>change</u> ›</span></div></div>
     ${seg("rate","Speaking speed",[[0.7,"Slow"],[0.9,"Normal"],[1.05,"Fast"]])}</div>
   <div class="sec">Learning</div><div class="card" style="padding:4px 16px">
-    ${seg("myLv","My level (new words start here)",[["A1","A1"],["A2","A2"],["B1","B1"]])}${seg("daily","Daily new words",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]])}${seg("qlen","Quiz length (all right: 5 → 100 points, 10 → 200, 20 → 300)",[[5,"5"],[10,"10"],[20,"20"]])}
-    ${sw("timer","Question timer",`${timeLimit()} seconds per question, with ticking sound`)}${S().timer ? seg("timerSecs","Time per question",TIME_OPTIONS.map(n => [n, n + " s"])) : ""}${sw("colors","Show article colours",'<span class="c-der">der</span> · <span class="c-die">die</span> · <span class="c-das">das</span>')}</div>
+    ${seg("myLv","My level (new words start here)",[["A1","A1"],["A2","A2"],["B1","B1"]])}${seg("daily","Daily new words",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]])}${seg("qlen","Quiz length (all right with the 30 s timer: 5 → 100 points, 10 → 200, 20 → 300)",[[5,"5"],[10,"10"],[20,"20"]])}
+    ${sw("timer","Question timer",`${timeLimit()} seconds per question, with ticking sound`)}${S().timer ? seg("timerSecs","Time per question",TIME_OPTIONS.map(n => [n, n + " s"])) : ""}${timePtsNote()}${sw("colors","Show article colours",'<span class="c-der">der</span> · <span class="c-die">die</span> · <span class="c-das">das</span>')}</div>
   <div class="sec">Home screen</div><div class="card" style="padding:4px 16px">
     ${sw("hWotd","⭐ Word of the day","One new word every day")}${S().hWotd ? seg("wotdLv","Word of the day level",[["A1","A1"],["A2","A2"],["B1","B1"]]) : ""}
     ${sw("hTip","💡 Tipp des Tages","A short German tip every day")}${sw("hExam","🎓 Exam preparation","Goethe and telc practice: Lesen, Hören, Schreiben, Sprechen")}</div>
