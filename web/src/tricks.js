@@ -36,11 +36,11 @@ function vTGroup(c){ const g = TRICK_GROUPS.find(x => x.id === c.id);
 
 function vTrick(c){ const t = TRICK[c.id], k = Math.min(c.card || 0, t.cards.length - 1), last = k === t.cards.length - 1;
   const idx = t.group.tricks.indexOf(t);
-  return header(t.title, `${esc(t.group.name)} · trick ${idx + 1} of ${t.group.tricks.length}`) + `<div class="wrap" style="padding-bottom:110px">
+  return header(t.title, `${esc(t.group.name)} · trick ${idx + 1} of ${t.group.tricks.length}`) + `<div class="wrap" style="padding-bottom:calc(110px + var(--navH, 0px))">
     <div class="tCard" id="tCard">${tCard(t.cards[k])}</div>
     ${t.cards.length > 1 ? `<div class="tDots">${t.cards.map((_, i) => `<i class="${i === k ? "on" : ""}" onclick="tGo(${i})"></i>`).join("")}</div>` : ""}</div>
     <div class="sticky"><div class="row" style="gap:10px">${k > 0 ? `<button class="btn ghost" onclick="tGo(${k - 1})">‹ Back</button>` : ""}
-    ${last ? `<button class="btn full grow" onclick="startQuiz('trick','${t.id}')">Start quiz${tBest(t.id) !== undefined ? ` · best ${tBest(t.id)}%` : ""}</button>`
+    ${last ? `<button class="btn full grow" onclick="startQuiz('trick','${t.id}')">${tBest(t.id) !== undefined ? "Revise quiz" : "Start quiz"}${tBest(t.id) !== undefined ? ` · best ${tBest(t.id)}%` : ""}</button>`
            : `<button class="btn full grow" onclick="tGo(${k + 1})">Next card ›</button>`}</div></div>`; }
 function tGo(i){ const c = cur(), t = TRICK[c.id]; if (i < 0 || i >= t.cards.length) return; c.card = i; render(true); }
 function tSwipe(){ const el = $("#tCard"); if (!el || el.dataset.sw) return; el.dataset.sw = 1; let x0 = null, y0 = 0;

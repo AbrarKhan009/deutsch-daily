@@ -5,10 +5,22 @@
     "notes": "New: 🗣️ choose the German voice (male or female) and the speaking speed in Settings → Pronunciation, and 🔊 on every word card."
   },
   "content": {
-    "version": 40,
+    "version": 41,
     "date": "2026-12-12",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 41,
+        "notes": [
+          "⭐ Bookmark a word right from the quiz answer box",
+          "✅ Finished grammar lessons get a green tick",
+          "🎯 Quiz points: all right in 5 questions = 100, 10 = 200, 20 = 300",
+          "🏆 Leaderboard is now right under your level on Home",
+          "🔒 Extra safety checks for cloud data",
+          "↻ Grammar and trick quizzes give points once; repeat them any time to revise",
+          "🏠 Fixed: the Home button didn't react on grammar lesson pages"
+        ]
+      },
       {
         "version": 40,
         "notes": [

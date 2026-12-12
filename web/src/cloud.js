@@ -56,10 +56,17 @@ function fsVal(v){ if (v instanceof Date) return {timestampValue: v.toISOString(
   if (typeof v === "boolean") return {booleanValue: v}; return {stringValue: String(v == null ? "" : v)}; }
 function fsRead(f){ if (!f) return null; if ("stringValue" in f) return f.stringValue; if ("integerValue" in f) return parseInt(f.integerValue, 10);
   if ("doubleValue" in f) return f.doubleValue; if ("booleanValue" in f) return f.booleanValue; if ("timestampValue" in f) return new Date(f.timestampValue).getTime(); return null; }
+// Data from other people's records is never trusted: numbers become numbers, text stays text (then esc() when shown),
+// and only normal Firebase ids are kept, so nothing written into a record can run as code in the app.
+const SAFE_ID = /^[A-Za-z0-9_-]{1,128}$/;
+function cleanDoc(o, nums, strs){ const c = {uid: o.uid};
+  nums.forEach(k => { if (o[k] != null){ const n = Number(o[k]); c[k] = Number.isFinite(n) ? n : 0; } });
+  strs.forEach(k => { if (o[k] != null) c[k] = String(o[k]).slice(0, 200); });
+  if (o.hidden != null) c.hidden = o.hidden === true; return c; }
 function summary(){ const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum / ST.quiz.taken) : 0; const ai = appInfo();
   return {name: SES.name || "", email: SES.email || "", words: learnedCount(), quizzes: ST.quiz.taken, avg, best: ST.quiz.best || 0,
     streak: streak(), days: ST.days.length, xp: xpTotal(), weekXp: xpWeek(), last: new Date(), app: (ai ? ai.versionName : "web") + " · content v" + APP.contentVersion,
-    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords, tricks: ST.tricks, lbNick: ST.lbNick, bonus: ST.bonus, badges: ST.badges, spent: ST.spent, freezes: ST.freezes, wk: ST.wk, cnt: ST.cnt})}; }
+    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords, tricks: ST.tricks, lsDone: ST.lsDone, paid: ST.paid, lbNick: ST.lbNick, bonus: ST.bonus, badges: ST.badges, spent: ST.spent, freezes: ST.freezes, wk: ST.wk, cnt: ST.cnt})}; }
 async function cloudPush(keepalive){ if (!cloudOn() || !SES) return;
   CLOUD.saving = true; CLOUD.dirty = false; updateSavedLine();
   try{ const f = {}; const s = summary(); for (const k in s) f[k] = fsVal(s[k]);
@@ -93,7 +100,7 @@ function mergeCloud(c){ if (!c) return false; let changed = false;
   ST.picOk = ST.picOk || {};
   for (const [k, v] of Object.entries(c.picOk || {})) if (!ST.picOk[k]){ ST.picOk[k] = v; changed = true; }
   ST.bonus = ST.bonus || {};
-  for (const key of ["badges", "freezes"]) if (c[key]){ ST[key] = ST[key] || {}; for (const [k, v] of Object.entries(c[key])) if (!ST[key][k]){ ST[key][k] = v; changed = true; } }
+  for (const key of ["badges", "freezes", "lsDone", "paid"]) if (c[key]){ ST[key] = ST[key] || {}; for (const [k, v] of Object.entries(c[key])) if (!ST[key][k]){ ST[key][k] = v; changed = true; } }
   if (c.spent){ ST.spent = ST.spent || {}; for (const [k, v] of Object.entries(c.spent)) if (v > (ST.spent[k] || 0)){ ST.spent[k] = v; changed = true; } }
   if (c.wk && c.wk.w === weekStart()){ const s = wkState(); for (const k of ["quiz", "perfect"]) if ((c.wk[k] || 0) > s[k]){ s[k] = c.wk[k]; changed = true; } if (c.wk.done && !s.done){ s.done = c.wk.done; changed = true; } }
   if (c.cnt){ const m = cnt(); for (const [k, v] of Object.entries(c.cnt)) if (k === "since" ? v && (!m.since || v < m.since) : (+v || 0) > (+m[k] || 0)){ m[k] = v; changed = true; } }
@@ -222,7 +229,8 @@ async function loadAdmin(){ ADMIN.loading = true; ADMIN.error = ""; if (cur().s 
     do { const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/users?pageSize=300` + fields.map(f => "&mask.fieldPaths=" + f).join("") + (page ? "&pageToken=" + encodeURIComponent(page) : "");
       const r = await fetch(url, {headers:{Authorization:"Bearer " + await token()}}); const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(r.status === 403 ? "Access denied. Admin access needs a verified admin email." : (j.error && j.error.message || "HTTP " + r.status));
-      (j.documents || []).forEach(d => { const o = {uid: d.name.split("/").pop()}; fields.forEach(f => o[f] = fsRead(d.fields && d.fields[f])); list.push(o); });
+      (j.documents || []).forEach(d => { const o = {uid: d.name.split("/").pop()}; fields.forEach(f => o[f] = fsRead(d.fields && d.fields[f]));
+        if (SAFE_ID.test(o.uid)) list.push(cleanDoc(o, ["words","quizzes","avg","best","streak","days","last"], ["name","email","app"])); });
       page = j.nextPageToken || ""; } while (page);
     list.sort((a, b) => (b.last || 0) - (a.last || 0)); ADMIN.list = list;
   }catch(e){ ADMIN.error = e.message; }
@@ -308,7 +316,8 @@ async function loadBoard(){ if (!SES) return; LB.loading = true; LB.error = ""; 
     do { const r = await fetch(lbUrl() + "?pageSize=300" + (page ? "&pageToken=" + encodeURIComponent(page) : ""), {headers:{Authorization:"Bearer " + await token()}});
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(r.status === 403 ? "The leaderboard isn't switched on yet. Please try again later." : (j.error && j.error.message || "HTTP " + r.status));
-      (j.documents || []).forEach(d => { const o = {uid: d.name.split("/").pop()}; for (const k in (d.fields || {})) o[k] = fsRead(d.fields[k]); list.push(o); });
+      (j.documents || []).forEach(d => { const o = {uid: d.name.split("/").pop()}; for (const k in (d.fields || {})) o[k] = fsRead(d.fields[k]);
+        if (SAFE_ID.test(o.uid)) list.push(cleanDoc(o, ["xp","weekXp","words","streak","quizzes","avg","perfect","stories","badges","updated"], ["name","week","top","since"])); });
       page = j.nextPageToken || ""; } while (page);
     LB.list = list; LB.at = Date.now();
   }catch(e){ LB.error = e.message; }
@@ -349,7 +358,7 @@ function shareApp(){ const t = "Let's learn German together! 🇩🇪 Join me on
 function setLbTab(t){ LB.tab = t; render(); }
 function vLeaderboard(){
   const head = header("🏆 Leaderboard", LB.tab === "week" ? "This week · starts again every Monday" : "All-time points");
-  const how = `<div class="tip"><b>How to earn points</b>Each correct quiz answer: +${XP.correct} · finish a quiz: +${XP.quiz} · all answers right: +${XP.perfect} bonus · learn a word: A1 +${WORD_XP.A1}, A2 +${WORD_XP.A2}, B1 +${WORD_XP.B1} · every 7-day streak: +${STREAK_BONUS} bonus · daily goal: +${GOAL_BONUS} · weekly challenge: +${CHALLENGE_BONUS} · new badge: +50 to +3000</div>`;
+  const how = `<div class="tip"><b>How to earn points</b>Quiz with all answers right: 5 questions +${quizFull(5)}, 10 questions +${quizFull(10)}, 20 questions +${quizFull(20)} (fewer right: that share) · grammar and trick quizzes: once per question · learn a word: A1 +${WORD_XP.A1}, A2 +${WORD_XP.A2}, B1 +${WORD_XP.B1} · every 7-day streak: +${STREAK_BONUS} bonus · daily goal: +${GOAL_BONUS} · weekly challenge: +${CHALLENGE_BONUS} · new badge: +50 to +3000</div>`;
   if (!cloudOn()) return head + `<div class="wrap"><div class="empty"><div class="e">🏆</div>The leaderboard is available in the Android app.</div></div>`;
   if (!SES) return head + `<div class="wrap"><div class="empty"><div class="e">🏆</div>Sign in to join the leaderboard and compete with other learners.</div>
     <button class="btn full" onclick="authSheet('in')">Sign in</button><button class="btn ghost full" style="margin-top:8px" onclick="authSheet('up')">Create account</button>${how}</div>`;

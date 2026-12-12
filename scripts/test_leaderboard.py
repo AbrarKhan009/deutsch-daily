@@ -64,6 +64,8 @@ async def main():
         await pg.wait_for_timeout(1500)
         check("existing progress turned into points (21×10 + 3×40 = 330)", await pg.evaluate("xpTotal()") == 330)
         check("home shows leaderboard card", await pg.locator(".lbEntry").count() == 1)
+        check("leaderboard card comes right after the level card", await pg.evaluate("(() => { const f = document.querySelector('.funCard'); return f.nextElementSibling.classList.contains('lbEntry'); })()"))
+        await pg.screenshot(path=str(SHOTS / "lb0_home.png"))
         await pg.screenshot(path=str(SHOTS / "lb0_home.png"))
         await pg.locator(".lbEntry").click(); await pg.wait_for_timeout(1200)
         names = await pg.locator(".lbRow .lbName").all_inner_texts()
@@ -127,7 +129,7 @@ async def main():
         # result screen shows points
         await pg.evaluate("setS('lbShow', true); startQuiz('article')"); await pg.wait_for_timeout(300)
         await pg.evaluate("QZ.score = QZ.qs.length; QZ.i = QZ.qs.length - 1; finishQuiz()"); await pg.wait_for_timeout(500)
-        check("result shows perfect points", "perfect" in (await pg.locator(".xpGain").inner_text()))
+        check("result shows all-right points", "all right" in (await pg.locator(".xpGain").inner_text()))
         await pg.screenshot(path=str(SHOTS / "lb3_result.png"))
         # developer: remove and block a learner (two taps)
         await pg.evaluate("window.__noFun = 1; closeSheet(true); STACK = [{s: 'home', tab: 'learn'}]; SES.email = 'engrabrar1990@gmail.com'; SES.verified = true; go('leaderboard')"); await pg.wait_for_timeout(1500)

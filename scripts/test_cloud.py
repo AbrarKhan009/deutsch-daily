@@ -109,6 +109,12 @@ async def main():
         check("admin button after verification", await pg3.locator("text=Learner progress").count() == 1)
         DB["docs"]["u9"] = {"name": {"stringValue": "Sara"}, "email": {"stringValue": "sara@example.com"}, "words": {"integerValue": "120"}, "quizzes": {"integerValue": "14"}, "avg": {"integerValue": "81"}, "best": {"integerValue": "100"}, "streak": {"integerValue": "6"}, "days": {"integerValue": "20"}, "last": {"timestampValue": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 3 * 86400))}}
         await pg3.click("text=Learner progress"); await pg3.wait_for_timeout(1200)
+        DB["docs"]["evil"] = {"name": {"stringValue": "<img src=x onerror=window.PWNED=1>Eve"}, "words": {"stringValue": "<img src=x onerror=window.PWNED=1>"}, "app": {"stringValue": "<script>window.PWNED=1</script>"}}
+        DB["docs"]["bad'id"] = {"name": {"stringValue": "Bad"}}
+        await pg3.evaluate("loadAdmin()"); await pg3.wait_for_timeout(800)
+        check("booby-trapped record can't run code on the admin page", await pg3.evaluate("!window.PWNED && !document.querySelector('.ucard img')") and "<img" in await pg3.locator(".ucard", has_text="Eve").inner_text())
+        check("records with strange ids are ignored", await pg3.locator(".ucard", has_text="Bad").count() == 0)
+        del DB["docs"]["evil"], DB["docs"]["bad'id"]; await pg3.evaluate("loadAdmin()"); await pg3.wait_for_timeout(800)
         check("admin page lists all accounts", await pg3.locator(".ucard").count() == len(DB["docs"]))
         check("bottom menu highlights Settings on admin page", await pg3.locator(".nav button.on").inner_text() == "Settings")
         await pg3.screenshot(path=str(SHOTS / "c5_admin.png"))

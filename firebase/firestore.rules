@@ -7,10 +7,22 @@ service cloud.firestore {
         && request.auth.token.email_verified == true
         && request.auth.token.email in ['engrabrar1990@gmail.com', 'engr.abrar096@gmail.com'];
     }
+    // a learner's own progress: the known fields must have the right type, so nothing harmful can be stored
+    // (the developer's "Learner progress" page shows them), and the email must be the account's real email
+    function optInt(d, k) { return !(k in d) || (d[k] is int && d[k] >= -100000000 && d[k] <= 100000000); }
+    function optStr(d, k, max) { return !(k in d) || (d[k] is string && d[k].size() <= max); }
+    function validUser(d) {
+      return d.size() <= 60
+        && optStr(d, 'name', 100) && optStr(d, 'app', 80) && optStr(d, 'data', 900000)
+        && (!('email' in d) || d.email == '' || d.email == request.auth.token.get('email', ''))
+        && optInt(d, 'words') && optInt(d, 'quizzes') && optInt(d, 'avg') && optInt(d, 'best')
+        && optInt(d, 'streak') && optInt(d, 'days') && optInt(d, 'xp') && optInt(d, 'weekXp')
+        && (!('last' in d) || d.last is timestamp);
+    }
     match /users/{uid} {
       allow read: if (request.auth != null && request.auth.uid == uid) || isAdmin();
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.size() <= 60;
+        && validUser(request.resource.data);
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
