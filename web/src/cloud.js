@@ -13,10 +13,16 @@ const SESSION_KEY = "dd_session_v1";
 const cloudOn = () => !!(native && FIREBASE.apiKey && FIREBASE.projectId);
 
 /* ---------- session ---------- */
-let SES = null, CLOUD = {saving:false, lastSaved:0, error:"", timer:null, dirty:false};
+let SES = null, CLOUD = {saving:false, lastSaved:0, error:"", timer:null, dirty:false, pulled:false};
 function sesLoad(){ if (!native){ SES = null; sesSave(); return; }   // browser: also removes a session from before sign-in was app-only
-  try{ SES = JSON.parse(localStorage.getItem(SESSION_KEY)) || null; }catch(e){ SES = null; } }
+  try{ SES = JSON.parse(localStorage.getItem(SESSION_KEY)) || null; }catch(e){ SES = null; }
+  if (SES && SES.uid && !ownerGet()) ownerSet(SES.uid); }
 function sesSave(){ try{ if (SES) localStorage.setItem(SESSION_KEY, JSON.stringify(SES)); else localStorage.removeItem(SESSION_KEY); }catch(e){} }
+// The account whose progress is on this phone (not synced). Progress made without an account is given to the first account that signs in;
+// progress of one account is never given to another account.
+const OWNER_KEY = "dd_owner_v1";
+const ownerGet = () => { try{ return localStorage.getItem(OWNER_KEY) || ""; }catch(e){ return ""; } };
+function ownerSet(uid){ try{ if (uid) localStorage.setItem(OWNER_KEY, uid); else localStorage.removeItem(OWNER_KEY); }catch(e){} }
 const isUsernameEmail = e => (e || "").endsWith("@" + USERNAME_DOMAIN);
 const shownId = () => !SES ? "" : isUsernameEmail(SES.email) ? "@" + SES.email.split("@")[0] : SES.email;
 const isAdminUser = () => !!(SES && SES.verified && ADMIN_EMAILS.includes((SES.email || "").toLowerCase()));
@@ -67,7 +73,7 @@ function summary(){ const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum / ST.q
   return {name: SES.name || "", email: SES.email || "", words: learnedCount(), quizzes: ST.quiz.taken, avg, best: ST.quiz.best || 0,
     streak: streak(), days: ST.days.length, xp: xpTotal(), weekXp: xpWeek(), last: new Date(), app: (ai ? ai.versionName : "web") + " · content v" + APP.contentVersion,
     data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords, tricks: ST.tricks, lsDone: ST.lsDone, paid: ST.paid, lbNick: ST.lbNick, bonus: ST.bonus, badges: ST.badges, spent: ST.spent, freezes: ST.freezes, wk: ST.wk, cnt: ST.cnt})}; }
-async function cloudPush(keepalive){ if (!cloudOn() || !SES) return;
+async function cloudPush(keepalive){ if (!cloudOn() || !SES) return; if (!CLOUD.pulled){ CLOUD.dirty = true; return; }
   CLOUD.saving = true; CLOUD.dirty = false; updateSavedLine();
   try{ const f = {}; const s = summary(); for (const k in s) f[k] = fsVal(s[k]);
     const r = await fetch(docUrl(SES.uid), {method:"PATCH", keepalive: !!keepalive, headers:{"Content-Type":"application/json", Authorization:"Bearer " + await token()}, body:JSON.stringify({fields:f})});
@@ -111,7 +117,7 @@ function mergeCloud(c){ if (!c) return false; let changed = false;
   if (changed){ ST.days.sort(); try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
   return changed; }
 async function syncNow(){ if (!cloudOn() || !SES) return;
-  try{ const c = await cloudPull(); if (mergeCloud(c)) render(); await cloudPush(); }
+  try{ const c = await cloudPull(); CLOUD.pulled = true; if (mergeCloud(c)) render(); await cloudPush(); }
   catch(e){ CLOUD.error = e.message; updateSavedLine(); } }
 
 /* ---------- automatic saving ---------- */
@@ -176,10 +182,12 @@ async function forgotPw(){ const id = ($("#auId").value || "").trim(); authErr("
   if (!id || !id.includes("@")) return authErr("Enter your email address above first. (Accounts with only a username can't reset the password.)");
   try{ await idt("accounts:sendOobCode", {requestType: "PASSWORD_RESET", email: id.toLowerCase()}); closeSheet(); toast("Password reset email sent ✉️"); }
   catch(e){ authErr(e.message); } }
-async function afterSignIn(msg){ closeSheet(); toast(msg); CLOUD.lastSync = Date.now(); await syncNow(); render(); }
-function signOut(){ openSheet(`<h3>Sign out?</h3><p class="sub">Your progress stays on this phone and is already saved online.</p>
+async function afterSignIn(msg){ closeSheet(); toast(msg); CLOUD.lastSync = Date.now(); CLOUD.pulled = false;
+  const owner = ownerGet(); if (owner && owner !== SES.uid) freshProgress(); ownerSet(SES.uid);
+  await syncNow(); render(); }
+function signOut(){ openSheet(`<h3>Sign out?</h3><p class="sub">Your progress is saved online. If you sign in with another account on this phone, it starts with its own progress.</p>
   <button class="btn full" style="margin-top:16px" onclick="doSignOut()">Sign out</button><button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`); }
-async function doSignOut(){ closeSheet(); if (CLOUD.dirty) await cloudPush(); SES = null; sesSave(); CLOUD.lastSaved = 0; toast("Signed out"); if (cur().s === "admin") STACK = [{s:"home", tab:"learn"}, {s:"settings"}]; render(); }
+async function doSignOut(){ closeSheet(); if (CLOUD.dirty) await cloudPush(); SES = null; sesSave(); CLOUD.lastSaved = 0; CLOUD.pulled = false; toast("Signed out"); if (cur().s === "admin") STACK = [{s:"home", tab:"learn"}, {s:"settings"}]; render(); }
 
 /* ---------- Google sign-in (native Custom Tab → docs/auth page → back to app) ---------- */
 // home screen cards ticked on the Create account form (email or Google)
@@ -287,7 +295,7 @@ const commitUrl = () => `https://firestore.googleapis.com/v1/projects/${FIREBASE
 function fsCommit(writes, h, keepalive){ return fetch(commitUrl(), {method: "POST", keepalive: !!keepalive, headers: h, body: JSON.stringify({writes})}); }
 function lbWrite(d, h, keepalive){ const f = {}; for (const k in d) f[k] = fsVal(d[k]);
   return fsCommit([{update: {name: docName("leaderboard/" + SES.uid), fields: f}, updateTransforms: [{fieldPath: "updated", setToServerValue: "REQUEST_TIME"}]}], h, keepalive); }
-async function lbPush(keepalive){ if (!SES) return;
+async function lbPush(keepalive){ if (!SES || !CLOUD.pulled) return;
   try{ const h = {"Content-Type":"application/json", Authorization:"Bearer " + await token()};
     if (!S().lbShow){ if (!ST.flags.lbHidden){ const r = await lbWrite({name: "", hidden: true, xp: xpTotal(), weekXp: xpWeek(), week: weekStart()}, h, keepalive);
         if (r.ok){ ST.flags.lbHidden = 1; try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} } } return; }

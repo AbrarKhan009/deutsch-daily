@@ -5,10 +5,17 @@
     "notes": "New: 🗣️ choose the German voice (male or female) and the speaking speed in Settings → Pronunciation, and 🔊 on every word card."
   },
   "content": {
-    "version": 42,
+    "version": 43,
     "date": "2026-12-12",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 43,
+        "notes": [
+          "🔐 Fixed: after signing out, another account signing in on the same phone got the first account's progress, points and name — now each account keeps only its own progress",
+          "♻️ Reset progress now also resets points, badges and the leaderboard name"
+        ]
+      },
       {
         "version": 42,
         "notes": [
