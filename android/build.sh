@@ -28,6 +28,7 @@ OUT=build; rm -rf "$OUT"; mkdir -p "$OUT"/{gen,classes,assets}
 "$PYTHON" "$ROOT/scripts/build_web.py"
 cp "$ROOT/build/index.html" "$OUT/assets/index.html"
 cp -r assets/dict "$OUT/assets/dict"   # offline dictionary (scripts/dict/build_dict.py)
+cp "$ROOT/web/src/OFL.txt" "$OUT/assets/font-licence-OFL.txt"   # licence of the embedded font
 # version from release.json
 CODE=$("$PYTHON" -c "import json;print(json.load(open('$ROOT/release.json', encoding='utf-8'))['apk']['code'])" | tr -d '\r')
 NAME=$("$PYTHON" -c "import json;print(json.load(open('$ROOT/release.json', encoding='utf-8'))['apk']['name'])" | tr -d '\r')
@@ -43,6 +44,6 @@ else
 [ -f "$OUT/classes.dex" ] || { echo "dex step failed"; exit 1; }
 (cd "$OUT" && "$AAPT" add -f unsigned.apk classes.dex >/dev/null)
 "$ZIPALIGN" -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
-"$APKSIGNER" sign --ks "$DD_KEYSTORE" --ks-pass "pass:$DD_KS_PASS" --ks-key-alias "${DD_KEY_ALIAS:-deutschdaily}" --out "$OUT/DeutschDaily.apk" "$OUT/aligned.apk"
+"$APKSIGNER" sign --ks "$DD_KEYSTORE" --ks-pass env:DD_KS_PASS --ks-key-alias "${DD_KEY_ALIAS:-deutschdaily}" --out "$OUT/DeutschDaily.apk" "$OUT/aligned.apk"
 "$APKSIGNER" verify --print-certs "$OUT/DeutschDaily.apk" | head -3
 echo "APK: android/$OUT/DeutschDaily.apk  (versionCode $CODE, $NAME)"

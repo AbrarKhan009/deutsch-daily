@@ -35,6 +35,10 @@ import java.util.regex.Pattern;
 public class MainActivity extends Activity {
     static final String SITE = "https://abrarkhan009.github.io/deutsch-daily/";
     static final String BASE_URL = "file:///android_asset/index.html";
+    static final String APK_URL = SITE + "download/DeutschDaily.apk";   // fixed: never a link from version.json
+    // Google sign-in: fixed here, not taken from the page
+    static final String GOOGLE_CLIENT_ID = "43833341277-ci3tt0e7nsri8fg661nb5qukjckued4m.apps.googleusercontent.com";
+    static final String AUTH_REDIRECT = "https://deutsch-daily-525aa.web.app/auth/";
     WebView web;
     int loadedContentVersion = 0;
     SharedPreferences prefs;
@@ -67,6 +71,7 @@ public class MainActivity extends Activity {
         loadContent();
         handleAuthIntent(getIntent());
         Reminder.schedule(this);   // daily reminder: make sure the next alarm is set
+        ExportFile.file(this).delete();   // an old "Download my data" file (personal data) doesn't stay on the phone
         // the update check runs in onResume: every time the app is opened or brought back
     }
 
@@ -88,12 +93,12 @@ public class MainActivity extends Activity {
         return android.util.Base64.encodeToString(b, android.util.Base64.URL_SAFE | android.util.Base64.NO_WRAP | android.util.Base64.NO_PADDING);
     }
 
-    void startGoogleSignIn(String clientId, String redirect) {
+    void startGoogleSignIn() {
         String state = randomString(), nonce = randomString();
-        prefs.edit().putString("gstate", state).apply();
+        prefs.edit().putString("gstate", state).putString("gnonce", nonce).apply();
         Uri u = Uri.parse("https://accounts.google.com/o/oauth2/v2/auth").buildUpon()
-            .appendQueryParameter("client_id", clientId)
-            .appendQueryParameter("redirect_uri", redirect)
+            .appendQueryParameter("client_id", GOOGLE_CLIENT_ID)
+            .appendQueryParameter("redirect_uri", AUTH_REDIRECT)
             .appendQueryParameter("response_type", "id_token")
             .appendQueryParameter("scope", "openid email profile")
             .appendQueryParameter("state", state)
@@ -114,9 +119,9 @@ public class MainActivity extends Activity {
         if (u == null || !"deutschdaily".equals(u.getScheme()) || !"auth".equals(u.getHost())) return;
         setIntent(new Intent());   // handle only once
         String token = u.getQueryParameter("id_token"), state = u.getQueryParameter("state"), err = u.getQueryParameter("error");
-        String expected = prefs.getString("gstate", "");
-        prefs.edit().remove("gstate").apply();
-        if (token != null && state != null && state.equals(expected)) js("window.onGoogleToken && onGoogleToken(" + JSONObject.quote(token) + ")");
+        String expected = prefs.getString("gstate", ""), nonce = prefs.getString("gnonce", "");
+        prefs.edit().remove("gstate").remove("gnonce").apply();
+        if (Safety.googleTokenOk(token, state, expected, nonce)) js("window.onGoogleToken && onGoogleToken(" + JSONObject.quote(token) + ")");
         else js("window.onGoogleError && onGoogleError(" + JSONObject.quote(err != null ? "Google sign-in was cancelled" : "Google sign-in failed, please try again") + ")");
     }
 
@@ -128,7 +133,7 @@ public class MainActivity extends Activity {
     }
 
     boolean handleUrl(String url) {
-        if (url.startsWith("file:")) return false;
+        if (Safety.ownPage(url, BASE_URL)) return false;   // only the app's own page loads inside the app
         openExternal(url);
         return true;
     }
@@ -144,16 +149,27 @@ public class MainActivity extends Activity {
     }
 
     File otaFile() { return new File(getFilesDir(), "content/index.html"); }
+    File otaSigFile() { return new File(getFilesDir(), "content/index.html.sig"); }
+
+    /** The downloaded update, only if it is signed by the developer (files from older app versions have no signature). */
+    String readSignedOta() {
+        try {
+            File f = otaFile(), sf = otaSigFile();
+            if (!f.exists() || !sf.exists() || f.length() > Safety.MAX_CONTENT) return null;
+            byte[] data = readBytes(new java.io.FileInputStream(f), Safety.MAX_CONTENT);
+            String sig = new String(readBytes(new java.io.FileInputStream(sf), 4096), "UTF-8");
+            return Safety.signedByDeveloper(data, sig) ? new String(data, "UTF-8") : null;
+        } catch (Exception e) { return null; }
+    }
 
     void loadContent() {
         String html = null;
         try { html = readStream(getAssets().open("index.html")); } catch (Exception e) { }
         int bundled = html == null ? 0 : versionOf(html);
         try {
-            File f = otaFile();
-            if (f.exists() && prefs.getInt("otaMinApk", 999999) <= versionCode()) {
-                String ota = readStream(new java.io.FileInputStream(f));
-                if (versionOf(ota) > bundled && valid(ota, versionOf(ota))) html = ota;
+            if (prefs.getInt("otaMinApk", 999999) <= versionCode()) {
+                String ota = readSignedOta();
+                if (ota != null && versionOf(ota) > bundled && valid(ota, versionOf(ota))) html = ota;
             }
         } catch (Exception e) { }
         if (html == null) html = "<html><body>Could not load the app.</body></html>";
@@ -168,12 +184,15 @@ public class MainActivity extends Activity {
         return html.length() > 50000 && html.contains("</html>") && versionOf(html) == version;
     }
 
-    static String readStream(InputStream in) throws Exception {
+    static String readStream(InputStream in) throws Exception { return new String(readBytes(in, Safety.MAX_CONTENT), "UTF-8"); }
+
+    static byte[] readBytes(InputStream in, int max) throws Exception {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        byte[] buf = new byte[16384]; int n;
-        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-        in.close();
-        return out.toString("UTF-8");
+        try {
+            byte[] buf = new byte[16384]; int n;
+            while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); if (out.size() > max) throw new Exception("too big"); }
+        } finally { in.close(); }
+        return out.toByteArray();
     }
 
     int versionCode() {
@@ -185,13 +204,15 @@ public class MainActivity extends Activity {
     }
 
     /* ---------- OTA updates ---------- */
-    static String fetch(String url) throws Exception {
+    static String fetch(String url) throws Exception { return new String(fetchBytes(url, 200000), "UTF-8"); }
+
+    static byte[] fetchBytes(String url, int max) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(url + (url.contains("?") ? "&" : "?") + "t=" + System.currentTimeMillis()).openConnection();
         c.setUseCaches(false);
         c.setRequestProperty("Cache-Control", "no-cache");
         c.setConnectTimeout(10000); c.setReadTimeout(20000);
         if (c.getResponseCode() != 200) throw new Exception("HTTP " + c.getResponseCode());
-        return readStream(c.getInputStream());
+        return readBytes(c.getInputStream(), max);
     }
 
     void checkForUpdates(final boolean manual) {
@@ -202,18 +223,20 @@ public class MainActivity extends Activity {
                 JSONObject content = v.getJSONObject("content");
                 int cv = content.getInt("version"), minApk = content.optInt("minApk", 1);
                 int myCode = versionCode();
-                if (cv > loadedContentVersion && minApk <= myCode) {
-                    File saved = otaFile();
-                    boolean have = false;
-                    try { have = saved.exists() && versionOf(readStream(new java.io.FileInputStream(saved))) == cv; } catch (Exception e) { }
-                    String html = have ? null : fetch(SITE + "app/index.html");
+                if (Safety.versionOk(cv, loadedContentVersion) && minApk <= myCode) {
+                    String saved = readSignedOta();
+                    boolean have = saved != null && versionOf(saved) == cv;
+                    byte[] data = have ? null : fetchBytes(SITE + "app/index.html", Safety.MAX_CONTENT);
+                    String sig = have ? null : new String(fetchBytes(SITE + "app/index.html.sig", 4096), "UTF-8");
                     if (have) {
                         js("showUpdateBanner('content','New update available',''," + cv + "," + manual + ")");
                         found = true;
-                    } else if (valid(html, cv)) {
-                        File f = otaFile(); f.getParentFile().mkdirs();
-                        File tmp = new File(f.getPath() + ".tmp");
-                        FileOutputStream o = new FileOutputStream(tmp); o.write(html.getBytes("UTF-8")); o.close();
+                    } else if (valid(new String(data, "UTF-8"), cv) && Safety.signedByDeveloper(data, sig)) {
+                        File f = otaFile(), sf = otaSigFile(); f.getParentFile().mkdirs();
+                        File tmp = new File(f.getPath() + ".tmp"), stmp = new File(sf.getPath() + ".tmp");
+                        FileOutputStream o = new FileOutputStream(stmp); o.write(sig.getBytes("UTF-8")); o.close();
+                        o = new FileOutputStream(tmp); o.write(data); o.close();
+                        stmp.renameTo(sf);
                         tmp.renameTo(f);
                         prefs.edit().putInt("otaMinApk", minApk).apply();
                         js("showUpdateBanner('content','New update available',''," + cv + "," + manual + ")");
@@ -222,8 +245,7 @@ public class MainActivity extends Activity {
                 }
                 JSONObject apk = v.getJSONObject("apk");
                 if (apk.getInt("code") > myCode) {
-                    String url = apk.optString("url", SITE + "download/DeutschDaily.apk");
-                    js("showUpdateBanner('apk'," + JSONObject.quote(apk.optString("name")) + "," + JSONObject.quote(url) + "," + apk.getInt("code") + "," + manual + "," + JSONObject.quote(apk.optString("notes")) + ")");
+                    js("showUpdateBanner('apk'," + JSONObject.quote(apk.optString("name")) + "," + JSONObject.quote(APK_URL) + "," + apk.getInt("code") + "," + manual + "," + JSONObject.quote(apk.optString("notes")) + ")");
                     found = true;
                 }
                 if (manual && !found) js("toast('You have the latest version ✓')");
@@ -246,6 +268,7 @@ public class MainActivity extends Activity {
     }
 
     void openExternal(String url) {
+        if (!Safety.externalOk(url)) { js("toast('This link is not allowed')"); return; }
         try {
             Intent i;
             if (url.startsWith("mailto:")) i = new Intent(Intent.ACTION_SENDTO, Uri.parse(url));
@@ -432,8 +455,27 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() { public void run() { openNotificationSettings(); } });
         }
         @JavascriptInterface public void testReminder() { Reminder.show(MainActivity.this, true); }
-        @JavascriptInterface public void googleSignIn(final String clientId, final String redirect) {
-            runOnUiThread(new Runnable() { public void run() { startGoogleSignIn(clientId, redirect); } });
+        @JavascriptInterface public void googleSignIn(final String clientId, final String redirect) {   // the values from the page are ignored
+            runOnUiThread(new Runnable() { public void run() { startGoogleSignIn(); } });
+        }
+        /** "Download my data": saves the JSON as a file and opens Android's share menu (Drive, email, Files …). */
+        @JavascriptInterface public boolean shareData(final String subject, final String text) {
+            if (text == null || text.length() > 8000000) return false;
+            try {
+                File f = ExportFile.file(MainActivity.this); f.getParentFile().mkdirs();
+                FileOutputStream o = new FileOutputStream(f); o.write(text.getBytes("UTF-8")); o.close();
+            } catch (Exception e) { return false; }
+            runOnUiThread(new Runnable() { public void run() {
+                try {
+                    Uri u = ExportFile.uri();
+                    Intent i = new Intent(Intent.ACTION_SEND).setType("application/json")
+                        .putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_SUBJECT, subject == null ? "" : subject)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    i.setClipData(android.content.ClipData.newRawUri(subject, u));
+                    startActivity(Intent.createChooser(i, subject));
+                } catch (Exception e) { js("toast('No app found to save the file')"); }
+            } });
+            return true;
         }
     }
 }

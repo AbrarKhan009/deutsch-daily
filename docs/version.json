@@ -5,10 +5,18 @@
     "notes": "New: 🗣️ choose the German voice (male or female) and the speaking speed in Settings → Pronunciation, and 🔊 on every word card."
   },
   "content": {
-    "version": 46,
+    "version": 47,
     "date": "2026-12-12",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 47,
+        "notes": [
+          "🔒 Security update: safer Google sign-in, fairer leaderboard and more protection for your data",
+          "🏆 The leaderboard now asks first: you appear only if you say yes",
+          "📦 New in Settings → Account: download all your data, or delete your account"
+        ]
+      },
       {
         "version": 46,
         "notes": [

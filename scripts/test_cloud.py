@@ -4,6 +4,7 @@ import asyncio, json, pathlib, time, urllib.parse
 from playwright.async_api import async_playwright
 URL = (pathlib.Path(__file__).resolve().parent.parent / "build" / "index.html").as_uri()
 SHOTS = pathlib.Path(__file__).resolve().parent.parent / "shots"
+ADMIN_UID = "f2eYUt7mGigX6RAkvvtDkcy8Aet1"   # the developer's Google account (same as cloud.js / firestore.rules)
 DB = {"users": {}, "docs": {}, "verified": set(), "patches": 0}
 def tok(uid): return {"idToken": "id-" + uid, "refreshToken": "rf-" + uid, "expiresIn": "3600", "localId": uid}
 async def handle(route):
@@ -27,8 +28,8 @@ async def handle(route):
             return await ok({"users": [{"localId": uid, "email": email, "displayName": u["name"], "emailVerified": email in DB["verified"]}]})
         if "accounts:sendOobCode" in url: return await ok({})
         if "accounts:signInWithIdp" in url:
-            email = "engr.abrar096@gmail.com"; DB["users"].setdefault(email, {"uid": "g1", "pw": None, "name": "Abrar Khan"})
-            return await ok(dict(tok("g1"), email=email, displayName="Abrar Khan"))
+            email = "engr.abrar096@gmail.com"; DB["users"].setdefault(email, {"uid": ADMIN_UID, "pw": None, "name": "Abrar Khan"})
+            return await ok(dict(tok(ADMIN_UID), email=email, displayName="Abrar Khan"))
     if "securetoken" in url:
         rt = urllib.parse.parse_qs(body)["refresh_token"][0]; uid = rt[3:]
         return await ok({"id_token": "id-" + uid, "refresh_token": rt, "expires_in": "3600", "user_id": uid})
@@ -36,8 +37,7 @@ async def handle(route):
         path = urllib.parse.urlparse(url).path; auth = req.headers.get("authorization", "")
         if "/documents/leaderboard" in path: return await ok({"documents": []} if req.method == "GET" else {})
         if path.endswith("/documents/users"):
-            caller = next((e for e, v in DB["users"].items() if "id-" + v["uid"] == auth[7:]), "")
-            if not (caller in ("engr.abrar096@gmail.com", "engrabrar1990@gmail.com") and (caller in DB["verified"] or DB["users"][caller]["pw"] is None)):
+            if auth[7:] != "id-" + ADMIN_UID:   # like the rules: only the developer's account IDs
                 return await ok({"error": {"message": "Missing or insufficient permissions."}}, 403)
             return await ok({"documents": [{"name": "projects/p/databases/(default)/documents/users/" + k, "fields": v} for k, v in DB["docs"].items()]})
         uid = path.split("/")[-1]
@@ -71,7 +71,7 @@ async def main():
         await pg.click("#auGo"); await pg.wait_for_timeout(200)
         check("short password rejected", "6 characters" in await pg.locator("#auErr").inner_text())
         await pg.fill("#auPw", "secret1"); await pg.screenshot(path=str(SHOTS / "c2_signup.png")); await pg.click("#auGo"); await pg.wait_for_timeout(1200)
-        check("username became hidden email", "ali_khan@users.deutschdaily.app" in DB["users"])
+        check("username became hidden email", "ali_khan@users.deutsch-daily-525aa.web.app" in DB["users"])
         check("account card shows @username", await pg.locator("text=@ali_khan").count() >= 1)
         check("first sync wrote cloud doc", "u1" in DB["docs"])
         await pg.evaluate("['food:Brot','food:Milch','daily:Tag'].forEach(id => ST.learned[id] = Date.now()); save()")
@@ -106,19 +106,8 @@ async def main():
         check("still not admin before clicking the email link", await pg3.locator("text=Learner progress").count() == 0)
         DB["verified"].add("engrabrar1990@gmail.com")
         await pg3.click("text=I have verified"); await pg3.wait_for_timeout(800)
-        check("admin button after verification", await pg3.locator("text=Learner progress").count() == 1)
-        DB["docs"]["u9"] = {"name": {"stringValue": "Sara"}, "email": {"stringValue": "sara@example.com"}, "words": {"integerValue": "120"}, "quizzes": {"integerValue": "14"}, "avg": {"integerValue": "81"}, "best": {"integerValue": "100"}, "streak": {"integerValue": "6"}, "days": {"integerValue": "20"}, "last": {"timestampValue": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 3 * 86400))}}
-        await pg3.click("text=Learner progress"); await pg3.wait_for_timeout(1200)
-        DB["docs"]["evil"] = {"name": {"stringValue": "<img src=x onerror=window.PWNED=1>Eve"}, "words": {"stringValue": "<img src=x onerror=window.PWNED=1>"}, "app": {"stringValue": "<script>window.PWNED=1</script>"}}
-        DB["docs"]["bad'id"] = {"name": {"stringValue": "Bad"}}
-        await pg3.evaluate("loadAdmin()"); await pg3.wait_for_timeout(800)
-        check("booby-trapped record can't run code on the admin page", await pg3.evaluate("!window.PWNED && !document.querySelector('.ucard img')") and "<img" in await pg3.locator(".ucard", has_text="Eve").inner_text())
-        check("records with strange ids are ignored", await pg3.locator(".ucard", has_text="Bad").count() == 0)
-        del DB["docs"]["evil"], DB["docs"]["bad'id"]; await pg3.evaluate("loadAdmin()"); await pg3.wait_for_timeout(800)
-        check("admin page lists all accounts", await pg3.locator(".ucard").count() == len(DB["docs"]))
-        check("bottom menu highlights Settings on admin page", await pg3.locator(".nav button.on").inner_text() == "Settings")
-        await pg3.screenshot(path=str(SHOTS / "c5_admin.png"))
-        check("no JS errors on admin phone", not errs3)
+        check("verified account with the developer's email is still NOT admin (only the developer's account IDs)", await pg3.locator("text=Learner progress").count() == 0 and await pg3.evaluate("isAdminUser()") is False)
+        check("no JS errors on email phone", not errs3)
         # ---- normal user cannot open admin data
         check("non-admin gets no admin access", await pg2.evaluate("isAdminUser()") is False)
         # ---- Google (new APK)
@@ -129,7 +118,19 @@ async def main():
         await pg4.click(".gbtn"); await pg4.wait_for_timeout(200)
         check("native googleSignIn called with client id + redirect", await pg4.evaluate("__g[0]") == ["web-client", "https://deutsch-daily-525aa.web.app/auth/"])
         await pg4.evaluate("onGoogleToken('google-id-token')"); await pg4.wait_for_timeout(1500)
-        check("Google sign-in → verified admin immediately", await pg4.locator("text=Learner progress").count() == 1)
+        check("Google sign-in with the developer's account → admin", await pg4.locator("text=Learner progress").count() == 1)
+        DB["docs"]["u9"] = {"name": {"stringValue": "Sara"}, "email": {"stringValue": "sara@example.com"}, "words": {"integerValue": "120"}, "quizzes": {"integerValue": "14"}, "avg": {"integerValue": "81"}, "best": {"integerValue": "100"}, "streak": {"integerValue": "6"}, "days": {"integerValue": "20"}, "last": {"timestampValue": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 3 * 86400))}}
+        await pg4.click("text=Learner progress"); await pg4.wait_for_timeout(1200)
+        DB["docs"]["evil"] = {"name": {"stringValue": "<img src=x onerror=window.PWNED=1>Eve"}, "words": {"stringValue": "<img src=x onerror=window.PWNED=1>"}, "app": {"stringValue": "<script>window.PWNED=1</script>"}}
+        DB["docs"]["bad'id"] = {"name": {"stringValue": "Bad"}}
+        await pg4.evaluate("loadAdmin()"); await pg4.wait_for_timeout(800)
+        check("booby-trapped record can't run code on the admin page", await pg4.evaluate("!window.PWNED && !document.querySelector('.ucard img')") and "<img" in await pg4.locator(".ucard", has_text="Eve").inner_text())
+        check("records with strange ids are ignored", await pg4.locator(".ucard", has_text="Bad").count() == 0)
+        del DB["docs"]["evil"], DB["docs"]["bad'id"]; await pg4.evaluate("loadAdmin()"); await pg4.wait_for_timeout(800)
+        check("admin page lists all accounts", await pg4.locator(".ucard").count() == len(DB["docs"]))
+        check("bottom menu highlights Settings on admin page", await pg4.locator(".nav button.on").inner_text() == "Settings")
+        await pg4.screenshot(path=str(SHOTS / "c5_admin.png"))
+        check("no JS errors on admin (Google) phone", not errs4)
         check("no JS errors on Google phone", not errs4)
         # ---- browser version: no sign-in at all
         pg5, errs5 = await phone(web=True)

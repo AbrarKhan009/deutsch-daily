@@ -5,14 +5,19 @@ on:
     branches: [main]
     paths: ["firebase/hosting/**", ".github/workflows/firebase-hosting.yml"]
   workflow_dispatch:
+# Third-party actions are pinned to exact commits (a moved tag can't change what runs with the Firebase key),
+# and the job's GitHub token can only read the repo.
+permissions:
+  contents: read
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: FirebaseExtended/action-hosting-deploy@v0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
         with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: false
+      - uses: FirebaseExtended/action-hosting-deploy@500ac625ca2dd40cbd15f7659af953801858032a   # v0.11.0
+        with:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           projectId: deutsch-daily-525aa
           channelId: live

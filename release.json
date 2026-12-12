@@ -2,13 +2,21 @@
   "apk": {
     "code": 7,
     "name": "1.4.0",
-    "notes": "New: 🔔 daily reminder — one notification a day so you never lose your streak (Settings → Daily reminder)."
+    "notes": "New: 🔔 daily reminder — one notification a day so you never lose your streak (Settings → Daily reminder). 🔒 Safer: app updates must be signed by the developer, and the sign-in and links are checked more strictly."
   },
   "content": {
-    "version": 46,
+    "version": 47,
     "date": "2026-12-12",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 47,
+        "notes": [
+          "🔒 Security update: safer Google sign-in, fairer leaderboard and more protection for your data",
+          "🏆 The leaderboard now asks first: you appear only if you say yes",
+          "📦 New in Settings → Account: download all your data, or delete your account"
+        ]
+      },
       {
         "version": 46,
         "notes": [

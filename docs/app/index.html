@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Only these servers can be reached, no frames (keeps the app bridge away from other pages). 'unsafe-eval': the Android app talks to the page with evaluateJavascript. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://deutschdaily.goatcounter.com; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' file: https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://api.web3forms.com https://abrarkhan009.github.io; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="46">
+<meta name="content-version" content="47">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -397,7 +399,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .picFoot{flex:0 1 37vh;min-height:0;padding-top:6px}   /* the answer box covers about a third of the screen: the pictures stay just above it */
 .picFoot .picListen{margin:8px 0 0}
 .wotdBtns{display:flex;align-items:center;gap:6px;flex:none} .wotdBtns .bm{margin-left:0}
-.picSkip{padding:10px 0;border-bottom:1px solid var(--line)} .btn.warn{color:var(--die);border-color:var(--die)}
+.picSkip{padding:10px 0;border-bottom:1px solid var(--line)} .btn.warn{color:var(--die);border-color:var(--die)} .btn.danger{background:var(--die);border-color:var(--die);color:#fff}
 @media (max-height:640px){.picBig{font-size:4.4rem;margin-top:4px}.spk.big{width:72px;height:72px;font-size:2.1rem;margin-bottom:6px}.picOpts .opt{font-size:3.2rem;padding:8px 0}}
 .bmLv{margin:0 0 4px} .bmLv .bmN{display:block;font-size:.72rem;font-weight:600;opacity:.75} .bmTy{margin:10px 0 14px}
 .wdeRow{align-items:center;gap:10px} .wex{position:relative} .wex .spkS{float:right;width:34px;height:34px;font-size:.9rem;margin:-2px -4px 4px 8px}
@@ -598,7 +600,7 @@ button.chip{border:0;cursor:pointer;font-family:inherit} .skChip:active{transfor
 <body>
 <div id="app"></div>
 <script>
-const CONTENT_VERSION = 46, CONTENT_DATE = "2026-12-12";
+const CONTENT_VERSION = 47, CONTENT_DATE = "2026-12-12";
 const LOGO_SVG = `<defs>
   <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>
@@ -9705,8 +9707,11 @@ const FIREBASE = {
   webClientId: "43833341277-ci3tt0e7nsri8fg661nb5qukjckued4m.apps.googleusercontent.com",   // from google-services.json → oauth_client with client_type 3
   authRedirect: "https://deutsch-daily-525aa.web.app/auth/"
 };
-const ADMIN_EMAILS = ["engrabrar1990@gmail.com", "engr.abrar096@gmail.com"];
-const USERNAME_DOMAIN = "users.deutschdaily.app";
+const ADMIN_UIDS = ["f2eYUt7mGigX6RAkvvtDkcy8Aet1", "iAxu8q7dhjQPaz945lNF5zMtq612"];   // the developer's two accounts (same list in firestore.rules)
+// Username accounts get an email address that can never receive mail (a name under the app's own Firebase domain),
+// so nobody can reset their password. Until v47 it was users.deutschdaily.app, a domain that belongs to someone else
+// (no account was ever made with it; sign-in still tries it once).
+const USERNAME_DOMAIN = "users.deutsch-daily-525aa.web.app", OLD_USERNAME_DOMAIN = "users.deutschdaily.app";
 const SESSION_KEY = "dd_session_v1";
 // Accounts exist only inside the Android app. The browser version never shows a sign-in form or keeps a session.
 const cloudOn = () => !!(native && FIREBASE.apiKey && FIREBASE.projectId);
@@ -9722,9 +9727,9 @@ function sesSave(){ try{ if (SES) localStorage.setItem(SESSION_KEY, JSON.stringi
 const OWNER_KEY = "dd_owner_v1";
 const ownerGet = () => { try{ return localStorage.getItem(OWNER_KEY) || ""; }catch(e){ return ""; } };
 function ownerSet(uid){ try{ if (uid) localStorage.setItem(OWNER_KEY, uid); else localStorage.removeItem(OWNER_KEY); }catch(e){} }
-const isUsernameEmail = e => (e || "").endsWith("@" + USERNAME_DOMAIN);
+const isUsernameEmail = e => (e || "").endsWith("@" + USERNAME_DOMAIN) || (e || "").endsWith("@" + OLD_USERNAME_DOMAIN);
 const shownId = () => !SES ? "" : isUsernameEmail(SES.email) ? "@" + SES.email.split("@")[0] : SES.email;
-const isAdminUser = () => !!(SES && SES.verified && ADMIN_EMAILS.includes((SES.email || "").toLowerCase()));
+const isAdminUser = () => !!(SES && ADMIN_UIDS.includes(SES.uid));
 
 /* ---------- REST helpers ---------- */
 async function idt(path, body){
@@ -9840,7 +9845,8 @@ function updateSavedLine(){ const el = document.getElementById("savedLine"); if 
 setInterval(updateSavedLine, 30000);
 
 /* ---------- sign in / sign up ---------- */
-const NOTICE = "Your name and learning progress are visible to the app developer (Abrar). Your name, points and streak appear on the leaderboard (you can turn this off).";
+const PRIVACY_URL = "https://abrarkhan009.github.io/deutsch-daily/privacy/";
+const NOTICE = `Your name and learning progress are visible to the app developer (Abrar). The leaderboard shows your name, points and streak only if you agree. <span class="link" onclick="openUrl(PRIVACY_URL)">Privacy</span>`;
 function toAuthEmail(id){ id = id.trim(); if (id.includes("@")) return id.toLowerCase();
   if (!/^[a-zA-Z0-9._-]{3,20}$/.test(id)) throw new Error("A username needs 3–20 letters, numbers, dots, dashes or underscores.");
   return id.toLowerCase() + "@" + USERNAME_DOMAIN; }
@@ -9881,7 +9887,10 @@ async function doSignIn(){ const id = $("#auId").value.trim(), pw = $("#auPw").v
   if (!id || !pw) return authErr("Please enter your email/username and password.");
   let email; try{ email = toAuthEmail(id); }catch(e){ return authErr(e.message); }
   authBusy(true, "Signing in…");
-  try{ const j = await idt("accounts:signInWithPassword", {email, password: pw, returnSecureToken: true});
+  try{ let j; try{ j = await idt("accounts:signInWithPassword", {email, password: pw, returnSecureToken: true}); }
+    catch(e){ if (!email.endsWith("@" + USERNAME_DOMAIN)) throw e;   // a username account from before v47?
+      const old = email.replace(USERNAME_DOMAIN, OLD_USERNAME_DOMAIN);
+      try{ j = await idt("accounts:signInWithPassword", {email: old, password: pw, returnSecureToken: true}); email = old; }catch(e2){ throw e; } }
     setSession(j, {email, provider: isUsernameEmail(email) ? "username" : "password"});
     await refreshUser().catch(() => {}); await afterSignIn("Signed in ✓");
   }catch(e){ authBusy(false, "Sign in"); authErr(e.message); } }
@@ -9891,7 +9900,8 @@ async function forgotPw(){ const id = ($("#auId").value || "").trim(); authErr("
   catch(e){ authErr(e.message); } }
 async function afterSignIn(msg){ closeSheet(); toast(msg); CLOUD.lastSync = Date.now(); CLOUD.pulled = false;
   const owner = ownerGet(); if (owner && owner !== SES.uid) freshProgress(); ownerSet(SES.uid);
-  await syncNow(); render(); }
+  await syncNow(); render();
+  if (DEL_AFTER && DEL_AFTER === SES.uid){ DEL_AFTER = ""; deleteAccountSheet(); } }
 function signOut(){ openSheet(`<h3>Sign out?</h3><p class="sub">Your progress is saved online. If you sign in with another account on this phone, it starts with its own progress.</p>
   <button class="btn full" style="margin-top:16px" onclick="doSignOut()">Sign out</button><button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`); }
 async function doSignOut(){ closeSheet(); if (CLOUD.dirty) await cloudPush(); SES = null; sesSave(); CLOUD.lastSaved = 0; CLOUD.pulled = false; toast("Signed out"); if (cur().s === "admin") STACK = [{s:"home", tab:"learn"}, {s:"settings"}]; render(); }
@@ -9901,8 +9911,15 @@ async function doSignOut(){ closeSheet(); if (CLOUD.dirty) await cloudPush(); SE
 function saveHomePick(){ const c = document.querySelectorAll(".sheet [data-home]"); c.forEach(x => S()[x.dataset.home] = x.checked); if (c.length) save(); }
 function googleStart(){ if (!(native && native.googleSignIn)) return; authErr(""); authBusy(true);
   saveHomePick();
+  try{ localStorage.setItem(G_START, String(Date.now())); }catch(e){}
   try{ native.googleSignIn(FIREBASE.webClientId, FIREBASE.authRedirect); toast("Opening Google…"); }catch(e){ authErr("Could not open Google sign-in."); } }
+// A Google token is only accepted right after "Continue with Google" was tapped on this phone (within 10 minutes, once),
+// so a link from another app or website can't sign the phone into a different account.
+const G_START = "dd_gstart";
+function googleExpected(){ let t = 0; try{ t = +localStorage.getItem(G_START) || 0; localStorage.removeItem(G_START); }catch(e){}
+  return t > 0 && Date.now() - t >= 0 && Date.now() - t < 10 * 60 * 1000; }
 window.onGoogleToken = async function(idToken){
+  if (!googleExpected()){ toast("Sign-in link ignored. Tap “Continue with Google” to sign in."); return; }
   toast("Signing in with Google…");
   try{ const j = await idt("accounts:signInWithIdp", {postBody: "id_token=" + encodeURIComponent(idToken) + "&providerId=google.com",
       requestUri: FIREBASE.authRedirect, returnIdpCredential: true, returnSecureToken: true});
@@ -9934,7 +9951,56 @@ function accountSection(){
     ${S().lbShow ? `<div class="set" style="padding:12px 0 0;cursor:pointer" onclick="lbNameSheet()"><div class="l"><b>Name on the leaderboard</b><span>${esc(lbName())}</span></div><span class="link">Change</span></div>` : ""}
     ${isAdminUser() ? `<button class="btn gold full" style="margin-top:12px" onclick="go('admin')">📊 Learner progress</button>` : ""}
     <button class="btn ghost full" style="margin-top:10px" onclick="signOut()">Sign out</button>
+    <button class="btn ghost full" style="margin-top:8px" onclick="exportData()">📦 Download my data</button>
+    <button class="btn ghost full warn" style="margin-top:8px" onclick="deleteAccountSheet()">🗑️ Delete account</button>
     <div class="notice">🔒 ${NOTICE}</div></div>`; }
+
+/* ---------- your data: download it, delete the account (GDPR) ---------- */
+const jwtBody = t => { try{ return JSON.parse(atob(String(t).split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); }catch(e){ return {}; } };
+async function fsGetFields(url, h){ const r = await fetch(url, {headers: h}); if (r.status === 404) return null; if (!r.ok) throw new Error("HTTP " + r.status);
+  const j = await r.json().catch(() => ({})), o = {}; for (const k in (j.fields || {})) o[k] = fsRead(j.fields[k]); return o; }
+let EXPORT_TEXT = "";
+async function exportData(){ toast("Collecting your data…");
+  const out = {app: APP.name, exported: new Date().toISOString(),
+    about: "All data Deutsch Daily keeps about you. 'onThisPhone' is stored only on this phone. 'online' is stored in Google Firebase (only with an account).",
+    onThisPhone: ST};
+  if (SES){ out.account = {id: SES.uid, email: SES.email || "", name: SES.name || "", signIn: SES.provider || "password"};
+    try{ const h = {Authorization: "Bearer " + await token()};
+      out.online = {progress: await fsGetFields(docUrl(SES.uid), h), leaderboard: await fsGetFields(lbUrl(SES.uid), h)};
+      if (out.online.progress && typeof out.online.progress.data === "string") try{ out.online.progress.data = JSON.parse(out.online.progress.data); }catch(e){}
+    }catch(e){ out.online = {error: "Could not load the online data (" + e.message + "). Try again when you are online."}; } }
+  EXPORT_TEXT = JSON.stringify(out, null, 1);
+  const share = !!(native && native.shareData), kb = Math.max(1, Math.round(EXPORT_TEXT.length / 1024));
+  openSheet(`<h3>📦 Your data</h3><p class="sub">Everything the app keeps about you, in JSON format (${kb} KB). ${share ? "Share it to keep a copy, for example in Google Drive or an email to yourself." : "Copy it and paste it into a note or an email to yourself."}</p>
+    ${share ? `<button class="btn full" style="margin-top:14px" onclick="shareExport()">📤 Share / save</button>` : ""}
+    <button class="btn ${share ? "ghost " : ""}full" style="margin-top:8px" onclick="copyExport()">📋 Copy</button>
+    <textarea class="inp" id="expText" readonly style="margin-top:10px;height:140px;font:12px/1.4 monospace">${esc(EXPORT_TEXT.length > 20000 ? EXPORT_TEXT.slice(0, 20000) + "\n…" : EXPORT_TEXT)}</textarea>`); }
+function copyExport(){ let ok = false;
+  try{ const t = document.createElement("textarea"); t.value = EXPORT_TEXT; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(t); t.select(); ok = document.execCommand("copy"); t.remove(); }catch(e){}
+  if (ok) return toast("Copied ✓");
+  if (navigator.clipboard) navigator.clipboard.writeText(EXPORT_TEXT).then(() => toast("Copied ✓"), () => toast("Could not copy")); else toast("Could not copy"); }
+function shareExport(){ let ok = false; try{ ok = native.shareData(APP.name + " – my data", EXPORT_TEXT); }catch(e){} if (!ok) toast("Could not save the file. Use Copy instead."); }
+
+let DEL_AFTER = "";   // the account to offer deleting again after signing in again
+function deleteAccountSheet(){ if (!SES) return;
+  openSheet(`<h3>Delete your account?</h3><p class="sub">This deletes your account <b>${esc(shownId())}</b>, your progress saved online and your leaderboard entry. <b>This can't be undone.</b></p>
+    <p class="sub" style="margin-top:8px">The progress on this phone stays. You can remove it with Settings → Reset progress.</p><div id="delErr"></div>
+    <button class="btn full danger" id="delGo" style="margin-top:16px" onclick="doDeleteAccount()">Delete my account</button><button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`); }
+async function doDeleteAccount(){ if (!SES) return; const btn = $("#delGo"), pulled = CLOUD.pulled;
+  const fail = html => { const e = $("#delErr"); if (e) e.innerHTML = html; if (btn){ btn.disabled = false; btn.textContent = "Delete my account"; } };
+  if (btn){ btn.disabled = true; btn.textContent = "Deleting…"; }
+  try{ const t = await token();
+    // Firebase deletes an account only shortly after signing in
+    if (Date.now() / 1000 - (+jwtBody(t).auth_time || 0) > 4 * 60)
+      return fail(`<div class="err">For your safety, please sign in again first. Then you can delete the account. <span class="link" onclick="reauthForDelete()">Sign in again</span></div>`);
+    clearTimeout(CLOUD.timer); clearTimeout(LB_RETRY); LB_RETRY = null; CLOUD.pulled = false; CLOUD.dirty = false;   // nothing may be saved again meanwhile
+    const h = {Authorization: "Bearer " + t};
+    for (const url of [lbUrl(SES.uid), docUrl(SES.uid)]){ const r = await fetch(url, {method: "DELETE", headers: h}); if (!r.ok && r.status !== 404) throw new Error("Could not delete (HTTP " + r.status + ")"); }
+    await idt("accounts:delete", {idToken: t});
+  }catch(e){ CLOUD.pulled = pulled; return fail(`<div class="err">${esc(e.message || "Network error. Are you online?")}</div>`); }
+  SES = null; sesSave(); CLOUD.lastSaved = 0; LB.list = null; closeSheet(); toast("Your account was deleted"); render(); }
+async function reauthForDelete(){ if (!SES) return; DEL_AFTER = SES.uid; await doSignOut(); authSheet("in"); }
 
 /* ---------- Admin: learner progress ---------- */
 let ADMIN = {list: null, error: "", loading: false};
@@ -9943,7 +10009,7 @@ async function loadAdmin(){ ADMIN.loading = true; ADMIN.error = ""; if (cur().s 
     let list = [], page = "";
     do { const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/users?pageSize=300` + fields.map(f => "&mask.fieldPaths=" + f).join("") + (page ? "&pageToken=" + encodeURIComponent(page) : "");
       const r = await fetch(url, {headers:{Authorization:"Bearer " + await token()}}); const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(r.status === 403 ? "Access denied. Admin access needs a verified admin email." : (j.error && j.error.message || "HTTP " + r.status));
+      if (!r.ok) throw new Error(r.status === 403 ? "Access denied. Only the developer's accounts can open this page." : (j.error && j.error.message || "HTTP " + r.status));
       (j.documents || []).forEach(d => { const o = {uid: d.name.split("/").pop()}; fields.forEach(f => o[f] = fsRead(d.fields && d.fields[f]));
         if (SAFE_ID.test(o.uid)) list.push(cleanDoc(o, ["words","quizzes","avg","best","streak","days","last"], ["name","email","app"])); });
       page = j.nextPageToken || ""; } while (page);
@@ -10003,14 +10069,23 @@ function fsCommit(writes, h, keepalive){ return fetch(commitUrl(), {method: "POS
 function lbWrite(d, h, keepalive){ const f = {}; for (const k in d) f[k] = fsVal(d[k]);
   return fsCommit([{update: {name: docName("leaderboard/" + SES.uid), fields: f}, updateTransforms: [{fieldPath: "updated", setToServerValue: "REQUEST_TIME"}]}], h, keepalive); }
 function lbShowSet(on){ ST.lbShowAt = Date.now(); setS('lbShow', on); }
+// The leaderboard shows a learner only after they said yes (asked once per account; the answer is saved online).
+const lbAskNeeded = () => !!(cloudOn() && SES && CLOUD.pulled && !ST.lbShowAt);
+function lbAskCard(){ if (!lbAskNeeded()) return "";
+  return `<div class="card remAsk lbAsk"><div class="row"><div class="ico">🏆</div><div class="grow"><div style="font-weight:800">Join the leaderboard?</div><div class="sub">Other learners would see your name (or a nickname), points and streak. You can change this any time in Settings → Account.</div></div></div>
+    <div class="row" style="gap:8px;margin-top:12px"><button class="btn small grow" onclick="lbAnswer(true)">Yes, show me</button><button class="btn ghost small" onclick="lbAnswer(false)">No, stay hidden</button></div></div>`; }
+function lbAnswer(on){ lbShowSet(on); if (on) lbNameSheet(); }
+let LB_RETRY = null;
 async function lbPush(keepalive){ if (!SES || !CLOUD.pulled) return;
   try{ const h = {"Content-Type":"application/json", Authorization:"Bearer " + await token()};
     if (!S().lbShow){ if (!ST.flags.lbHidden){ const r = await lbWrite({name: "", hidden: true, xp: xpTotal(), weekXp: xpWeek(), week: weekStart()}, h, keepalive);
         if (r.ok){ ST.flags.lbHidden = 1; try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} } } return; }
     ST.flags.lbHidden = 0;
     const base = {name: lbName(), xp: xpTotal(), weekXp: xpWeek(), week: weekStart(), words: learnedCount(), streak: streak()};
-    const r = await lbWrite(Object.assign({}, base, lbMore()), h, keepalive);
-    if (r.status === 403) await lbWrite(base, h, keepalive);   // older database rules don't take the extra numbers: keep the normal entry working
+    let r = await lbWrite(Object.assign({}, base, lbMore()), h, keepalive);
+    if (r.status === 403) r = await lbWrite(base, h, keepalive);   // older database rules don't take the extra numbers: keep the normal entry working
+    // many points at once right after the last save (e.g. a quiz just after a word): the rules allow the extra 1000 only a minute later
+    if (!r.ok && !LB_RETRY) LB_RETRY = setTimeout(() => { LB_RETRY = null; lbPush(); }, 65000);
   }catch(e){} }
 /* developer only: remove a learner from the leaderboard and block them from coming back (the rules allow this only for the developer) */
 let LB_BAN = "";
@@ -10054,7 +10129,7 @@ function lbProfile(uid){ const u = lbRows().find(x => x.uid === uid); if (!u) re
     ${top.length ? `<div class="sub" style="text-align:center;margin-top:14px;font-weight:700">Latest badges</div><div class="pfBadges">${top.map(id => `<span title="${esc(BADGE[id].name)}">${BADGE[id].ico}</span>`).join("")}</div>` : ""}
     ${old ? `<p class="sub" style="text-align:center;font-size:.8rem;margin-top:12px">More numbers appear when ${esc(u.name || "this learner")} updates the app.</p>` : ""}
     <button class="btn full" style="margin-top:14px" onclick="closeSheet()">Close</button>
-    ${isAdminUser() && u.uid !== SES.uid ? `<button class="btn ghost full warn" id="lbBanBtn" style="margin-top:8px" onclick="lbBan('${esc(u.uid)}')">🚫 Remove from leaderboard (developer)</button>` : ""}`); LB_BAN = ""; }
+    ${isAdminUser() && u.uid !== SES.uid ? `<button class="btn ghost full warn" id="lbBanBtn" style="margin-top:8px" onclick="lbBan(${jsq(u.uid)})">🚫 Remove from leaderboard (developer)</button>` : ""}`); LB_BAN = ""; }
 function lbRows(){ const w = weekStart();
   const rows = (LB.list || []).filter(u => !u.hidden && (u.name || u.uid === (SES && SES.uid))).map(u => Object.assign({}, u, {pts: LB.tab === "week" ? (u.week === w ? u.weekXp || 0 : 0) : (u.xp || 0)}));
   if (SES && S().lbShow){ const me = rows.find(u => u.uid === SES.uid);   // always show my latest numbers
@@ -10083,16 +10158,16 @@ function vLeaderboard(){
   const ini = u => esc((u.name || "?").trim().charAt(0).toUpperCase() || "?");
   const top = rows.slice(0, 3);
   const podium = top.length && top[0].pts ? `<div class="podium">${[1, 0, 2].map(i => { const u = top[i]; if (!u) return `<div class="pod empty"></div>`;
-      return `<div class="pod p${i + 1} ${u.uid === me ? "me" : ""}" onclick="lbProfile('${esc(u.uid)}')" style="cursor:pointer"><div class="pm">${medal[u.rank - 1] || ""}</div><div class="avatar">${ini(u)}</div>
+      return `<div class="pod p${i + 1} ${u.uid === me ? "me" : ""}" onclick="lbProfile(${jsq(u.uid)})" style="cursor:pointer"><div class="pm">${medal[u.rank - 1] || ""}</div><div class="avatar">${ini(u)}</div>
         <div class="pn">${esc(u.name || "Learner")}</div><div class="pp">${u.pts} pts</div><div class="pb">${u.rank}</div></div>`; }).join("")}</div>` : "";
-  const list = rows.map(u => `<div class="lbRow ${u.uid === me ? "me" : ""}" onclick="lbProfile('${esc(u.uid)}')"><div class="lbRank">${u.rank <= 3 && u.pts ? medal[u.rank - 1] : u.rank}</div><div class="avatar sm">${ini(u)}</div>
+  const list = rows.map(u => `<div class="lbRow ${u.uid === me ? "me" : ""}" onclick="lbProfile(${jsq(u.uid)})"><div class="lbRank">${u.rank <= 3 && u.pts ? medal[u.rank - 1] : u.rank}</div><div class="avatar sm">${ini(u)}</div>
       <div class="grow"><div class="lbName">${esc(u.name || "Learner")}<span class="lvChip">${lvShort(u.xp)}</span>${u.uid === me ? ` <span class="you">You</span>` : ""}</div><div class="sub">🔥 ${u.streak || 0} · ${u.words || 0} words${u.quizzes != null ? ` · ${u.quizzes} quizzes` : ""}</div></div>
       <div class="lbPts">${u.pts}<small>pts</small></div></div>`).join("");
   return head + `<div class="wrap">
     <div class="seg" style="margin:0 0 14px"><button class="${LB.tab === "week" ? "on" : ""}" onclick="setLbTab('week')">This week</button><button class="${LB.tab === "all" ? "on" : ""}" onclick="setLbTab('all')">All time</button></div>
     ${S().lbShow && !ST.flags.lbNameSeen ? `<div class="tip"><b>New: choose your leaderboard name</b>Use your real name or a nickname. <span class="link" onclick="lbNameSheet()">Choose name</span></div>` : ""}
     ${S().lbShow ? `<div class="sub" style="margin:-4px 0 12px;text-align:center">You appear as <b>${esc(lbName())}</b> · <span class="link" onclick="lbNameSheet()">Change</span></div>` : ""}
-    ${!S().lbShow ? `<div class="tip"><b>You are hidden</b>Turn on "Show me on the leaderboard" in Settings → Account to compete.</div>` : ""}
+    ${lbAskNeeded() ? lbAskCard() : !S().lbShow ? `<div class="tip"><b>You are hidden</b>Turn on "Show me on the leaderboard" in Settings → Account to compete.</div>` : ""}
     ${LB.error ? `<div class="err">${esc(LB.error)}</div>` : ""}
     ${LB.loading && !LB.list ? `<div class="empty">Loading…</div>` : podium + (rows.length ? `<div class="card lbList">${list}</div>` : `<div class="empty">No one is here yet. Be the first!</div>`)}
     ${rows.length === 1 && rows[0].uid === me ? `<div class="tip"><b>Invite friends</b>Share the app so you have someone to compete with. <span class="link" onclick="shareApp()">Share app</span></div>` : ""}
@@ -10179,12 +10254,12 @@ function dictCard({r, how}){ const art = r[1] === "n" && r[2] && r[2][0] ? DICT_
   const head = r[1] === "n" && r[2] && r[2].length ? dictGenders(r) : `<div class="dGen"><b>${esc(r[0])}</b></div>`;
   return `<div class="dcard ${art && r[2][0][0] !== "pl" ? "b-" + art : ""}"><div class="row" style="align-items:flex-start"><div class="grow">
       <div class="typ">${DICT_POS[r[1]] || ""}${how ? ` · <i>${esc(DICT_Q)}</i> is a form of <b>${esc(r[0])}</b>` : ""}</div>${head}</div>
-      <button class="spk" onclick="speakDe('${esc(r[0]).replace(/'/g, "\\'")}')" aria-label="Listen">🔊</button></div>
+      <button class="spk" onclick="speakDe(${jsq(r[0])})" aria-label="Listen">🔊</button></div>
     ${r[5] ? `<div class="dWarn">⚠️ Offensive word. Don't use it; it is listed so you can understand it.</div>` : ""}
     <ol class="dSenses">${r[3].map(s => `<li>${esc(s)}</li>`).join("")}</ol></div>`; }
 function dictAppCard(w){ const learned = isLearned(w.id);
   return `<div class="wcard dApp ${w.type==="n"&&w.pl!=="PL"?"b-"+w.art:""}" data-id="${esc(w.id)}"><div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${TYPE[w.type]} · ${esc(CAT[w.cat].name)}</span>${bmBtn(w.id)}</div>
-    <div class="row"><div class="wde grow">${gw(w)}</div><button class="spk" onclick="speakDe('${esc(w.de).replace(/'/g, "\\'")}')" aria-label="Listen">🔊</button></div>
+    <div class="row"><div class="wde grow">${gw(w)}</div><button class="spk" onclick="speakDe(${jsq(w.de)})" aria-label="Listen">🔊</button></div>
     ${w.type==="n"?`<div class="wpl">${w.pl==="PL"?"Only used in the plural":w.pl==="–"?"Plural: usually no plural":"Plural: die "+esc(w.pl)}</div>`:""}
     <div class="wen">${esc(w.en)}</div><div class="wex"><div class="a">${esc(w.ex)}</div><div class="b">${esc(w.exEn)}</div></div>
     <button class="btn ${learned ? "learned" : "gold"} full" onclick="dictLearn(this)">${learned ? "Learned ✓" : "Mark as learned"}</button></div>`; }
@@ -10310,9 +10385,9 @@ function voiceSheet(){
     return; }
   VOICE_TRIES = 0;
   const row = (name, label, sub) => { const on = (S().voice || "") === name;
-    return `<div class="item voiceRow ${on ? "on" : ""}"><button class="spk" onclick="voiceTry('${esc(name)}')" aria-label="Listen to ${esc(label)}">▶</button>
-      <div class="grow" style="cursor:pointer" onclick="voicePick('${esc(name)}')"><div class="t">${esc(label)}${on ? " ✓" : ""}</div><div class="d">${sub}</div></div>
-      <button class="btn small ${on ? "" : "ghost"}" onclick="voicePick('${esc(name)}')">${on ? "Chosen" : "Use"}</button></div>`; };
+    return `<div class="item voiceRow ${on ? "on" : ""}"><button class="spk" onclick="voiceTry(${jsq(name)})" aria-label="Listen to ${esc(label)}">▶</button>
+      <div class="grow" style="cursor:pointer" onclick="voicePick(${jsq(name)})"><div class="t">${esc(label)}${on ? " ✓" : ""}</div><div class="d">${sub}</div></div>
+      <button class="btn small ${on ? "" : "ghost"}" onclick="voicePick(${jsq(name)})">${on ? "Chosen" : "Use"}</button></div>`; };
   openSheet(`<h3>🗣️ Choose a voice</h3><p class="sub">Tap ▶ to listen. Android doesn't say which voices are male or female, so pick the one that sounds clearest to you.</p>
     <div class="list" style="margin-top:10px">${row("", "Phone default", "The voice your phone normally uses")}
     ${VOICES.map((v, i) => row(v.name, "Voice " + (i + 1), `${v.local ? "Works offline" : "Needs internet"} · <span style="opacity:.7">${esc(v.name)}</span>`)).join("")}</div>
@@ -10323,9 +10398,9 @@ function manVoiceLabel(){ const pool = voicePool(), m = manVoice(pool), i = (VOI
 const MAN_SAMPLE = "Hallo, ich bin Murat. Ich komme aus Berlin.";
 function manVoiceSheet(){ VOICES = voiceList(); if (!VOICES) return voiceSheet();
   const row = (v, i) => { const on = S().voiceM === v.name;
-    return `<div class="item voiceRow ${on ? "on" : ""}"><button class="spk" onclick="native.speakWith(MAN_SAMPLE, '${esc(v.name)}', +S().rate || 0.9)" aria-label="Listen to voice ${i + 1}">▶</button>
-      <div class="grow" style="cursor:pointer" onclick="manVoicePick('${esc(v.name)}')"><div class="t">Voice ${i + 1}${on ? " ✓" : ""}</div><div class="d">${v.local ? "Works offline" : "Needs internet"} · <span style="opacity:.7">${esc(v.name)}</span></div></div>
-      <button class="btn small ${on ? "" : "ghost"}" onclick="manVoicePick('${esc(v.name)}')">${on ? "Chosen" : "Man"}</button></div>`; };
+    return `<div class="item voiceRow ${on ? "on" : ""}"><button class="spk" onclick="native.speakWith(MAN_SAMPLE, ${jsq(v.name)}, +S().rate || 0.9)" aria-label="Listen to voice ${i + 1}">▶</button>
+      <div class="grow" style="cursor:pointer" onclick="manVoicePick(${jsq(v.name)})"><div class="t">Voice ${i + 1}${on ? " ✓" : ""}</div><div class="d">${v.local ? "Works offline" : "Needs internet"} · <span style="opacity:.7">${esc(v.name)}</span></div></div>
+      <button class="btn small ${on ? "" : "ghost"}" onclick="manVoicePick(${jsq(v.name)})">${on ? "Chosen" : "Man"}</button></div>`; };
   openSheet(`<h3>♂ Man's voice</h3><p class="sub">In listening texts and conversations, men speak with this voice and women with your main voice. Tap ▶ and choose the voice that sounds like a man.</p>
     <div class="list" style="margin-top:10px">${VOICES.map(row).join("")}</div>
     ${VOICES.length < 2 ? `<p class="sub" style="margin-top:10px">Your phone has only one German voice. Men will speak more slowly so you can tell them apart. More voices: phone text-to-speech settings.</p>` : ""}
@@ -10645,12 +10720,12 @@ async function rdTap(el){ const word = el.textContent, si = +el.dataset.s, r = R
       <div class="wde">${gw(w)}</div>${w.type==="n"&&w.pl&&!/^(–|PL)$/.test(w.pl)?`<div class="wpl">Plural: die ${esc(w.pl)}</div>`:""}<div class="wen">${esc(w.en)}</div>
       <button class="btn ${learned ? "learned" : "gold"} full small" onclick="dictLearn(this)">${learned ? "Learned ✓" : "Mark as learned"}</button></div>`; }).join("");
   const dictHtml = dict.slice(0, app.length ? 1 : 2).map(dictCard).join("");
-  openSheet(`<div class="row" style="align-items:center"><h3 class="grow rdWord">${esc(word)}</h3><button class="spk" onclick="speakDe('${esc(word).replace(/'/g, "\\'")}')" aria-label="Listen">🔊</button></div>
+  openSheet(`<div class="row" style="align-items:center"><h3 class="grow rdWord">${esc(word)}</h3><button class="spk" onclick="speakDe(${jsq(word)})" aria-label="Listen">🔊</button></div>
     ${note ? `<div class="rdNote"><div class="typ">In this sentence</div><b>${esc(note[0])}</b> — ${esc(note[1])}</div>` : ""}
     ${cjHtml}${appHtml}${dictHtml}
     ${RD_TAP ? `<button class="btn ghost full swBtn ${swHas(RD_TAP) ? "on" : ""}" style="margin-top:10px" onclick="swToggle(this)">${swHas(RD_TAP) ? "⭐ Saved in your bookmarks" : "☆ Save to my bookmarks"}</button>` : ""}
     ${!note && !app.length && !dict.length ? `<div class="empty" style="padding:14px 0">${dictAvailable() ? "No dictionary entry for this word." : "Update the app to see dictionary meanings for every word."}</div>` : ""}
-    ${dictAvailable() ? `<button class="btn ghost full" style="margin-top:10px" onclick="closeSheet();go('dict',{q:'${esc(word).replace(/'/g, "\\'")}'})">Search in dictionary ›</button>` : ""}`); }
+    ${dictAvailable() ? `<button class="btn ghost full" style="margin-top:10px" onclick="closeSheet();go('dict',{q:${jsq(word)}})">Search in dictionary ›</button>` : ""}`); }
 
 /* ---------- story words saved to bookmarks (words that are not app words) ---------- */
 let RD_TAP = null;
@@ -10667,8 +10742,8 @@ function swToggle(btn){ const x = RD_TAP; if (!x) return; ST.storyWords = ST.sto
 function swRemove(k){ delete ST.storyWords[k]; save(); toast("Bookmark removed"); render(); }
 function swCard([k, x]){ const st = RD[x.story];
   return `<div class="wcard swCard"><div class="wtop"><span class="typ">From the story${st ? ` · ${esc(st.title)}` : ""}</span>
-      <button class="bm on" onclick="swRemove('${esc(k).replace(/'/g, "\\'")}')" aria-label="Remove bookmark">${ICON.star}</button></div>
-    <div class="row"><div class="wde grow">${esc(x.base)}</div><button class="spk" onclick="speakDe('${esc(x.base).replace(/'/g, "\\'")}')" aria-label="Listen">🔊</button></div>
+      <button class="bm on" onclick="swRemove(${jsq(k)})" aria-label="Remove bookmark">${ICON.star}</button></div>
+    <div class="row"><div class="wde grow">${esc(x.base)}</div><button class="spk" onclick="speakDe(${jsq(x.base)})" aria-label="Listen">🔊</button></div>
     ${x.w && x.w.toLowerCase() !== x.base.toLowerCase().replace(/^(der|die|das|sich) /, "") ? `<div class="wpl">In the story: <b>${esc(x.w)}</b></div>` : ""}
     <div class="wen">${esc(x.en)}</div>
     ${x.de ? `<div class="wex"><div class="a">${esc(x.de)}</div>${x.deEn ? `<div class="b">${esc(x.deEn)}</div>` : ""}</div>` : ""}
@@ -10788,10 +10863,10 @@ function vExSpeak(c){ const [, x] = exFind(c.lv, c.id); if (!x) return header("E
   c.show = c.show || {}; const prev = ST.exam[x.id];
   return header(x.title, `${c.lv} · Sprechen · ${esc(x.en)}`) + `<div class="wrap">
     <div class="tip"><b>${esc(x.instr)}</b>${esc(x.instrEn)} Say your answer out loud first, then compare with the example.</div>
-    ${x.phrases ? `<div class="card"><div class="typ">Useful phrases</div><div class="exPhr">${x.phrases.map(p => `<span onclick="speakDe('${esc(p).replace(/'/g, "\\'")}')">🔊 ${esc(p)}</span>`).join("")}</div></div>` : ""}
+    ${x.phrases ? `<div class="card"><div class="typ">Useful phrases</div><div class="exPhr">${x.phrases.map(p => `<span onclick="speakDe(${jsq(p)})">🔊 ${esc(p)}</span>`).join("")}</div></div>` : ""}
     ${x.cards.map(([p, s, en], i) => `<div class="card exCard"><div class="row"><div class="grow"><div class="exPrompt">${esc(p)}</div><div class="sub">${esc(en)}</div></div>
         <button class="btn ${c.show[i] ? "" : "ghost"} small" onclick="cur().show[${i}]=!cur().show[${i}];exKeep()">${c.show[i] ? "Hide" : "Example"}</button></div>
-        ${c.show[i] ? `<div class="row exSample"><div class="grow exText">${rdTokens(s, 0)}</div><button class="spk" onclick="speakDe('${esc(s).replace(/'/g, "\\'")}')" aria-label="Listen">🔊</button></div>` : ""}</div>`).join("")}
+        ${c.show[i] ? `<div class="row exSample"><div class="grow exText">${rdTokens(s, 0)}</div><button class="spk" onclick="speakDe(${jsq(s)})" aria-label="Listen">🔊</button></div>` : ""}</div>`).join("")}
     <button class="btn gold full" onclick="exDoneTask(20)">${prev ? "Back" : "I've practised — +20 points"}</button>
     <p class="dCredit">In the exam you speak with a partner and examiners. Practise with a friend if you can.</p></div>`; }
 
@@ -11425,7 +11500,7 @@ const native = window.AndroidApp || null;
 /* ---------- storage ---------- */
 const KEY = "dd_state_v1";
 const DEFAULTS = {settings:{sound:true, volume:"medium", vibrate:true, daily:10, qlen:10, colors:true,
-  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true, examLv:"A1", picSkip:true, voice:"", rate:0.9, wotdLv:"A1", myLv:"A1", hWotd:false, hTip:false, hExam:false, remOn:false, remH:19}, learned:{}, bookmarks:{}, saved:[], wrong:[],
+  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:false, examLv:"A1", picSkip:true, voice:"", rate:0.9, wotdLv:"A1", myLv:"A1", hWotd:false, hTip:false, hExam:false, remOn:false, remH:19}, learned:{}, bookmarks:{}, saved:[], wrong:[],
   quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}, read:{}, exam:{}, exText:{}, picOk:{}, storyWords:{}, tricks:{}, spent:{}, freezes:{}, lsDone:{}, paid:{}, srs:{}};
 let ST;
 function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ ST = {}; }
@@ -11436,7 +11511,7 @@ function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e
 // Another account signs in on this phone: start with empty progress (only the settings stay), then that account's online progress is added.
 function freshProgress(){ const keep = ST.settings, welcomed = ST.flags && ST.flags.welcomed; ST = {settings: keep};
   for (const k in DEFAULTS) if (ST[k] === undefined) ST[k] = JSON.parse(JSON.stringify(DEFAULTS[k]));
-  Object.assign(ST.flags, {xpLv: Date.now(), bg40: 1}, welcomed ? {welcomed} : {}); ST.xp.base = 0; ST.settings.lbShow = true;
+  Object.assign(ST.flags, {xpLv: Date.now(), bg40: 1}, welcomed ? {welcomed} : {}); ST.xp.base = 0; ST.settings.lbShow = false;
   try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
 function migrate(){ if (ST.settings.soundPack === "bubbly") ST.settings.soundPack = "gameshow";
   if (!ST.flags.xpLv) ST.flags.xpLv = Date.now();
@@ -11468,7 +11543,9 @@ const todayStr = () => { const d = new Date(); return d.getFullYear()+"-"+String
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// a text as a JavaScript string inside onclick="…": quotes and backslashes can't break out (use instead of '${esc(x)}')
+const jsq = s => esc(JSON.stringify(String(s)));
 const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const W = {}; WORDS.forEach(w => W[w.id] = w);
 const CAT = {}; CATEGORIES.forEach(c => CAT[c.id] = c);
@@ -11758,7 +11835,7 @@ function todayCard(){ const ids = todayWords(); const done = ids.filter(isLearne
     <button class="btn gold full" onclick="go('today')">${done >= ids.length && ids.length ? "Review today's words" : done ? "Continue" : "Start learning"}</button></div>`; }
 function learnTab(){
   const total = WORDS.length, n = learnedCount();
-  let h = dictBar() + funCard() + remCard() + lbCard() + (S().hWotd ? wotdCard() : "") + (S().hTip ? tipCard() : "") + (S().hExam ? examCard() : "") + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() + reviewCard() +
+  let h = dictBar() + funCard() + remCard() + lbAskCard() + lbCard() + (S().hWotd ? wotdCard() : "") + (S().hTip ? tipCard() : "") + (S().hExam ? examCard() : "") + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() + reviewCard() +
     `<div class="card" onclick="navTo('words')" style="cursor:pointer"><div class="row"><div class="ico">📚</div><div class="grow"><div style="font-weight:800">All words & categories</div>
     <div class="sub">${n} of ${total} learned · ${CATEGORIES.length} categories</div><div class="bar" style="margin-top:8px"><i style="width:${n*100/total}%"></i></div></div><span class="chev">›</span></div></div>`;
   h += readingCard() + `<div class="sec">Grammar</div>` + tricksEntry() + prepEntry() + groupCards();
@@ -11830,7 +11907,7 @@ function vLearned(){ const ids = Object.keys(ST.learned).filter(id => W[id]).sor
   return header("Learned words", `${ids.length} words`) + `<div class="wrap">
     <button class="btn full" style="margin-bottom:12px" onclick="startQuiz('learned')" ${ids.length<4?"disabled":""}>Review quiz</button>
     <div class="card">${ids.map(id => { const w = W[id]; return `<div class="mini row"><div class="grow"><div class="wde">${gw(w)}</div><div class="sub">${esc(w.en)}</div></div>
-      ${bmBtn(id)}<button class="btn ghost small" onclick="unlearn('${esc(id)}')">Undo</button></div>`; }).join("")}</div></div>`; }
+      ${bmBtn(id)}<button class="btn ghost small" onclick="unlearn(${jsq(id)})">Undo</button></div>`; }).join("")}</div></div>`; }
 /* ---------- bookmarked words ---------- */
 function bmIds(){ return Object.keys(ST.bookmarks || {}).filter(id => W[id]).sort((a,b) => ST.bookmarks[b] - ST.bookmarks[a]); }
 const isBm = id => !!(ST.bookmarks && ST.bookmarks[id]);
@@ -12144,6 +12221,7 @@ function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.rou
     <div class="set"><div class="l"><b>Contact</b></div><span class="link" onclick="openUrl('mailto:${APP.email}')">${APP.email}</span></div>
     <div class="set"><div class="l"><b>Developer</b><span>${APP.dev}</span></div><span class="link" onclick="openUrl('${APP.linkedin}')">${ICON.linkedin} LinkedIn</span></div>
     <div class="set"><div class="l"><b>Dictionary data</b><span>Wiktionary · CC BY-SA 4.0</span></div><span class="link" onclick="dictAbout()">Details</span></div>
+    <div class="set"><div class="l"><b>Font</b><span>Plus Jakarta Sans · © 2020 The Plus Jakarta Sans Project Authors · SIL Open Font License 1.1</span></div><span class="link" onclick="openUrl('https://openfontlicense.org')">Licence</span></div>
     <div class="set"><div class="l"><b>Source code</b><span>Open source on GitHub</span></div><span class="link" onclick="openUrl('${APP.github}')">${ICON.github} GitHub</span></div>
   </div><p class="sub" style="text-align:center;margin:18px 0 6px">Made with ❤️ in Chemnitz</p></div>`; }
 function confirmReset(){ openSheet(`<h3>Reset all progress?</h3><p class="sub">Learned words, points, badges, streak, leaderboard name, quiz stats, saved questions and wrong answers will be deleted (also online). Your settings stay. This cannot be undone.</p>
@@ -12186,6 +12264,7 @@ async function sendFeedback(){ const msg = $("#fbMsg").value.trim(), err = $("#f
 // kind "apk": a new app version must be installed.
 let UPD_PENDING = [];
 const UPD_LATER = {};   // "Later" only hides the message until the app is opened again
+const APK_URL = "https://abrarkhan009.github.io/deutsch-daily/download/DeutschDaily.apk";
 window.showUpdateBanner = function(kind, info, url, version, manual, notes){
   if (!manual && UPD_LATER[kind + version]) return;
   if (cur().s === "quiz"){ UPD_PENDING.push([kind, info, url, version, true, notes]); return; }   // don't interrupt a quiz
@@ -12221,7 +12300,7 @@ function showApkUpdate(info, url, version, notes){
     <p class="updSmall">✅ Your progress is kept. After the download, open the file and tap <b>Install</b>.</p>
     <button class="btn gold full big" id="uYes">Update now</button>
     <button class="btn ghost full big" id="uNo">Later</button>`);
-  sh.querySelector("#uYes").onclick = () => { UPD_SHOWING = ""; closeSheet(); openUrl(url || "https://abrarkhan009.github.io/deutsch-daily/download/DeutschDaily.apk"); };
+  sh.querySelector("#uYes").onclick = () => { UPD_SHOWING = ""; closeSheet(); openUrl(APK_URL); };   // always the official download page, never a link from version.json
   sh.querySelector("#uNo").onclick = () => { UPD_SHOWING = ""; closeSheet(); UPD_LATER["apk" + version] = 1; };
 }
 function flushUpdates(){ if (!UPD_PENDING.length || cur().s === "quiz") return;

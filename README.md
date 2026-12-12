@@ -64,7 +64,7 @@ flowchart LR
 ## ☁️ Accounts and online progress
 
 - **Firebase Auth + Firestore over REST** straight from the WebView — no Firebase SDK, no Gradle.
-- Sign in with **Google** (Chrome Custom Tab → `firebase/hosting/public/auth/` → `deutschdaily://auth` back into the app), **email**, or a **username** (stored as a hidden `name@users.deutschdaily.app` address).
+- Sign in with **Google** (Chrome Custom Tab → `firebase/hosting/public/auth/` → `deutschdaily://auth` back into the app), **email**, or a **username** (stored as a hidden `name@users.deutsch-daily-525aa.web.app` address).
 - Progress is saved **automatically**: a few seconds after each change, when the app is minimised or closed, and on app open. On a new phone, cloud and local progress are **merged**.
 - One document per learner at `users/{uid}` (summary fields + full progress as JSON). [Security rules](firebase/firestore.rules): learners can only read/write their own document; the developer's verified emails can read all.
 - **Two accounts on one phone** (content v43): the phone remembers whose progress it holds (`dd_owner_v1`, not synced). Progress made without an account goes to the first account that signs in; when a different account signs in, it starts empty (settings stay) and gets only its own online progress. Nothing is saved online until the online progress was read once after signing in, so an offline sign-in can't overwrite it. Since content v44 the greeting name (`ST.profile`) and the leaderboard choice (`lbShow`, newest `lbShowAt` wins) are saved with the account; an account that hid itself before v44 is recognised from its hidden leaderboard entry. Reset progress can also delete bookmarks. Test: `scripts/test_switch.py`.
@@ -77,7 +77,7 @@ flowchart LR
     A -- id_token --> B
     B -- ID token --> A
     A -- auto-save / merge --> E[(Firestore users/uid)]
-    F[Developer: Learner progress] -- verified admin email --> E
+    F[Developer: Learner progress] -- developer's account ID --> E
 ```
 
 ## 🛠 Tech stack
@@ -131,16 +131,21 @@ node scripts/check_content.js
 # 2a. Content-only update: bump "content.version" in release.json
 python3 scripts/build_web.py
 cp build/index.html docs/app/index.html          # + update docs/version.json
+python3 scripts/sign_content.py                  # → docs/app/index.html.sig (app 1.4.0+ only take signed updates)
 cp android/assets/dict/* docs/app/dict/          # only if the dictionary changed (browser version)
 
 # 2b. App update: bump "apk.code" and "apk.name" in release.json
-DD_KEYSTORE=/path/outside/repo/deutschdaily.jks DD_KS_PASS=*** ./android/build.sh
+DD_KEYSTORE=/path/outside/repo/deutschdaily.jks ./android/build.sh   # DD_KS_PASS in the environment, never on the command line
 cp android/build/DeutschDaily.apk docs/download/
 
 # 3. Commit and push — GitHub Pages publishes it, phones update on next start
+#    (GitHub Actions then runs every test: .github/workflows/tests.yml)
+
+# 4. Database rules changed? Paste firebase/firestore.rules into Firebase console → Firestore → Rules → Publish,
+#    then compare the live rules with the file (they are not deployed automatically).
 ```
 
-> The signing keystore is **never** stored in this repository.
+> The APK keystore and the content-signing key (`~/.deutschdaily/content-sign-key.pem`, or `DD_CONTENT_KEY`) are **never** stored in this repository. Keep an offline backup of both.
 
 ## 👤 Author
 
@@ -159,9 +164,9 @@ Also by me: **Bolo English** — my English-learning app.
 ## Leaderboard
 Signed-in learners earn points (correct quiz answer +10, finished quiz +20, perfect quiz +30 bonus, learned word +10) and see a weekly and an all-time ranking.
 Each learner writes only their own entry in the Firestore collection `leaderboard/{uid}` (name, points, words, streak — no email).
-Learners can hide themselves in Settings → Account. The rules are in `firebase/firestore.rules`.
+Since content v47 a learner appears only after saying yes to the one-time question (they can change it in Settings → Account). The rules are in `firebase/firestore.rules`.
 
-Anti-cheat (content v40): entries are written with `documents:commit` and a server timestamp (`updated` = REQUEST_TIME). The rules refuse points that grow faster than 1000 + 5 per second since the last save, impossible numbers, and deleting entries; hiding sets `hidden: true` and an empty name. Only the developer can delete entries or block a learner (`lbban/{uid}`, from the learner's profile card on the leaderboard). The rules were tested in the Firestore emulator. Since content v41 the `users` rules also type-check every known field (and the email must match the account), and the app turns every number read from someone else's record into a real number before showing it, so a record can't carry code into the developer's Learner progress page.
+Anti-cheat (content v40): entries are written with `documents:commit` and a server timestamp (`updated` = REQUEST_TIME). The rules refuse points that grow faster than 5 per second since the last save (+1000 when the last save is at least a minute old, v47), impossible numbers, and deleting other learners' entries; hiding sets `hidden: true` and an empty name. Only the developer can delete entries or block a learner (`lbban/{uid}`, from the learner's profile card on the leaderboard). The rules were tested in the Firestore emulator. Since content v41 the `users` rules also type-check every known field (and the email must match the account), and the app turns every number read from someone else's record into a real number before showing it, so a record can't carry code into the developer's Learner progress page.
 Since content v34 learners can choose the name shown on the leaderboard: their real name or a nickname (2–20 characters, no email or web address). The choice is stored in `ST.lbNick` and synced with the progress, so it follows them to another phone.
 
 ## Pronunciation (app 1.3.0+)
@@ -242,3 +247,13 @@ Code in `web/src/review.js`, Android part in `android/src/com/abrar/deutschdaily
 
 ## Every screen size (content v46)
 `web/src/style.css` sets `--appW` (layout width) and `--scale` (text size; all sizes are in rem): phones 560 px / ×1, very small phones (≤ 340 px) ×0.94, tablets (≥ 600 × 600) 720 px / ×1.12 with 3 columns, big tablets (≥ 900 × 700) 860 px / ×1.22 with 4 columns, phones turned sideways 720 px / ×1. The text size setting (small / medium / large) multiplies on top. Test: `scripts/test_sizes.py` opens 26 screens at 10 sizes and fails if anything is wider than the screen or cut off.
+
+## Security fixes from the audit (content v47, app 1.4.0)
+Tests: `scripts/test_security.py` (web), `scripts/test_android_safety.py` (Android checks, needs a JDK), Firestore rules in the emulator (50 checks).
+- **Signed updates (app 1.4.0):** a downloaded `app/index.html` is used only with a valid `app/index.html.sig` (ECDSA P-256 / SHA-256, public key in `Safety.java`, private key outside the repo, `scripts/sign_content.py`). Max 12 MB, version jump ≤ 1000. Updates saved by older app versions (no signature) are ignored; the bundled content is used until a signed update arrives.
+- **Google sign-in:** the app (1.4.0) accepts a token only when this phone started the sign-in (state saved), the state matches and the token has this phone's nonce; client id and return page are fixed in the app. Content v47 also protects 1.3.0: a token is accepted only within 10 minutes after "Continue with Google" was tapped, and only once (`dd_gstart`).
+- **Links (app 1.4.0):** only the app's own page loads inside the app (where the bridge is); `https:`, `mailto:`, `sms:`, `tel:`, Messenger/WhatsApp/Play links open in other apps; everything else (`intent:`, `file:`, `content:`, `javascript:` …) is blocked. The page has a Content-Security-Policy: only the app's own servers, no frames.
+- **Leaderboard rules:** `updated` must be the server time; points may grow 5 per second since the last save, plus 1000 only when the last save is at least a minute old (a refused save is tried again after 65 s); `week` is a short string; only the developer can read `lbban`. Admin = the developer's two Firebase user IDs (not emails).
+- **Privacy (GDPR):** the leaderboard asks once and shows a learner only after "yes" (`ST.lbShowAt`, synced); Settings → Account has **Download my data** (JSON; app 1.4.0 saves it as a file through Android's share menu, `ExportFile`) and **Delete account** (deletes the leaderboard entry, the online progress and the Firebase account; needs a sign-in in the last 4 minutes). Privacy page updated; the website hosts its font itself.
+- **Username accounts** use `name@users.deutsch-daily-525aa.web.app`, an address that can't receive mail, so nobody can reset their password (`deutschdaily.app` belongs to someone else; no account used it).
+- **Other:** phone backups don't include the app's data (`allowBackup="false"`, keeps sign-in tokens out of backups); "Update now" always opens the official APK link; `esc()` escapes `'` and `onclick` text uses `jsq()`; the keystore password comes from the environment; GitHub Actions are pinned to exact commits with a read-only token; font licence in `web/src/OFL.txt`.

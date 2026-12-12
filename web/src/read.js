@@ -119,12 +119,12 @@ async function rdTap(el){ const word = el.textContent, si = +el.dataset.s, r = R
       <div class="wde">${gw(w)}</div>${w.type==="n"&&w.pl&&!/^(–|PL)$/.test(w.pl)?`<div class="wpl">Plural: die ${esc(w.pl)}</div>`:""}<div class="wen">${esc(w.en)}</div>
       <button class="btn ${learned ? "learned" : "gold"} full small" onclick="dictLearn(this)">${learned ? "Learned ✓" : "Mark as learned"}</button></div>`; }).join("");
   const dictHtml = dict.slice(0, app.length ? 1 : 2).map(dictCard).join("");
-  openSheet(`<div class="row" style="align-items:center"><h3 class="grow rdWord">${esc(word)}</h3><button class="spk" onclick="speakDe('${esc(word).replace(/'/g, "\\'")}')" aria-label="Listen">🔊</button></div>
+  openSheet(`<div class="row" style="align-items:center"><h3 class="grow rdWord">${esc(word)}</h3><button class="spk" onclick="speakDe(${jsq(word)})" aria-label="Listen">🔊</button></div>
     ${note ? `<div class="rdNote"><div class="typ">In this sentence</div><b>${esc(note[0])}</b> — ${esc(note[1])}</div>` : ""}
     ${cjHtml}${appHtml}${dictHtml}
     ${RD_TAP ? `<button class="btn ghost full swBtn ${swHas(RD_TAP) ? "on" : ""}" style="margin-top:10px" onclick="swToggle(this)">${swHas(RD_TAP) ? "⭐ Saved in your bookmarks" : "☆ Save to my bookmarks"}</button>` : ""}
     ${!note && !app.length && !dict.length ? `<div class="empty" style="padding:14px 0">${dictAvailable() ? "No dictionary entry for this word." : "Update the app to see dictionary meanings for every word."}</div>` : ""}
-    ${dictAvailable() ? `<button class="btn ghost full" style="margin-top:10px" onclick="closeSheet();go('dict',{q:'${esc(word).replace(/'/g, "\\'")}'})">Search in dictionary ›</button>` : ""}`); }
+    ${dictAvailable() ? `<button class="btn ghost full" style="margin-top:10px" onclick="closeSheet();go('dict',{q:${jsq(word)}})">Search in dictionary ›</button>` : ""}`); }
 
 /* ---------- story words saved to bookmarks (words that are not app words) ---------- */
 let RD_TAP = null;
@@ -141,8 +141,8 @@ function swToggle(btn){ const x = RD_TAP; if (!x) return; ST.storyWords = ST.sto
 function swRemove(k){ delete ST.storyWords[k]; save(); toast("Bookmark removed"); render(); }
 function swCard([k, x]){ const st = RD[x.story];
   return `<div class="wcard swCard"><div class="wtop"><span class="typ">From the story${st ? ` · ${esc(st.title)}` : ""}</span>
-      <button class="bm on" onclick="swRemove('${esc(k).replace(/'/g, "\\'")}')" aria-label="Remove bookmark">${ICON.star}</button></div>
-    <div class="row"><div class="wde grow">${esc(x.base)}</div><button class="spk" onclick="speakDe('${esc(x.base).replace(/'/g, "\\'")}')" aria-label="Listen">🔊</button></div>
+      <button class="bm on" onclick="swRemove(${jsq(k)})" aria-label="Remove bookmark">${ICON.star}</button></div>
+    <div class="row"><div class="wde grow">${esc(x.base)}</div><button class="spk" onclick="speakDe(${jsq(x.base)})" aria-label="Listen">🔊</button></div>
     ${x.w && x.w.toLowerCase() !== x.base.toLowerCase().replace(/^(der|die|das|sich) /, "") ? `<div class="wpl">In the story: <b>${esc(x.w)}</b></div>` : ""}
     <div class="wen">${esc(x.en)}</div>
     ${x.de ? `<div class="wex"><div class="a">${esc(x.de)}</div>${x.deEn ? `<div class="b">${esc(x.deEn)}</div>` : ""}</div>` : ""}

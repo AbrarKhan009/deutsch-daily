@@ -383,7 +383,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .picFoot{flex:0 1 37vh;min-height:0;padding-top:6px}   /* the answer box covers about a third of the screen: the pictures stay just above it */
 .picFoot .picListen{margin:8px 0 0}
 .wotdBtns{display:flex;align-items:center;gap:6px;flex:none} .wotdBtns .bm{margin-left:0}
-.picSkip{padding:10px 0;border-bottom:1px solid var(--line)} .btn.warn{color:var(--die);border-color:var(--die)}
+.picSkip{padding:10px 0;border-bottom:1px solid var(--line)} .btn.warn{color:var(--die);border-color:var(--die)} .btn.danger{background:var(--die);border-color:var(--die);color:#fff}
 @media (max-height:640px){.picBig{font-size:4.4rem;margin-top:4px}.spk.big{width:72px;height:72px;font-size:2.1rem;margin-bottom:6px}.picOpts .opt{font-size:3.2rem;padding:8px 0}}
 .bmLv{margin:0 0 4px} .bmLv .bmN{display:block;font-size:.72rem;font-weight:600;opacity:.75} .bmTy{margin:10px 0 14px}
 .wdeRow{align-items:center;gap:10px} .wex{position:relative} .wex .spkS{float:right;width:34px;height:34px;font-size:.9rem;margin:-2px -4px 4px 8px}

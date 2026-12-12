@@ -112,9 +112,9 @@ function vExSpeak(c){ const [, x] = exFind(c.lv, c.id); if (!x) return header("E
   c.show = c.show || {}; const prev = ST.exam[x.id];
   return header(x.title, `${c.lv} · Sprechen · ${esc(x.en)}`) + `<div class="wrap">
     <div class="tip"><b>${esc(x.instr)}</b>${esc(x.instrEn)} Say your answer out loud first, then compare with the example.</div>
-    ${x.phrases ? `<div class="card"><div class="typ">Useful phrases</div><div class="exPhr">${x.phrases.map(p => `<span onclick="speakDe('${esc(p).replace(/'/g, "\\'")}')">🔊 ${esc(p)}</span>`).join("")}</div></div>` : ""}
+    ${x.phrases ? `<div class="card"><div class="typ">Useful phrases</div><div class="exPhr">${x.phrases.map(p => `<span onclick="speakDe(${jsq(p)})">🔊 ${esc(p)}</span>`).join("")}</div></div>` : ""}
     ${x.cards.map(([p, s, en], i) => `<div class="card exCard"><div class="row"><div class="grow"><div class="exPrompt">${esc(p)}</div><div class="sub">${esc(en)}</div></div>
         <button class="btn ${c.show[i] ? "" : "ghost"} small" onclick="cur().show[${i}]=!cur().show[${i}];exKeep()">${c.show[i] ? "Hide" : "Example"}</button></div>
-        ${c.show[i] ? `<div class="row exSample"><div class="grow exText">${rdTokens(s, 0)}</div><button class="spk" onclick="speakDe('${esc(s).replace(/'/g, "\\'")}')" aria-label="Listen">🔊</button></div>` : ""}</div>`).join("")}
+        ${c.show[i] ? `<div class="row exSample"><div class="grow exText">${rdTokens(s, 0)}</div><button class="spk" onclick="speakDe(${jsq(s)})" aria-label="Listen">🔊</button></div>` : ""}</div>`).join("")}
     <button class="btn gold full" onclick="exDoneTask(20)">${prev ? "Back" : "I've practised — +20 points"}</button>
     <p class="dCredit">In the exam you speak with a partner and examiners. Practise with a friend if you can.</p></div>`; }

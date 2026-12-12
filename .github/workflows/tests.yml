@@ -1,0 +1,38 @@
+# Runs every app test on GitHub after each push (and for pull requests), so a broken update shows up even when
+# the laptop isn't used. Content check, 23 browser tests in Chrome, the Android safety checks (JDK + openssl).
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6.3.0
+        with:
+          python-version: "3.12"
+      - name: Install test tools
+        run: pip install -r scripts/requirements-test.txt
+      - name: Build the app
+        run: python scripts/build_web.py
+      - name: Check content
+        run: node scripts/check_content.js
+      - name: App tests
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          failed=""
+          for t in scripts/test_*.py; do
+            echo "::group::$t"
+            if python "$t"; then echo "passed: $t"; else failed="$failed $t"; fi
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then echo "::error::Failed:$failed"; exit 1; fi

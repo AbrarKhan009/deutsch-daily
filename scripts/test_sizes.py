@@ -33,7 +33,7 @@ async def main():
         b = await p.chromium.launch(channel="chrome")
         for w, h in SIZES:
             ctx = await b.new_context(viewport={"width": w, "height": h}, device_scale_factor=1)
-            await ctx.add_init_script("window.__noWelcome=1;window.__noFun=1")
+            await ctx.add_init_script("window.__noWelcome=1;window.__noFun=1;window.__csp=[];document.addEventListener('securitypolicyviolation',e=>__csp.push(e.violatedDirective+' '+e.blockedURI))")
             pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
             await pg.goto(URL); await pg.wait_for_timeout(300)
             await pg.evaluate("WORDS.slice(0, 30).forEach(w => ST.learned[w.id] = Date.now()); save()")
@@ -46,6 +46,8 @@ async def main():
                 if name in ("home", "quiz_art", "category", "settings", "story") and (w, h) in [(320, 568), (768, 1024), (1280, 800), (915, 412)]:
                     await pg.screenshot(path=str(OUT / f"{w}x{h}_{name}.png"))
             if errs: res[f"{w}x{h} errors"] = errs[:3]
+            csp = await pg.evaluate("__csp")
+            if csp: res[f"{w}x{h} security policy"] = csp[:3]
             await pg.evaluate("STACK=[{s:'home',tab:'learn'}];render(true)"); m = await pg.evaluate(CHECK)
             want = {(320, 568): (320, "15.04px"), (393, 852): (393, "16px"), (768, 1024): (720, "17.92px"), (1024, 1366): (860, "19.52px"), (1280, 800): (860, "19.52px"), (915, 412): (720, "16px")}.get((w, h))
             if want and (m["appW"], m["font"]) != want: res[f"{w}x{h} layout"] = [f"width {m['appW']} text {m['font']}, expected {want}"]

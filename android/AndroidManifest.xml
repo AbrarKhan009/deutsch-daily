@@ -13,7 +13,7 @@
         <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
     </queries>
     <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher"
- android:allowBackup="true" android:theme="@style/AppTheme">
+ android:allowBackup="false" android:theme="@style/AppTheme">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode|smallestScreenSize|screenLayout"
             android:windowSoftInputMode="adjustResize">
@@ -38,5 +38,8 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
             </intent-filter>
         </receiver>
+        <!-- "Download my data": shares one file, read-only, only with the app picked in the share menu -->
+        <provider android:name=".ExportFile" android:authorities="com.abrar.deutschdaily.export"
+            android:exported="false" android:grantUriPermissions="true"/>
     </application>
 </manifest>

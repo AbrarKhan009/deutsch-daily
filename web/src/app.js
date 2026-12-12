@@ -11,7 +11,7 @@ const native = window.AndroidApp || null;
 /* ---------- storage ---------- */
 const KEY = "dd_state_v1";
 const DEFAULTS = {settings:{sound:true, volume:"medium", vibrate:true, daily:10, qlen:10, colors:true,
-  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true, examLv:"A1", picSkip:true, voice:"", rate:0.9, wotdLv:"A1", myLv:"A1", hWotd:false, hTip:false, hExam:false, remOn:false, remH:19}, learned:{}, bookmarks:{}, saved:[], wrong:[],
+  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:false, examLv:"A1", picSkip:true, voice:"", rate:0.9, wotdLv:"A1", myLv:"A1", hWotd:false, hTip:false, hExam:false, remOn:false, remH:19}, learned:{}, bookmarks:{}, saved:[], wrong:[],
   quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}, read:{}, exam:{}, exText:{}, picOk:{}, storyWords:{}, tricks:{}, spent:{}, freezes:{}, lsDone:{}, paid:{}, srs:{}};
 let ST;
 function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ ST = {}; }
@@ -22,7 +22,7 @@ function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e
 // Another account signs in on this phone: start with empty progress (only the settings stay), then that account's online progress is added.
 function freshProgress(){ const keep = ST.settings, welcomed = ST.flags && ST.flags.welcomed; ST = {settings: keep};
   for (const k in DEFAULTS) if (ST[k] === undefined) ST[k] = JSON.parse(JSON.stringify(DEFAULTS[k]));
-  Object.assign(ST.flags, {xpLv: Date.now(), bg40: 1}, welcomed ? {welcomed} : {}); ST.xp.base = 0; ST.settings.lbShow = true;
+  Object.assign(ST.flags, {xpLv: Date.now(), bg40: 1}, welcomed ? {welcomed} : {}); ST.xp.base = 0; ST.settings.lbShow = false;
   try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
 function migrate(){ if (ST.settings.soundPack === "bubbly") ST.settings.soundPack = "gameshow";
   if (!ST.flags.xpLv) ST.flags.xpLv = Date.now();
@@ -54,7 +54,9 @@ const todayStr = () => { const d = new Date(); return d.getFullYear()+"-"+String
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// a text as a JavaScript string inside onclick="…": quotes and backslashes can't break out (use instead of '${esc(x)}')
+const jsq = s => esc(JSON.stringify(String(s)));
 const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const W = {}; WORDS.forEach(w => W[w.id] = w);
 const CAT = {}; CATEGORIES.forEach(c => CAT[c.id] = c);
@@ -344,7 +346,7 @@ function todayCard(){ const ids = todayWords(); const done = ids.filter(isLearne
     <button class="btn gold full" onclick="go('today')">${done >= ids.length && ids.length ? "Review today's words" : done ? "Continue" : "Start learning"}</button></div>`; }
 function learnTab(){
   const total = WORDS.length, n = learnedCount();
-  let h = dictBar() + funCard() + remCard() + lbCard() + (S().hWotd ? wotdCard() : "") + (S().hTip ? tipCard() : "") + (S().hExam ? examCard() : "") + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() + reviewCard() +
+  let h = dictBar() + funCard() + remCard() + lbAskCard() + lbCard() + (S().hWotd ? wotdCard() : "") + (S().hTip ? tipCard() : "") + (S().hExam ? examCard() : "") + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() + reviewCard() +
     `<div class="card" onclick="navTo('words')" style="cursor:pointer"><div class="row"><div class="ico">📚</div><div class="grow"><div style="font-weight:800">All words & categories</div>
     <div class="sub">${n} of ${total} learned · ${CATEGORIES.length} categories</div><div class="bar" style="margin-top:8px"><i style="width:${n*100/total}%"></i></div></div><span class="chev">›</span></div></div>`;
   h += readingCard() + `<div class="sec">Grammar</div>` + tricksEntry() + prepEntry() + groupCards();
@@ -416,7 +418,7 @@ function vLearned(){ const ids = Object.keys(ST.learned).filter(id => W[id]).sor
   return header("Learned words", `${ids.length} words`) + `<div class="wrap">
     <button class="btn full" style="margin-bottom:12px" onclick="startQuiz('learned')" ${ids.length<4?"disabled":""}>Review quiz</button>
     <div class="card">${ids.map(id => { const w = W[id]; return `<div class="mini row"><div class="grow"><div class="wde">${gw(w)}</div><div class="sub">${esc(w.en)}</div></div>
-      ${bmBtn(id)}<button class="btn ghost small" onclick="unlearn('${esc(id)}')">Undo</button></div>`; }).join("")}</div></div>`; }
+      ${bmBtn(id)}<button class="btn ghost small" onclick="unlearn(${jsq(id)})">Undo</button></div>`; }).join("")}</div></div>`; }
 /* ---------- bookmarked words ---------- */
 function bmIds(){ return Object.keys(ST.bookmarks || {}).filter(id => W[id]).sort((a,b) => ST.bookmarks[b] - ST.bookmarks[a]); }
 const isBm = id => !!(ST.bookmarks && ST.bookmarks[id]);
@@ -730,6 +732,7 @@ function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.rou
     <div class="set"><div class="l"><b>Contact</b></div><span class="link" onclick="openUrl('mailto:${APP.email}')">${APP.email}</span></div>
     <div class="set"><div class="l"><b>Developer</b><span>${APP.dev}</span></div><span class="link" onclick="openUrl('${APP.linkedin}')">${ICON.linkedin} LinkedIn</span></div>
     <div class="set"><div class="l"><b>Dictionary data</b><span>Wiktionary · CC BY-SA 4.0</span></div><span class="link" onclick="dictAbout()">Details</span></div>
+    <div class="set"><div class="l"><b>Font</b><span>Plus Jakarta Sans · © 2020 The Plus Jakarta Sans Project Authors · SIL Open Font License 1.1</span></div><span class="link" onclick="openUrl('https://openfontlicense.org')">Licence</span></div>
     <div class="set"><div class="l"><b>Source code</b><span>Open source on GitHub</span></div><span class="link" onclick="openUrl('${APP.github}')">${ICON.github} GitHub</span></div>
   </div><p class="sub" style="text-align:center;margin:18px 0 6px">Made with ❤️ in Chemnitz</p></div>`; }
 function confirmReset(){ openSheet(`<h3>Reset all progress?</h3><p class="sub">Learned words, points, badges, streak, leaderboard name, quiz stats, saved questions and wrong answers will be deleted (also online). Your settings stay. This cannot be undone.</p>
@@ -772,6 +775,7 @@ async function sendFeedback(){ const msg = $("#fbMsg").value.trim(), err = $("#f
 // kind "apk": a new app version must be installed.
 let UPD_PENDING = [];
 const UPD_LATER = {};   // "Later" only hides the message until the app is opened again
+const APK_URL = "https://abrarkhan009.github.io/deutsch-daily/download/DeutschDaily.apk";
 window.showUpdateBanner = function(kind, info, url, version, manual, notes){
   if (!manual && UPD_LATER[kind + version]) return;
   if (cur().s === "quiz"){ UPD_PENDING.push([kind, info, url, version, true, notes]); return; }   // don't interrupt a quiz
@@ -807,7 +811,7 @@ function showApkUpdate(info, url, version, notes){
     <p class="updSmall">✅ Your progress is kept. After the download, open the file and tap <b>Install</b>.</p>
     <button class="btn gold full big" id="uYes">Update now</button>
     <button class="btn ghost full big" id="uNo">Later</button>`);
-  sh.querySelector("#uYes").onclick = () => { UPD_SHOWING = ""; closeSheet(); openUrl(url || "https://abrarkhan009.github.io/deutsch-daily/download/DeutschDaily.apk"); };
+  sh.querySelector("#uYes").onclick = () => { UPD_SHOWING = ""; closeSheet(); openUrl(APK_URL); };   // always the official download page, never a link from version.json
   sh.querySelector("#uNo").onclick = () => { UPD_SHOWING = ""; closeSheet(); UPD_LATER["apk" + version] = 1; };
 }
 function flushUpdates(){ if (!UPD_PENDING.length || cur().s === "quiz") return;

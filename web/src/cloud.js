@@ -6,8 +6,11 @@ const FIREBASE = {
   webClientId: "43833341277-ci3tt0e7nsri8fg661nb5qukjckued4m.apps.googleusercontent.com",   // from google-services.json → oauth_client with client_type 3
   authRedirect: "https://deutsch-daily-525aa.web.app/auth/"
 };
-const ADMIN_EMAILS = ["engrabrar1990@gmail.com", "engr.abrar096@gmail.com"];
-const USERNAME_DOMAIN = "users.deutschdaily.app";
+const ADMIN_UIDS = ["f2eYUt7mGigX6RAkvvtDkcy8Aet1", "iAxu8q7dhjQPaz945lNF5zMtq612"];   // the developer's two accounts (same list in firestore.rules)
+// Username accounts get an email address that can never receive mail (a name under the app's own Firebase domain),
+// so nobody can reset their password. Until v47 it was users.deutschdaily.app, a domain that belongs to someone else
+// (no account was ever made with it; sign-in still tries it once).
+const USERNAME_DOMAIN = "users.deutsch-daily-525aa.web.app", OLD_USERNAME_DOMAIN = "users.deutschdaily.app";
 const SESSION_KEY = "dd_session_v1";
 // Accounts exist only inside the Android app. The browser version never shows a sign-in form or keeps a session.
 const cloudOn = () => !!(native && FIREBASE.apiKey && FIREBASE.projectId);
@@ -23,9 +26,9 @@ function sesSave(){ try{ if (SES) localStorage.setItem(SESSION_KEY, JSON.stringi
 const OWNER_KEY = "dd_owner_v1";
 const ownerGet = () => { try{ return localStorage.getItem(OWNER_KEY) || ""; }catch(e){ return ""; } };
 function ownerSet(uid){ try{ if (uid) localStorage.setItem(OWNER_KEY, uid); else localStorage.removeItem(OWNER_KEY); }catch(e){} }
-const isUsernameEmail = e => (e || "").endsWith("@" + USERNAME_DOMAIN);
+const isUsernameEmail = e => (e || "").endsWith("@" + USERNAME_DOMAIN) || (e || "").endsWith("@" + OLD_USERNAME_DOMAIN);
 const shownId = () => !SES ? "" : isUsernameEmail(SES.email) ? "@" + SES.email.split("@")[0] : SES.email;
-const isAdminUser = () => !!(SES && SES.verified && ADMIN_EMAILS.includes((SES.email || "").toLowerCase()));
+const isAdminUser = () => !!(SES && ADMIN_UIDS.includes(SES.uid));
 
 /* ---------- REST helpers ---------- */
 async function idt(path, body){
@@ -141,7 +144,8 @@ function updateSavedLine(){ const el = document.getElementById("savedLine"); if 
 setInterval(updateSavedLine, 30000);
 
 /* ---------- sign in / sign up ---------- */
-const NOTICE = "Your name and learning progress are visible to the app developer (Abrar). Your name, points and streak appear on the leaderboard (you can turn this off).";
+const PRIVACY_URL = "https://abrarkhan009.github.io/deutsch-daily/privacy/";
+const NOTICE = `Your name and learning progress are visible to the app developer (Abrar). The leaderboard shows your name, points and streak only if you agree. <span class="link" onclick="openUrl(PRIVACY_URL)">Privacy</span>`;
 function toAuthEmail(id){ id = id.trim(); if (id.includes("@")) return id.toLowerCase();
   if (!/^[a-zA-Z0-9._-]{3,20}$/.test(id)) throw new Error("A username needs 3–20 letters, numbers, dots, dashes or underscores.");
   return id.toLowerCase() + "@" + USERNAME_DOMAIN; }
@@ -182,7 +186,10 @@ async function doSignIn(){ const id = $("#auId").value.trim(), pw = $("#auPw").v
   if (!id || !pw) return authErr("Please enter your email/username and password.");
   let email; try{ email = toAuthEmail(id); }catch(e){ return authErr(e.message); }
   authBusy(true, "Signing in…");
-  try{ const j = await idt("accounts:signInWithPassword", {email, password: pw, returnSecureToken: true});
+  try{ let j; try{ j = await idt("accounts:signInWithPassword", {email, password: pw, returnSecureToken: true}); }
+    catch(e){ if (!email.endsWith("@" + USERNAME_DOMAIN)) throw e;   // a username account from before v47?
+      const old = email.replace(USERNAME_DOMAIN, OLD_USERNAME_DOMAIN);
+      try{ j = await idt("accounts:signInWithPassword", {email: old, password: pw, returnSecureToken: true}); email = old; }catch(e2){ throw e; } }
     setSession(j, {email, provider: isUsernameEmail(email) ? "username" : "password"});
     await refreshUser().catch(() => {}); await afterSignIn("Signed in ✓");
   }catch(e){ authBusy(false, "Sign in"); authErr(e.message); } }
@@ -192,7 +199,8 @@ async function forgotPw(){ const id = ($("#auId").value || "").trim(); authErr("
   catch(e){ authErr(e.message); } }
 async function afterSignIn(msg){ closeSheet(); toast(msg); CLOUD.lastSync = Date.now(); CLOUD.pulled = false;
   const owner = ownerGet(); if (owner && owner !== SES.uid) freshProgress(); ownerSet(SES.uid);
-  await syncNow(); render(); }
+  await syncNow(); render();
+  if (DEL_AFTER && DEL_AFTER === SES.uid){ DEL_AFTER = ""; deleteAccountSheet(); } }
 function signOut(){ openSheet(`<h3>Sign out?</h3><p class="sub">Your progress is saved online. If you sign in with another account on this phone, it starts with its own progress.</p>
   <button class="btn full" style="margin-top:16px" onclick="doSignOut()">Sign out</button><button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`); }
 async function doSignOut(){ closeSheet(); if (CLOUD.dirty) await cloudPush(); SES = null; sesSave(); CLOUD.lastSaved = 0; CLOUD.pulled = false; toast("Signed out"); if (cur().s === "admin") STACK = [{s:"home", tab:"learn"}, {s:"settings"}]; render(); }
@@ -202,8 +210,15 @@ async function doSignOut(){ closeSheet(); if (CLOUD.dirty) await cloudPush(); SE
 function saveHomePick(){ const c = document.querySelectorAll(".sheet [data-home]"); c.forEach(x => S()[x.dataset.home] = x.checked); if (c.length) save(); }
 function googleStart(){ if (!(native && native.googleSignIn)) return; authErr(""); authBusy(true);
   saveHomePick();
+  try{ localStorage.setItem(G_START, String(Date.now())); }catch(e){}
   try{ native.googleSignIn(FIREBASE.webClientId, FIREBASE.authRedirect); toast("Opening Google…"); }catch(e){ authErr("Could not open Google sign-in."); } }
+// A Google token is only accepted right after "Continue with Google" was tapped on this phone (within 10 minutes, once),
+// so a link from another app or website can't sign the phone into a different account.
+const G_START = "dd_gstart";
+function googleExpected(){ let t = 0; try{ t = +localStorage.getItem(G_START) || 0; localStorage.removeItem(G_START); }catch(e){}
+  return t > 0 && Date.now() - t >= 0 && Date.now() - t < 10 * 60 * 1000; }
 window.onGoogleToken = async function(idToken){
+  if (!googleExpected()){ toast("Sign-in link ignored. Tap “Continue with Google” to sign in."); return; }
   toast("Signing in with Google…");
   try{ const j = await idt("accounts:signInWithIdp", {postBody: "id_token=" + encodeURIComponent(idToken) + "&providerId=google.com",
       requestUri: FIREBASE.authRedirect, returnIdpCredential: true, returnSecureToken: true});
@@ -235,7 +250,56 @@ function accountSection(){
     ${S().lbShow ? `<div class="set" style="padding:12px 0 0;cursor:pointer" onclick="lbNameSheet()"><div class="l"><b>Name on the leaderboard</b><span>${esc(lbName())}</span></div><span class="link">Change</span></div>` : ""}
     ${isAdminUser() ? `<button class="btn gold full" style="margin-top:12px" onclick="go('admin')">📊 Learner progress</button>` : ""}
     <button class="btn ghost full" style="margin-top:10px" onclick="signOut()">Sign out</button>
+    <button class="btn ghost full" style="margin-top:8px" onclick="exportData()">📦 Download my data</button>
+    <button class="btn ghost full warn" style="margin-top:8px" onclick="deleteAccountSheet()">🗑️ Delete account</button>
     <div class="notice">🔒 ${NOTICE}</div></div>`; }
+
+/* ---------- your data: download it, delete the account (GDPR) ---------- */
+const jwtBody = t => { try{ return JSON.parse(atob(String(t).split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); }catch(e){ return {}; } };
+async function fsGetFields(url, h){ const r = await fetch(url, {headers: h}); if (r.status === 404) return null; if (!r.ok) throw new Error("HTTP " + r.status);
+  const j = await r.json().catch(() => ({})), o = {}; for (const k in (j.fields || {})) o[k] = fsRead(j.fields[k]); return o; }
+let EXPORT_TEXT = "";
+async function exportData(){ toast("Collecting your data…");
+  const out = {app: APP.name, exported: new Date().toISOString(),
+    about: "All data Deutsch Daily keeps about you. 'onThisPhone' is stored only on this phone. 'online' is stored in Google Firebase (only with an account).",
+    onThisPhone: ST};
+  if (SES){ out.account = {id: SES.uid, email: SES.email || "", name: SES.name || "", signIn: SES.provider || "password"};
+    try{ const h = {Authorization: "Bearer " + await token()};
+      out.online = {progress: await fsGetFields(docUrl(SES.uid), h), leaderboard: await fsGetFields(lbUrl(SES.uid), h)};
+      if (out.online.progress && typeof out.online.progress.data === "string") try{ out.online.progress.data = JSON.parse(out.online.progress.data); }catch(e){}
+    }catch(e){ out.online = {error: "Could not load the online data (" + e.message + "). Try again when you are online."}; } }
+  EXPORT_TEXT = JSON.stringify(out, null, 1);
+  const share = !!(native && native.shareData), kb = Math.max(1, Math.round(EXPORT_TEXT.length / 1024));
+  openSheet(`<h3>📦 Your data</h3><p class="sub">Everything the app keeps about you, in JSON format (${kb} KB). ${share ? "Share it to keep a copy, for example in Google Drive or an email to yourself." : "Copy it and paste it into a note or an email to yourself."}</p>
+    ${share ? `<button class="btn full" style="margin-top:14px" onclick="shareExport()">📤 Share / save</button>` : ""}
+    <button class="btn ${share ? "ghost " : ""}full" style="margin-top:8px" onclick="copyExport()">📋 Copy</button>
+    <textarea class="inp" id="expText" readonly style="margin-top:10px;height:140px;font:12px/1.4 monospace">${esc(EXPORT_TEXT.length > 20000 ? EXPORT_TEXT.slice(0, 20000) + "\n…" : EXPORT_TEXT)}</textarea>`); }
+function copyExport(){ let ok = false;
+  try{ const t = document.createElement("textarea"); t.value = EXPORT_TEXT; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(t); t.select(); ok = document.execCommand("copy"); t.remove(); }catch(e){}
+  if (ok) return toast("Copied ✓");
+  if (navigator.clipboard) navigator.clipboard.writeText(EXPORT_TEXT).then(() => toast("Copied ✓"), () => toast("Could not copy")); else toast("Could not copy"); }
+function shareExport(){ let ok = false; try{ ok = native.shareData(APP.name + " – my data", EXPORT_TEXT); }catch(e){} if (!ok) toast("Could not save the file. Use Copy instead."); }
+
+let DEL_AFTER = "";   // the account to offer deleting again after signing in again
+function deleteAccountSheet(){ if (!SES) return;
+  openSheet(`<h3>Delete your account?</h3><p class="sub">This deletes your account <b>${esc(shownId())}</b>, your progress saved online and your leaderboard entry. <b>This can't be undone.</b></p>
+    <p class="sub" style="margin-top:8px">The progress on this phone stays. You can remove it with Settings → Reset progress.</p><div id="delErr"></div>
+    <button class="btn full danger" id="delGo" style="margin-top:16px" onclick="doDeleteAccount()">Delete my account</button><button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`); }
+async function doDeleteAccount(){ if (!SES) return; const btn = $("#delGo"), pulled = CLOUD.pulled;
+  const fail = html => { const e = $("#delErr"); if (e) e.innerHTML = html; if (btn){ btn.disabled = false; btn.textContent = "Delete my account"; } };
+  if (btn){ btn.disabled = true; btn.textContent = "Deleting…"; }
+  try{ const t = await token();
+    // Firebase deletes an account only shortly after signing in
+    if (Date.now() / 1000 - (+jwtBody(t).auth_time || 0) > 4 * 60)
+      return fail(`<div class="err">For your safety, please sign in again first. Then you can delete the account. <span class="link" onclick="reauthForDelete()">Sign in again</span></div>`);
+    clearTimeout(CLOUD.timer); clearTimeout(LB_RETRY); LB_RETRY = null; CLOUD.pulled = false; CLOUD.dirty = false;   // nothing may be saved again meanwhile
+    const h = {Authorization: "Bearer " + t};
+    for (const url of [lbUrl(SES.uid), docUrl(SES.uid)]){ const r = await fetch(url, {method: "DELETE", headers: h}); if (!r.ok && r.status !== 404) throw new Error("Could not delete (HTTP " + r.status + ")"); }
+    await idt("accounts:delete", {idToken: t});
+  }catch(e){ CLOUD.pulled = pulled; return fail(`<div class="err">${esc(e.message || "Network error. Are you online?")}</div>`); }
+  SES = null; sesSave(); CLOUD.lastSaved = 0; LB.list = null; closeSheet(); toast("Your account was deleted"); render(); }
+async function reauthForDelete(){ if (!SES) return; DEL_AFTER = SES.uid; await doSignOut(); authSheet("in"); }
 
 /* ---------- Admin: learner progress ---------- */
 let ADMIN = {list: null, error: "", loading: false};
@@ -244,7 +308,7 @@ async function loadAdmin(){ ADMIN.loading = true; ADMIN.error = ""; if (cur().s 
     let list = [], page = "";
     do { const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/users?pageSize=300` + fields.map(f => "&mask.fieldPaths=" + f).join("") + (page ? "&pageToken=" + encodeURIComponent(page) : "");
       const r = await fetch(url, {headers:{Authorization:"Bearer " + await token()}}); const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(r.status === 403 ? "Access denied. Admin access needs a verified admin email." : (j.error && j.error.message || "HTTP " + r.status));
+      if (!r.ok) throw new Error(r.status === 403 ? "Access denied. Only the developer's accounts can open this page." : (j.error && j.error.message || "HTTP " + r.status));
       (j.documents || []).forEach(d => { const o = {uid: d.name.split("/").pop()}; fields.forEach(f => o[f] = fsRead(d.fields && d.fields[f]));
         if (SAFE_ID.test(o.uid)) list.push(cleanDoc(o, ["words","quizzes","avg","best","streak","days","last"], ["name","email","app"])); });
       page = j.nextPageToken || ""; } while (page);
@@ -304,14 +368,23 @@ function fsCommit(writes, h, keepalive){ return fetch(commitUrl(), {method: "POS
 function lbWrite(d, h, keepalive){ const f = {}; for (const k in d) f[k] = fsVal(d[k]);
   return fsCommit([{update: {name: docName("leaderboard/" + SES.uid), fields: f}, updateTransforms: [{fieldPath: "updated", setToServerValue: "REQUEST_TIME"}]}], h, keepalive); }
 function lbShowSet(on){ ST.lbShowAt = Date.now(); setS('lbShow', on); }
+// The leaderboard shows a learner only after they said yes (asked once per account; the answer is saved online).
+const lbAskNeeded = () => !!(cloudOn() && SES && CLOUD.pulled && !ST.lbShowAt);
+function lbAskCard(){ if (!lbAskNeeded()) return "";
+  return `<div class="card remAsk lbAsk"><div class="row"><div class="ico">🏆</div><div class="grow"><div style="font-weight:800">Join the leaderboard?</div><div class="sub">Other learners would see your name (or a nickname), points and streak. You can change this any time in Settings → Account.</div></div></div>
+    <div class="row" style="gap:8px;margin-top:12px"><button class="btn small grow" onclick="lbAnswer(true)">Yes, show me</button><button class="btn ghost small" onclick="lbAnswer(false)">No, stay hidden</button></div></div>`; }
+function lbAnswer(on){ lbShowSet(on); if (on) lbNameSheet(); }
+let LB_RETRY = null;
 async function lbPush(keepalive){ if (!SES || !CLOUD.pulled) return;
   try{ const h = {"Content-Type":"application/json", Authorization:"Bearer " + await token()};
     if (!S().lbShow){ if (!ST.flags.lbHidden){ const r = await lbWrite({name: "", hidden: true, xp: xpTotal(), weekXp: xpWeek(), week: weekStart()}, h, keepalive);
         if (r.ok){ ST.flags.lbHidden = 1; try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} } } return; }
     ST.flags.lbHidden = 0;
     const base = {name: lbName(), xp: xpTotal(), weekXp: xpWeek(), week: weekStart(), words: learnedCount(), streak: streak()};
-    const r = await lbWrite(Object.assign({}, base, lbMore()), h, keepalive);
-    if (r.status === 403) await lbWrite(base, h, keepalive);   // older database rules don't take the extra numbers: keep the normal entry working
+    let r = await lbWrite(Object.assign({}, base, lbMore()), h, keepalive);
+    if (r.status === 403) r = await lbWrite(base, h, keepalive);   // older database rules don't take the extra numbers: keep the normal entry working
+    // many points at once right after the last save (e.g. a quiz just after a word): the rules allow the extra 1000 only a minute later
+    if (!r.ok && !LB_RETRY) LB_RETRY = setTimeout(() => { LB_RETRY = null; lbPush(); }, 65000);
   }catch(e){} }
 /* developer only: remove a learner from the leaderboard and block them from coming back (the rules allow this only for the developer) */
 let LB_BAN = "";
@@ -355,7 +428,7 @@ function lbProfile(uid){ const u = lbRows().find(x => x.uid === uid); if (!u) re
     ${top.length ? `<div class="sub" style="text-align:center;margin-top:14px;font-weight:700">Latest badges</div><div class="pfBadges">${top.map(id => `<span title="${esc(BADGE[id].name)}">${BADGE[id].ico}</span>`).join("")}</div>` : ""}
     ${old ? `<p class="sub" style="text-align:center;font-size:.8rem;margin-top:12px">More numbers appear when ${esc(u.name || "this learner")} updates the app.</p>` : ""}
     <button class="btn full" style="margin-top:14px" onclick="closeSheet()">Close</button>
-    ${isAdminUser() && u.uid !== SES.uid ? `<button class="btn ghost full warn" id="lbBanBtn" style="margin-top:8px" onclick="lbBan('${esc(u.uid)}')">🚫 Remove from leaderboard (developer)</button>` : ""}`); LB_BAN = ""; }
+    ${isAdminUser() && u.uid !== SES.uid ? `<button class="btn ghost full warn" id="lbBanBtn" style="margin-top:8px" onclick="lbBan(${jsq(u.uid)})">🚫 Remove from leaderboard (developer)</button>` : ""}`); LB_BAN = ""; }
 function lbRows(){ const w = weekStart();
   const rows = (LB.list || []).filter(u => !u.hidden && (u.name || u.uid === (SES && SES.uid))).map(u => Object.assign({}, u, {pts: LB.tab === "week" ? (u.week === w ? u.weekXp || 0 : 0) : (u.xp || 0)}));
   if (SES && S().lbShow){ const me = rows.find(u => u.uid === SES.uid);   // always show my latest numbers
@@ -384,16 +457,16 @@ function vLeaderboard(){
   const ini = u => esc((u.name || "?").trim().charAt(0).toUpperCase() || "?");
   const top = rows.slice(0, 3);
   const podium = top.length && top[0].pts ? `<div class="podium">${[1, 0, 2].map(i => { const u = top[i]; if (!u) return `<div class="pod empty"></div>`;
-      return `<div class="pod p${i + 1} ${u.uid === me ? "me" : ""}" onclick="lbProfile('${esc(u.uid)}')" style="cursor:pointer"><div class="pm">${medal[u.rank - 1] || ""}</div><div class="avatar">${ini(u)}</div>
+      return `<div class="pod p${i + 1} ${u.uid === me ? "me" : ""}" onclick="lbProfile(${jsq(u.uid)})" style="cursor:pointer"><div class="pm">${medal[u.rank - 1] || ""}</div><div class="avatar">${ini(u)}</div>
         <div class="pn">${esc(u.name || "Learner")}</div><div class="pp">${u.pts} pts</div><div class="pb">${u.rank}</div></div>`; }).join("")}</div>` : "";
-  const list = rows.map(u => `<div class="lbRow ${u.uid === me ? "me" : ""}" onclick="lbProfile('${esc(u.uid)}')"><div class="lbRank">${u.rank <= 3 && u.pts ? medal[u.rank - 1] : u.rank}</div><div class="avatar sm">${ini(u)}</div>
+  const list = rows.map(u => `<div class="lbRow ${u.uid === me ? "me" : ""}" onclick="lbProfile(${jsq(u.uid)})"><div class="lbRank">${u.rank <= 3 && u.pts ? medal[u.rank - 1] : u.rank}</div><div class="avatar sm">${ini(u)}</div>
       <div class="grow"><div class="lbName">${esc(u.name || "Learner")}<span class="lvChip">${lvShort(u.xp)}</span>${u.uid === me ? ` <span class="you">You</span>` : ""}</div><div class="sub">🔥 ${u.streak || 0} · ${u.words || 0} words${u.quizzes != null ? ` · ${u.quizzes} quizzes` : ""}</div></div>
       <div class="lbPts">${u.pts}<small>pts</small></div></div>`).join("");
   return head + `<div class="wrap">
     <div class="seg" style="margin:0 0 14px"><button class="${LB.tab === "week" ? "on" : ""}" onclick="setLbTab('week')">This week</button><button class="${LB.tab === "all" ? "on" : ""}" onclick="setLbTab('all')">All time</button></div>
     ${S().lbShow && !ST.flags.lbNameSeen ? `<div class="tip"><b>New: choose your leaderboard name</b>Use your real name or a nickname. <span class="link" onclick="lbNameSheet()">Choose name</span></div>` : ""}
     ${S().lbShow ? `<div class="sub" style="margin:-4px 0 12px;text-align:center">You appear as <b>${esc(lbName())}</b> · <span class="link" onclick="lbNameSheet()">Change</span></div>` : ""}
-    ${!S().lbShow ? `<div class="tip"><b>You are hidden</b>Turn on "Show me on the leaderboard" in Settings → Account to compete.</div>` : ""}
+    ${lbAskNeeded() ? lbAskCard() : !S().lbShow ? `<div class="tip"><b>You are hidden</b>Turn on "Show me on the leaderboard" in Settings → Account to compete.</div>` : ""}
     ${LB.error ? `<div class="err">${esc(LB.error)}</div>` : ""}
     ${LB.loading && !LB.list ? `<div class="empty">Loading…</div>` : podium + (rows.length ? `<div class="card lbList">${list}</div>` : `<div class="empty">No one is here yet. Be the first!</div>`)}
     ${rows.length === 1 && rows[0].uid === me ? `<div class="tip"><b>Invite friends</b>Share the app so you have someone to compete with. <span class="link" onclick="shareApp()">Share app</span></div>` : ""}

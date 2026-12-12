@@ -5,3 +5,16 @@ shots/
 *.keystore
 ks_pass.txt
 __pycache__/
+# secrets and local tools (never commit)
+.env
+.env.*
+*.p12
+*.pem
+*.key
+google-services.json
+*service-account*.json
+node_modules/
+.venv/
+.firebase/
+firebase-debug.log
+firestore-debug.log

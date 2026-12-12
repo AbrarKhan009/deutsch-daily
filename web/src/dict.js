@@ -73,12 +73,12 @@ function dictCard({r, how}){ const art = r[1] === "n" && r[2] && r[2][0] ? DICT_
   const head = r[1] === "n" && r[2] && r[2].length ? dictGenders(r) : `<div class="dGen"><b>${esc(r[0])}</b></div>`;
   return `<div class="dcard ${art && r[2][0][0] !== "pl" ? "b-" + art : ""}"><div class="row" style="align-items:flex-start"><div class="grow">
       <div class="typ">${DICT_POS[r[1]] || ""}${how ? ` · <i>${esc(DICT_Q)}</i> is a form of <b>${esc(r[0])}</b>` : ""}</div>${head}</div>
-      <button class="spk" onclick="speakDe('${esc(r[0]).replace(/'/g, "\\'")}')" aria-label="Listen">🔊</button></div>
+      <button class="spk" onclick="speakDe(${jsq(r[0])})" aria-label="Listen">🔊</button></div>
     ${r[5] ? `<div class="dWarn">⚠️ Offensive word. Don't use it; it is listed so you can understand it.</div>` : ""}
     <ol class="dSenses">${r[3].map(s => `<li>${esc(s)}</li>`).join("")}</ol></div>`; }
 function dictAppCard(w){ const learned = isLearned(w.id);
   return `<div class="wcard dApp ${w.type==="n"&&w.pl!=="PL"?"b-"+w.art:""}" data-id="${esc(w.id)}"><div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${TYPE[w.type]} · ${esc(CAT[w.cat].name)}</span>${bmBtn(w.id)}</div>
-    <div class="row"><div class="wde grow">${gw(w)}</div><button class="spk" onclick="speakDe('${esc(w.de).replace(/'/g, "\\'")}')" aria-label="Listen">🔊</button></div>
+    <div class="row"><div class="wde grow">${gw(w)}</div><button class="spk" onclick="speakDe(${jsq(w.de)})" aria-label="Listen">🔊</button></div>
     ${w.type==="n"?`<div class="wpl">${w.pl==="PL"?"Only used in the plural":w.pl==="–"?"Plural: usually no plural":"Plural: die "+esc(w.pl)}</div>`:""}
     <div class="wen">${esc(w.en)}</div><div class="wex"><div class="a">${esc(w.ex)}</div><div class="b">${esc(w.exEn)}</div></div>
     <button class="btn ${learned ? "learned" : "gold"} full" onclick="dictLearn(this)">${learned ? "Learned ✓" : "Mark as learned"}</button></div>`; }
@@ -204,9 +204,9 @@ function voiceSheet(){
     return; }
   VOICE_TRIES = 0;
   const row = (name, label, sub) => { const on = (S().voice || "") === name;
-    return `<div class="item voiceRow ${on ? "on" : ""}"><button class="spk" onclick="voiceTry('${esc(name)}')" aria-label="Listen to ${esc(label)}">▶</button>
-      <div class="grow" style="cursor:pointer" onclick="voicePick('${esc(name)}')"><div class="t">${esc(label)}${on ? " ✓" : ""}</div><div class="d">${sub}</div></div>
-      <button class="btn small ${on ? "" : "ghost"}" onclick="voicePick('${esc(name)}')">${on ? "Chosen" : "Use"}</button></div>`; };
+    return `<div class="item voiceRow ${on ? "on" : ""}"><button class="spk" onclick="voiceTry(${jsq(name)})" aria-label="Listen to ${esc(label)}">▶</button>
+      <div class="grow" style="cursor:pointer" onclick="voicePick(${jsq(name)})"><div class="t">${esc(label)}${on ? " ✓" : ""}</div><div class="d">${sub}</div></div>
+      <button class="btn small ${on ? "" : "ghost"}" onclick="voicePick(${jsq(name)})">${on ? "Chosen" : "Use"}</button></div>`; };
   openSheet(`<h3>🗣️ Choose a voice</h3><p class="sub">Tap ▶ to listen. Android doesn't say which voices are male or female, so pick the one that sounds clearest to you.</p>
     <div class="list" style="margin-top:10px">${row("", "Phone default", "The voice your phone normally uses")}
     ${VOICES.map((v, i) => row(v.name, "Voice " + (i + 1), `${v.local ? "Works offline" : "Needs internet"} · <span style="opacity:.7">${esc(v.name)}</span>`)).join("")}</div>
@@ -217,9 +217,9 @@ function manVoiceLabel(){ const pool = voicePool(), m = manVoice(pool), i = (VOI
 const MAN_SAMPLE = "Hallo, ich bin Murat. Ich komme aus Berlin.";
 function manVoiceSheet(){ VOICES = voiceList(); if (!VOICES) return voiceSheet();
   const row = (v, i) => { const on = S().voiceM === v.name;
-    return `<div class="item voiceRow ${on ? "on" : ""}"><button class="spk" onclick="native.speakWith(MAN_SAMPLE, '${esc(v.name)}', +S().rate || 0.9)" aria-label="Listen to voice ${i + 1}">▶</button>
-      <div class="grow" style="cursor:pointer" onclick="manVoicePick('${esc(v.name)}')"><div class="t">Voice ${i + 1}${on ? " ✓" : ""}</div><div class="d">${v.local ? "Works offline" : "Needs internet"} · <span style="opacity:.7">${esc(v.name)}</span></div></div>
-      <button class="btn small ${on ? "" : "ghost"}" onclick="manVoicePick('${esc(v.name)}')">${on ? "Chosen" : "Man"}</button></div>`; };
+    return `<div class="item voiceRow ${on ? "on" : ""}"><button class="spk" onclick="native.speakWith(MAN_SAMPLE, ${jsq(v.name)}, +S().rate || 0.9)" aria-label="Listen to voice ${i + 1}">▶</button>
+      <div class="grow" style="cursor:pointer" onclick="manVoicePick(${jsq(v.name)})"><div class="t">Voice ${i + 1}${on ? " ✓" : ""}</div><div class="d">${v.local ? "Works offline" : "Needs internet"} · <span style="opacity:.7">${esc(v.name)}</span></div></div>
+      <button class="btn small ${on ? "" : "ghost"}" onclick="manVoicePick(${jsq(v.name)})">${on ? "Chosen" : "Man"}</button></div>`; };
   openSheet(`<h3>♂ Man's voice</h3><p class="sub">In listening texts and conversations, men speak with this voice and women with your main voice. Tap ▶ and choose the voice that sounds like a man.</p>
     <div class="list" style="margin-top:10px">${VOICES.map(row).join("")}</div>
     ${VOICES.length < 2 ? `<p class="sub" style="margin-top:10px">Your phone has only one German voice. Men will speak more slowly so you can tell them apart. More voices: phone text-to-speech settings.</p>` : ""}

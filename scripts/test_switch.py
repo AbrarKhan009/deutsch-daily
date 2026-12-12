@@ -70,7 +70,7 @@ async def main():
         pg, errs = await phone()
         await pg.evaluate("['food:Brot','food:Milch'].forEach(id => ST.learned[id] = Date.now()); save()")
         await signup(pg, "anna_a", "Anna")
-        a_uid = DB["users"]["anna_a@users.deutschdaily.app"]["uid"]
+        a_uid = DB["users"]["anna_a@users.deutsch-daily-525aa.web.app"]["uid"]
         s = await st(pg)
         check("guest progress kept by the first account", s["words"] == 2 and words(a_uid) == 2)
         check("phone remembers whose progress it is", s["owner"] == a_uid)
@@ -85,7 +85,7 @@ async def main():
         # ---- 2. sign out, a second account signs in on the same phone
         await signout(pg)
         await signup(pg, "bob_b", "Bob")
-        b_uid = DB["users"]["bob_b@users.deutschdaily.app"]["uid"]
+        b_uid = DB["users"]["bob_b@users.deutsch-daily-525aa.web.app"]["uid"]
         s = await st(pg)
         check("second account does not get A's words", s["words"] == 0 and words(b_uid) == 0)
         check("second account does not get A's points", s["xp"] < 100 and xp(b_uid) < 100)
@@ -97,7 +97,7 @@ async def main():
           freezes: Object.keys(ST.freezes||{}).length, quiz: ST.quiz.taken, oldDays: ST.days.filter(d => d !== todayStr()).length, exText: Object.keys(ST.exText||{}).length,
           profile: ST.profile && ST.profile.name ? 1 : 0}; return Object.entries(f).filter(([k, v]) => v).map(([k]) => k); })()""")
         check("second account gets none of A's other progress (" + (", ".join(left) or "all empty") + ")", not left)
-        check("second account is shown on the leaderboard (A's 'hide' is not copied)", await pg.evaluate("S().lbShow === true"))
+        check("second account is asked itself about the leaderboard (A's choice is not copied)", await pg.evaluate("S().lbShow === false && !ST.lbShowAt && lbAskNeeded()"))
         check("settings stay on the phone", s["theme"] == "dark")
         check("A's online progress untouched", words(a_uid) == 3 and xp(a_uid) >= 8500)
         await pg.evaluate("ST.learned['food:Käse'] = Date.now(); save()"); await pg.wait_for_timeout(5000)
@@ -145,7 +145,7 @@ async def main():
 
         # ---- account that hid itself before this update (no choice saved online yet): stays hidden on another phone
         await signout(pg)
-        DB["users"]["cara_c@users.deutschdaily.app"] = {"uid": "u9", "pw": "secret1", "name": "Cara"}
+        DB["users"]["cara_c@users.deutsch-daily-525aa.web.app"] = {"uid": "u9", "pw": "secret1", "name": "Cara"}
         DB["docs"]["u9"] = {"words": {"integerValue": "0"}, "data": {"stringValue": '{"learned":{},"days":[]}'}}
         DB["lb"]["u9"] = {"name": {"stringValue": ""}, "hidden": {"booleanValue": True}}
         await signin(pg, "cara_c")
@@ -153,7 +153,7 @@ async def main():
         check("no JS errors", not errs)
 
         # ---- 7. phone that was signed in before this update: it belongs to that account
-        sess = json.dumps({"uid": a_uid, "idToken": "id-" + a_uid, "refreshToken": "rf-" + a_uid, "exp": 9e15, "email": "anna_a@users.deutschdaily.app"})
+        sess = json.dumps({"uid": a_uid, "idToken": "id-" + a_uid, "refreshToken": "rf-" + a_uid, "exp": 9e15, "email": "anna_a@users.deutsch-daily-525aa.web.app"})
         pg2, errs2 = await phone("localStorage.setItem('dd_session_v1', %s);" % json.dumps(sess))
         check("old session: phone belongs to that account", await pg2.evaluate("ownerGet()") == a_uid)
         check("no JS errors (old session)", not errs2)
