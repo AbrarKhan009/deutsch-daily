@@ -37,9 +37,11 @@ const optText = (q, o) => picOpts(q) && PIC_NAME[o] ? o + " " + PIC_NAME[o] : o;
 const picSay = () => speakDe(QZ.qs[QZ.i].q);
 function picQuestion(q){
   if (q.kind === "pw") return `<div class="picBig">${esc(q.q)}</div>`;
-  if (q.kind === "lp") return `<div class="picListen"><button class="spk big" onclick="picSay()" aria-label="Listen again">🔊</button>
-    <div id="picWord"><span class="link" onclick="picReveal()">Can't hear it? Show the word</span></div></div>`;
+  if (q.kind === "lp") return "";   // the speaker sits under the pictures (picFoot), close to the thumb
   return `<div class="qq">${esc(q.q)}</div>`; }
+/* picture answers sit low on the screen, near the thumb; under them: the speaker (listening) and room for the answer box */
+const picFoot = q => `<div class="picFoot">${q.kind === "lp" ? `<div class="picListen"><button class="spk big" onclick="picSay()" aria-label="Listen again">🔊</button>
+    <div id="picWord"><span class="link" onclick="picReveal()">Can't hear it? Show the word</span></div></div>` : ""}</div>`;
 function picReveal(){ const b = $("#picWord"); if (b) b.innerHTML = `<b>${esc(QZ.qs[QZ.i].q)}</b>`; }
 function picAutoSay(){ if (QZ.qs[QZ.i].kind !== "lp" || QZ.said === QZ.i) return; QZ.said = QZ.i; if (canSpeak()) picSay(); else picReveal(); }
 let PIC_CLEAR = false;

@@ -38,6 +38,9 @@ async def main():
         qs = await J("LT.qs.map(q => [q.lv, q.q, q.options, q.a])")
         check(f"level test: 20 questions, 7 A1 · 7 A2 · 6 B1 ({len(qs)})", len(qs) == 20 and [x[0] for x in qs].count("A1") == 7 and [x[0] for x in qs].count("A2") == 7 and [x[0] for x in qs].count("B1") == 6)
         check("questions go from A1 to B1", [x[0] for x in qs] == sorted([x[0] for x in qs]))
+        check("no easy 'What does … mean?' word questions", not any("mean?" in x[1] for x in qs) and await J("LT.qs.every(q => q.topic && LESSONS[q.topic])"))
+        check("one question per grammar topic", await J("new Set(LT.qs.map(q => q.topic)).size === 20"))
+        check("20-second timer is shown", await pg.locator("#ltTimer").count() == 1 and await pg.locator("#ltSec").inner_text() in ("20", "19"))
         await pg.screenshot(path=str(SHOTS / "w3_test.png"))
         for i, (lv, q, opts, a) in enumerate(qs):
             if lv == "B1": await pg.locator(".card .link", has_text="I don't know").click(); await pg.wait_for_timeout(250)
@@ -68,6 +71,19 @@ async def main():
         rules = await J("""(() => { const run = right => { LT = {qs: ltQuestions(), right}; const l = ltLevel(); LT = null; return l; };
             return [run({A1: 0, A2: 0, B1: 0}), run({A1: 4, A2: 7, B1: 6}), run({A1: 5, A2: 4, B1: 6}), run({A1: 7, A2: 5, B1: 0}), run({A1: 7, A2: 7, B1: 6})]; })()""")
         check(f"level rules: nothing → A1, weak A1 → A1, weak A2 → A2, strong A1+A2 → B1 ({rules})", rules == ["A1", "A1", "A2", "B1", "B1"])
+        # ---- timer: time up counts as "I don't know" and goes on; it pauses in the background and stops when leaving
+        await J("ltStart()"); await pg.wait_for_timeout(200)
+        await J("LT_T.left = 300"); await pg.wait_for_timeout(450)
+        check("time up: no answer counted, shows Time's up", await J("LT.picked === -1 && LT.timeUp === true && LT.right.A1 === 0") and "Time's up" in await pg.locator("#app").inner_text())
+        await pg.screenshot(path=str(SHOTS / "w5_timeup.png"))
+        await pg.wait_for_timeout(1400)
+        check("time up: next question with a fresh 20 seconds", await J("LT.i === 1 && LT.picked === null && LT_T && LT_T.left > 18000"))
+        await pg.locator(".rqO").first.click(); await pg.wait_for_timeout(200)
+        check("answering stops the timer", await J("LT_T === null"))
+        await pg.wait_for_timeout(800); await J("ltQuit()"); await pg.wait_for_timeout(200)
+        check("leaving the test stops the timer", await J("LT_T === null && LT === null"))
+        r = await J("""(() => { const out = {bad: 0, mean: 0}; for (let k = 0; k < 300; k++){ const qs = ltQuestions(); if (qs.some(q => !q.topic)) out.mean++; if (new Set(qs.map(q => q.topic)).size !== 20) out.bad++; } return out; })()""")
+        check(f"300 random tests: only grammar, 20 different topics ({r})", r["bad"] == 0 and r["mean"] == 0)
         # ---- people who already use the app don't see it
         pg2, _ = await phone({"settings": {"theme": "light"}, "learned": {"x": 1}, "xp": {"base": 30, "days": {}}, "flags": {"lvl": 0}, "badges": {}})
         check("existing learner: no welcome screen", await pg2.evaluate("cur().s") == "home")

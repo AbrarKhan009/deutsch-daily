@@ -306,8 +306,8 @@ function render(scrollTop){ const c = cur(); const app = $("#app");
   nav.innerHTML = [["home","Home"],["words","Words"],["grammar","Grammar"],["quiz","Quiz"],["settings","Settings"]].map(([k,l]) =>
     `<button class="${sec===k?"on":""}" onclick="navTo('${k==="quiz"?"quizhub":k}')"><span class="pill">${ICON[k]}</span>${l}</button>`).join("");
   if (scrollTop) window.scrollTo(0, 0);
+  if (c.s !== "exset" && c.s !== "story") stopTurns(); else if (TURNS.key && !TURNS.key.endsWith("-" + c.id) && !TURNS.key.includes("-" + c.id + "-")) stopTurns();   // left the text: stop the voice (before a quiz question speaks its word)
   if (c.s === "quiz"){ startTimer(); picAutoSay(); if (QZ.qs[QZ.i].kind === "build") bDraw(); } else { stopTimer(); flushUpdates(); }
-  if (c.s !== "exset" && c.s !== "story") stopTurns(); else if (TURNS.key && !TURNS.key.endsWith("-" + c.id) && !TURNS.key.includes("-" + c.id + "-")) stopTurns();   // left the text: stop the voice
   if (FUN_SCREENS.includes(c.s)) setTimeout(funCheck, 350);   // levels, badges, goals: only on calm screens, never mid-task   // leaving the screen stops a conversation
   if (c.s === "trick") tSwipe();
   if (c.after){ const f = c.after; c.after = null; f(); } }
@@ -545,13 +545,14 @@ function startQuiz(type, id){ const n = S().qlen; let qs = [], title = "Quiz";
 function vQuiz(){ const q = QZ.qs[QZ.i]; const saved = ST.saved.some(x => x.key === q.key);
   const isArt = q.kind === "art";
   const qq = isArt && !q.lesson ? `<span class="${S().colors?"":""}">${esc(q.q)}</span>` : esc(q.q);
-  return `<div class="qtop"><button class="iconBtn" onclick="quitQuiz()" aria-label="Close">${ICON.close}</button>
+  const low = q.kind !== "build" && picOpts(q);   // picture answers: placed low, near the thumb
+  return `${low ? `<div class="picScreen">` : ""}<div class="qtop"><button class="iconBtn" onclick="quitQuiz()" aria-label="Close">${ICON.close}</button>
     <div class="qprog"><div class="bar"><i style="width:${QZ.i*100/QZ.qs.length}%"></i></div></div><div class="qcount">${QZ.i+1}/${QZ.qs.length}</div>
     <button class="iconBtn star ${saved?"on":""}" onclick="toggleSave(this)" aria-label="Save question">${ICON.star}</button></div>
     ${S().timer ? `<div class="timer" id="timer"><span class="tclock">⏱</span><div class="tbar"><i id="tbar"></i></div><b id="tsec">${timeLimit()}</b></div>` : ""}
     ${q.kind === "build" ? buildView(q) : `<div class="qcard"><div class="qsub">${esc(q.sub)}</div>${q.scene ? `<div class="pScene qScene">${prepSvg(q.scene)}</div>` : ""}${isPicQ(q) ? picQuestion(q) : `<div class="qq">${qq}</div>`}${q.hint?`<div class="qhint">${esc(q.hint)}</div>`:'<div class="qhint"></div>'}</div>
-    <div class="opts ${isArt && q.options.length===3 && !q.lesson ? "artOpts":""}${picOpts(q) ? "picOpts" : ""}">${q.options.map((o, i) => `<button class="opt o-${esc(o.toLowerCase())}" data-i="${i}" onclick="answer(${i})">${esc(o)}</button>`).join("")}</div>
-    <div class="fb" id="fb"></div>`}`; }
+    <div class="opts ${isArt && q.options.length===3 && !q.lesson ? "artOpts":""}${picOpts(q) ? "picOpts" : ""}">${q.options.map((o, i) => `<button class="opt o-${esc(o.toLowerCase())}" data-i="${i}" onclick="answer(${i})">${esc(o)}</button>`).join("")}</div>${low ? picFoot(q) : ""}
+    <div class="fb" id="fb"></div>`}${low ? "</div>" : ""}`; }
 function answer(i){ if (QZ.answered) return; QZ.answered = true; stopTimer();
   const q = QZ.qs[QZ.i], timeout = i < 0, pick = timeout ? null : typeof i === "string" ? i : q.options[i], ok = !timeout && (pick === q.a || (q.alt || []).includes(pick));
   document.querySelectorAll(".opt").forEach((b, j) => { const o = q.options[j];

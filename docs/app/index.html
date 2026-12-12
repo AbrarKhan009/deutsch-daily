@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="38">
+<meta name="content-version" content="39">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -231,6 +231,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .timer .tbar i{display:block;height:100%;width:100%;background:var(--gold);border-radius:999px;transition:width .1s linear,background .3s}
 .timer b{min-width:26px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
 .timer.low .tbar i{background:var(--bad)} .timer.low b{color:var(--bad)}
+#ltTimer{margin:0 0 12px}
 .timer.pulse{animation:tpulse .25s ease}
 @keyframes tpulse{50%{transform:scale(1.04)}}
 /* word bookmark star */
@@ -384,6 +385,12 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 #picWord{min-height:1.8em;font-size:1.05rem} #picWord .link{font-size:.9rem}
 .picOpts{display:grid;grid-template-columns:1fr 1fr}
 .picOpts .opt{text-align:center;font-size:4.2rem;line-height:1.2;padding:14px 0}
+.picScreen{display:flex;flex-direction:column;min-height:calc(100vh - 20px);min-height:calc(100dvh - 20px)}
+.picScreen .qcard{padding-bottom:0} .picScreen .qhint{margin-bottom:8px}
+.picScreen .opts{margin-top:auto}
+.picFoot{flex:0 1 34vh;min-height:0;padding-top:6px}   /* the answer box covers about a third of the screen: the pictures stay just above it */
+.picFoot .picListen{margin:8px 0 0}
+.wotdBtns{display:flex;align-items:center;gap:6px;flex:none} .wotdBtns .bm{margin-left:0}
 .picSkip{padding:10px 0;border-bottom:1px solid var(--line)} .btn.warn{color:var(--die);border-color:var(--die)}
 @media (max-height:640px){.picBig{font-size:4.4rem;margin-top:4px}.spk.big{width:72px;height:72px;font-size:2.1rem;margin-bottom:6px}.picOpts .opt{font-size:3.2rem;padding:8px 0}}
 .bmLv{margin:0 0 4px} .bmLv .bmN{display:block;font-size:.72rem;font-weight:600;opacity:.75} .bmTy{margin:10px 0 14px}
@@ -516,6 +523,7 @@ button.chip{border:0;cursor:pointer;font-family:inherit} .skChip:active{transfor
 .bgGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bgItem{background:var(--card);border-radius:16px;padding:14px 12px;text-align:center;opacity:.55}
 .bgItem.on{opacity:1;box-shadow:0 0 0 2px var(--gold) inset}
+.bgPts{display:block;font-style:normal;font-weight:800;font-size:.8rem;color:var(--gold);margin-top:6px}
 .bgIco{font-size:2.2rem} .bgItem b{display:block;margin-top:4px} .bgItem span{display:block;font-size:.78rem;color:var(--muted);margin-top:2px}
 /* play / pause buttons, man's voice hint */
 [hidden]{display:none !important}
@@ -559,7 +567,7 @@ button.chip{border:0;cursor:pointer;font-family:inherit} .skChip:active{transfor
 <body>
 <div id="app"></div>
 <script>
-const CONTENT_VERSION = 38, CONTENT_DATE = "2026-12-11";
+const CONTENT_VERSION = 39, CONTENT_DATE = "2026-12-12";
 const LOGO_SVG = `<defs>
   <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>
@@ -9970,7 +9978,7 @@ function shareApp(){ const t = "Let's learn German together! 🇩🇪 Join me on
 function setLbTab(t){ LB.tab = t; render(); }
 function vLeaderboard(){
   const head = header("🏆 Leaderboard", LB.tab === "week" ? "This week · starts again every Monday" : "All-time points");
-  const how = `<div class="tip"><b>How to earn points</b>Each correct quiz answer: +${XP.correct} · finish a quiz: +${XP.quiz} · all answers right: +${XP.perfect} bonus · learn a word: A1 +${WORD_XP.A1}, A2 +${WORD_XP.A2}, B1 +${WORD_XP.B1} · every 7-day streak: +${STREAK_BONUS} bonus · daily goal: +${GOAL_BONUS} · weekly challenge: +${CHALLENGE_BONUS}</div>`;
+  const how = `<div class="tip"><b>How to earn points</b>Each correct quiz answer: +${XP.correct} · finish a quiz: +${XP.quiz} · all answers right: +${XP.perfect} bonus · learn a word: A1 +${WORD_XP.A1}, A2 +${WORD_XP.A2}, B1 +${WORD_XP.B1} · every 7-day streak: +${STREAK_BONUS} bonus · daily goal: +${GOAL_BONUS} · weekly challenge: +${CHALLENGE_BONUS} · new badge: +50 to +3000</div>`;
   if (!cloudOn()) return head + `<div class="wrap"><div class="empty"><div class="e">🏆</div>The leaderboard is available in the Android app.</div></div>`;
   if (!SES) return head + `<div class="wrap"><div class="empty"><div class="e">🏆</div>Sign in to join the leaderboard and compete with other learners.</div>
     <button class="btn full" onclick="authSheet('in')">Sign in</button><button class="btn ghost full" style="margin-top:8px" onclick="authSheet('up')">Create account</button>${how}</div>`;
@@ -10729,9 +10737,11 @@ const optText = (q, o) => picOpts(q) && PIC_NAME[o] ? o + " " + PIC_NAME[o] : o;
 const picSay = () => speakDe(QZ.qs[QZ.i].q);
 function picQuestion(q){
   if (q.kind === "pw") return `<div class="picBig">${esc(q.q)}</div>`;
-  if (q.kind === "lp") return `<div class="picListen"><button class="spk big" onclick="picSay()" aria-label="Listen again">🔊</button>
-    <div id="picWord"><span class="link" onclick="picReveal()">Can't hear it? Show the word</span></div></div>`;
+  if (q.kind === "lp") return "";   // the speaker sits under the pictures (picFoot), close to the thumb
   return `<div class="qq">${esc(q.q)}</div>`; }
+/* picture answers sit low on the screen, near the thumb; under them: the speaker (listening) and room for the answer box */
+const picFoot = q => `<div class="picFoot">${q.kind === "lp" ? `<div class="picListen"><button class="spk big" onclick="picSay()" aria-label="Listen again">🔊</button>
+    <div id="picWord"><span class="link" onclick="picReveal()">Can't hear it? Show the word</span></div></div>` : ""}</div>`;
 function picReveal(){ const b = $("#picWord"); if (b) b.innerHTML = `<b>${esc(QZ.qs[QZ.i].q)}</b>`; }
 function picAutoSay(){ if (QZ.qs[QZ.i].kind !== "lp" || QZ.said === QZ.i) return; QZ.said = QZ.i; if (canSpeak()) picSay(); else picReveal(); }
 let PIC_CLEAR = false;
@@ -10952,10 +10962,15 @@ const BADGES = [
   ["wk1","🏆","Challenge done","Complete a weekly challenge", () => Object.keys(ST.badges || {}).includes("wk1") || (ST.wk && ST.wk.done === weekStart())],
   ["lvA2","🥈","A2 Beginner","Reach the level A2 Beginner", () => xpTotal() >= 13000],
   ["lvB1","🥇","B1 Beginner","Reach the level B1 Beginner", () => xpTotal() >= 28000]];
+// points for unlocking a badge: harder badges give more (content v39). Badges earned before v39 gave none.
+const BADGE_PTS = {w1: 50, w50: 200, w100: 300, w250: 500, w500: 1000, w1000: 2000, s3: 100, s7: 300, s30: 1000, s100: 3000,
+  q1: 50, q10: 200, q50: 750, perfect: 200, read1: 50, read10: 400, exam1: 100, wk1: 100, lvA2: 1000, lvB1: 2000};
+const badgePts = id => BADGE_PTS[id] || 0;
 function vBadges(){ const got = ST.badges || {};
   const n = BADGES.filter(b => got[b[0]]).length;
   return header("🏅 Badges", `${n} of ${BADGES.length} earned`) + `<div class="wrap"><div class="bgGrid">${BADGES.map(([id, ico, name, how]) =>
-    `<div class="bgItem ${got[id] ? "on" : ""}"><div class="bgIco">${got[id] ? ico : "🔒"}</div><b>${name}</b><span>${got[id] ? "Earned " + got[id].split("-").reverse().join(".") : how}</span></div>`).join("")}</div>
+    `<div class="bgItem ${got[id] ? "on" : ""}"><div class="bgIco">${got[id] ? ico : "🔒"}</div><b>${name}</b><span>${got[id] ? "Earned " + got[id].split("-").reverse().join(".") : how}</span>${got[id] ? "" : `<em class="bgPts">🎁 +${badgePts(id)} points</em>`}</div>`).join("")}</div>
+    <p class="sub" style="text-align:center;font-size:.8rem;margin-top:10px">Unlock a badge to get its points. Harder badges give more.</p>
     <div class="card" style="margin-top:14px"><div class="typ">Levels</div><div class="sub" style="margin-top:6px">${LEVELS.map(([p, n], i) => `${i + 1}. ${n} — ${p} points`).join("<br>")}</div>
     <p class="sub" style="font-size:.8rem;margin-top:8px">Levels are based on your points in the app. They are not an official exam level.</p></div></div>`; }
 
@@ -11004,7 +11019,7 @@ function wotdCard(){ const w = wotd(); if (!w || isLearned(w.id)) return ""; con
   const art = w.type === "n" && S().colors ? `<span class="c-${w.art}">${w.art}</span> ` : w.type === "n" ? w.art + " " : "";
   return `<div class="card wotd"><div class="row"><div class="grow"><div class="typ">⭐ Word of the day · <span class="link" onclick="wotdLevel()">${lv} ▾</span></div>
       <div class="wotdW">${art}${esc(w.de)}</div><div class="sub">${esc(w.en)}</div></div>
-      <button class="spk" onclick="speakDe(${esc(JSON.stringify(label(w)))})" aria-label="Listen">🔊</button></div>
+      <div class="wotdBtns">${bmBtn(w.id)}<button class="spk" onclick="speakDe(${esc(JSON.stringify(label(w)))})" aria-label="Listen">🔊</button></div></div>
     <div class="wotdEx">${esc(w.ex)}<span>${esc(w.exEn)}</span></div>
     <button class="btn ${done ? "ghost" : ""} small full" style="margin-top:10px" onclick="wotdLearn()" ${done ? "disabled" : ""}>${done ? "✓ Learned" : "✓ Mark as learned"}</button></div>`; }
 function wotdLearn(){ const w = wotd(); if (!w || isLearned(w.id)) return; addXP(wordXP(w.id)); ST.learned[w.id] = Date.now(); markDay(); save(); SFX.pop(); toast(`✓ ${w.de} learned · new word tomorrow`); render(); }
@@ -11029,16 +11044,18 @@ function funCheck(){ if (typeof cur !== "function" || !FUN_SCREENS.includes(cur(
   const first = !ST.badges; ST.badges = ST.badges || {};
   const fresh = BADGES.filter(b => !ST.badges[b[0]] && (() => { try { return b[4](); } catch (e) { return false; } })());
   fresh.forEach(b => ST.badges[b[0]] = d);
+  const freshPts = fresh.reduce((a, b) => a + badgePts(b[0]), 0);
+  if (!first && freshPts) addXP(freshPts);
   if (first || ST.flags.lvl === undefined){ ST.flags.lvl = L.i; save(); render(); return; }   // first start with this version: no flood of popups
   const ids = todayWords(), done = ids.filter(isLearned).length;
   if (ids.length && done >= ids.length && ST.flags.goalDay !== d){ ST.flags.goalDay = d; addXP(GOAL_BONUS); save(); SFX.celebrate();
     return toast(`🎯 Daily goal reached! +${GOAL_BONUS} points`); }
-  const c = challenge(); if (c.val >= c.goal && !c.done){ wkState().done = weekStart(); addXP(CHALLENGE_BONUS); ST.badges.wk1 = ST.badges.wk1 || d; save();
-    return celebrateSheet("🏆", "Weekly challenge done!", c.text, `+${CHALLENGE_BONUS} points`); }
+  const c = challenge(); if (c.val >= c.goal && !c.done){ wkState().done = weekStart(); const newBg = !ST.badges.wk1; addXP(CHALLENGE_BONUS + (newBg ? badgePts("wk1") : 0)); ST.badges.wk1 = ST.badges.wk1 || d; save();
+    return celebrateSheet("🏆", "Weekly challenge done!", c.text + (newBg ? ` · New badge: <b>Challenge done</b> (+${badgePts("wk1")})` : ""), `+${CHALLENGE_BONUS + (newBg ? badgePts("wk1") : 0)} points`); }
   if (L.i > ST.flags.lvl){ ST.flags.lvl = L.i; save(); return celebrateSheet("⬆️", "Level up!", `You are now <b>${L.name}</b>.`, `Level ${L.n}`); }
   if (L.i < ST.flags.lvl) ST.flags.lvl = L.i;
   if (fresh.length){ save(); const b = fresh[0];
-    return celebrateSheet(b[1], "New badge!", `<b>${b[2]}</b> — ${b[3]}.${fresh.length > 1 ? ` And ${fresh.length - 1} more.` : ""}`, `<span class="link" onclick="closeSheet();go('badges')">See all badges ›</span>`); } }
+    return celebrateSheet(b[1], "New badge!", `<b>${b[2]}</b> — ${b[3]}.${fresh.length > 1 ? ` And ${fresh.length - 1} more.` : ""}`, `+${freshPts} points<div><span class="link" style="font-size:.9rem" onclick="closeSheet();go('badges')">See all badges ›</span></div>`); } }
 function celebrateSheet(ico, title, text, big){ SFX.celebrate(); confetti();
   openSheet(`<div style="text-align:center"><div style="font-size:3.4rem">${ico}</div><h3>${title}</h3><p class="sub">${text}</p><div class="skBonus" style="font-size:1.5rem">${big}</div>
     <button class="btn full" style="margin-top:14px" onclick="closeSheet()">Great!</button></div>`); }
@@ -11095,7 +11112,7 @@ function vWelcome(c){ const d = wdInit();
     return `<div class="welcome">${dots}<h2>About you</h2>
       <label class="wLab">What should we call you?</label><input class="inp" id="wName" maxlength="30" placeholder="Your first name (optional)" value="${esc(d.name)}" oninput="WD.name=this.value">
       <label class="wLab">Your German level</label><div class="packs">${["A1", "A2", "B1"].map(lvRow).join("")}</div>
-      <button class="wTest" onclick="ltStart()"><span>🤔</span><span class="grow"><b>Not sure? Take a short test</b><span>20 questions, about 5 minutes. We suggest your level.</span></span><span class="chev">›</span></button>
+      <button class="wTest" onclick="ltStart()"><span>🤔</span><span class="grow"><b>Not sure? Take a short test</b><span>20 grammar questions, 20 seconds each. We suggest your level.</span></span><span class="chev">›</span></button>
       <label class="wLab">New words per day</label><div class="seg">${[5, 10, 15, 20].map(n => `<button class="${d.daily === n ? "on" : ""}" onclick="WD.daily=${n};render()">${n}</button>`).join("")}</div>
       <div id="wErr"></div>
       <button class="btn full" style="margin-top:18px" onclick="wNext2()">Next</button>
@@ -11122,36 +11139,47 @@ function welcomeDone(back){ const d = wdInit();
   ST.flags.welcomed = 1; save(); WD = null; STACK = [{s: "home", tab: "learn"}]; render(); window.scrollTo(0, 0);
   if (!back){ SFX.celebrate(); toast(`Viel Erfolg${ST.profile.name ? ", " + ST.profile.name : ""}! 🇩🇪`); } }
 
-/* ---------- level test: 20 questions (7 A1, 7 A2, 6 B1), grammar from the lessons and words from the app ----------
+/* ---------- level test: 20 grammar questions from the lessons (7 A1, 7 A2, 6 B1), one per topic, 20 seconds each ----------
+   No "What does … mean?" word questions: they were too easy to guess (content v39).
    Suggested level = the first level with less than 60 % right (all passed: B1). */
 const LT_TOPICS = {A1: ["articles", "present", "v2", "plural", "pronouns", "negation", "seinhaben", "irregular", "modal", "separable", "questions", "imperative", "akkusativ"],
   A2: ["perfekt", "reflexive", "subclause", "dativ", "prepositions", "comparison", "praeteritum"],
   B1: ["passive", "connectors", "relative", "futur", "konjunktiv", "genitiv", "adjendings"]};
-const LT_PLAN = {A1: [4, 3], A2: [4, 3], B1: [3, 3]};   // [grammar, words] per level
-let LT = null;
+const LT_PLAN = {A1: 7, A2: 7, B1: 6};   // grammar questions per level
+const LT_SECS = 20;
+let LT = null, LT_T = null;
 function ltQuestions(){ const qs = [];
-  for (const lv of ["A1", "A2", "B1"]){ const [ng, nw] = LT_PLAN[lv];
+  for (const lv of ["A1", "A2", "B1"]){ const ng = LT_PLAN[lv];
     const gram = shuffle(LT_TOPICS[lv].filter(t => LESSONS[t]).flatMap(t => LESSONS[t].quiz.filter(q => q.options && q.options.includes(q.a)).map(q => ({lv, q: q.q, options: shuffle(q.options.slice()), a: q.a, topic: t}))));
-    const used = new Set(); for (const g of gram){ if (qs.filter(x => x.lv === lv && x.topic).length >= ng) break; if (used.has(g.topic)) continue; used.add(g.topic); qs.push(g); }
-    const pool = WORDS.filter(w => w.lvl === lv && "nva".includes(w.type) && w.en.length < 40 && !w.en.toLowerCase().includes(w.de.toLowerCase().replace(/^sich /, "").slice(0, 4)));   // no look-alikes (der Arm = arm)
-    for (const w of shuffle(pool.slice()).slice(0, nw)){ const wrong = [];
-      for (const o of shuffle(pool.filter(x => x.type === w.type && x.en !== w.en))){ if (!wrong.includes(o.en) && !o.en.includes(w.en) && !w.en.includes(o.en)) wrong.push(o.en); if (wrong.length === 3) break; }
-      qs.push({lv, q: `What does „${label(w)}“ mean?`, options: shuffle([w.en, ...wrong]), a: w.en}); } }
+    const used = new Set(); for (const g of gram){ if (qs.filter(x => x.lv === lv).length >= ng) break; if (used.has(g.topic)) continue; used.add(g.topic); qs.push(g); } }
   return qs; }
-function ltStart(){ LT = {qs: ltQuestions(), i: 0, right: {A1: 0, A2: 0, B1: 0}, picked: null}; STACK.push({s: "lvtest"}); render(); }
+/* 20-second timer: time up counts like "I don't know" */
+function ltTimer(){ ltStop(); if (!LT || LT.i >= LT.qs.length || LT.picked !== null) return;
+  LT_T = {left: LT_SECS * 1000, last: performance.now(), h: setInterval(ltTick, 100)}; }
+function ltStop(){ if (LT_T){ clearInterval(LT_T.h); LT_T = null; } }
+function ltTick(){ if (!LT_T) return; const now = performance.now();
+  if (!document.hidden && cur().s === "lvtest") LT_T.left -= now - LT_T.last;   // pause while the app is in the background
+  LT_T.last = now; const left = Math.max(0, LT_T.left), bar = $("#ltBar"), num = $("#ltSec");
+  if (!bar || cur().s !== "lvtest"){ ltStop(); return; }
+  bar.style.width = (left / (LT_SECS * 10)) + "%"; num.textContent = Math.ceil(left / 1000);
+  $("#ltTimer").classList.toggle("low", left <= 5000);
+  if (left <= 0){ ltStop(); SFX.timeUp(); ltPick(-1, true); } }
+function ltStart(){ LT = {qs: ltQuestions(), i: 0, right: {A1: 0, A2: 0, B1: 0}, picked: null}; STACK.push({s: "lvtest"}); render(); ltTimer(); }
 function vLvTest(){ if (!LT) return (STACK.pop(), vWelcome(cur()));
   if (LT.i >= LT.qs.length) return ltResult();
   const q = LT.qs[LT.i], n = LT.qs.length, p = LT.picked;
   return `<div class="top"><div class="hdr"><button class="iconBtn" onclick="ltQuit()" aria-label="Back">${ICON.back}</button><h2>Level test</h2></div>
       <div class="sub" style="padding-left:48px">Question ${LT.i + 1} of ${n}</div></div><div class="wrap">
-    <div class="bar" style="margin-bottom:16px"><i style="width:${LT.i * 100 / n}%"></i></div>
+    <div class="bar" style="margin-bottom:12px"><i style="width:${LT.i * 100 / n}%"></i></div>
+    <div class="timer ${LT.timeUp ? "low" : ""}" id="ltTimer"><span class="tclock">⏱</span><div class="tbar"><i id="ltBar" style="width:${p === null ? 100 : 0}%"></i></div><b id="ltSec">${p === null ? LT_SECS : 0}</b></div>
+    ${LT.timeUp ? `<p class="sub" style="text-align:center;margin:0 0 8px;color:var(--bad);font-weight:700">⏰ Time's up!</p>` : ""}
     <div class="card"><div class="ltQ">${esc(q.q)}</div>
       ${q.options.map((o, oi) => `<button class="rqO ${p === null ? "" : o === q.a ? "ok" : oi === p ? "bad" : "dim"}" ${p !== null ? "disabled" : ""} onclick="ltPick(${oi})">${esc(o)}</button>`).join("")}
       <button class="link" style="margin-top:12px;background:none;border:0;font:inherit" ${p !== null ? "disabled" : ""} onclick="ltPick(-1)">I don't know</button></div>
     <p class="sub" style="text-align:center;font-size:.8rem">Don't guess: “I don't know” gives a better result.</p></div>`; }
-function ltPick(oi){ if (LT.picked !== null) return; const q = LT.qs[LT.i]; LT.picked = oi;
+function ltPick(oi, timeUp){ if (!LT || LT.picked !== null) return; ltStop(); const q = LT.qs[LT.i]; LT.picked = oi; LT.timeUp = !!timeUp;
   if (oi >= 0 && q.options[oi] === q.a){ LT.right[q.lv]++; SFX.right(); } else if (oi >= 0) SFX.wrong();
-  render(); setTimeout(() => { if (!LT) return; LT.i++; LT.picked = null; render(); }, oi < 0 ? 150 : 700); }
+  render(); setTimeout(() => { if (!LT || cur().s !== "lvtest") return; LT.i++; LT.picked = null; LT.timeUp = false; render(); ltTimer(); }, timeUp ? 1200 : oi < 0 ? 150 : 700); }
 function ltLevel(){ const of = lv => LT.qs.filter(q => q.lv === lv).length, ok = lv => LT.right[lv] >= 0.6 * of(lv);
   return !ok("A1") ? "A1" : !ok("A2") ? "A2" : "B1"; }
 function ltResult(){ const lv = ltLevel(), of = l => LT.qs.filter(q => q.lv === l).length, all = Object.values(LT.right).reduce((a, b) => a + b, 0);
@@ -11164,8 +11192,8 @@ function ltResult(){ const lv = ltLevel(), of = l => LT.qs.filter(q => q.lv === 
       <p class="sub" style="font-size:.78rem">This is a short guide, not an official exam result.</p></div>
     <button class="btn gold full" onclick="ltUse('${lv}')">Use ${lv}</button>
     <button class="btn ghost full" style="margin-top:8px" onclick="ltQuit()">Choose myself</button></div>`; }
-function ltUse(lv){ wdInit().lv = lv; LT = null; STACK.pop(); render(); }
-function ltQuit(){ LT = null; STACK.pop(); render(); }
+function ltUse(lv){ ltStop(); wdInit().lv = lv; LT = null; STACK.pop(); render(); }
+function ltQuit(){ ltStop(); LT = null; STACK.pop(); render(); }
 
 // Deutsch Daily — app logic
 "use strict";
@@ -11475,8 +11503,8 @@ function render(scrollTop){ const c = cur(); const app = $("#app");
   nav.innerHTML = [["home","Home"],["words","Words"],["grammar","Grammar"],["quiz","Quiz"],["settings","Settings"]].map(([k,l]) =>
     `<button class="${sec===k?"on":""}" onclick="navTo('${k==="quiz"?"quizhub":k}')"><span class="pill">${ICON[k]}</span>${l}</button>`).join("");
   if (scrollTop) window.scrollTo(0, 0);
+  if (c.s !== "exset" && c.s !== "story") stopTurns(); else if (TURNS.key && !TURNS.key.endsWith("-" + c.id) && !TURNS.key.includes("-" + c.id + "-")) stopTurns();   // left the text: stop the voice (before a quiz question speaks its word)
   if (c.s === "quiz"){ startTimer(); picAutoSay(); if (QZ.qs[QZ.i].kind === "build") bDraw(); } else { stopTimer(); flushUpdates(); }
-  if (c.s !== "exset" && c.s !== "story") stopTurns(); else if (TURNS.key && !TURNS.key.endsWith("-" + c.id) && !TURNS.key.includes("-" + c.id + "-")) stopTurns();   // left the text: stop the voice
   if (FUN_SCREENS.includes(c.s)) setTimeout(funCheck, 350);   // levels, badges, goals: only on calm screens, never mid-task   // leaving the screen stops a conversation
   if (c.s === "trick") tSwipe();
   if (c.after){ const f = c.after; c.after = null; f(); } }
@@ -11714,13 +11742,14 @@ function startQuiz(type, id){ const n = S().qlen; let qs = [], title = "Quiz";
 function vQuiz(){ const q = QZ.qs[QZ.i]; const saved = ST.saved.some(x => x.key === q.key);
   const isArt = q.kind === "art";
   const qq = isArt && !q.lesson ? `<span class="${S().colors?"":""}">${esc(q.q)}</span>` : esc(q.q);
-  return `<div class="qtop"><button class="iconBtn" onclick="quitQuiz()" aria-label="Close">${ICON.close}</button>
+  const low = q.kind !== "build" && picOpts(q);   // picture answers: placed low, near the thumb
+  return `${low ? `<div class="picScreen">` : ""}<div class="qtop"><button class="iconBtn" onclick="quitQuiz()" aria-label="Close">${ICON.close}</button>
     <div class="qprog"><div class="bar"><i style="width:${QZ.i*100/QZ.qs.length}%"></i></div></div><div class="qcount">${QZ.i+1}/${QZ.qs.length}</div>
     <button class="iconBtn star ${saved?"on":""}" onclick="toggleSave(this)" aria-label="Save question">${ICON.star}</button></div>
     ${S().timer ? `<div class="timer" id="timer"><span class="tclock">⏱</span><div class="tbar"><i id="tbar"></i></div><b id="tsec">${timeLimit()}</b></div>` : ""}
     ${q.kind === "build" ? buildView(q) : `<div class="qcard"><div class="qsub">${esc(q.sub)}</div>${q.scene ? `<div class="pScene qScene">${prepSvg(q.scene)}</div>` : ""}${isPicQ(q) ? picQuestion(q) : `<div class="qq">${qq}</div>`}${q.hint?`<div class="qhint">${esc(q.hint)}</div>`:'<div class="qhint"></div>'}</div>
-    <div class="opts ${isArt && q.options.length===3 && !q.lesson ? "artOpts":""}${picOpts(q) ? "picOpts" : ""}">${q.options.map((o, i) => `<button class="opt o-${esc(o.toLowerCase())}" data-i="${i}" onclick="answer(${i})">${esc(o)}</button>`).join("")}</div>
-    <div class="fb" id="fb"></div>`}`; }
+    <div class="opts ${isArt && q.options.length===3 && !q.lesson ? "artOpts":""}${picOpts(q) ? "picOpts" : ""}">${q.options.map((o, i) => `<button class="opt o-${esc(o.toLowerCase())}" data-i="${i}" onclick="answer(${i})">${esc(o)}</button>`).join("")}</div>${low ? picFoot(q) : ""}
+    <div class="fb" id="fb"></div>`}${low ? "</div>" : ""}`; }
 function answer(i){ if (QZ.answered) return; QZ.answered = true; stopTimer();
   const q = QZ.qs[QZ.i], timeout = i < 0, pick = timeout ? null : typeof i === "string" ? i : q.options[i], ok = !timeout && (pick === q.a || (q.alt || []).includes(pick));
   document.querySelectorAll(".opt").forEach((b, j) => { const o = q.options[j];

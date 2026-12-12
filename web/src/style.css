@@ -217,6 +217,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .timer .tbar i{display:block;height:100%;width:100%;background:var(--gold);border-radius:999px;transition:width .1s linear,background .3s}
 .timer b{min-width:26px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
 .timer.low .tbar i{background:var(--bad)} .timer.low b{color:var(--bad)}
+#ltTimer{margin:0 0 12px}
 .timer.pulse{animation:tpulse .25s ease}
 @keyframes tpulse{50%{transform:scale(1.04)}}
 /* word bookmark star */
@@ -370,6 +371,12 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 #picWord{min-height:1.8em;font-size:1.05rem} #picWord .link{font-size:.9rem}
 .picOpts{display:grid;grid-template-columns:1fr 1fr}
 .picOpts .opt{text-align:center;font-size:4.2rem;line-height:1.2;padding:14px 0}
+.picScreen{display:flex;flex-direction:column;min-height:calc(100vh - 20px);min-height:calc(100dvh - 20px)}
+.picScreen .qcard{padding-bottom:0} .picScreen .qhint{margin-bottom:8px}
+.picScreen .opts{margin-top:auto}
+.picFoot{flex:0 1 34vh;min-height:0;padding-top:6px}   /* the answer box covers about a third of the screen: the pictures stay just above it */
+.picFoot .picListen{margin:8px 0 0}
+.wotdBtns{display:flex;align-items:center;gap:6px;flex:none} .wotdBtns .bm{margin-left:0}
 .picSkip{padding:10px 0;border-bottom:1px solid var(--line)} .btn.warn{color:var(--die);border-color:var(--die)}
 @media (max-height:640px){.picBig{font-size:4.4rem;margin-top:4px}.spk.big{width:72px;height:72px;font-size:2.1rem;margin-bottom:6px}.picOpts .opt{font-size:3.2rem;padding:8px 0}}
 .bmLv{margin:0 0 4px} .bmLv .bmN{display:block;font-size:.72rem;font-weight:600;opacity:.75} .bmTy{margin:10px 0 14px}
@@ -502,6 +509,7 @@ button.chip{border:0;cursor:pointer;font-family:inherit} .skChip:active{transfor
 .bgGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bgItem{background:var(--card);border-radius:16px;padding:14px 12px;text-align:center;opacity:.55}
 .bgItem.on{opacity:1;box-shadow:0 0 0 2px var(--gold) inset}
+.bgPts{display:block;font-style:normal;font-weight:800;font-size:.8rem;color:var(--gold);margin-top:6px}
 .bgIco{font-size:2.2rem} .bgItem b{display:block;margin-top:4px} .bgItem span{display:block;font-size:.78rem;color:var(--muted);margin-top:2px}
 /* play / pause buttons, man's voice hint */
 [hidden]{display:none !important}

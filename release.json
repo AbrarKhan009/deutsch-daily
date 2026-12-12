@@ -5,10 +5,20 @@
     "notes": "New: 🗣️ choose the German voice (male or female) and the speaking speed in Settings → Pronunciation, and 🔊 on every word card."
   },
   "content": {
-    "version": 38,
-    "date": "2026-12-11",
+    "version": 39,
+    "date": "2026-12-12",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 39,
+        "notes": [
+          "🔊 Listening questions play the word by themselves once — tap 🔊 to hear it again",
+          "👍 Picture quiz: the pictures and the 🔊 button are now lower on the screen, easier to reach with your thumb",
+          "⭐ Bookmark the word of the day with the star",
+          "🏅 Badges now give points: from +50 for easy badges up to +3000 for the hardest (see Badges)",
+          "🎯 Level test for new learners: only grammar questions now, and 20 seconds per question"
+        ]
+      },
       {
         "version": 38,
         "notes": [

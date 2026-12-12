@@ -26,7 +26,7 @@ function vWelcome(c){ const d = wdInit();
     return `<div class="welcome">${dots}<h2>About you</h2>
       <label class="wLab">What should we call you?</label><input class="inp" id="wName" maxlength="30" placeholder="Your first name (optional)" value="${esc(d.name)}" oninput="WD.name=this.value">
       <label class="wLab">Your German level</label><div class="packs">${["A1", "A2", "B1"].map(lvRow).join("")}</div>
-      <button class="wTest" onclick="ltStart()"><span>🤔</span><span class="grow"><b>Not sure? Take a short test</b><span>20 questions, about 5 minutes. We suggest your level.</span></span><span class="chev">›</span></button>
+      <button class="wTest" onclick="ltStart()"><span>🤔</span><span class="grow"><b>Not sure? Take a short test</b><span>20 grammar questions, 20 seconds each. We suggest your level.</span></span><span class="chev">›</span></button>
       <label class="wLab">New words per day</label><div class="seg">${[5, 10, 15, 20].map(n => `<button class="${d.daily === n ? "on" : ""}" onclick="WD.daily=${n};render()">${n}</button>`).join("")}</div>
       <div id="wErr"></div>
       <button class="btn full" style="margin-top:18px" onclick="wNext2()">Next</button>
@@ -53,36 +53,47 @@ function welcomeDone(back){ const d = wdInit();
   ST.flags.welcomed = 1; save(); WD = null; STACK = [{s: "home", tab: "learn"}]; render(); window.scrollTo(0, 0);
   if (!back){ SFX.celebrate(); toast(`Viel Erfolg${ST.profile.name ? ", " + ST.profile.name : ""}! 🇩🇪`); } }
 
-/* ---------- level test: 20 questions (7 A1, 7 A2, 6 B1), grammar from the lessons and words from the app ----------
+/* ---------- level test: 20 grammar questions from the lessons (7 A1, 7 A2, 6 B1), one per topic, 20 seconds each ----------
+   No "What does … mean?" word questions: they were too easy to guess (content v39).
    Suggested level = the first level with less than 60 % right (all passed: B1). */
 const LT_TOPICS = {A1: ["articles", "present", "v2", "plural", "pronouns", "negation", "seinhaben", "irregular", "modal", "separable", "questions", "imperative", "akkusativ"],
   A2: ["perfekt", "reflexive", "subclause", "dativ", "prepositions", "comparison", "praeteritum"],
   B1: ["passive", "connectors", "relative", "futur", "konjunktiv", "genitiv", "adjendings"]};
-const LT_PLAN = {A1: [4, 3], A2: [4, 3], B1: [3, 3]};   // [grammar, words] per level
-let LT = null;
+const LT_PLAN = {A1: 7, A2: 7, B1: 6};   // grammar questions per level
+const LT_SECS = 20;
+let LT = null, LT_T = null;
 function ltQuestions(){ const qs = [];
-  for (const lv of ["A1", "A2", "B1"]){ const [ng, nw] = LT_PLAN[lv];
+  for (const lv of ["A1", "A2", "B1"]){ const ng = LT_PLAN[lv];
     const gram = shuffle(LT_TOPICS[lv].filter(t => LESSONS[t]).flatMap(t => LESSONS[t].quiz.filter(q => q.options && q.options.includes(q.a)).map(q => ({lv, q: q.q, options: shuffle(q.options.slice()), a: q.a, topic: t}))));
-    const used = new Set(); for (const g of gram){ if (qs.filter(x => x.lv === lv && x.topic).length >= ng) break; if (used.has(g.topic)) continue; used.add(g.topic); qs.push(g); }
-    const pool = WORDS.filter(w => w.lvl === lv && "nva".includes(w.type) && w.en.length < 40 && !w.en.toLowerCase().includes(w.de.toLowerCase().replace(/^sich /, "").slice(0, 4)));   // no look-alikes (der Arm = arm)
-    for (const w of shuffle(pool.slice()).slice(0, nw)){ const wrong = [];
-      for (const o of shuffle(pool.filter(x => x.type === w.type && x.en !== w.en))){ if (!wrong.includes(o.en) && !o.en.includes(w.en) && !w.en.includes(o.en)) wrong.push(o.en); if (wrong.length === 3) break; }
-      qs.push({lv, q: `What does „${label(w)}“ mean?`, options: shuffle([w.en, ...wrong]), a: w.en}); } }
+    const used = new Set(); for (const g of gram){ if (qs.filter(x => x.lv === lv).length >= ng) break; if (used.has(g.topic)) continue; used.add(g.topic); qs.push(g); } }
   return qs; }
-function ltStart(){ LT = {qs: ltQuestions(), i: 0, right: {A1: 0, A2: 0, B1: 0}, picked: null}; STACK.push({s: "lvtest"}); render(); }
+/* 20-second timer: time up counts like "I don't know" */
+function ltTimer(){ ltStop(); if (!LT || LT.i >= LT.qs.length || LT.picked !== null) return;
+  LT_T = {left: LT_SECS * 1000, last: performance.now(), h: setInterval(ltTick, 100)}; }
+function ltStop(){ if (LT_T){ clearInterval(LT_T.h); LT_T = null; } }
+function ltTick(){ if (!LT_T) return; const now = performance.now();
+  if (!document.hidden && cur().s === "lvtest") LT_T.left -= now - LT_T.last;   // pause while the app is in the background
+  LT_T.last = now; const left = Math.max(0, LT_T.left), bar = $("#ltBar"), num = $("#ltSec");
+  if (!bar || cur().s !== "lvtest"){ ltStop(); return; }
+  bar.style.width = (left / (LT_SECS * 10)) + "%"; num.textContent = Math.ceil(left / 1000);
+  $("#ltTimer").classList.toggle("low", left <= 5000);
+  if (left <= 0){ ltStop(); SFX.timeUp(); ltPick(-1, true); } }
+function ltStart(){ LT = {qs: ltQuestions(), i: 0, right: {A1: 0, A2: 0, B1: 0}, picked: null}; STACK.push({s: "lvtest"}); render(); ltTimer(); }
 function vLvTest(){ if (!LT) return (STACK.pop(), vWelcome(cur()));
   if (LT.i >= LT.qs.length) return ltResult();
   const q = LT.qs[LT.i], n = LT.qs.length, p = LT.picked;
   return `<div class="top"><div class="hdr"><button class="iconBtn" onclick="ltQuit()" aria-label="Back">${ICON.back}</button><h2>Level test</h2></div>
       <div class="sub" style="padding-left:48px">Question ${LT.i + 1} of ${n}</div></div><div class="wrap">
-    <div class="bar" style="margin-bottom:16px"><i style="width:${LT.i * 100 / n}%"></i></div>
+    <div class="bar" style="margin-bottom:12px"><i style="width:${LT.i * 100 / n}%"></i></div>
+    <div class="timer ${LT.timeUp ? "low" : ""}" id="ltTimer"><span class="tclock">⏱</span><div class="tbar"><i id="ltBar" style="width:${p === null ? 100 : 0}%"></i></div><b id="ltSec">${p === null ? LT_SECS : 0}</b></div>
+    ${LT.timeUp ? `<p class="sub" style="text-align:center;margin:0 0 8px;color:var(--bad);font-weight:700">⏰ Time's up!</p>` : ""}
     <div class="card"><div class="ltQ">${esc(q.q)}</div>
       ${q.options.map((o, oi) => `<button class="rqO ${p === null ? "" : o === q.a ? "ok" : oi === p ? "bad" : "dim"}" ${p !== null ? "disabled" : ""} onclick="ltPick(${oi})">${esc(o)}</button>`).join("")}
       <button class="link" style="margin-top:12px;background:none;border:0;font:inherit" ${p !== null ? "disabled" : ""} onclick="ltPick(-1)">I don't know</button></div>
     <p class="sub" style="text-align:center;font-size:.8rem">Don't guess: “I don't know” gives a better result.</p></div>`; }
-function ltPick(oi){ if (LT.picked !== null) return; const q = LT.qs[LT.i]; LT.picked = oi;
+function ltPick(oi, timeUp){ if (!LT || LT.picked !== null) return; ltStop(); const q = LT.qs[LT.i]; LT.picked = oi; LT.timeUp = !!timeUp;
   if (oi >= 0 && q.options[oi] === q.a){ LT.right[q.lv]++; SFX.right(); } else if (oi >= 0) SFX.wrong();
-  render(); setTimeout(() => { if (!LT) return; LT.i++; LT.picked = null; render(); }, oi < 0 ? 150 : 700); }
+  render(); setTimeout(() => { if (!LT || cur().s !== "lvtest") return; LT.i++; LT.picked = null; LT.timeUp = false; render(); ltTimer(); }, timeUp ? 1200 : oi < 0 ? 150 : 700); }
 function ltLevel(){ const of = lv => LT.qs.filter(q => q.lv === lv).length, ok = lv => LT.right[lv] >= 0.6 * of(lv);
   return !ok("A1") ? "A1" : !ok("A2") ? "A2" : "B1"; }
 function ltResult(){ const lv = ltLevel(), of = l => LT.qs.filter(q => q.lv === l).length, all = Object.values(LT.right).reduce((a, b) => a + b, 0);
@@ -95,5 +106,5 @@ function ltResult(){ const lv = ltLevel(), of = l => LT.qs.filter(q => q.lv === 
       <p class="sub" style="font-size:.78rem">This is a short guide, not an official exam result.</p></div>
     <button class="btn gold full" onclick="ltUse('${lv}')">Use ${lv}</button>
     <button class="btn ghost full" style="margin-top:8px" onclick="ltQuit()">Choose myself</button></div>`; }
-function ltUse(lv){ wdInit().lv = lv; LT = null; STACK.pop(); render(); }
-function ltQuit(){ LT = null; STACK.pop(); render(); }
+function ltUse(lv){ ltStop(); wdInit().lv = lv; LT = null; STACK.pop(); render(); }
+function ltQuit(){ ltStop(); LT = null; STACK.pop(); render(); }

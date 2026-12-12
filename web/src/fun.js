@@ -32,10 +32,15 @@ const BADGES = [
   ["wk1","🏆","Challenge done","Complete a weekly challenge", () => Object.keys(ST.badges || {}).includes("wk1") || (ST.wk && ST.wk.done === weekStart())],
   ["lvA2","🥈","A2 Beginner","Reach the level A2 Beginner", () => xpTotal() >= 13000],
   ["lvB1","🥇","B1 Beginner","Reach the level B1 Beginner", () => xpTotal() >= 28000]];
+// points for unlocking a badge: harder badges give more (content v39). Badges earned before v39 gave none.
+const BADGE_PTS = {w1: 50, w50: 200, w100: 300, w250: 500, w500: 1000, w1000: 2000, s3: 100, s7: 300, s30: 1000, s100: 3000,
+  q1: 50, q10: 200, q50: 750, perfect: 200, read1: 50, read10: 400, exam1: 100, wk1: 100, lvA2: 1000, lvB1: 2000};
+const badgePts = id => BADGE_PTS[id] || 0;
 function vBadges(){ const got = ST.badges || {};
   const n = BADGES.filter(b => got[b[0]]).length;
   return header("🏅 Badges", `${n} of ${BADGES.length} earned`) + `<div class="wrap"><div class="bgGrid">${BADGES.map(([id, ico, name, how]) =>
-    `<div class="bgItem ${got[id] ? "on" : ""}"><div class="bgIco">${got[id] ? ico : "🔒"}</div><b>${name}</b><span>${got[id] ? "Earned " + got[id].split("-").reverse().join(".") : how}</span></div>`).join("")}</div>
+    `<div class="bgItem ${got[id] ? "on" : ""}"><div class="bgIco">${got[id] ? ico : "🔒"}</div><b>${name}</b><span>${got[id] ? "Earned " + got[id].split("-").reverse().join(".") : how}</span>${got[id] ? "" : `<em class="bgPts">🎁 +${badgePts(id)} points</em>`}</div>`).join("")}</div>
+    <p class="sub" style="text-align:center;font-size:.8rem;margin-top:10px">Unlock a badge to get its points. Harder badges give more.</p>
     <div class="card" style="margin-top:14px"><div class="typ">Levels</div><div class="sub" style="margin-top:6px">${LEVELS.map(([p, n], i) => `${i + 1}. ${n} — ${p} points`).join("<br>")}</div>
     <p class="sub" style="font-size:.8rem;margin-top:8px">Levels are based on your points in the app. They are not an official exam level.</p></div></div>`; }
 
@@ -84,7 +89,7 @@ function wotdCard(){ const w = wotd(); if (!w || isLearned(w.id)) return ""; con
   const art = w.type === "n" && S().colors ? `<span class="c-${w.art}">${w.art}</span> ` : w.type === "n" ? w.art + " " : "";
   return `<div class="card wotd"><div class="row"><div class="grow"><div class="typ">⭐ Word of the day · <span class="link" onclick="wotdLevel()">${lv} ▾</span></div>
       <div class="wotdW">${art}${esc(w.de)}</div><div class="sub">${esc(w.en)}</div></div>
-      <button class="spk" onclick="speakDe(${esc(JSON.stringify(label(w)))})" aria-label="Listen">🔊</button></div>
+      <div class="wotdBtns">${bmBtn(w.id)}<button class="spk" onclick="speakDe(${esc(JSON.stringify(label(w)))})" aria-label="Listen">🔊</button></div></div>
     <div class="wotdEx">${esc(w.ex)}<span>${esc(w.exEn)}</span></div>
     <button class="btn ${done ? "ghost" : ""} small full" style="margin-top:10px" onclick="wotdLearn()" ${done ? "disabled" : ""}>${done ? "✓ Learned" : "✓ Mark as learned"}</button></div>`; }
 function wotdLearn(){ const w = wotd(); if (!w || isLearned(w.id)) return; addXP(wordXP(w.id)); ST.learned[w.id] = Date.now(); markDay(); save(); SFX.pop(); toast(`✓ ${w.de} learned · new word tomorrow`); render(); }
@@ -109,16 +114,18 @@ function funCheck(){ if (typeof cur !== "function" || !FUN_SCREENS.includes(cur(
   const first = !ST.badges; ST.badges = ST.badges || {};
   const fresh = BADGES.filter(b => !ST.badges[b[0]] && (() => { try { return b[4](); } catch (e) { return false; } })());
   fresh.forEach(b => ST.badges[b[0]] = d);
+  const freshPts = fresh.reduce((a, b) => a + badgePts(b[0]), 0);
+  if (!first && freshPts) addXP(freshPts);
   if (first || ST.flags.lvl === undefined){ ST.flags.lvl = L.i; save(); render(); return; }   // first start with this version: no flood of popups
   const ids = todayWords(), done = ids.filter(isLearned).length;
   if (ids.length && done >= ids.length && ST.flags.goalDay !== d){ ST.flags.goalDay = d; addXP(GOAL_BONUS); save(); SFX.celebrate();
     return toast(`🎯 Daily goal reached! +${GOAL_BONUS} points`); }
-  const c = challenge(); if (c.val >= c.goal && !c.done){ wkState().done = weekStart(); addXP(CHALLENGE_BONUS); ST.badges.wk1 = ST.badges.wk1 || d; save();
-    return celebrateSheet("🏆", "Weekly challenge done!", c.text, `+${CHALLENGE_BONUS} points`); }
+  const c = challenge(); if (c.val >= c.goal && !c.done){ wkState().done = weekStart(); const newBg = !ST.badges.wk1; addXP(CHALLENGE_BONUS + (newBg ? badgePts("wk1") : 0)); ST.badges.wk1 = ST.badges.wk1 || d; save();
+    return celebrateSheet("🏆", "Weekly challenge done!", c.text + (newBg ? ` · New badge: <b>Challenge done</b> (+${badgePts("wk1")})` : ""), `+${CHALLENGE_BONUS + (newBg ? badgePts("wk1") : 0)} points`); }
   if (L.i > ST.flags.lvl){ ST.flags.lvl = L.i; save(); return celebrateSheet("⬆️", "Level up!", `You are now <b>${L.name}</b>.`, `Level ${L.n}`); }
   if (L.i < ST.flags.lvl) ST.flags.lvl = L.i;
   if (fresh.length){ save(); const b = fresh[0];
-    return celebrateSheet(b[1], "New badge!", `<b>${b[2]}</b> — ${b[3]}.${fresh.length > 1 ? ` And ${fresh.length - 1} more.` : ""}`, `<span class="link" onclick="closeSheet();go('badges')">See all badges ›</span>`); } }
+    return celebrateSheet(b[1], "New badge!", `<b>${b[2]}</b> — ${b[3]}.${fresh.length > 1 ? ` And ${fresh.length - 1} more.` : ""}`, `+${freshPts} points<div><span class="link" style="font-size:.9rem" onclick="closeSheet();go('badges')">See all badges ›</span></div>`); } }
 function celebrateSheet(ico, title, text, big){ SFX.celebrate(); confetti();
   openSheet(`<div style="text-align:center"><div style="font-size:3.4rem">${ico}</div><h3>${title}</h3><p class="sub">${text}</p><div class="skBonus" style="font-size:1.5rem">${big}</div>
     <button class="btn full" style="margin-top:14px" onclick="closeSheet()">Great!</button></div>`); }
