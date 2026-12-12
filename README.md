@@ -234,3 +234,8 @@ Settings → Share this app (`shareSheet()` in `web/src/share_qr.js`): a QR code
 - `S().myLv` (Settings → My level): today's words start at this level. The name appears in the greeting (`ST.profile`).
 - Other tests set `window.__noWelcome` to skip the screen.
 
+
+## Smart review and daily reminder (content v45, app 1.4.0)
+Code in `web/src/review.js`, Android part in `android/src/com/abrar/deutschdaily/Reminder.java`, test `scripts/test_review.py`.
+- **Smart review**: every learned word comes back after 1, 3, 7, 30 and 90 days (`ST.srs[id] = "step|yymmdd|time"`, synced; the newer answer wins on merge). Right → next step, wrong → tomorrow (and into the Wrong list). Rounds of up to 20 words from Home ("Smart review · N words due") or the Quiz tab; normal quiz points. Words learned before v45 are spread over the next 90 days (at least 20 a day) at step 2.
+- **Daily reminder** (app 1.4.0): Settings → Daily reminder (on/off, 8:00 / 12:00 / 17:00 / 19:00 / 21:00, Send test) and a one-time question on Home. The web app passes the time, the last active day, the streak, review counts for the next days and the texts with `AndroidApp.setReminder(json)`; `Reminder` (AlarmManager, inexact) shows one notification only if the app wasn't opened that day: streak in danger → words to review → a general reminder. Android 13+ asks for the notification permission (`notifAsk` → `onNotifPerm`). The alarm is set again after a phone restart, an app update or a clock change. Older APKs see a note that the reminder needs 1.4.0.

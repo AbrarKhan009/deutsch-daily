@@ -66,6 +66,7 @@ public class MainActivity extends Activity {
         });
         loadContent();
         handleAuthIntent(getIntent());
+        Reminder.schedule(this);   // daily reminder: make sure the next alarm is set
         // the update check runs in onResume: every time the app is opened or brought back
     }
 
@@ -353,6 +354,36 @@ public class MainActivity extends Activity {
         js("window.onTtsError && window.onTtsError(" + JSONObject.quote(msg) + ")");
         if (tts != null) { tts.shutdown(); tts = null; ttsReady = false; }
     }
+    /* ---------- daily reminder: notification permission (Android 13+) ---------- */
+    static final String NOTIF_PERM = "android.permission.POST_NOTIFICATIONS";
+    boolean notificationsAllowed() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(NOTIF_PERM) != android.content.pm.PackageManager.PERMISSION_GRANTED) return false;
+        if (Build.VERSION.SDK_INT >= 24) {
+            try { return (Boolean) android.app.NotificationManager.class.getMethod("areNotificationsEnabled").invoke(getSystemService(NOTIFICATION_SERVICE)); }
+            catch (Exception e) { return true; }
+        }
+        return true;
+    }
+    void askNotifications() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(NOTIF_PERM) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{ NOTIF_PERM }, 77);
+        } else js("window.onNotifPerm && onNotifPerm(" + notificationsAllowed() + ")");
+    }
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code == 77) js("window.onNotifPerm && onNotifPerm(" + notificationsAllowed() + ")");
+    }
+    void openNotificationSettings() {
+        try {
+            Intent i = new Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", getPackageName())
+                .putExtra("app_package", getPackageName()).putExtra("app_uid", getApplicationInfo().uid);
+            startActivity(i);
+        } catch (Exception e) {
+            try { startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } catch (Exception e2) { }
+        }
+    }
+
     @Override
     protected void onDestroy() { if (tts != null) tts.shutdown(); super.onDestroy(); }
 
@@ -387,6 +418,20 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() { public void run() {
                 try { startActivity(new Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { } } });
         }
+        @JavascriptInterface public void setReminder(String json) {
+            try { new JSONObject(json); } catch (Exception e) { return; }
+            if (json.length() > 20000) return;
+            prefs.edit().putString("rem", json).apply();
+            Reminder.schedule(MainActivity.this);
+        }
+        @JavascriptInterface public boolean notifAllowed() { return notificationsAllowed(); }
+        @JavascriptInterface public void notifAsk() {
+            runOnUiThread(new Runnable() { public void run() { askNotifications(); } });
+        }
+        @JavascriptInterface public void notifSettings() {
+            runOnUiThread(new Runnable() { public void run() { openNotificationSettings(); } });
+        }
+        @JavascriptInterface public void testReminder() { Reminder.show(MainActivity.this, true); }
         @JavascriptInterface public void googleSignIn(final String clientId, final String redirect) {
             runOnUiThread(new Runnable() { public void run() { startGoogleSignIn(clientId, redirect); } });
         }

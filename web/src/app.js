@@ -11,8 +11,8 @@ const native = window.AndroidApp || null;
 /* ---------- storage ---------- */
 const KEY = "dd_state_v1";
 const DEFAULTS = {settings:{sound:true, volume:"medium", vibrate:true, daily:10, qlen:10, colors:true,
-  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true, examLv:"A1", picSkip:true, voice:"", rate:0.9, wotdLv:"A1", myLv:"A1", hWotd:false, hTip:false, hExam:false}, learned:{}, bookmarks:{}, saved:[], wrong:[],
-  quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}, read:{}, exam:{}, exText:{}, picOk:{}, storyWords:{}, tricks:{}, spent:{}, freezes:{}, lsDone:{}, paid:{}};
+  theme:"light", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:true, examLv:"A1", picSkip:true, voice:"", rate:0.9, wotdLv:"A1", myLv:"A1", hWotd:false, hTip:false, hExam:false, remOn:false, remH:19}, learned:{}, bookmarks:{}, saved:[], wrong:[],
+  quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}, read:{}, exam:{}, exText:{}, picOk:{}, storyWords:{}, tricks:{}, spent:{}, freezes:{}, lsDone:{}, paid:{}, srs:{}};
 let ST;
 function load(){ try{ ST = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ ST = {}; }
   // home screen cards (v36): off for new learners, on for people who already used the app (they had them before)
@@ -48,7 +48,7 @@ function timePtsNote(){ const n = +S().qlen || 10, row = s => `<span class="${qu
   return `<div class="tpNote"><div class="sub">Points for a ${n}-question quiz with all answers right. Less time per question = more points:</div><div class="tpRow">${[5, 10, 15, 20, 30, 0].map(row).join("")}</div></div>`; }
 const quizXP = () => quizShare(QZ.score);
 const xpWeek = () => { const w = weekStart(); return Math.max(0, Object.entries(ST.xp.days).filter(([d]) => d >= w).reduce((a, [, n]) => a + n, 0)); };
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} if (typeof cloudDirty === "function") cloudDirty(); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} if (typeof cloudDirty === "function") cloudDirty(); if (typeof remSync === "function") remSync(); }
 const S = () => ST.settings;
 const todayStr = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 
@@ -344,7 +344,7 @@ function todayCard(){ const ids = todayWords(); const done = ids.filter(isLearne
     <button class="btn gold full" onclick="go('today')">${done >= ids.length && ids.length ? "Review today's words" : done ? "Continue" : "Start learning"}</button></div>`; }
 function learnTab(){
   const total = WORDS.length, n = learnedCount();
-  let h = dictBar() + funCard() + lbCard() + (S().hWotd ? wotdCard() : "") + (S().hTip ? tipCard() : "") + (S().hExam ? examCard() : "") + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() +
+  let h = dictBar() + funCard() + remCard() + lbCard() + (S().hWotd ? wotdCard() : "") + (S().hTip ? tipCard() : "") + (S().hExam ? examCard() : "") + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + todayCard() + reviewCard() +
     `<div class="card" onclick="navTo('words')" style="cursor:pointer"><div class="row"><div class="ico">📚</div><div class="grow"><div style="font-weight:800">All words & categories</div>
     <div class="sub">${n} of ${total} learned · ${CATEGORIES.length} categories</div><div class="bar" style="margin-top:8px"><i style="width:${n*100/total}%"></i></div></div><span class="chev">›</span></div></div>`;
   h += readingCard() + `<div class="sec">Grammar</div>` + tricksEntry() + prepEntry() + groupCards();
@@ -399,7 +399,7 @@ function vToday(){ const ids = todayWords(); const done = ids.filter(isLearned).
   CARD_CTX = {ids, done:fin, today:true};
   return header("Today's words", `${done} of ${ids.length} learned`) + `<div class="wrap"><div class="bar" style="margin-bottom:14px"><i id="pbar" style="width:${done*100/Math.max(1,ids.length)}%"></i></div>${cardList(ids, fin)}</div>`; }
 function learnWord(btn){ const card = btn.closest(".wcard"); const id = card.dataset.id; if (isLearned(id)) return;
-  addXP(wordXP(id)); ST.learned[id] = Date.now(); markDay(); save(); SFX.pop();
+  addXP(wordXP(id)); ST.learned[id] = Date.now(); srsSet(id, 0); markDay(); save(); SFX.pop();
   btn.classList.add("learned"); btn.innerHTML = "✓ Learned!";
   const plus = document.createElement("span"); plus.className = "plusOne"; plus.textContent = COMBO.n >= 2 ? `+1 · ${COMBO.n + 1} in a row 🔥` : "+1 ⭐"; btn.appendChild(plus);
   setTimeout(() => card.classList.add("out"), 260);
@@ -460,7 +460,7 @@ const spokenWord = w => w.type === "n" ? (w.pl === "PL" ? "die " : w.art + " ") 
 function wdeRow(w){ return canSpeak() ? `<div class="row wdeRow"><div class="wde grow">${gw(w)}</div><button class="spk" onclick="speakW(this,'w')" aria-label="Listen to the word">🔊</button></div>` : `<div class="wde">${gw(w)}</div>`; }
 function wexBox(w){ return `<div class="wex">${canSpeak() ? `<button class="spk spkS" onclick="speakW(this,'ex')" aria-label="Listen to the example">🔊</button>` : ""}<div class="a">${esc(w.ex)}</div><div class="b">${esc(w.exEn)}</div></div>`; }
 function speakW(el, part){ const card = el.closest("[data-id]"), w = card && W[card.dataset.id]; if (w) speakDe(part === "ex" ? w.ex : spokenWord(w)); }
-function unlearn(id){ addXP(-wordXP(id)); delete ST.learned[id]; save(); toast("Moved back to new words"); render(); }
+function unlearn(id){ addXP(-wordXP(id)); delete ST.learned[id]; if (ST.srs) delete ST.srs[id]; save(); toast("Moved back to new words"); render(); }
 
 /* ---------- GRAMMAR ---------- */
 function vGrammar(){ return `<div class="top"><h1>Grammar</h1><div class="sub">Clear rules with examples, then a short quiz</div></div><div class="wrap">${tricksEntry()}${prepEntry()}${groupCards()}</div>`; }
@@ -550,6 +550,7 @@ function startQuiz(type, id){ const n = S().qlen; let qs = [], title = "Quiz";
   else if (type === "cat"){ title = CAT[id].name; qs = vocabQs(CAT[id].words.map(i => W[i]), n); }
   else if (type === "today"){ title = "Today's words"; qs = vocabQs(todayWords().map(i => W[i]), n); }
   else if (type === "bookmarks"){ const sel = (BM_SEL && BM_SEL.length >= 4 ? BM_SEL : bmIds()).filter(i => W[i]); title = "My bookmarks"; qs = vocabQs(sel.map(i => W[i]), n); }
+  else if (type === "review"){ title = "Smart review"; qs = reviewQs(); }
   else if (type === "learned"){ title = "Review"; qs = vocabQs(Object.keys(ST.learned).filter(i => W[i]).map(i => W[i]), n); }
   else if (type === "mixed"){ title = "Mixed quiz"; const g = Object.keys(LESSONS).flatMap(lessonQs);
     const cj = shuffle(REG_VERBS).slice(0, 2).map(v => qConj(v, Math.floor(Math.random()*PERSONS.length)));
@@ -575,6 +576,7 @@ function answer(i){ if (QZ.answered) return; QZ.answered = true; stopTimer();
     if (o === q.a) b.classList.add("ok"); else if (j === i) b.classList.add("bad"); else b.classList.add("dim"); });
   if (ok){ QZ.score++; (QZ.ok = QZ.ok || []).push(q.key); SFX.right(); if (isPicQ(q)) picMark(q); const k = ST.wrong.findIndex(x => x.key === q.key); if (k >= 0) ST.wrong.splice(k, 1); }
   else { if (timeout) SFX.timeUp(); else SFX.wrong(); if (!ST.wrong.some(x => x.key === q.key)) ST.wrong.unshift(stripQ(q)); }
+  if (QZ.type === "review"){ const wid = qWordId(q); if (wid) srsAnswer(wid, ok); }
   save();
   const fb = $("#fb"); fb.className = "fb " + (ok ? "good" : "wrong");
   const title = ok ? "✓ Correct!" : timeout ? "⏰ Time's up!" : "✗ Wrong";
@@ -621,6 +623,7 @@ function finishQuiz(){ const pct = Math.round(QZ.score*100/QZ.qs.length), P = qu
   if (!revise){ ST.quiz.taken++; ST.quiz.pctSum += pct; if (pct === 100) cnt().perfect = (cnt().perfect || 0) + 1; funQuiz(pct); }
   if (QZ.type === "trick"){ ST.tricks = ST.tricks || {}; ST.tricks[QZ.id] = Math.max(ST.tricks[QZ.id] || 0, pct); }
   if (QZ.type === "lesson"){ ST.lsDone = ST.lsDone || {}; ST.lsDone[QZ.id] = ST.lsDone[QZ.id] || todayStr(); }
+  if (QZ.type === "review") ST.revDay = todayStr();
   ST.quiz.best = Math.max(ST.quiz.best || 0, pct); addXP(P.xp); markDay(); save();
   STACK[STACK.length-1] = {s:"result", pct, xp: P.xp, perfect: QZ.score === QZ.qs.length && P.xp > 0, revise, done: QZ.type === "lesson" || QZ.type === "trick", secs: QZ.secs}; render(true);
   setTimeout(() => { const r = $(".bigRing"); if (r) r.style.setProperty("--p", pct); }, 60);
@@ -630,7 +633,7 @@ function vResult(c){ const pct = c.pct; const col = pct >= 70 ? "var(--ok)" : pc
   const lessonId = QZ.type === "lesson" ? QZ.id : null;
   return `<div class="result"><div class="bigRing" style="--p:0;--c:${col}"><b><span>${pct}%<small>${QZ.score} of ${QZ.qs.length}</small></span></b></div>
     <h2>${msg[0]}</h2><p class="sub">${msg[1]}</p>${c.done ? `<div class="lsDoneBox" style="display:inline-block">✓ ${QZ.type === "trick" ? "Trick" : "Lesson"} learned</div><br>` : ""}${c.xp ? `<div class="xpGain">+${c.xp} points${c.perfect ? " · all right 🏆" : ""}${c.secs !== 30 ? ` · ${c.secs ? "⏱ " + c.secs + " s" : "no timer"} ×${quizMult(c.secs)}` : ""}</div>` : ""}${c.revise ? `<div class="xpGain rev">↻ Revision · no new points</div>` : ""}
-    <button class="btn full" style="margin-top:22px" onclick="retry()">Try again</button>
+    ${QZ.type !== "review" ? `<button class="btn full" style="margin-top:22px" onclick="retry()">Try again</button>` : srsDue().length ? `<button class="btn full" style="margin-top:22px" onclick="retry()">Review more (${srsDue().length} due)</button>` : `<div class="xpGain" style="margin-top:14px">🧠 Review done for today</div>`}
     ${lessonId ? `<button class="btn ghost full" onclick="STACK.pop();render(true)">Read lesson</button>` : ""}
     ${ST.wrong.length && QZ.type !== "wrong" ? `<button class="btn ghost full" onclick="STACK=[{s:'home',tab:'wrong'}];render(true)">Review wrong answers (${ST.wrong.length})</button>` : ""}
     <button class="btn ghost full" onclick="navTo('home')">Back to home</button></div>`; }
@@ -657,6 +660,7 @@ function quizHubBody(){
       <div style="font-weight:800;margin-top:4px">Article quiz</div><div class="sub">The #1 skill in German — guess the gender of each noun</div></div>
     <div class="card list" style="padding:4px 16px">
       ${row("🖼️","Picture quiz","See it, read it or hear it","picPicker()")}
+      ${row("🧠","Smart review",(n => n ? n + " learned word" + (n === 1 ? "" : "s") + " due today" : "Nothing due · learned words come back after 1, 3, 7, 30, 90 days")((srsFill(), srsDue().length)),"startQuiz('review')")}
       ${row("🎲","Mixed quiz","Words + grammar + verbs","startQuiz('mixed')")}
       ${row("📚","Vocabulary quiz","Meanings, opposites, fill the gap","startQuiz('vocab')")}
       ${row("🔤","Word meanings","German → English and English → German","startQuiz('meaning')")}
@@ -705,6 +709,7 @@ function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.rou
   <div class="sec">Learning</div><div class="card" style="padding:4px 16px">
     ${seg("myLv","My level (new words start here)",[["A1","A1"],["A2","A2"],["B1","B1"]])}${seg("daily","Daily new words",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]])}${seg("qlen","Quiz length (all right with the 30 s timer: 5 → 100 points, 10 → 200, 20 → 300)",[[5,"5"],[10,"10"],[20,"20"]])}
     ${sw("timer","Question timer",`${timeLimit()} seconds per question, with ticking sound`)}${S().timer ? seg("timerSecs","Time per question",TIME_OPTIONS.map(n => [n, n + " s"])) : ""}${timePtsNote()}${sw("colors","Show article colours",'<span class="c-der">der</span> · <span class="c-die">die</span> · <span class="c-das">das</span>')}</div>
+  ${remSection()}
   <div class="sec">Home screen</div><div class="card" style="padding:4px 16px">
     ${sw("hWotd","⭐ Word of the day","One new word every day")}${S().hWotd ? seg("wotdLv","Word of the day level",[["A1","A1"],["A2","A2"],["B1","B1"]]) : ""}
     ${sw("hTip","💡 Tipp des Tages","A short German tip every day")}${sw("hExam","🎓 Exam preparation","Goethe and telc practice: Lesen, Hören, Schreiben, Sprechen")}</div>
@@ -809,7 +814,7 @@ function flushUpdates(){ if (!UPD_PENDING.length || cur().s === "quiz") return;
   const list = UPD_PENDING; UPD_PENDING = []; setTimeout(() => list.forEach(a => window.showUpdateBanner(...a)), 600); }
 
 /* ---------- start ---------- */
-load(); migrate(); sesLoad(); welcomeCheck(); applyTheme(); checkFreeze(); markDay(); trackStart();
+load(); migrate(); sesLoad(); welcomeCheck(); applyTheme(); checkFreeze(); markDay(); srsFill(); remSync(); trackStart();
 if (matchMedia) try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme); }catch(e){}
 render();
 cloudInit();

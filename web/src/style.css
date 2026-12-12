@@ -564,3 +564,6 @@ button.chip{border:0;cursor:pointer;font-family:inherit} .skChip:active{transfor
 .tpRow b{display:block;color:var(--text);font-size:.95rem} .tpRow span.on{background:var(--goldSoft);color:var(--text);font-weight:700}
 .rsBm{display:flex;gap:10px;align-items:flex-start;margin:12px 2px 0;font-size:.92rem;line-height:1.35}
 .rsBm input{width:20px;height:20px;flex:none;margin-top:1px}
+.revCard{cursor:pointer;border:2px solid var(--gold)}
+.revCard.done{cursor:default;border-color:transparent;opacity:.9}
+.remAsk .btn.small{padding:10px 14px}

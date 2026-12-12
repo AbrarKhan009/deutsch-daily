@@ -1,14 +1,21 @@
 {
   "apk": {
-    "code": 6,
-    "name": "1.3.0",
-    "notes": "New: 🗣️ choose the German voice (male or female) and the speaking speed in Settings → Pronunciation, and 🔊 on every word card."
+    "code": 7,
+    "name": "1.4.0",
+    "notes": "New: 🔔 daily reminder — one notification a day so you never lose your streak (Settings → Daily reminder)."
   },
   "content": {
-    "version": 44,
+    "version": 45,
     "date": "2026-12-12",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 45,
+        "notes": [
+          "🧠 Smart review: words you learned come back after 1, 3, 7, 30 and 90 days so you don't forget them (Home and Quiz tab)",
+          "🔔 Daily reminder (needs app 1.4.0): one notification a day if you haven't learned yet, with your streak and words to review"
+        ]
+      },
       {
         "version": 44,
         "notes": [
