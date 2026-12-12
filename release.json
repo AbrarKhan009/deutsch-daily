@@ -5,10 +5,16 @@
     "notes": "New: 🔔 daily reminder — one notification a day so you never lose your streak (Settings → Daily reminder)."
   },
   "content": {
-    "version": 45,
+    "version": 46,
     "date": "2026-12-12",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 46,
+        "notes": [
+          "📱 The app fits every screen: tablets get a wider layout, bigger text and more columns; small phones and sideways phones fit too"
+        ]
+      },
       {
         "version": 45,
         "notes": [
