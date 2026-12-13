@@ -22,8 +22,14 @@ export let SES: Session | null = null;
 export const CLOUD: CloudStatus = {saving:false, lastSaved:0, error:"", timer:undefined, dirty:false, pulled:false};
 export function sesLoad(){ if (!native){ SES = null; sesSave(); return; }   // browser: also removes a session from before sign-in was app-only
   try{ SES = JSON.parse(localStorage.getItem(SESSION_KEY) || "null") || null; }catch(e){ SES = null; }
+  if (SES && !SES.refreshToken && SES.rtBox){ const rt = native.unseal?.(SES.rtBox); if (rt) SES.refreshToken = rt; }
   if (SES && SES.uid && !ownerGet()) ownerSet(SES.uid); }
-export function sesSave(){ try{ if (SES) localStorage.setItem(SESSION_KEY, JSON.stringify(SES)); else localStorage.removeItem(SESSION_KEY); }catch(e){} }
+// app 1.4.1+: the refresh token (it keeps the account signed in) is stored only encrypted by the phone's key store
+export function sesSave(){ try{ if (!SES){ localStorage.removeItem(SESSION_KEY); return; }
+    const box = SES.refreshToken && native ? native.seal?.(SES.refreshToken) : null;
+    const stored: Partial<Session> = Object.assign({}, SES);
+    if (box){ stored.rtBox = box; delete stored.refreshToken; } else delete stored.rtBox;
+    localStorage.setItem(SESSION_KEY, JSON.stringify(stored)); }catch(e){} }
 // The account whose progress is on this phone (not synced). Progress made without an account is given to the first account that signs in;
 // progress of one account is never given to another account.
 const OWNER_KEY = "dd_owner_v1";
@@ -63,7 +69,7 @@ export async function refreshUser(){ const j = await idt("accounts:lookup", {idT
 export const jwtBody = (t: any) => { try{ return JSON.parse(atob(String(t).split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); }catch(e){ return {}; } };
 export function setSES(v: any) { SES = v; }
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
-expose({ FIREBASE, ADMIN_UIDS, ownerGet, isUsernameEmail, isAdminUser, token });
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
+expose({ FIREBASE, ADMIN_UIDS, ownerGet, isUsernameEmail, isAdminUser, token, sesSave, sesLoad });
 exposeVar("SES", () => SES, (v: any) => { SES = v; });
 expose({ CLOUD });

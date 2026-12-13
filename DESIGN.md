@@ -81,7 +81,7 @@ Rules:
 1. **Layers.** `core` never imports `cloud` or `features`. `content` imports nothing but types and `core/bridge`.
 2. **Inversion.** `core/router.render()` calls the renderer that `main.ts` registers. `core/state.save()` runs hooks that `main.ts` registers (cloud sync, reminders).
 3. **Shared state** lives in one module and is changed through a setter (`setSES`, `setSTACK` …), never assigned from outside.
-4. **`window` bridge** (`core/bridge.ts`). Only names used by `onclick="…"` strings, by the Android app (`showUpdateBanner`, `appBack`, `onGoogleToken` …) and by tests are put on `window`, with `expose({...})`.
+4. **`window` bridge** (`core/bridge.ts`). Only names called by buttons (`act("click", ["name", …])` in `core/act.ts`: the CSP blocks inline `onclick="…"` code), by the Android app (`showUpdateBanner`, `appBack`, `onGoogleToken` …) and by tests are put on `window`, with `expose({...})`.
 5. **No unused exports** (knip), **strict TypeScript**, **ESLint**. `any` is a warning: new code should not add more (CI fails if the count grows).
 
 ## 7. Build and checks
@@ -89,6 +89,6 @@ Rules:
 | Command | What it does |
 |---|---|
 | `npm run build` | bundles `web/src` + CSS + fonts into one file `build/index.html` (+ `build/dict`) |
-| `npm run check` | tsc, ESLint, knip, content rules, inline handler check |
+| `npm run check` | tsc, ESLint, knip, content rules, button call check (no inline handlers, every called name on window) |
 | `python tests/test_*.py` | browser tests in Chrome (Playwright) |
 | `python tests/smoke_live.py` | checks the live site after a deploy |

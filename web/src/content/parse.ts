@@ -47,5 +47,5 @@ CATEGORIES.forEach(c => {
 const CAT_ORDER = ["phrases","daily","home","food","shop","numbers","time","celebrate","colours","small","verbs","adj","adv","people","character","body","health","feelings","clothes","weather","nature","kitchen","cooking","housing","city","transport","travel","countries","it","office","work","jobs","school","examwords","phone","money","hobbies","media","animals","sep","refl","link","letters","amt","emergency","society","b1"];
 CATEGORIES.sort((a, b) => (CAT_ORDER.indexOf(a.id) + 1 || 99) - (CAT_ORDER.indexOf(b.id) + 1 || 99));
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ WORDS });

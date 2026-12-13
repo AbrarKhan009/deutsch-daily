@@ -19,6 +19,7 @@ import { bDraw, tSwipe, vTGroup, vTrick, vTricks } from "./features/tricks";
 import { flushUpdates } from "./features/updates";
 import { vLvTest, vWelcome } from "./features/welcome";
 import { vCategory, vLearned, vToday, vWords } from "./features/words";
+import { act } from "./core/act";
 
    // tapping the open section again goes to its start
 window.appBack = function(){
@@ -37,7 +38,7 @@ export function renderScreen(scrollTop: any){ const c = cur(); const app = $("#a
   nav.classList.toggle("hide", noNav);
   const sec = section();
   nav.innerHTML = [["home","Home"],["words","Words"],["grammar","Grammar"],["quiz","Quiz"],["settings","Settings"]].map(([k,l]) =>
-    `<button class="${sec===k?"on":""}" onclick="navTo('${k==="quiz"?"quizhub":k}')"><span class="pill">${(ICON as any)[k]}</span>${l}</button>`).join("");
+    `<button class="${sec===k?"on":""}" ${act("click", ["navTo", String(k==="quiz"?"quizhub":k)])}><span class="pill">${(ICON as any)[k]}</span>${l}</button>`).join("");
   document.documentElement.style.setProperty("--navH", noNav ? "0px" : nav.offsetHeight + "px");   // bottom buttons (Start quiz) sit above the menu, never on top of it
   if (scrollTop) window.scrollTo(0, 0);
   if (c.s !== "exset" && c.s !== "story") stopTurns(); else if (TURNS.key && !TURNS.key.endsWith("-" + c.id) && !TURNS.key.includes("-" + c.id + "-")) stopTurns();   // left the text: stop the voice (before a quiz question speaks its word)

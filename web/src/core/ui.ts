@@ -1,6 +1,7 @@
 import { $, esc } from "./dom";
-import { S } from "./state";
+import { S, setS } from "./state";
 import { expose } from "./bridge";
+import { act } from "./act";
 
 export const ICON = {
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -36,10 +37,11 @@ export function openSheet(html: any){ closeSheet(true);
 export function closeSheet(now?: any){ const s = $(".scrim"), sh = $(".sheet"); sheetOpen = false; if (!sh) return;
   if (now){ s?.remove(); sh.remove(); return; }
   s?.classList.remove("show"); sh.classList.remove("show"); setTimeout(() => { s?.remove(); sh.remove(); }, 250); }
-export const header = (title: any, sub?: any) => `<div class="top"><div class="hdr"><button class="iconBtn" onclick="appBack()" aria-label="Back">${ICON.back}</button><h2>${esc(title)}</h2></div>${sub?`<div class="sub" style="padding-left:48px">${sub}</div>`:""}</div>`;
+export const header = (title: any, sub?: any) => `<div class="top"><div class="hdr"><button class="iconBtn" ${act("click", ["appBack"])} aria-label="Back">${ICON.back}</button><h2>${esc(title)}</h2></div>${sub?`<div class="sub" style="padding-left:48px">${sub}</div>`:""}</div>`;
 /* ---------- SETTINGS ---------- */
-export function sw(key: any, label: any, desc: any){ return `<div class="set"><div class="l"><b>${label}</b>${desc?`<span>${desc}</span>`:""}</div><button class="sw ${S()[key]?"on":""}" onclick="setS('${key}',!S().${key})" aria-label="${label}"></button></div>`; }
-export function seg(key: any, label: any, opts: any){ return `<div class="setBlock"><b>${label}</b><div class="seg">${opts.map(([v, l]: any) => `<button class="${String(S()[key])===String(v)?"on":""}" onclick='setS("${key}",${JSON.stringify(v)})'>${l}</button>`).join("")}</div></div>`; }
+export function sw(key: any, label: any, desc: any){ return `<div class="set"><div class="l"><b>${label}</b>${desc?`<span>${desc}</span>`:""}</div><button class="sw ${S()[key]?"on":""}" data-s="${key}" ${act("click", ["toggleS", String(key)])} aria-label="${label}"></button></div>`; }
+export function seg(key: any, label: any, opts: any){ return `<div class="setBlock"><b>${label}</b><div class="seg">${opts.map(([v, l]: any) => `<button class="${String(S()[key])===String(v)?"on":""}" ${act("click", ["setS", String(key), v])}>${l}</button>`).join("")}</div></div>`; }
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
-expose({ toast, closeSheet });
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
+const toggleS = (key: string) => setS(key, !S()[key]);
+expose({ toast, closeSheet, toggleS });

@@ -29,7 +29,7 @@ async def main():
         t = await pg.locator("#app").inner_text()
         check("settings: Home screen section with three switches", "home screen" in t.lower() and "Word of the day" in t and "Tipp des Tages" in t and "Exam preparation" in t)
         check("word of the day level only shown when it's on", "Word of the day level" not in t)
-        for k in ["hWotd", "hTip", "hExam"]: await pg.locator(f'button.sw[onclick*="{k}"]').click(); await pg.wait_for_timeout(150)
+        for k in ["hWotd", "hTip", "hExam"]: await pg.locator(f'button.sw[data-s="{k}"]').click(); await pg.wait_for_timeout(150)
         check("word of the day level appears when switched on", "Word of the day level" in await pg.locator("#app").inner_text())
         await pg.locator("text=Home screen").scroll_into_view_if_needed(); await pg.screenshot(path=str(SHOTS / "h1_settings.png"))
         await J("navTo('home')"); await pg.wait_for_timeout(300)

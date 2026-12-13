@@ -230,5 +230,5 @@ export function cat(id: any, name: any, de: any, icon: any, data: any){
   c!.data += "\n" + data;
 }
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ CATEGORIES, cat });

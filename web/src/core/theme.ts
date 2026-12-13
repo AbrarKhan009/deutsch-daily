@@ -11,5 +11,5 @@ export function applyTheme(){ const t = S().theme; const dark = t === "dark" || 
   if (native && native.setDark) try{ native.setDark(dark); }catch(e){} }
 window.setSystemDark = (d: any) => { window.__systemDark = !!d; applyTheme(); };
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ applyTheme });

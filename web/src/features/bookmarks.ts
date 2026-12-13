@@ -7,11 +7,12 @@ import { ICON, header, toast } from "../core/ui";
 import { swCard, swList } from "./reading";
 import { wdeRow, wexBox } from "./words";
 import { expose } from "../core/bridge";
+import { act, THIS } from "../core/act";
 
 /* ---------- bookmarked words ---------- */
 export function bmIds(){ return Object.keys(ST.bookmarks || {}).filter(id => W[id]).sort((a,b) => ST.bookmarks[b] - ST.bookmarks[a]); }
 const isBm = (id: any) => !!(ST.bookmarks && ST.bookmarks[id]);
-export function bmBtn(id: any){ return `<button class="bm ${isBm(id)?"on":""}" data-bm="${esc(id)}" onclick="event.stopPropagation();toggleBm(this)" aria-label="Bookmark word">${ICON.star}</button>`; }
+export function bmBtn(id: any){ return `<button class="bm ${isBm(id)?"on":""}" data-bm="${esc(id)}" ${act("click", ["stop"], ["toggleBm", THIS])} aria-label="Bookmark word">${ICON.star}</button>`; }
 function toggleBm(btn: any){ const id = btn.dataset.bm;
   if (isBm(id)){ delete ST.bookmarks[id]; toast("Bookmark removed"); } else { ST.bookmarks[id] = Date.now(); toast("Word bookmarked ⭐"); SFX.pop(); }
   save(); document.querySelectorAll<HTMLElement>(`[data-bm="${CSS.escape(id)}"]`).forEach(b => b.classList.toggle("on", isBm(id)));
@@ -31,14 +32,14 @@ export function vBookmarks(c: any){ const ids = bmIds(), sw = swList(), n = ids.
   const swPick = ty === "all" || ty === "s" ? swLv : [];
   BM_SEL = pick;
   const tyName = (BM_TYPES.find(x => x[0] === ty) || [0, ""])[1];
-  const segBtn = (v: any, l: any) => `<button class="${lv === v ? "on" : ""}" onclick="bmSet('lv','${v}')">${l}<span class="bmN">${lvCount(v)}</span></button>`;
-  const chip = (k: any, l: any, cnt: any) => `<button class="${ty === k ? "on" : ""}" onclick="bmSet('ty','${k}')">${l} · ${cnt}</button>`;
+  const segBtn = (v: any, l: any) => `<button class="${lv === v ? "on" : ""}" ${act("click", ["bmSet", "lv", String(v)])}>${l}<span class="bmN">${lvCount(v)}</span></button>`;
+  const chip = (k: any, l: any, cnt: any) => `<button class="${ty === k ? "on" : ""}" ${act("click", ["bmSet", "ty", String(k)])}>${l} · ${cnt}</button>`;
   const groups = ty === "all" ? BM_TYPES.filter(([k]) => k !== "s").map(([k, l]) => [l, pick.filter(id => bmType(W[id]) === k)]).filter(g => g[1].length) : [[null, pick]];
   const label = `${lv === "all" ? "" : lv + " "}${ty === "all" ? "words" : (tyName as any).toLowerCase()}`;
   return header("Bookmarked words", `${n} word${n===1?"":"s"}`) + `<div class="wrap">
     <div class="seg bmLv">${segBtn("all", "All")}${segBtn("A1", "A1")}${segBtn("A2", "A2")}${segBtn("B1", "B1")}</div>
     <div class="chips bmTy">${chip("all", "All types", inLv.length + swLv.length)}${BM_TYPES.filter(([k]) => count(k)).map(([k, l]) => chip(k, l, count(k))).join("")}</div>
-    ${pick.length ? `<button class="btn full" style="margin-bottom:12px" onclick="startQuiz('bookmarks')" ${pick.length<4?"disabled":""}>Quiz ${pick.length === ids.length ? "my bookmarks" : `these ${pick.length} ${label}`}${pick.length<4?" (needs 4 words)":""}</button>` : ""}
+    ${pick.length ? `<button class="btn full" style="margin-bottom:12px" ${act("click", ["startQuiz", "bookmarks"])} ${pick.length<4?"disabled":""}>Quiz ${pick.length === ids.length ? "my bookmarks" : `these ${pick.length} ${label}`}${pick.length<4?" (needs 4 words)":""}</button>` : ""}
     ${groups.map(([l, g]) => (l ? `<div class="sec">${l} · ${g!.length}</div>` : "") + (g! as any).map((id: any) => bmCard(W[id])).join("")).join("")}
     ${swPick.length ? `<div class="sec">From the stories · ${swPick.length}</div>${swPick.map(swCard).join("")}` : ""}
     ${!pick.length && !swPick.length ? `<div class="empty"><div class="e">⭐</div>No ${label} bookmarked yet.</div>` : ""}</div>`; }
@@ -47,5 +48,5 @@ function bmCard(w: any){ const g = w.type === "n" ? (w.pl === "PL" ? " · plural
     ${wdeRow(w)}${w.type==="n"?`<div class="wpl">${w.pl==="PL"?"Only used in the plural":w.pl==="–"?"Plural: usually no plural":"Plural: die "+esc(w.pl)}</div>`:""}
     <div class="wen">${esc(w.en)}</div>${wexBox(w)}${relHtml(w)}</div>`; }
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ bmIds, isBm, toggleBm, bmSet });

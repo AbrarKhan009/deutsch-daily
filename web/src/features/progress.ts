@@ -11,6 +11,7 @@ import { closeSheet, confetti, header, openSheet, sheetOpen, toast } from "../co
 import { bmBtn } from "./bookmarks";
 import { pics } from "./pictures";
 import { expose } from "../core/bridge";
+import { act } from "../core/act";
 
 /* ---------- Motivation: levels, badges, daily goal, weekly challenge, streak freeze, word of the day (content v34) ----------
    State (synced): ST.badges {id: date}, ST.spent {date: points spent}, ST.freezes {date: 1}, ST.wk {w, quiz, perfect, done}.
@@ -128,8 +129,8 @@ function freezeSheet(){ const o: any = FREEZE_OFFER; FREEZE_OFFER = null; ST.fla
   const can = xpTotal() >= FREEZE_COST;
   openSheet(`<div style="text-align:center"><div style="font-size:3.2rem">🥶</div><h3>You missed yesterday</h3>
     <p class="sub">Your ${o.n}-day streak is about to end.${can ? ` Save it with a streak freeze for ${FREEZE_COST} points?` : ` A streak freeze costs ${FREEZE_COST} points — you have ${xpTotal()}.`}</p>
-    ${can ? `<button class="btn gold full" style="margin-top:12px" onclick="useFreeze('${o.day}')">❄️ Save my streak (−${FREEZE_COST} points)</button>` : ""}
-    <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">${can ? "No, start again" : "OK"}</button></div>`); }
+    ${can ? `<button class="btn gold full" style="margin-top:12px" ${act("click", ["useFreeze", String(o.day)])}>❄️ Save my streak (−${FREEZE_COST} points)</button>` : ""}
+    <button class="btn ghost full" style="margin-top:8px" ${act("click", ["closeSheet"])}>${can ? "No, start again" : "OK"}</button></div>`); }
 function useFreeze(day: any){ if (xpTotal() < FREEZE_COST || ST.days.includes(day)) return closeSheet();
   ST.days.push(day); ST.days.sort(); ST.freezes = ST.freezes || {}; ST.freezes[day] = 1;
   ST.spent = ST.spent || {}; ST.spent[todayStr()] = (ST.spent[todayStr()] || 0) + FREEZE_COST;
@@ -139,19 +140,19 @@ function wotd(){ const lv = S().wotdLv || "A1", list = WORDS.filter(w => w.lvl =
   let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0; return list[h % list.length]; }
 export function wotdCard(){ const w = wotd(); if (!w || isLearned(w.id)) return ""; const lv = S().wotdLv || "A1", done = false;   // learned: the card goes away until tomorrow
   const art = w.type === "n" && S().colors ? `<span class="c-${w.art}">${w.art}</span> ` : w.type === "n" ? w.art + " " : "";
-  return `<div class="card wotd"><div class="row"><div class="grow"><div class="typ">⭐ Word of the day · <span class="link" onclick="wotdLevel()">${lv} ▾</span></div>
+  return `<div class="card wotd"><div class="row"><div class="grow"><div class="typ">⭐ Word of the day · <span class="link" ${act("click", ["wotdLevel"])}>${lv} ▾</span></div>
       <div class="wotdW">${art}${esc(w.de)}</div><div class="sub">${esc(w.en)}</div></div>
-      <div class="wotdBtns">${bmBtn(w.id)}<button class="spk" onclick="speakDe(${esc(JSON.stringify(label(w)))})" aria-label="Listen">🔊</button></div></div>
+      <div class="wotdBtns">${bmBtn(w.id)}<button class="spk" ${act("click", ["speakDe", String(label(w))])} aria-label="Listen">🔊</button></div></div>
     <div class="wotdEx">${esc(w.ex)}<span>${esc(w.exEn)}</span></div>
-    <button class="btn ${done ? "ghost" : ""} small full" style="margin-top:10px" onclick="wotdLearn()" ${done ? "disabled" : ""}>${done ? "✓ Learned" : "✓ Mark as learned"}</button></div>`; }
+    <button class="btn ${done ? "ghost" : ""} small full" style="margin-top:10px" ${act("click", ["wotdLearn"])} ${done ? "disabled" : ""}>${done ? "✓ Learned" : "✓ Mark as learned"}</button></div>`; }
 function wotdLearn(){ const w = wotd(); if (!w || isLearned(w.id)) return; addXP(wordXP(w.id)); ST.learned[w.id] = Date.now(); markDay(); save(); SFX.pop(); toast(`✓ ${w.de} learned · new word tomorrow`); render(); }
-function wotdLevel(){ const row = (lv: any, d: any) => `<div class="pack ${S().wotdLv === lv ? "on" : ""}" onclick="setS('wotdLv','${lv}');closeSheet()"><span class="radio"></span><div class="grow"><b>${lv}</b><span>${d}</span></div></div>`;
+function wotdLevel(){ const row = (lv: any, d: any) => `<div class="pack ${S().wotdLv === lv ? "on" : ""}" ${act("click", ["setS", "wotdLv", String(lv)], ["closeSheet"])}><span class="radio"></span><div class="grow"><b>${lv}</b><span>${d}</span></div></div>`;
   openSheet(`<h3>⭐ Word of the day</h3><p class="sub">Which level should your word of the day be?</p><div class="packs">
     ${row("A1", "Beginner — everyday basics")}${row("A2", "Elementary — more everyday topics")}${row("B1", "Intermediate — work, society, opinions")}</div>`); }
 /* --- the motivation card on the home screen --- */
 export function funCard(){ const xp = xpTotal(), L = levelInfo(xp), c = challenge(), nb = Object.keys(ST.badges || {}).length;
   return `<div class="card funCard">
-    <div class="row" onclick="go('badges')" style="cursor:pointer"><div class="lvBadge">${L.n}</div><div class="grow"><div style="font-weight:800">${L.name}</div>
+    <div class="row" ${act("click", ["go", "badges"])} style="cursor:pointer"><div class="lvBadge">${L.n}</div><div class="grow"><div style="font-weight:800">${L.name}</div>
       <div class="bar" style="margin-top:6px"><i style="width:${L.p}%"></i></div><div class="sub" style="font-size:.78rem;margin-top:4px">${L.next ? `${L.need} points to ${LEVELS[L.i + 1][1]}` : "Top level reached!"} · 🏅 ${nb} badge${nb === 1 ? "" : "s"} ›</div></div></div>
     ${c.done ? "" : `<div class="wkCh"><div class="row"><span style="font-size:1.3rem">${c.done ? "🏆" : c.ico}</span><div class="grow"><div style="font-weight:700;font-size:.9rem">Weekly challenge: ${c.text}</div>
       <div class="sub" style="font-size:.78rem">${c.done ? `Done! +${CHALLENGE_BONUS} points` : `${c.val} of ${c.goal} · +${CHALLENGE_BONUS} points · new challenge every Monday`}</div></div></div>
@@ -178,10 +179,10 @@ export function funCheck(){ if (typeof cur !== "function" || !FUN_SCREENS.includ
   if (L.i > ST.flags.lvl){ ST.flags.lvl = L.i; save(); return celebrateSheet("⬆️", "Level up!", `You are now <b>${L.name}</b>.`, `Level ${L.n}`); }
   if (L.i < ST.flags.lvl) ST.flags.lvl = L.i;
   if (fresh.length){ save(); const b = fresh[0];
-    return celebrateSheet(b.ico, "New badge!", `<b>${b.name}</b> — ${b.how}.${fresh.length > 1 ? ` And ${fresh.length - 1} more.` : ""}`, `+${freshPts} points<div><span class="link" style="font-size:.9rem" onclick="closeSheet();go('badges')">See all badges ›</span></div>`); } }
+    return celebrateSheet(b.ico, "New badge!", `<b>${b.name}</b> — ${b.how}.${fresh.length > 1 ? ` And ${fresh.length - 1} more.` : ""}`, `+${freshPts} points<div><span class="link" style="font-size:.9rem" ${act("click", ["closeSheet"], ["go", "badges"])}>See all badges ›</span></div>`); } }
 function celebrateSheet(ico: any, title: any, text: any, big: any){ SFX.celebrate(); confetti();
   openSheet(`<div style="text-align:center"><div style="font-size:3.4rem">${ico}</div><h3>${title}</h3><p class="sub">${text}</p><div class="skBonus" style="font-size:1.5rem">${big}</div>
-    <button class="btn full" style="margin-top:14px" onclick="closeSheet()">Great!</button></div>`); }
+    <button class="btn full" style="margin-top:14px" ${act("click", ["closeSheet"])}>Great!</button></div>`); }
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ levelInfo, BADGE_GROUPS, BADGES, BADGES_V40, BADGE, badgePts, wkState, challenge, useFreeze, wotd, wotdLearn, wotdLevel });

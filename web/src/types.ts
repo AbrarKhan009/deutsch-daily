@@ -157,6 +157,9 @@ export interface NativeApp {
   shareData?(subject: string, text: string): void;
   vibrate?(ms: number): void;
   googleSignIn?(clientId?: string, redirect?: string): void;
+  googleSignInUrl?(authUri: string): void;   // app 1.4.1+: code flow
+  seal?(text: string): string | null;   // app 1.4.1+: encrypt with the phone's key store
+  unseal?(box: string): string | null;
   dictLoad?(name: string): string;
   ttsVoices?(): string;
   setReminder?(json: string): void;
@@ -180,6 +183,7 @@ declare global {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- arguments come from Java
     showUpdateBanner?: (...args: any[]) => void;
     onGoogleToken?: (idToken: string) => Promise<void>;
+    onGoogleCode?: (query: string) => Promise<void>;   // app 1.4.1+
     onGoogleError?: (msg?: string) => void;
     onTtsError?: (msg?: string) => void;
     onNotifPerm?: (granted: boolean) => void;
@@ -219,6 +223,7 @@ export interface Session {
   name: string;
   idToken: string;
   refreshToken: string;
+  rtBox?: string;   // app 1.4.1+: the refresh token as stored, encrypted by the phone's key store
   exp: number;
   provider?: string;
   verified?: boolean;

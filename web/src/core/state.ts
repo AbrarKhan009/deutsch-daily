@@ -32,6 +32,6 @@ export function setS(k: any, v: any){ S()[k] = v; if (k === "myLv") ST.today = n
 const SAVE_HOOKS: any = [];
 export function onSave(f: any) { SAVE_HOOKS.push(f); }
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ load, weekStart, save, S, todayStr, dayKey, setS });
 exposeVar("ST", () => ST, (v: any) => { ST = v; });

@@ -59,5 +59,5 @@ export function vocabQs(words: any, n: any){ const gens = [qDeEn, qEnDe, qOpp, q
 export function qWordId(q: any){ const p = String(q.key || "").split(":"); if (p.length < 2 || ["ls", "cj", "tr", "trb"].includes(p[0])) return null;
   const id = p.slice(p[0] === "trw" ? 2 : 1).join(":"); return W[id] ? id : null; }
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ conj, lessonQs, qWordId });

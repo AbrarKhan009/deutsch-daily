@@ -1,9 +1,10 @@
-import { $, esc, jsq } from "./dom";
+import { $, esc } from "./dom";
 import { native } from "./native";
 import { cur, render } from "./router";
 import { S, save } from "./state";
 import { openSheet, toast } from "./ui";
 import { expose, exposeVar } from "./bridge";
+import { act } from "./act";
 
 /* ---------- German text-to-speech ---------- */
 export function speakDe(text: any){ stopTurns(true);
@@ -48,12 +49,13 @@ function playTurns(key: any, turns: any, from?: any){ stopTurns(true); hush();
     if (de.length) u.voice = de[(pool.indexOf(v.name) + 1) % de.length]; u.pitch = t.who[0] === "m" ? 0.7 : t.who === "f2" ? 1.35 : 1; u.onend = go; speechSynthesis.speak(u); };
   next(); playUi(); }
 function pauseTurns(){ if (!TURNS.key) return; TURNS.id++; clearTimeout(TURNS.timer); hush(); TURNS.playing = false; playUi(); }
+const playAgain = (key: string, make: () => unknown) => playTurns(key, make());
 function playToggle(key: any, make: any){ if (TURNS.key === key && TURNS.playing) return pauseTurns();
   if (TURNS.key === key && TURNS.list) return playTurns(key, TURNS.list, TURNS.pos);
   playTurns(key, make()); }
 export function playBtn(key: any, label: any, make: any, cls?: any){ const on = TURNS.key === key;
-  return `<button class="btn ${cls || "gold"}" data-play="${key}" data-label="${label}" onclick="playToggle('${key}', ${make})">${on && TURNS.playing ? "⏸ Pause" : on ? "▶ Weiter" : label}</button>
-    <button class="btn ghost small" data-replay="${key}" ${on ? "" : "hidden"} onclick="playTurns('${key}', (${make})())" aria-label="Start again">↺</button>`; }
+  return `<button class="btn ${cls || "gold"}" data-play="${key}" data-label="${label}" ${act("click", ["playToggle", String(key), make])}>${on && TURNS.playing ? "⏸ Pause" : on ? "▶ Weiter" : label}</button>
+    <button class="btn ghost small" data-replay="${key}" ${on ? "" : "hidden"} ${act("click", ["playAgain", String(key), make])} aria-label="Start again">↺</button>`; }
 function playUi(){ document.querySelectorAll<HTMLElement>("[data-play]").forEach((b: any) => { const on = TURNS.key === b.dataset.play;
     b.textContent = on && TURNS.playing ? "⏸ Pause" : on ? "▶ Weiter" : b.dataset.label; });
   document.querySelectorAll<HTMLElement>("[data-replay]").forEach(b => b.hidden = TURNS.key !== b.dataset.replay); }
@@ -67,7 +69,7 @@ export const sentTurns = (s: any) => (s.match(/[^.!?]+[.!?]+[“”"]?\s*|[^.!?]
 const NAMES_F = /^(Frau|Lena|Amira|Sara|Maria|Jana|Leyla|Sophie|Claudia|Elif|Sabine|Leonie|Anna|Julia|Lisa|Laura|Emma|Mia|Nina|Eva|Hanna|Sandra|Petra|Aylin|Fatma)\b|(in|innen)$/;
 const NAMES_M = /^(Dr\. |(Herr|Murat|Tom|Ali|Jonas|Karim|Kofi|Daniel|Ben|Markus|Jan|Frank|Max|Paul|Lukas|Felix|Peter|Thomas|Stefan|Ahmed|Omar|Kellner|Kunde|Hausmeister|Verkäufer|Lehrer|Arzt|Chef)\b)/;
 const NAMES_N = /^(Durchsage|Thema der Woche|Anzeige|Person|Situation|Tipp|Alle)\b/;
-function nameTurns(lines: any){ const tag: any = {}, n: any = {f: 0, m: 0}; let alt = 0;
+export function nameTurns(lines: any){ const tag: any = {}, n: any = {f: 0, m: 0}; let alt = 0;
   return lines.map((l: any) => { const m = l.match(/^([^:]{1,20}):\s/); if (!m) return {text: l, who: "n"};
     const name = m[1].replace(/,.*$/, "").trim();
     if (!(name in tag)){ const g = NAMES_N.test(name) ? "n" : NAMES_F.test(name) ? "f" : NAMES_M.test(name) ? "m" : ["f", "m"][alt++ % 2];
@@ -91,31 +93,32 @@ function voiceSheet(){
     return; }
   VOICE_TRIES = 0;
   const row = (name: any, label: any, sub: any) => { const on = (S().voice || "") === name;
-    return `<div class="item voiceRow ${on ? "on" : ""}"><button class="spk" onclick="voiceTry(${jsq(name)})" aria-label="Listen to ${esc(label)}">▶</button>
-      <div class="grow" style="cursor:pointer" onclick="voicePick(${jsq(name)})"><div class="t">${esc(label)}${on ? " ✓" : ""}</div><div class="d">${sub}</div></div>
-      <button class="btn small ${on ? "" : "ghost"}" onclick="voicePick(${jsq(name)})">${on ? "Chosen" : "Use"}</button></div>`; };
+    return `<div class="item voiceRow ${on ? "on" : ""}"><button class="spk" ${act("click", ["voiceTry", String(name)])} aria-label="Listen to ${esc(label)}">▶</button>
+      <div class="grow" style="cursor:pointer" ${act("click", ["voicePick", String(name)])}><div class="t">${esc(label)}${on ? " ✓" : ""}</div><div class="d">${sub}</div></div>
+      <button class="btn small ${on ? "" : "ghost"}" ${act("click", ["voicePick", String(name)])}>${on ? "Chosen" : "Use"}</button></div>`; };
   openSheet(`<h3>🗣️ Choose a voice</h3><p class="sub">Tap ▶ to listen. Android doesn't say which voices are male or female, so pick the one that sounds clearest to you.</p>
     <div class="list" style="margin-top:10px">${row("", "Phone default", "The voice your phone normally uses")}
     ${VOICES.map((v: any, i: any) => row(v.name, "Voice " + (i + 1), `${v.local ? "Works offline" : "Needs internet"} · <span style="opacity:.7">${esc(v.name)}</span>`)).join("")}</div>
-    <button class="btn ghost full" style="margin-top:12px" onclick="manVoiceSheet()">♂ Man's voice in conversations: ${manVoiceLabel()} ›</button>
-    ${native.ttsSettings ? `<button class="btn ghost full" style="margin-top:12px" onclick="native.ttsSettings()">More voices: phone text-to-speech settings ›</button>` : ""}`); }
+    <button class="btn ghost full" style="margin-top:12px" ${act("click", ["manVoiceSheet"])}>♂ Man's voice in conversations: ${manVoiceLabel()} ›</button>
+    ${native.ttsSettings ? `<button class="btn ghost full" style="margin-top:12px" ${act("click", ["native.ttsSettings"])}>More voices: phone text-to-speech settings ›</button>` : ""}`); }
 function manVoiceLabel(){ const pool = voicePool(), m = manVoice(pool), i: any = (VOICES || []).findIndex((x: any) => x.name === m);
   return m ? (S().voiceM ? "" : "auto · ") + "Voice " + (i + 1) : "not chosen"; }
 const MAN_SAMPLE = "Hallo, ich bin Murat. Ich komme aus Berlin.";
+const voiceSample = (name: string) => native?.speakWith?.(MAN_SAMPLE, name, +S().rate || 0.9);
 function manVoiceSheet(){ VOICES = voiceList(); if (!VOICES) return voiceSheet();
   const row = (v: any, i: any) => { const on = S().voiceM === v.name;
-    return `<div class="item voiceRow ${on ? "on" : ""}"><button class="spk" onclick="native.speakWith(${jsq(MAN_SAMPLE)}, ${jsq(v.name)}, +S().rate || 0.9)" aria-label="Listen to voice ${i + 1}">▶</button>
-      <div class="grow" style="cursor:pointer" onclick="manVoicePick(${jsq(v.name)})"><div class="t">Voice ${i + 1}${on ? " ✓" : ""}</div><div class="d">${v.local ? "Works offline" : "Needs internet"} · <span style="opacity:.7">${esc(v.name)}</span></div></div>
-      <button class="btn small ${on ? "" : "ghost"}" onclick="manVoicePick(${jsq(v.name)})">${on ? "Chosen" : "Man"}</button></div>`; };
+    return `<div class="item voiceRow ${on ? "on" : ""}"><button class="spk" ${act("click", ["voiceSample", String(v.name)])} aria-label="Listen to voice ${i + 1}">▶</button>
+      <div class="grow" style="cursor:pointer" ${act("click", ["manVoicePick", String(v.name)])}><div class="t">Voice ${i + 1}${on ? " ✓" : ""}</div><div class="d">${v.local ? "Works offline" : "Needs internet"} · <span style="opacity:.7">${esc(v.name)}</span></div></div>
+      <button class="btn small ${on ? "" : "ghost"}" ${act("click", ["manVoicePick", String(v.name)])}>${on ? "Chosen" : "Man"}</button></div>`; };
   openSheet(`<h3>♂ Man's voice</h3><p class="sub">In listening texts and conversations, men speak with this voice and women with your main voice. Tap ▶ and choose the voice that sounds like a man.</p>
     <div class="list" style="margin-top:10px">${VOICES.map(row).join("")}</div>
     ${VOICES.length < 2 ? `<p class="sub" style="margin-top:10px">Your phone has only one German voice. Men will speak more slowly so you can tell them apart. More voices: phone text-to-speech settings.</p>` : ""}
-    ${S().voiceM ? `<button class="btn ghost full" style="margin-top:10px" onclick="manVoicePick('')">Choose automatically</button>` : ""}
-    ${native!.ttsSettings ? `<button class="btn ghost full" style="margin-top:8px" onclick="native.ttsSettings()">More voices: phone text-to-speech settings ›</button>` : ""}`); }
+    ${S().voiceM ? `<button class="btn ghost full" style="margin-top:10px" ${act("click", ["manVoicePick", ""])}>Choose automatically</button>` : ""}
+    ${native!.ttsSettings ? `<button class="btn ghost full" style="margin-top:8px" ${act("click", ["native.ttsSettings"])}>More voices: phone text-to-speech settings ›</button>` : ""}`); }
 function manVoicePick(name: any){ S().voiceM = name; save(); if (name) native?.speakWith?.(MAN_SAMPLE, name, +S().rate || 0.9); manVoiceSheet(); }
 function voiceTry(name: any){ native?.speakWith?.(VOICE_SAMPLE, name, +S().rate || 0.9); }
 function voicePick(name: any){ S().voice = name; save(); voiceTry(name); voiceSheet(); if (cur().s === "settings") render(); }
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
-expose({ speakDe, HUSH, playTurns, playToggle, sentTurns, nameTurns, voiceSheet, manVoiceSheet, manVoicePick, voiceTry, voicePick });
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
+expose({ speakDe, HUSH, playTurns, playToggle, playAgain, voiceSample, sentTurns, nameTurns, voiceSheet, manVoiceSheet, manVoicePick, voiceTry, voicePick });
 exposeVar("TURNS", () => TURNS, (v: any) => { TURNS = v; });

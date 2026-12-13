@@ -286,5 +286,5 @@ export const READING: Story[] = [
      ["What happened in the afternoon?", ["It started to rain","They missed the train","The sun came out"], 0, "“es fing an zu regnen”"]] },
 ];
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ READING_NAMES, READING_COMMON, READING });

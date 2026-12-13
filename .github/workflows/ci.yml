@@ -102,7 +102,7 @@ jobs:
       - run: npm run build
       - name: Published app matches the source
         run: cmp -s build/index.html docs/app/index.html || echo "::warning::docs/app/index.html differs from a fresh build (not published yet?)"
-      - run: pip install -r tests/requirements.txt
+      - run: pip install --require-hashes -r tests/requirements.txt
       - name: Browser tests (Chrome) and Android safety checks (JDK + openssl)
         env:
           PYTHONIOENCODING: utf-8

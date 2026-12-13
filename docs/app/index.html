@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- Only these servers can be reached, no frames (keeps the app bridge away from other pages). 'unsafe-eval': the Android app talks to the page with evaluateJavascript. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://deutschdaily.goatcounter.com; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' file: https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://api.web3forms.com https://abrarkhan009.github.io; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<!-- Only these servers can be reached, no frames (keeps the app bridge away from other pages). Scripts: only the app's own script (by its hash), no onclick="…" code, nothing built from text (the Android app's evaluateJavascript is not limited by this rule). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AE+AAcS9R921v+kM4NVY7QZ0OVAGdo2l6lz5/EADrL4=' 'sha256-86XMruECh8G5ecoK0zT78XRQr5KyZo+Lw7XgbIx9H2s=' 'sha256-HwJ1+U+CrSTjVHfZKVjoEwomMWrOR6L2AjlkRJsQ4vk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://deutschdaily.goatcounter.com; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://abrarkhan009.github.io; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="48">
+<meta name="content-version" content="49">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -10888,9 +10888,9 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
       const m = k.match(/^(.*)@(\d+)$/);
       g[m ? m[1] + "@" + map[+m[2]] : k] = v;
     }
-    const N = RD_LONG_N[r.id] || {};
+    const N2 = RD_LONG_N[r.id] || {};
     out.forEach(([de], i) => {
-      for (const [start, words] of Object.entries(N)) if (de.startsWith(start) && add.some((a) => a[1][0] === de))
+      for (const [start, words] of Object.entries(N2)) if (de.startsWith(start) && add.some((a) => a[1][0] === de))
         for (const [w, v] of Object.entries(words)) g[w.replace(/@$/, "") + "@" + i] = v;
     });
     r.g = g;
@@ -13740,12 +13740,25 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
     } catch (e) {
       SES = null;
     }
+    if (SES && !SES.refreshToken && SES.rtBox) {
+      const rt = native.unseal?.(SES.rtBox);
+      if (rt) SES.refreshToken = rt;
+    }
     if (SES && SES.uid && !ownerGet()) ownerSet(SES.uid);
   }
   function sesSave() {
     try {
-      if (SES) localStorage.setItem(SESSION_KEY, JSON.stringify(SES));
-      else localStorage.removeItem(SESSION_KEY);
+      if (!SES) {
+        localStorage.removeItem(SESSION_KEY);
+        return;
+      }
+      const box = SES.refreshToken && native ? native.seal?.(SES.refreshToken) : null;
+      const stored = Object.assign({}, SES);
+      if (box) {
+        stored.rtBox = box;
+        delete stored.refreshToken;
+      } else delete stored.rtBox;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(stored));
     } catch (e) {
     }
   }
@@ -13839,7 +13852,7 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
   function setSES(v) {
     SES = v;
   }
-  expose({ FIREBASE, ADMIN_UIDS, ownerGet, isUsernameEmail, isAdminUser, token });
+  expose({ FIREBASE, ADMIN_UIDS, ownerGet, isUsernameEmail, isAdminUser, token, sesSave, sesLoad });
   exposeVar("SES", () => SES, (v) => {
     SES = v;
   });
@@ -13849,8 +13862,8 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
   var logo_svg_default = '<defs>\n  <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">\n    <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>\n    <stop offset=".33" stop-color="#DD1F26"/><stop offset=".64" stop-color="#DD1F26"/>\n    <stop offset=".64" stop-color="#F7C21B"/><stop offset="1" stop-color="#F2A900"/>\n  </linearGradient>\n  <linearGradient id="dflag" x1="0" y1="0" x2="0" y2="1">\n    <stop offset="0" stop-color="#1A1A1A"/><stop offset=".36" stop-color="#1A1A1A"/>\n    <stop offset=".36" stop-color="#DD1F26"/><stop offset=".68" stop-color="#DD1F26"/>\n    <stop offset=".68" stop-color="#F2B705"/><stop offset="1" stop-color="#F2B705"/>\n  </linearGradient>\n  <linearGradient id="curl" x1="0" y1="0" x2="1" y2="1">\n    <stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#E9A800"/>\n  </linearGradient>\n  <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#000" flood-opacity=".18"/></filter>\n</defs>\n<!-- calendar body + speech tail, white page with flag-coloured frame -->\n<path d="M44 44h112a14 14 0 0 1 14 14v84l-22 22H78l-26 20 4-20h-12a14 14 0 0 1-14-14V58a14 14 0 0 1 14-14z"\n      fill="#FFFFFF" stroke="url(#flag)" stroke-width="9" stroke-linejoin="round"/>\n<!-- black header band -->\n<path d="M44 44h112a14 14 0 0 1 14 14v12H30V58a14 14 0 0 1 14-14z" fill="#1A1A1A"/>\n<!-- page curl -->\n<path d="M147 165.5l24.5-24.5c-9 0-16.5 2.5-20.5 7s-5 10-4 17.5z" fill="url(#curl)" filter="url(#sh)"/><path d="M151 161.5c0-5 1.5-9 4.5-12s7-4.5 12-4.5" fill="none" stroke="#FFF6C8" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>\n<!-- binder rings -->\n<circle cx="74" cy="58" r="6" fill="#FFFFFF"/><circle cx="126" cy="58" r="6" fill="#FFFFFF"/>\n<rect x="70.5" y="30" width="7" height="30" rx="3.5" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="2"/>\n<rect x="122.5" y="30" width="7" height="30" rx="3.5" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="2"/>\n<!-- wordmark -->\n<text x="100" y="117" text-anchor="middle" font-family="J" font-weight="800" font-size="31" letter-spacing="-0.8"><tspan fill="url(#dflag)">D</tspan><tspan fill="#1A1A1A">eutsch</tspan></text>\n<text x="100" y="142" text-anchor="middle" font-family="J" font-weight="700" font-size="20" fill="#1A1A1A">daily</text>\n';
 
   // web/src/core/config.ts
-  var CONTENT_VERSION = 48;
-  var CONTENT_DATE = "2026-12-13";
+  var CONTENT_VERSION = 49;
+  var CONTENT_DATE = "2026-12-14";
   var LOGO_SVG = logo_svg_default;
   var HOME_CARDS = ["hWotd", "hTip", "hExam"];
   var APP = {
@@ -13863,7 +13876,6 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
     linkedin: "https://www.linkedin.com/in/abrar-khan-35b456b0",
     github: "https://github.com/AbrarKhan009/deutsch-daily"
   };
-  var WEB3FORMS_KEY = "8377995b-2048-462f-be21-3fd451de001d";
   var GOATCOUNTER = "deutschdaily";
   var KEY = "dd_state_v1";
   var DEFAULTS = {
@@ -13921,7 +13933,6 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
   var $ = (s) => document.querySelector(s);
   var ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   var esc = (s) => String(s).replace(/[&<>"']/g, (c) => ESC[c] ?? c);
-  var jsq = (s) => esc(JSON.stringify(String(s)));
   var shuffle = (list) => {
     const a = list.slice();
     for (let i = a.length - 1; i > 0; i--) {
@@ -13930,7 +13941,7 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
     }
     return a;
   };
-  expose({ $, esc, jsq });
+  expose({ $, esc });
 
   // web/src/core/router.ts
   var STACK = [{ s: "home", tab: "learn" }];
@@ -13996,6 +14007,53 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
   exposeVar("STACK", () => STACK, (v) => {
     STACK = v;
   });
+
+  // web/src/core/act.ts
+  var THIS = {};
+  var EVENT = {};
+  var VALUE = {};
+  var CHECKED = {};
+  var TYPES = ["click", "input", "change", "keydown"];
+  var CALLS = /* @__PURE__ */ new Map();
+  var PRE = Math.random().toString(36).slice(2, 8) + "_";
+  var N = 0;
+  function act(type, ...calls) {
+    if (CALLS.size > 2e4) sweep();
+    const id = PRE + (N++).toString(36);
+    CALLS.set(id, calls);
+    return `data-on-${type}="${id}"`;
+  }
+  function sweep() {
+    const live = /* @__PURE__ */ new Set();
+    TYPES.forEach((t) => document.querySelectorAll(`[data-on-${t}]`).forEach((e) => live.add(e.getAttribute(`data-on-${t}`) || "")));
+    for (const k of CALLS.keys()) if (!live.has(k)) CALLS.delete(k);
+  }
+  function arg(a, el, ev) {
+    return a === THIS ? el : a === EVENT ? ev : a === VALUE ? el.value : a === CHECKED ? el.checked : a;
+  }
+  function run(c, el, ev) {
+    const [name, ...args] = c;
+    if (name === "stop") {
+      ev.stopPropagation();
+      return;
+    }
+    let owner = window, fn = window;
+    for (const part of name.split(".")) {
+      owner = fn;
+      fn = fn == null ? void 0 : fn[part];
+    }
+    if (typeof fn === "function") fn.apply(owner, args.map((a) => arg(a, el, ev)));
+  }
+  TYPES.forEach((t) => document.addEventListener(t, (ev) => {
+    for (const node of ev.composedPath()) {
+      if (!(node instanceof Element)) continue;
+      const id = node.getAttribute("data-on-" + t), calls = id ? CALLS.get(id) : void 0;
+      if (!calls) continue;
+      for (const c of calls) run(c, node, ev);
+      if (ev.cancelBubble) break;
+    }
+  }));
+  expose({ act });
 
   // web/src/core/ui.ts
   var ICON = {
@@ -14097,14 +14155,15 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
       sh.remove();
     }, 250);
   }
-  var header = (title, sub) => `<div class="top"><div class="hdr"><button class="iconBtn" onclick="appBack()" aria-label="Back">${ICON.back}</button><h2>${esc(title)}</h2></div>${sub ? `<div class="sub" style="padding-left:48px">${sub}</div>` : ""}</div>`;
+  var header = (title, sub) => `<div class="top"><div class="hdr"><button class="iconBtn" ${act("click", ["appBack"])} aria-label="Back">${ICON.back}</button><h2>${esc(title)}</h2></div>${sub ? `<div class="sub" style="padding-left:48px">${sub}</div>` : ""}</div>`;
   function sw(key, label2, desc) {
-    return `<div class="set"><div class="l"><b>${label2}</b>${desc ? `<span>${desc}</span>` : ""}</div><button class="sw ${S()[key] ? "on" : ""}" onclick="setS('${key}',!S().${key})" aria-label="${label2}"></button></div>`;
+    return `<div class="set"><div class="l"><b>${label2}</b>${desc ? `<span>${desc}</span>` : ""}</div><button class="sw ${S()[key] ? "on" : ""}" data-s="${key}" ${act("click", ["toggleS", String(key)])} aria-label="${label2}"></button></div>`;
   }
   function seg(key, label2, opts) {
-    return `<div class="setBlock"><b>${label2}</b><div class="seg">${opts.map(([v, l]) => `<button class="${String(S()[key]) === String(v) ? "on" : ""}" onclick='setS("${key}",${JSON.stringify(v)})'>${l}</button>`).join("")}</div></div>`;
+    return `<div class="setBlock"><b>${label2}</b><div class="seg">${opts.map(([v, l]) => `<button class="${String(S()[key]) === String(v) ? "on" : ""}" ${act("click", ["setS", String(key), v])}>${l}</button>`).join("")}</div></div>`;
   }
-  expose({ toast, closeSheet });
+  var toggleS = (key) => setS(key, !S()[key]);
+  expose({ toast, closeSheet, toggleS });
 
   // web/src/core/sound.ts
   var AC = null;
@@ -14266,8 +14325,8 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
         tone(3136 * r, t + 0.22, 0.25, { vol: 0.07 });
       },
       celebrate: (t) => {
-        const run = [783.99, 1046.5, 1318.5, 1567.98];
-        run.forEach((f, i) => {
+        const run2 = [783.99, 1046.5, 1318.5, 1567.98];
+        run2.forEach((f, i) => {
           tone(f, t + i * 0.09, 0.22, { type: "triangle", vol: 0.42 });
           tone(f * 2, t + i * 0.09, 0.12, { vol: 0.1 });
         });
@@ -14487,13 +14546,13 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
   }
   var curPack = () => SOUND_PACKS[S().soundPack] || SOUND_PACKS.classic;
   function packList() {
-    return Object.entries(SOUND_PACKS).map(([id, p]) => `<div class="pack ${(S().soundPack || "classic") === id ? "on" : ""}" onclick="pickPack('${id}')">
+    return Object.entries(SOUND_PACKS).map(([id, p]) => `<div class="pack ${(S().soundPack || "classic") === id ? "on" : ""}" ${act("click", ["pickPack", String(id)])}>
     <span class="radio"></span><div class="grow"><b>${p.name}</b><span>${p.desc}</span></div>
-    <button class="play" onclick="event.stopPropagation();previewPack('${id}')" aria-label="Preview">▶</button></div>`).join("");
+    <button class="play" ${act("click", ["stop"], ["previewPack", String(id)])} aria-label="Preview">▶</button></div>`).join("");
   }
   function packSheet() {
     openSheet(`<h3>Sound style</h3><p class="sub" style="margin:2px 0 0">Tap a style to choose it. Tap ▶ to hear correct, wrong and complete.</p>
-  <div class="packs" id="packs">${packList()}</div><button class="btn full" style="margin-top:14px" onclick="closeSheet()">Done</button>`);
+  <div class="packs" id="packs">${packList()}</div><button class="btn full" style="margin-top:14px" ${act("click", ["closeSheet"])}>Done</button>`);
   }
   function pickPack(id) {
     S().soundPack = id;
@@ -14717,12 +14776,12 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
   }
   function bestStreak() {
     const ds = [...new Set(ST.days)].sort();
-    let best = 0, run = 0, prev = null;
+    let best = 0, run2 = 0, prev = null;
     for (const k of ds) {
       const t = /* @__PURE__ */ new Date(k + "T12:00:00");
-      run = prev && Math.round((t - prev) / 864e5) === 1 ? run + 1 : 1;
+      run2 = prev && Math.round((t - prev) / 864e5) === 1 ? run2 + 1 : 1;
       prev = t;
-      best = Math.max(best, run);
+      best = Math.max(best, run2);
     }
     return Math.max(best, streak());
   }
@@ -14747,14 +14806,14 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
       return `<b>${["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"][d.getDay()]}</b>`;
     }).join("")}${cells}</div>
     <div class="stats" style="margin-top:12px"><div class="stat"><b>${bestStreak()}</b><span>Best streak</span></div><div class="stat"><b>${bonuses}</b><span>Week bonuses</span></div></div>
-    <button class="btn full" style="margin-top:12px" onclick="closeSheet();startQuiz('mixed')">Practise now</button>`);
+    <button class="btn full" style="margin-top:12px" ${act("click", ["closeSheet"], ["startQuiz", "mixed"])}>Practise now</button>`);
   }
   function streakBonusSheet(s) {
     SFX.celebrate();
     confetti();
     openSheet(`<div style="text-align:center"><div style="font-size:3.4rem">🔥🎁</div><h3>${s}-day streak!</h3>
     <p class="sub">You learned ${s} days in a row. Here is your bonus:</p><div class="skBonus">+${STREAK_BONUS} points</div>
-    <button class="btn full" style="margin-top:14px" onclick="closeSheet()">Great!</button></div>`);
+    <button class="btn full" style="margin-top:14px" ${act("click", ["closeSheet"])}>Great!</button></div>`);
   }
   function streak() {
     const set = new Set(ST.days);
@@ -14890,6 +14949,7 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
     TURNS.playing = false;
     playUi();
   }
+  var playAgain = (key, make) => playTurns(key, make());
   function playToggle(key, make) {
     if (TURNS.key === key && TURNS.playing) return pauseTurns();
     if (TURNS.key === key && TURNS.list) return playTurns(key, TURNS.list, TURNS.pos);
@@ -14897,8 +14957,8 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
   }
   function playBtn(key, label2, make, cls) {
     const on = TURNS.key === key;
-    return `<button class="btn ${cls || "gold"}" data-play="${key}" data-label="${label2}" onclick="playToggle('${key}', ${make})">${on && TURNS.playing ? "⏸ Pause" : on ? "▶ Weiter" : label2}</button>
-    <button class="btn ghost small" data-replay="${key}" ${on ? "" : "hidden"} onclick="playTurns('${key}', (${make})())" aria-label="Start again">↺</button>`;
+    return `<button class="btn ${cls || "gold"}" data-play="${key}" data-label="${label2}" ${act("click", ["playToggle", String(key), make])}>${on && TURNS.playing ? "⏸ Pause" : on ? "▶ Weiter" : label2}</button>
+    <button class="btn ghost small" data-replay="${key}" ${on ? "" : "hidden"} ${act("click", ["playAgain", String(key), make])} aria-label="Start again">↺</button>`;
   }
   function playUi() {
     document.querySelectorAll("[data-play]").forEach((b) => {
@@ -14964,35 +15024,36 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
     VOICE_TRIES = 0;
     const row = (name, label2, sub) => {
       const on = (S().voice || "") === name;
-      return `<div class="item voiceRow ${on ? "on" : ""}"><button class="spk" onclick="voiceTry(${jsq(name)})" aria-label="Listen to ${esc(label2)}">▶</button>
-      <div class="grow" style="cursor:pointer" onclick="voicePick(${jsq(name)})"><div class="t">${esc(label2)}${on ? " ✓" : ""}</div><div class="d">${sub}</div></div>
-      <button class="btn small ${on ? "" : "ghost"}" onclick="voicePick(${jsq(name)})">${on ? "Chosen" : "Use"}</button></div>`;
+      return `<div class="item voiceRow ${on ? "on" : ""}"><button class="spk" ${act("click", ["voiceTry", String(name)])} aria-label="Listen to ${esc(label2)}">▶</button>
+      <div class="grow" style="cursor:pointer" ${act("click", ["voicePick", String(name)])}><div class="t">${esc(label2)}${on ? " ✓" : ""}</div><div class="d">${sub}</div></div>
+      <button class="btn small ${on ? "" : "ghost"}" ${act("click", ["voicePick", String(name)])}>${on ? "Chosen" : "Use"}</button></div>`;
     };
     openSheet(`<h3>🗣️ Choose a voice</h3><p class="sub">Tap ▶ to listen. Android doesn't say which voices are male or female, so pick the one that sounds clearest to you.</p>
     <div class="list" style="margin-top:10px">${row("", "Phone default", "The voice your phone normally uses")}
     ${VOICES.map((v, i) => row(v.name, "Voice " + (i + 1), `${v.local ? "Works offline" : "Needs internet"} · <span style="opacity:.7">${esc(v.name)}</span>`)).join("")}</div>
-    <button class="btn ghost full" style="margin-top:12px" onclick="manVoiceSheet()">♂ Man's voice in conversations: ${manVoiceLabel()} ›</button>
-    ${native.ttsSettings ? `<button class="btn ghost full" style="margin-top:12px" onclick="native.ttsSettings()">More voices: phone text-to-speech settings ›</button>` : ""}`);
+    <button class="btn ghost full" style="margin-top:12px" ${act("click", ["manVoiceSheet"])}>♂ Man's voice in conversations: ${manVoiceLabel()} ›</button>
+    ${native.ttsSettings ? `<button class="btn ghost full" style="margin-top:12px" ${act("click", ["native.ttsSettings"])}>More voices: phone text-to-speech settings ›</button>` : ""}`);
   }
   function manVoiceLabel() {
     const pool = voicePool(), m = manVoice(pool), i = (VOICES || []).findIndex((x) => x.name === m);
     return m ? (S().voiceM ? "" : "auto · ") + "Voice " + (i + 1) : "not chosen";
   }
   var MAN_SAMPLE = "Hallo, ich bin Murat. Ich komme aus Berlin.";
+  var voiceSample = (name) => native?.speakWith?.(MAN_SAMPLE, name, +S().rate || 0.9);
   function manVoiceSheet() {
     VOICES = voiceList();
     if (!VOICES) return voiceSheet();
     const row = (v, i) => {
       const on = S().voiceM === v.name;
-      return `<div class="item voiceRow ${on ? "on" : ""}"><button class="spk" onclick="native.speakWith(${jsq(MAN_SAMPLE)}, ${jsq(v.name)}, +S().rate || 0.9)" aria-label="Listen to voice ${i + 1}">▶</button>
-      <div class="grow" style="cursor:pointer" onclick="manVoicePick(${jsq(v.name)})"><div class="t">Voice ${i + 1}${on ? " ✓" : ""}</div><div class="d">${v.local ? "Works offline" : "Needs internet"} · <span style="opacity:.7">${esc(v.name)}</span></div></div>
-      <button class="btn small ${on ? "" : "ghost"}" onclick="manVoicePick(${jsq(v.name)})">${on ? "Chosen" : "Man"}</button></div>`;
+      return `<div class="item voiceRow ${on ? "on" : ""}"><button class="spk" ${act("click", ["voiceSample", String(v.name)])} aria-label="Listen to voice ${i + 1}">▶</button>
+      <div class="grow" style="cursor:pointer" ${act("click", ["manVoicePick", String(v.name)])}><div class="t">Voice ${i + 1}${on ? " ✓" : ""}</div><div class="d">${v.local ? "Works offline" : "Needs internet"} · <span style="opacity:.7">${esc(v.name)}</span></div></div>
+      <button class="btn small ${on ? "" : "ghost"}" ${act("click", ["manVoicePick", String(v.name)])}>${on ? "Chosen" : "Man"}</button></div>`;
     };
     openSheet(`<h3>♂ Man's voice</h3><p class="sub">In listening texts and conversations, men speak with this voice and women with your main voice. Tap ▶ and choose the voice that sounds like a man.</p>
     <div class="list" style="margin-top:10px">${VOICES.map(row).join("")}</div>
     ${VOICES.length < 2 ? `<p class="sub" style="margin-top:10px">Your phone has only one German voice. Men will speak more slowly so you can tell them apart. More voices: phone text-to-speech settings.</p>` : ""}
-    ${S().voiceM ? `<button class="btn ghost full" style="margin-top:10px" onclick="manVoicePick('')">Choose automatically</button>` : ""}
-    ${native.ttsSettings ? `<button class="btn ghost full" style="margin-top:8px" onclick="native.ttsSettings()">More voices: phone text-to-speech settings ›</button>` : ""}`);
+    ${S().voiceM ? `<button class="btn ghost full" style="margin-top:10px" ${act("click", ["manVoicePick", ""])}>Choose automatically</button>` : ""}
+    ${native.ttsSettings ? `<button class="btn ghost full" style="margin-top:8px" ${act("click", ["native.ttsSettings"])}>More voices: phone text-to-speech settings ›</button>` : ""}`);
   }
   function manVoicePick(name) {
     S().voiceM = name;
@@ -15010,7 +15071,7 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
     voiceSheet();
     if (cur().s === "settings") render();
   }
-  expose({ speakDe, HUSH, playTurns, playToggle, sentTurns, nameTurns, voiceSheet, manVoiceSheet, manVoicePick, voiceTry, voicePick });
+  expose({ speakDe, HUSH, playTurns, playToggle, playAgain, voiceSample, sentTurns, nameTurns, voiceSheet, manVoiceSheet, manVoicePick, voiceTry, voicePick });
   exposeVar("TURNS", () => TURNS, (v) => {
     TURNS = v;
   });
@@ -15429,17 +15490,17 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     const head = r[1] === "n" && r[2] && r[2].length ? dictGenders(r) : `<div class="dGen"><b>${esc(r[0])}</b></div>`;
     return `<div class="dcard ${art && r[2][0][0] !== "pl" ? "b-" + art : ""}"><div class="row" style="align-items:flex-start"><div class="grow">
       <div class="typ">${DICT_POS[r[1]] || ""}${how ? ` · <i>${esc(DICT_Q)}</i> is a form of <b>${esc(r[0])}</b>` : ""}</div>${head}</div>
-      <button class="spk" onclick="speakDe(${jsq(r[0])})" aria-label="Listen">🔊</button></div>
+      <button class="spk" ${act("click", ["speakDe", String(r[0])])} aria-label="Listen">🔊</button></div>
     ${r[5] ? `<div class="dWarn">⚠️ Offensive word. Don't use it; it is listed so you can understand it.</div>` : ""}
     <ol class="dSenses">${r[3].map((s) => `<li>${esc(s)}</li>`).join("")}</ol></div>`;
   }
   function dictAppCard(w) {
     const learned = isLearned(w.id);
     return `<div class="wcard dApp ${w.type === "n" && w.pl !== "PL" ? "b-" + w.art : ""}" data-id="${esc(w.id)}"><div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${TYPE[w.type]} · ${esc(CAT[w.cat].name)}</span>${bmBtn(w.id)}</div>
-    <div class="row"><div class="wde grow">${gw(w)}</div><button class="spk" onclick="speakDe(${jsq(w.de)})" aria-label="Listen">🔊</button></div>
+    <div class="row"><div class="wde grow">${gw(w)}</div><button class="spk" ${act("click", ["speakDe", String(w.de)])} aria-label="Listen">🔊</button></div>
     ${w.type === "n" ? `<div class="wpl">${w.pl === "PL" ? "Only used in the plural" : w.pl === "–" ? "Plural: usually no plural" : "Plural: die " + esc(w.pl)}</div>` : ""}
     <div class="wen">${esc(w.en)}</div><div class="wex"><div class="a">${esc(w.ex)}</div><div class="b">${esc(w.exEn)}</div></div>
-    <button class="btn ${learned ? "learned" : "gold"} full" onclick="dictLearn(this)">${learned ? "Learned ✓" : "Mark as learned"}</button></div>`;
+    <button class="btn ${learned ? "learned" : "gold"} full" ${act("click", ["dictLearn", THIS])}>${learned ? "Learned ✓" : "Mark as learned"}</button></div>`;
   }
   function dictLearn(btn) {
     const id = btn.closest(".wcard").dataset.id;
@@ -15491,26 +15552,26 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     dictInput(i);
     i.focus();
   }
-  var dictHint = () => `<div class="tip"><b>Search in German or English</b>Try <span class="link" onclick="dictTry('ging')">ging</span>, <span class="link" onclick="dictTry('Häuser')">Häuser</span>, <span class="link" onclick="dictTry('strasse')">strasse</span> or <span class="link" onclick="dictTry('house')">house</span>.${native ? " Works without internet." : ""} You can type ä ö ü ß as ae oe ue ss.</div>` + dictCredit();
+  var dictHint = () => `<div class="tip"><b>Search in German or English</b>Try <span class="link" ${act("click", ["dictTry", "ging"])}>ging</span>, <span class="link" ${act("click", ["dictTry", "Häuser"])}>Häuser</span>, <span class="link" ${act("click", ["dictTry", "strasse"])}>strasse</span> or <span class="link" ${act("click", ["dictTry", "house"])}>house</span>.${native ? " Works without internet." : ""} You can type ä ö ü ß as ae oe ue ss.</div>` + dictCredit();
   function dictTry(q) {
     const i = $("#dq");
     i.value = q;
     dictInput(i);
   }
-  var dictCredit = () => `<p class="dCredit">Dictionary data: <span class="link" onclick="dictAbout()">Wiktionary contributors · CC BY-SA 4.0</span></p>`;
+  var dictCredit = () => `<p class="dCredit">Dictionary data: <span class="link" ${act("click", ["dictAbout"])}>Wiktionary contributors · CC BY-SA 4.0</span></p>`;
   function dictAbout() {
     openSheet(`<h3>Dictionary data</h3>
   <p class="sub" style="margin-top:8px">The offline dictionary is built from:</p>
   <ul class="dSrc"><li><b>English Wiktionary</b> (German entries), extracted by <i>wiktextract</i> and published by kaikki.org: English meanings, word types and word forms.</li>
   <li><b>German Wiktionary</b>, via the <i>german-nouns</i> list by Gregor Weichbrodt: articles and plurals of nouns.</li>
   <li><b>Wiktionary frequency list</b> (TV and movie subtitles): which words come first.</li></ul>
-  <p class="sub">By the contributors to Wiktionary. Licence: <span class="link" onclick="openUrl('https://creativecommons.org/licenses/by-sa/4.0/')">CC BY-SA 4.0</span>. The data was selected, shortened and reformatted for this app. Meanings come from a volunteer dictionary, so they can contain mistakes.</p>
-  <button class="btn ghost full" style="margin-top:14px" onclick="closeSheet()">Close</button>`);
+  <p class="sub">By the contributors to Wiktionary. Licence: <span class="link" ${act("click", ["openUrl", "https://creativecommons.org/licenses/by-sa/4.0/"])}>CC BY-SA 4.0</span>. The data was selected, shortened and reformatted for this app. Meanings come from a volunteer dictionary, so they can contain mistakes.</p>
+  <button class="btn ghost full" style="margin-top:14px" ${act("click", ["closeSheet"])}>Close</button>`);
   }
   function vDict(c) {
     const head = header("📖 Dictionary", "German ⇄ English" + (native ? " · works offline" : ""));
     if (!dictAvailable()) return head + `<div class="wrap"><div class="empty"><div class="e">📖</div>The offline dictionary needs the newest version of the app.</div>
-    <button class="btn gold full" onclick="native.checkUpdates()">Check for app update</button></div>`;
+    <button class="btn gold full" ${act("click", ["native.checkUpdates"])}>Check for app update</button></div>`;
     setTimeout(() => {
       const i = $("#dq");
       if (!i) return;
@@ -15520,14 +15581,17 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       } else i.focus();
     }, 30);
     return head + `<div class="wrap"><div class="dSearch"><span>🔍</span><input id="dq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
-    placeholder="Search any word… (ging, Häuser, house)" oninput="dictInput(this)" onkeydown="if(event.key==='Enter')this.blur()"><button id="dclr" class="dClr" style="display:none" onclick="dictClear()" aria-label="Clear">✕</button></div>
+    placeholder="Search any word… (ging, Häuser, house)" ${act("input", ["dictInput", THIS])} ${act("keydown", ["blurOnEnter", EVENT, THIS])}><button id="dclr" class="dClr" style="display:none" ${act("click", ["dictClear"])} aria-label="Clear">✕</button></div>
     <div id="dres">${dictHint()}</div></div>`;
   }
-  var dictBar = () => `<div class="dictBar" onclick="go('dict')" role="button"><span>🔍</span><span class="grow">Dictionary: search any word…</span>${native ? `<span class="dOff">offline</span>` : ""}</div>`;
+  var dictBar = () => `<div class="dictBar" ${act("click", ["go", "dict"])} role="button"><span>🔍</span><span class="grow">Dictionary: search any word…</span>${native ? `<span class="dOff">offline</span>` : ""}</div>`;
   function setDICT_Q(v) {
     DICT_Q = v;
   }
-  expose({ dictSearch, dictLearn, dictInput, dictClear, dictTry, dictAbout });
+  var blurOnEnter = (ev, el) => {
+    if (ev.key === "Enter") el.blur();
+  };
+  expose({ blurOnEnter, dictSearch, dictLearn, dictInput, dictClear, dictTry, dictAbout });
 
   // web/src/features/reading.ts
   var RD_LV = ["A1", "A2", "B1"];
@@ -15536,7 +15600,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   var rdDone = (id) => !!(ST.read && ST.read[id]);
   function readingCard() {
     const done = READING.filter((r) => rdDone(r.id)).length;
-    return `<div class="sec">Reading</div><div class="card rdEntry" onclick="go('reading')" style="cursor:pointer"><div class="row"><div class="ico">📰</div><div class="grow">
+    return `<div class="sec">Reading</div><div class="card rdEntry" ${act("click", ["go", "reading"])} style="cursor:pointer"><div class="row"><div class="ico">📰</div><div class="grow">
     <div style="font-weight:800">Short stories</div><div class="sub">${READING.length} stories · A1–B1 · tap any word to see its meaning${done ? ` · ${done} read` : ""}</div></div><span class="chev">›</span></div></div>`;
   }
   function vReading() {
@@ -15548,7 +15612,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       if (!list.length) return "";
       return `<div class="sec">${lv}</div>` + list.map((r) => {
         const d = ST.read[r.id];
-        return `<div class="card rdItem" onclick="go('story',{id:'${r.id}'})"><div class="row"><div class="rdIco">${r.icon}</div><div class="grow">
+        return `<div class="card rdItem" ${act("click", ["go", "story", { id: String(r.id) }])}><div class="row"><div class="rdIco">${r.icon}</div><div class="grow">
           <div class="t">${esc(r.title)}</div><div class="sub">${esc(r.en)} · ${r.s.length} sentences</div>${r.type ? `<span class="rdType">${r.hard ? `🎯 Exam training · ${r.q.length} Fragen` : "📝 Exam practice"} · ${esc(r.type)}</span>` : ""}</div>
           ${d ? (d.of || (r.hard ? 6 : 3)) < r.q.length ? `<span class="rdDone rdNew">+${r.q.length - (d.of || (r.hard ? 6 : 3))} new questions</span>` : `<span class="rdDone">✓ ${d.score}/${r.q.length}</span>` : `<span class="chev">›</span>`}</div></div>`;
       }).join("");
@@ -15558,7 +15622,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     let out = "", last = 0;
     text.replace(RD_TOKEN, (m, off) => {
       out += esc(text.slice(last, off));
-      out += /^\d+$/.test(m) ? esc(m) : `<span class="tw" data-s="${si}" onclick="rdTap(this)">${esc(m)}</span>`;
+      out += /^\d+$/.test(m) ? esc(m) : `<span class="tw" data-s="${si}" ${act("click", ["rdTap", THIS])}>${esc(m)}</span>`;
       last = off + m.length;
       return m;
     });
@@ -15570,7 +15634,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       let out = "", last = 0;
       part.replace(RD_TOKEN, (m, off) => {
         out += esc(part.slice(last, off));
-        out += r.g?.[m] && !/^\d+$/.test(m) ? `<span class="tw" data-s="${si}" onclick="rdTap(this)">${esc(m)}</span>` : esc(m);
+        out += r.g?.[m] && !/^\d+$/.test(m) ? `<span class="tw" data-s="${si}" ${act("click", ["rdTap", THIS])}>${esc(m)}</span>` : esc(m);
         last = off + m.length;
         return m;
       });
@@ -15589,21 +15653,21 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       return `<div class="rq"><div class="rqQ">${qi + 1}. ${r.hard ? rdTokens(q[0], 100 + qi) : esc(q[0])}</div>${c.order[qi].map((oi) => {
         const cls = a === void 0 ? "" : oi === q[2] ? "ok" : oi === a ? "bad" : "dim";
         if (a !== void 0 && r.hard) return `<div class="rqO ${cls}">${rdTokens(q[1][oi], 200 + qi * 10 + oi)}</div>`;
-        return `<button class="rqO ${cls}" ${a !== void 0 ? "disabled" : ""} onclick="rdAns(${qi},${oi})">${esc(q[1][oi])}</button>`;
+        return `<button class="rqO ${cls}" ${a !== void 0 ? "disabled" : ""} ${act("click", ["rdAns", qi, oi])}>${esc(q[1][oi])}</button>`;
       }).join("")}
       ${a !== void 0 ? `<div class="rqWhy ${a === q[2] ? "ok" : "bad"}"><b>${a === q[2] ? "Correct!" : "Not quite."}</b> ${r.hard ? rdWhy(q[3], 300 + qi, r) : esc(q[3])}</div>` : ""}</div>`;
     }).join("");
     const answered = Object.keys(c.ans).length === r.q.length, score = r.q.filter((q, qi) => c.ans[qi] === q[2]).length;
     const prev = ST.read[r.id];
     return header(r.title, `${r.lvl} · ${esc(r.en)}`) + `<div class="wrap">
-    <div class="row" style="gap:8px;margin-bottom:12px">${playBtn(`rd-${r.id}`, "🔊 Read aloud", r.dlg ? `()=>nameTurns(RD['${r.id}'].s.map(x=>x[0]))` : `()=>sentTurns(RD['${r.id}'].s.map(x=>x[0]).join(' '))`, "ghost small grow")}
-      <button class="btn ${showEn ? "" : "ghost"} small grow" onclick="cur().en=!cur().en;render()">${showEn ? "Hide" : "Show"} English</button></div>
+    <div class="row" style="gap:8px;margin-bottom:12px">${playBtn(`rd-${r.id}`, "🔊 Read aloud", r.dlg ? () => nameTurns(r.s.map((x) => x[0])) : () => sentTurns(r.s.map((x) => x[0]).join(" ")), "ghost small grow")}
+      <button class="btn ${showEn ? "" : "ghost"} small grow" ${act("click", ["rdEn"])}>${showEn ? "Hide" : "Show"} English</button></div>
     ${r.tip && !r.hard ? `<div class="tip rdTip"><b>${r.hard ? "🎯 Exam training" : "📝 Exam practice"} · ${esc(r.type)}</b>${esc(r.tip)}</div>` : ""}
     <div class="card rdText">${sents}</div>
     <div class="sec">${r.hard ? "Fragen zum Text · tap a word for its meaning" : "Check your understanding"}</div>${quiz}
     ${answered ? `<div class="card rdEnd"><div class="rdScore">${score} / ${r.q.length} correct</div>
       ${prev && (prev.of || (r.hard ? 6 : 3)) < r.q.length ? `<div class="sub">New questions in this story: you earn <b>+${(r.q.length - (prev.of || (r.hard ? 6 : 3))) * XP.correct} points</b>.</div>` : prev ? `<div class="sub">You read this story before. Points are only given the first time.</div>` : `<div class="sub">Well done! You earn <b>+${rdPoints(score)} points</b>.</div>`}
-      <button class="btn gold full" style="margin-top:12px" onclick="rdFinish()">${prev ? "Back to stories" : "Finish story"}</button></div>` : ""}
+      <button class="btn gold full" style="margin-top:12px" ${act("click", ["rdFinish"])}>${prev ? "Back to stories" : "Finish story"}</button></div>` : ""}
     <p class="dCredit">Stories written for Deutsch Daily.</p></div>`;
   }
   var RD_SP = /^((?:Dr\. )?[A-ZÄÖÜ][a-zäöüß]+(?: [A-ZÄÖÜ][a-zäöüß]+)?): /;
@@ -15709,15 +15773,15 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       const learned = isLearned(w.id);
       return `<div class="wcard rdApp ${w.type === "n" && w.pl !== "PL" ? "b-" + w.art : ""}" data-id="${esc(w.id)}"><div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${TYPE[w.type]} · in the app</span>${bmBtn(w.id)}</div>
       <div class="wde">${gw(w)}</div>${w.type === "n" && w.pl && !/^(–|PL)$/.test(w.pl) ? `<div class="wpl">Plural: die ${esc(w.pl)}</div>` : ""}<div class="wen">${esc(w.en)}</div>
-      <button class="btn ${learned ? "learned" : "gold"} full small" onclick="dictLearn(this)">${learned ? "Learned ✓" : "Mark as learned"}</button></div>`;
+      <button class="btn ${learned ? "learned" : "gold"} full small" ${act("click", ["dictLearn", THIS])}>${learned ? "Learned ✓" : "Mark as learned"}</button></div>`;
     }).join("");
     const dictHtml = dict.slice(0, app.length ? 1 : 2).map(dictCard).join("");
-    openSheet(`<div class="row" style="align-items:center"><h3 class="grow rdWord">${esc(word)}</h3><button class="spk" onclick="speakDe(${jsq(word)})" aria-label="Listen">🔊</button></div>
+    openSheet(`<div class="row" style="align-items:center"><h3 class="grow rdWord">${esc(word)}</h3><button class="spk" ${act("click", ["speakDe", String(word)])} aria-label="Listen">🔊</button></div>
     ${note ? `<div class="rdNote"><div class="typ">In this sentence</div><b>${esc(note[0])}</b> — ${esc(note[1])}</div>` : ""}
     ${cjHtml}${appHtml}${dictHtml}
-    ${RD_TAP ? `<button class="btn ghost full swBtn ${swHas(RD_TAP) ? "on" : ""}" style="margin-top:10px" onclick="swToggle(this)">${swHas(RD_TAP) ? "⭐ Saved in your bookmarks" : "☆ Save to my bookmarks"}</button>` : ""}
+    ${RD_TAP ? `<button class="btn ghost full swBtn ${swHas(RD_TAP) ? "on" : ""}" style="margin-top:10px" ${act("click", ["swToggle", THIS])}>${swHas(RD_TAP) ? "⭐ Saved in your bookmarks" : "☆ Save to my bookmarks"}</button>` : ""}
     ${!note && !app.length && !dict.length ? `<div class="empty" style="padding:14px 0">${dictAvailable() ? "No dictionary entry for this word." : "Update the app to see dictionary meanings for every word."}</div>` : ""}
-    ${dictAvailable() ? `<button class="btn ghost full" style="margin-top:10px" onclick="closeSheet();go('dict',{q:${jsq(word)}})">Search in dictionary ›</button>` : ""}`);
+    ${dictAvailable() ? `<button class="btn ghost full" style="margin-top:10px" ${act("click", ["closeSheet"], ["go", "dict", { q: String(word) }])}>Search in dictionary ›</button>` : ""}`);
   }
   var RD_TAP = null;
   var swKey = (x) => dictNorm(x.base);
@@ -15751,14 +15815,18 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   function swCard([k, x]) {
     const st = RD[x.story];
     return `<div class="wcard swCard"><div class="wtop"><span class="typ">From the story${st ? ` · ${esc(st.title)}` : ""}</span>
-      <button class="bm on" onclick="swRemove(${jsq(k)})" aria-label="Remove bookmark">${ICON.star}</button></div>
-    <div class="row"><div class="wde grow">${esc(x.base)}</div><button class="spk" onclick="speakDe(${jsq(x.base)})" aria-label="Listen">🔊</button></div>
+      <button class="bm on" ${act("click", ["swRemove", String(k)])} aria-label="Remove bookmark">${ICON.star}</button></div>
+    <div class="row"><div class="wde grow">${esc(x.base)}</div><button class="spk" ${act("click", ["speakDe", String(x.base)])} aria-label="Listen">🔊</button></div>
     ${x.w && x.w.toLowerCase() !== x.base.toLowerCase().replace(/^(der|die|das|sich) /, "") ? `<div class="wpl">In the story: <b>${esc(x.w)}</b></div>` : ""}
     <div class="wen">${esc(x.en)}</div>
     ${x.de ? `<div class="wex"><div class="a">${esc(x.de)}</div>${x.deEn ? `<div class="b">${esc(x.deEn)}</div>` : ""}</div>` : ""}
-    ${st ? `<button class="btn ghost small" style="margin-top:8px" onclick="go('story',{id:'${x.story}'})">Open the story ›</button>` : ""}</div>`;
+    ${st ? `<button class="btn ghost small" style="margin-top:8px" ${act("click", ["go", "story", { id: String(x.story) }])}>Open the story ›</button>` : ""}</div>`;
   }
-  expose({ RD, RD_TOKEN, rdAns, rdFinish, rdApp, rdDict, rdTap, bmCount, swToggle, swRemove });
+  var rdEn = () => {
+    cur().en = !cur().en;
+    render();
+  };
+  expose({ rdEn, RD, RD_TOKEN, rdAns, rdFinish, rdApp, rdDict, rdTap, bmCount, swToggle, swRemove });
 
   // web/src/features/exam.ts
   var EX_LV = ["A1", "A2", "B1"];
@@ -15775,24 +15843,24 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   var exLines = (text, si = 0) => text.split("\n").map((l) => rdTokens(l, si)).join("<br>");
   function examCard() {
     const n = EX_LV.reduce((a, lv) => a + exAll(lv).filter(exDone).length, 0), t = EX_LV.reduce((a, lv) => a + exAll(lv).length, 0);
-    return `<div class="card exEntry" onclick="go('exam')" style="cursor:pointer;margin-top:12px"><div class="row"><div class="ico">🎓</div><div class="grow">
+    return `<div class="card exEntry" ${act("click", ["go", "exam"])} style="cursor:pointer;margin-top:12px"><div class="row"><div class="ico">🎓</div><div class="grow">
     <div style="font-weight:800">Exam preparation</div><div class="sub">A1 · A2 · B1 — Lesen, Hören, Schreiben, Sprechen${n ? ` · ${n}/${t} done` : ""}</div></div><span class="chev">›</span></div></div>`;
   }
   function vExam(c) {
     const lv = c.lv || S().examLv || "A1", E = EXAM[lv], ids = exAll(lv), done = ids.filter(exDone).length;
     const sec = (k) => `<div class="sec">${EX_KIND[k][0]} ${EX_KIND[k][1]} <span class="secEn">· ${EX_KIND[k][2]}</span></div>` + E[k].map((x) => {
       const d = ST.exam[x.id];
-      return `<div class="card rdItem" onclick="go('ex${k === "schreiben" ? "write" : k === "sprechen" ? "speak" : "set"}',{lv:'${lv}',id:'${x.id}'})"><div class="row"><div class="grow">
+      return `<div class="card rdItem" ${act("click", ["go", "ex" + String(k === "schreiben" ? "write" : k === "sprechen" ? "speak" : "set"), { lv: String(lv), id: String(x.id) }])}><div class="row"><div class="grow">
       <div class="t">${esc(x.title)}</div><div class="sub">${esc(x.en)}${x.items ? ` · ${x.items.reduce((a, it) => a + it.q.length, 0)} questions` : x.fields ? " · form" : x.cards ? ` · ${x.cards.length} cards` : ""}</div></div>
       ${d ? `<span class="rdDone">✓${d.total ? ` ${d.score}/${d.total}` : ""}</span>` : `<span class="chev">›</span>`}</div></div>`;
     }).join("");
     return header("🎓 Exam preparation", "Practise like in the real exam") + `<div class="wrap">
-    <div class="seg" style="margin:0 0 12px">${EX_LV.map((l) => `<button class="${l === lv ? "on" : ""}" onclick="exLevel('${l}')">${l}</button>`).join("")}</div>
+    <div class="seg" style="margin:0 0 12px">${EX_LV.map((l) => `<button class="${l === lv ? "on" : ""}" ${act("click", ["exLevel", String(l)])}>${l}</button>`).join("")}</div>
     <div class="card exInfo"><div class="row" style="align-items:flex-start"><div class="grow"><div class="typ">The exam</div><b>${esc(E.name)}</b></div><span class="rdDone" style="background:var(--der)">${done}/${ids.length}</span></div>
       <table class="exTable">${E.info.map(([p, t, d]) => `<tr><td><b>${p}</b><br><small>${t}</small></td><td>${esc(d)}</td></tr>`).join("")}</table>
       <div class="sub" style="margin-top:8px">✅ ${esc(E.pass)}</div>
-      ${E.extra ? `<div class="sub" style="margin-top:8px">🇩🇪 <b>${esc(E.extra[0])}:</b> ${esc(E.extra[1])} <span class="link" onclick="openUrl('${E.extra[2]}')">goethe.de</span></div>` : ""}
-      <button class="btn ghost full small" style="margin-top:10px" onclick="openUrl(${jsq(E.link)})">Official free practice tests (goethe.de) ↗</button>
+      ${E.extra ? `<div class="sub" style="margin-top:8px">🇩🇪 <b>${esc(E.extra[0])}:</b> ${esc(E.extra[1])} <span class="link" ${act("click", ["openUrl", String(E.extra[2])])}>goethe.de</span></div>` : ""}
+      <button class="btn ghost full small" style="margin-top:10px" ${act("click", ["openUrl", String(E.link)])}>Official free practice tests (goethe.de) ↗</button>
       <p class="dCredit" style="margin:8px 0 0">Info from goethe.de. telc and ÖSD exams are similar but not the same. The practice tasks below were written for Deutsch Daily.</p></div>
     ${sec("lesen")}${sec("hoeren")}${sec("schreiben")}${sec("sprechen")}</div>`;
   }
@@ -15815,15 +15883,15 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
         if (a === q[2]) score++;
         return `<div class="rq"><div class="rqQ">${esc(q[0])}</div>${q[1].map((o, oi) => {
           const cls = a === void 0 ? "" : oi === q[2] ? "ok" : oi === a ? "bad" : "dim";
-          return `<button class="rqO ${cls}" ${a !== void 0 ? "disabled" : ""} onclick="exAns('${key}',${oi})">${esc(o)}</button>`;
+          return `<button class="rqO ${cls}" ${a !== void 0 ? "disabled" : ""} ${act("click", ["exAns", String(key), oi])}>${esc(o)}</button>`;
         }).join("")}
         ${a !== void 0 ? `<div class="rqWhy ${a === q[2] ? "ok" : "bad"}"><b>${a === q[2] ? "Richtig!" : "Leider falsch."}</b> ${esc(q[3])}</div>` : ""}</div>`;
       }).join("");
       const allDone = it.q.every((_q, qi) => c.ans[ii + "-" + qi] !== void 0);
       const men = it.audio && it.audio.includes(" – ") && exTurns(it).some((t) => t.who[0] === "m");
-      const audio2 = it.audio ? `<div class="exAudio">${playBtn(`ex-${c.id}-${ii}`, "▶ Abspielen", `()=>exTurns(${ii})`)}<span class="sub">Text ${ii + 1} · read by your phone's German voice</span></div>
-      ${men && native && native.ttsVoices && !manVoice(voicePool()) && voicePool().length > 1 ? `<button class="manHint" onclick="manVoiceSheet()">🗣️ Men sound like women? Choose a man's voice ›</button>` : ""}
-      ${c.tr[ii] || allDone ? "" : `<button class="link exTr" onclick="cur().tr[${ii}]=true;exKeep()">Show transcript</button>`}
+      const audio2 = it.audio ? `<div class="exAudio">${playBtn(`ex-${c.id}-${ii}`, "▶ Abspielen", () => exTurns(ii))}<span class="sub">Text ${ii + 1} · read by your phone's German voice</span></div>
+      ${men && native && native.ttsVoices && !manVoice(voicePool()) && voicePool().length > 1 ? `<button class="manHint" ${act("click", ["manVoiceSheet"])}>🗣️ Men sound like women? Choose a man's voice ›</button>` : ""}
+      ${c.tr[ii] || allDone ? "" : `<button class="link exTr" ${act("click", ["exTr", ii])}>Show transcript</button>`}
       ${c.tr[ii] || allDone ? `<div class="exScript">${exLines(it.audio)}</div>` : ""}` : "";
       return `<div class="card exItem">${it.title ? `<div class="typ">${esc(it.title)}</div>` : ""}${it.text ? `<div class="exText">${exLines(it.text)}</div>` : ""}${audio2}</div>${qs}`;
     }).join("");
@@ -15833,7 +15901,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     ${answered === total ? `<div class="card rdEnd"><div class="rdScore">${score} / ${total} richtig</div>
       <div class="sub">${score / total >= 0.6 ? "Bestanden-level (60% or more) 👏" : "Below 60% — read the explanations and try again."}</div>
       <div class="sub">${prev ? "Points are only given the first time." : `You earn <b>+${XP.quiz + score * XP.correct} points</b>.`}</div>
-      <div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost grow" onclick="exRetry()">Try again</button><button class="btn gold grow" onclick="exFinish(${score},${total})">${prev ? "Back" : "Finish"}</button></div></div>` : ""}</div>`;
+      <div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost grow" ${act("click", ["exRetry"])}>Try again</button><button class="btn gold grow" ${act("click", ["exFinish", score, total])}>${prev ? "Back" : "Finish"}</button></div></div>` : ""}</div>`;
   }
   function exKeep() {
     const y = window.scrollY;
@@ -15888,24 +15956,24 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       const res = c.checked ? x.fields.map(([, ans], i) => exOk(c.vals[i], ans)) : [];
       const score = res.filter(Boolean).length;
       return head + `<div class="card exForm">${x.fields.map(([label2, ans], i) => `<label class="exField"><span>${esc(label2)}</span>
-        <input value="${esc(c.vals[i] || "")}" oninput="cur().vals[${i}]=this.value" ${c.checked ? "disabled" : ""} autocapitalize="off" spellcheck="false">
+        <input value="${esc(c.vals[i] || "")}" ${act("input", ["exVal", i, VALUE])} ${c.checked ? "disabled" : ""} autocapitalize="off" spellcheck="false">
         ${c.checked ? `<small class="${res[i] ? "ok" : "bad"}">${res[i] ? "✓ richtig" : "✗ " + esc(ans.split("|")[0])}</small>` : ""}</label>`).join("")}</div>
       ${c.checked ? `<div class="card rdEnd"><div class="rdScore">${score} / ${x.fields.length} richtig</div>
         <div class="sub">${prev ? "Points are only given the first time." : `You earn <b>+${XP.quiz + score * 5} points</b>.`}</div>
-        <div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost grow" onclick="cur().checked=false;cur().vals={};render()">Try again</button>
-        <button class="btn gold grow" onclick="exFormFinish(${score},${x.fields.length})">${prev ? "Back" : "Finish"}</button></div></div>` : `<button class="btn gold full" onclick="cur().checked=true;exKeep()">Check answers</button>`}
+        <div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost grow" ${act("click", ["exReset"])}>Try again</button>
+        <button class="btn gold grow" ${act("click", ["exFormFinish", score, x.fields.length])}>${prev ? "Back" : "Finish"}</button></div></div>` : `<button class="btn gold full" ${act("click", ["exCheck"])}>Check answers</button>`}
       <p class="dCredit">Tip: write words exactly as in the text. Small/capital letters don't matter here.</p></div>`;
     }
     c.chk = c.chk || {};
     const wc = (txt.trim().match(/\S+/g) || []).length;
     return head + `<div class="card"><div class="typ">Your text</div>
-      <textarea class="exArea" placeholder="Schreiben Sie hier …" oninput="exType('${x.id}',this)" autocapitalize="sentences">${esc(txt)}</textarea>
+      <textarea class="exArea" placeholder="Schreiben Sie hier …" ${act("input", ["exType", String(x.id), THIS])} autocapitalize="sentences">${esc(txt)}</textarea>
       <div class="sub" id="exWc">${wc} words · aim: about ${x.words}</div></div>
-    <button class="btn ${c.model ? "" : "ghost"} full" onclick="cur().model=!cur().model;exKeep()">${c.model ? "Hide" : "Show"} model answer</button>
-    ${c.model ? `<div class="card exItem" style="margin-top:10px"><div class="row"><div class="typ grow">Model answer</div><button class="spk" onclick="exSpeakModel()" aria-label="Listen">🔊</button></div>
+    <button class="btn ${c.model ? "" : "ghost"} full" ${act("click", ["exModel"])}>${c.model ? "Hide" : "Show"} model answer</button>
+    ${c.model ? `<div class="card exItem" style="margin-top:10px"><div class="row"><div class="typ grow">Model answer</div><button class="spk" ${act("click", ["exSpeakModel"])} aria-label="Listen">🔊</button></div>
       <div class="exText">${exLines(x.model)}</div><div class="exScript" style="margin-top:8px">${esc(x.modelEn)}</div></div>` : ""}
-    <div class="card" style="margin-top:10px"><div class="typ">Check your text</div>${x.check.map((t, i) => `<label class="exChk"><input type="checkbox" ${c.chk[i] ? "checked" : ""} onchange="cur().chk[${i}]=this.checked"> ${esc(t)}</label>`).join("")}</div>
-    <button class="btn gold full" onclick="exDoneTask(30)">${prev ? "Back" : "I've finished — +30 points"}</button>
+    <div class="card" style="margin-top:10px"><div class="typ">Check your text</div>${x.check.map((t, i) => `<label class="exChk"><input type="checkbox" ${c.chk[i] ? "checked" : ""} ${act("change", ["exChk", i, CHECKED])}> ${esc(t)}</label>`).join("")}</div>
+    <button class="btn gold full" ${act("click", ["exDoneTask", 30])}>${prev ? "Back" : "I've finished — +30 points"}</button>
     <p class="dCredit">Your text is saved on this phone. In the exam, examiners check that you answered every point, the text type (greeting, closing) and your German.</p></div>`;
   }
   var exNorm = (s) => String(s || "").toLowerCase().replace(/[.,!?;:]/g, "").replace(/\s+/g, " ").trim();
@@ -15955,14 +16023,45 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     const prev = ST.exam[x.id];
     return header(x.title, `${c.lv} · Sprechen · ${esc(x.en)}`) + `<div class="wrap">
     <div class="tip"><b>${esc(x.instr)}</b>${esc(x.instrEn)} Say your answer out loud first, then compare with the example.</div>
-    ${x.phrases ? `<div class="card"><div class="typ">Useful phrases</div><div class="exPhr">${x.phrases.map((p) => `<span onclick="speakDe(${jsq(p)})">🔊 ${esc(p)}</span>`).join("")}</div></div>` : ""}
+    ${x.phrases ? `<div class="card"><div class="typ">Useful phrases</div><div class="exPhr">${x.phrases.map((p) => `<span ${act("click", ["speakDe", String(p)])}>🔊 ${esc(p)}</span>`).join("")}</div></div>` : ""}
     ${x.cards.map(([p, s, en], i) => `<div class="card exCard"><div class="row"><div class="grow"><div class="exPrompt">${esc(p)}</div><div class="sub">${esc(en)}</div></div>
-        <button class="btn ${c.show[i] ? "" : "ghost"} small" onclick="cur().show[${i}]=!cur().show[${i}];exKeep()">${c.show[i] ? "Hide" : "Example"}</button></div>
-        ${c.show[i] ? `<div class="row exSample"><div class="grow exText">${rdTokens(s, 0)}</div><button class="spk" onclick="speakDe(${jsq(s)})" aria-label="Listen">🔊</button></div>` : ""}</div>`).join("")}
-    <button class="btn gold full" onclick="exDoneTask(20)">${prev ? "Back" : "I've practised — +20 points"}</button>
+        <button class="btn ${c.show[i] ? "" : "ghost"} small" ${act("click", ["exShow", i])}>${c.show[i] ? "Hide" : "Example"}</button></div>
+        ${c.show[i] ? `<div class="row exSample"><div class="grow exText">${rdTokens(s, 0)}</div><button class="spk" ${act("click", ["speakDe", String(s)])} aria-label="Listen">🔊</button></div>` : ""}</div>`).join("")}
+    <button class="btn gold full" ${act("click", ["exDoneTask", 20])}>${prev ? "Back" : "I've practised — +20 points"}</button>
     <p class="dCredit">In the exam you speak with a partner and examiners. Practise with a friend if you can.</p></div>`;
   }
-  expose({ EX_LV, exAll, exFind, exLevel, exKeep, exAns, exTurns, exRetry, exFinish, exType, exSpeakModel, exFormFinish, exDoneTask });
+  var exV = () => cur();
+  var exTr = (i) => {
+    exV().tr[i] = true;
+    exKeep();
+  };
+  var exVal = (i, v) => {
+    exV().vals[i] = v;
+  };
+  var exReset = () => {
+    const c = exV();
+    c.checked = false;
+    c.vals = {};
+    render();
+  };
+  var exCheck = () => {
+    exV().checked = true;
+    exKeep();
+  };
+  var exModel = () => {
+    const c = exV();
+    c.model = !c.model;
+    exKeep();
+  };
+  var exChk = (i, v) => {
+    exV().chk[i] = v;
+  };
+  var exShow = (i) => {
+    const c = exV();
+    c.show[i] = !c.show[i];
+    exKeep();
+  };
+  expose({ exTr, exVal, exReset, exCheck, exModel, exChk, exShow, EX_LV, exAll, exFind, exLevel, exKeep, exAns, exTurns, exRetry, exFinish, exType, exSpeakModel, exFormFinish, exDoneTask });
 
   // web/src/features/quiz/questions.ts
   var SUFFIX = [
@@ -16205,7 +16304,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       return `<div class="card revCard done"><div class="row"><div class="ico">🧠</div><div class="grow"><div style="font-weight:800">Review done for today ✓</div>
       <div class="sub">${next ? `${next} word${next === 1 ? "" : "s"} come${next === 1 ? "s" : ""} back tomorrow` : "Learn new words and they come back here"} · ${srsMastered()} words mastered</div></div></div></div>`;
     }
-    return `<div class="card revCard" onclick="startQuiz('review')"><div class="row"><div class="ico">🧠</div><div class="grow"><div style="font-weight:800">Smart review · ${n} word${n === 1 ? "" : "s"} due</div>
+    return `<div class="card revCard" ${act("click", ["startQuiz", "review"])}><div class="row"><div class="ico">🧠</div><div class="grow"><div style="font-weight:800">Smart review · ${n} word${n === 1 ? "" : "s"} due</div>
     <div class="sub">Learned words come back after 1, 3, 7, 30 and 90 days, so you don't forget them${n > REV_MAX ? ` · ${REV_MAX} per round` : ""}</div></div><span class="chev">›</span></div></div>`;
   }
   function reviewQs() {
@@ -16287,8 +16386,8 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       toast(`🔔 Daily reminder at ${S().remH}:00`);
       render();
     } else openSheet(`<h3>Notifications are off</h3><p class="sub">Android blocks notifications for Deutsch Daily. Allow them in the phone settings, then turn the reminder on again.</p>
-    <button class="btn full" style="margin-top:16px" onclick="closeSheet();try{native.notifSettings()}catch(e){}">Open phone settings</button>
-    <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Not now</button>`);
+    <button class="btn full" style="margin-top:16px" ${act("click", ["closeSheet"], ["openNotifSettings"])}>Open phone settings</button>
+    <button class="btn ghost full" style="margin-top:8px" ${act("click", ["closeSheet"])}>Not now</button>`);
   };
   function remSet(k, v) {
     if (k === "remOn" && v) return remTurnOn();
@@ -16308,53 +16407,65 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   function remSection() {
     if (!remOK()) return `<div class="sec">Daily reminder</div><div class="card"><p class="sub" style="margin:0">🔔 A daily reminder needs the new app version (1.4.0). Download it from the update banner or the website, then turn it on here.</p></div>`;
     return `<div class="sec">Daily reminder</div><div class="card" style="padding:4px 16px">
-    <div class="set"><div class="l"><b>🔔 Remind me every day</b><span>Only if you haven't opened the app that day · tells you about your streak and words to review</span></div><button class="sw ${S().remOn ? "on" : ""}" onclick="remSet('remOn',!S().remOn)" aria-label="Daily reminder"></button></div>
-    ${S().remOn ? `<div class="setBlock"><b>Time</b><div class="seg">${REM_TIMES.map((h) => `<button class="${+S().remH === h ? "on" : ""}" onclick="remSet('remH',${h})">${h}:00</button>`).join("")}</div></div>
-    <div class="set"><div class="l"><b>Test it</b><span>Shows the reminder now</span></div><span class="link" onclick="remTest()">Send test</span></div>` : ""}</div>`;
+    <div class="set"><div class="l"><b>🔔 Remind me every day</b><span>Only if you haven't opened the app that day · tells you about your streak and words to review</span></div><button class="sw ${S().remOn ? "on" : ""}" ${act("click", ["remToggle"])} aria-label="Daily reminder"></button></div>
+    ${S().remOn ? `<div class="setBlock"><b>Time</b><div class="seg">${REM_TIMES.map((h) => `<button class="${+S().remH === h ? "on" : ""}" ${act("click", ["remSet", "remH", h])}>${h}:00</button>`).join("")}</div></div>
+    <div class="set"><div class="l"><b>Test it</b><span>Shows the reminder now</span></div><span class="link" ${act("click", ["remTest"])}>Send test</span></div>` : ""}</div>`;
   }
   function remCard() {
     if (!remOK() || S().remOn || ST.flags.remAsked || !ST.days.length) return "";
     return `<div class="card remAsk"><div class="row"><div class="ico">🔔</div><div class="grow"><div style="font-weight:800">Daily reminder</div><div class="sub">Get one short reminder a day so you never lose your 🔥 streak.</div></div></div>
-    <div class="row" style="gap:8px;margin-top:12px"><button class="btn small grow" onclick="remTurnOn()">Turn on (${+S().remH || 19}:00)</button><button class="btn ghost small" onclick="ST.flags.remAsked=1;save();render()">Not now</button></div></div>`;
+    <div class="row" style="gap:8px;margin-top:12px"><button class="btn small grow" ${act("click", ["remTurnOn"])}>Turn on (${+S().remH || 19}:00)</button><button class="btn ghost small" ${act("click", ["remLater"])}>Not now</button></div></div>`;
   }
-  expose({ dayPlus, srsGet, srsPut, srsSet, srsFill, srsDue, srsAnswer, srsMerge, remTurnOn, remSet, remTest });
+  var openNotifSettings = () => {
+    try {
+      native?.notifSettings?.();
+    } catch (e) {
+    }
+  };
+  var remToggle = () => remSet("remOn", !S().remOn);
+  var remLater = () => {
+    ST.flags.remAsked = 1;
+    save();
+    render();
+  };
+  expose({ openNotifSettings, remToggle, remLater, dayPlus, srsGet, srsPut, srsSet, srsFill, srsDue, srsAnswer, srsMerge, remTurnOn, remSet, remTest });
 
   // web/src/features/quiz/hub.ts
   function vQuizHub() {
     return `<div class="top"><h1>Quiz</h1><div class="sub">Practise with instant explanations</div></div><div class="wrap">${quizHubBody()}</div>`;
   }
   function quizHubBody() {
-    const row = (ico, t, d, on) => `<div class="item" onclick="${on}"><div class="ico">${ico}</div><div class="grow"><div class="t">${t}</div><div class="d">${d}</div></div><span class="chev">›</span></div>`;
-    return examCard() + lbCard() + `<div class="sigCard" onclick="startQuiz('article')" style="margin-top:12px"><div class="arts"><span class="c-der">der</span><span class="c-die">die</span><span class="c-das">das</span></div>
+    const row = (ico, t, d, call) => `<div class="item" ${act("click", call)}><div class="ico">${ico}</div><div class="grow"><div class="t">${t}</div><div class="d">${d}</div></div><span class="chev">›</span></div>`;
+    return examCard() + lbCard() + `<div class="sigCard" ${act("click", ["startQuiz", "article"])} style="margin-top:12px"><div class="arts"><span class="c-der">der</span><span class="c-die">die</span><span class="c-das">das</span></div>
       <div style="font-weight:800;margin-top:4px">Article quiz</div><div class="sub">The #1 skill in German — guess the gender of each noun</div></div>
     <div class="card list" style="padding:4px 16px">
-      ${row("🖼️", "Picture quiz", "See it, read it or hear it", "picPicker()")}
-      ${row("🧠", "Smart review", ((n) => n ? n + " learned word" + (n === 1 ? "" : "s") + " due today" : "Nothing due · learned words come back after 1, 3, 7, 30, 90 days")((srsFill(), srsDue().length)), "startQuiz('review')")}
-      ${row("🎲", "Mixed quiz", "Words + grammar + verbs", "startQuiz('mixed')")}
-      ${row("📚", "Vocabulary quiz", "Meanings, opposites, fill the gap", "startQuiz('vocab')")}
-      ${row("🔤", "Word meanings", "German → English and English → German", "startQuiz('meaning')")}
-      ${row("↔️", "Opposites", "groß ≠ klein", "startQuiz('opp')")}
-      ${row("✏️", "Fill the gap", "Complete real sentences", "startQuiz('gap')")}
-      ${row("⚡", "Conjugation quiz", "ich lerne, du lernst …", "startQuiz('conj')")}
-      ${row("🎯", "Case quiz", "Nominativ, Akkusativ, Dativ, Genitiv", "startQuiz('group','cases')")}
+      ${row("🖼️", "Picture quiz", "See it, read it or hear it", ["picPicker"])}
+      ${row("🧠", "Smart review", ((n) => n ? n + " learned word" + (n === 1 ? "" : "s") + " due today" : "Nothing due · learned words come back after 1, 3, 7, 30, 90 days")((srsFill(), srsDue().length)), ["startQuiz", "review"])}
+      ${row("🎲", "Mixed quiz", "Words + grammar + verbs", ["startQuiz", "mixed"])}
+      ${row("📚", "Vocabulary quiz", "Meanings, opposites, fill the gap", ["startQuiz", "vocab"])}
+      ${row("🔤", "Word meanings", "German → English and English → German", ["startQuiz", "meaning"])}
+      ${row("↔️", "Opposites", "groß ≠ klein", ["startQuiz", "opp"])}
+      ${row("✏️", "Fill the gap", "Complete real sentences", ["startQuiz", "gap"])}
+      ${row("⚡", "Conjugation quiz", "ich lerne, du lernst …", ["startQuiz", "conj"])}
+      ${row("🎯", "Case quiz", "Nominativ, Akkusativ, Dativ, Genitiv", ["startQuiz", "group", "cases"])}
     </div>
     <div class="sec">Grammar by group</div><div class="card list" style="padding:4px 16px">${GRAMMAR_GROUPS.map((g) => {
       const av = g.topics.filter((t) => hasLesson(t.id));
-      return row(g.icon, g.name, av.length ? `${av.length} quiz${av.length > 1 ? "zes" : ""} ready` : "Coming soon", av.length ? `groupPicker('${g.id}')` : "toast('Coming soon')");
+      return row(g.icon, g.name, av.length ? `${av.length} quiz${av.length > 1 ? "zes" : ""} ready` : "Coming soon", av.length ? ["groupPicker", g.id] : ["toast", "Coming soon"]);
     }).join("")}</div>
-    <div class="sec">By topic</div><div class="card list" style="padding:4px 16px">${Object.keys(LESSONS).map((id) => row("📝", esc(LESSON_TOPICS[id].title), esc(LESSON_TOPICS[id].ex), `startQuiz('lesson','${id}')`)).join("")}</div>`;
+    <div class="sec">By topic</div><div class="card list" style="padding:4px 16px">${Object.keys(LESSONS).map((id) => row("📝", esc(LESSON_TOPICS[id].title), esc(LESSON_TOPICS[id].ex), ["startQuiz", "lesson", id])).join("")}</div>`;
   }
   function groupPicker(gid) {
     const g = GRAMMAR_GROUPS.find((x) => x.id === gid);
     openSheet(`<h3>${g.icon} ${g.name}</h3><p class="sub">Pick a topic or mix them all</p><div class="list" style="margin-top:10px">
-    <div class="item" onclick="closeSheet();startQuiz('group','${gid}')"><div class="ico">🎲</div><div class="grow"><div class="t">Mix all</div><div class="d">Questions from every ready topic</div></div><span class="chev">›</span></div>
-    ${g.topics.map((t) => hasLesson(t.id) ? `<div class="item" onclick="closeSheet();startQuiz('lesson','${t.id}')"><div class="ico">📝</div><div class="grow"><div class="t">${esc(t.title)}</div><div class="d">${esc(t.ex)}</div></div><span class="chev">›</span></div>` : `<div class="item dis"><div class="ico">🔒</div><div class="grow"><div class="t">${esc(t.title)}</div><div class="d">Coming soon</div></div></div>`).join("")}</div>`);
+    <div class="item" ${act("click", ["closeSheet"], ["startQuiz", "group", String(gid)])}><div class="ico">🎲</div><div class="grow"><div class="t">Mix all</div><div class="d">Questions from every ready topic</div></div><span class="chev">›</span></div>
+    ${g.topics.map((t) => hasLesson(t.id) ? `<div class="item" ${act("click", ["closeSheet"], ["startQuiz", "lesson", String(t.id)])}><div class="ico">📝</div><div class="grow"><div class="t">${esc(t.title)}</div><div class="d">${esc(t.ex)}</div></div><span class="chev">›</span></div>` : `<div class="item dis"><div class="ico">🔒</div><div class="grow"><div class="t">${esc(t.title)}</div><div class="d">Coming soon</div></div></div>`).join("")}</div>`);
   }
   function qListTab(kind) {
     const L = ST[kind];
     if (kind === "saved") {
       const n = bmCount();
-      const bmRow = `<div class="card" style="cursor:pointer;margin-top:12px" onclick="go('bookmarks')"><div class="row"><div class="ico">⭐</div><div class="grow"><div style="font-weight:800">Bookmarked words</div><div class="sub">${n} word${n === 1 ? "" : "s"}${n >= 4 ? " · tap to review or quiz" : ""}</div></div><span class="chev">›</span></div></div>
+      const bmRow = `<div class="card" style="cursor:pointer;margin-top:12px" ${act("click", ["go", "bookmarks"])}><div class="row"><div class="ico">⭐</div><div class="grow"><div style="font-weight:800">Bookmarked words</div><div class="sub">${n} word${n === 1 ? "" : "s"}${n >= 4 ? " · tap to review or quiz" : ""}</div></div><span class="chev">›</span></div></div>
       <div class="sec">Saved questions</div>`;
       if (!L.length) return bmRow + `<div class="empty" style="padding-top:16px"><div class="e">❔</div>No saved questions yet.<br>Tap the star during a quiz to save one.</div>`;
       return bmRow + savedList(kind, L);
@@ -16363,9 +16474,9 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   }
   function savedList(kind, L) {
     if (!L.length) return kind === "saved" ? `<div class="empty"><div class="e">⭐</div>No saved questions yet.<br>Tap the star during a quiz to save one.</div>` : `<div class="empty"><div class="e">🎯</div>No wrong answers — great!<br>Questions you miss will appear here.</div>`;
-    return `<button class="btn full" style="margin:12px 0" onclick="startQuiz('${kind}')">Practice all (${L.length})</button>
+    return `<button class="btn full" style="margin:12px 0" ${act("click", ["startQuiz", String(kind)])}>Practice all (${L.length})</button>
     <div class="card" style="padding:4px 16px">${L.map((q, i) => `<div class="qitem"><div class="grow"><div class="t">${esc(q.q)}</div><div class="d">✓ ${esc(q.a)}</div><div class="sub" style="font-size:.8rem">${esc(q.sub)}</div></div>
-      <button class="iconBtn" style="width:34px;height:34px" onclick="ST.${kind}.splice(${i},1);save();render()" aria-label="Remove">${ICON.close}</button></div>`).join("")}</div>
+      <button class="iconBtn" style="width:34px;height:34px" ${act("click", ["ST.__P0__.splice", i, 1], ["save"], ["render"])} aria-label="Remove">${ICON.close}</button></div>`).join("")}</div>
     ${kind === "wrong" ? `<p class="sub" style="text-align:center">Answer a question correctly to remove it from this list.</p>` : ""}`;
   }
   expose({ groupPicker });
@@ -16445,8 +16556,8 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     if (q.kind === "lp") return "";
     return `<div class="qq">${esc(q.q)}</div>`;
   }
-  var picFoot = (q) => `<div class="picFoot">${q.kind === "lp" ? `<div class="picListen"><button class="spk big" onclick="picSay()" aria-label="Listen again">🔊</button>
-    <div id="picWord"><span class="link" onclick="picReveal()">Can't hear it? Show the word</span></div></div>` : ""}</div>`;
+  var picFoot = (q) => `<div class="picFoot">${q.kind === "lp" ? `<div class="picListen"><button class="spk big" ${act("click", ["picSay"])} aria-label="Listen again">🔊</button>
+    <div id="picWord"><span class="link" ${act("click", ["picReveal"])}>Can't hear it? Show the word</span></div></div>` : ""}</div>`;
   function picReveal() {
     const b = $("#picWord");
     if (b) b.innerHTML = `<b>${esc(qz().qs[qz().i].q)}</b>`;
@@ -16459,19 +16570,19 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   }
   var PIC_CLEAR = false;
   function picPicker() {
-    const row = (ico, t, d, type) => `<div class="item" onclick="closeSheet();startQuiz('${type}')"><div class="ico">${ico}</div><div class="grow"><div class="t">${t}</div><div class="d">${d}</div></div><span class="chev">›</span></div>`;
+    const row = (ico, t, d, type) => `<div class="item" ${act("click", ["closeSheet"], ["startQuiz", String(type)])}><div class="ico">${ico}</div><div class="grow"><div class="t">${t}</div><div class="d">${d}</div></div><span class="chev">›</span></div>`;
     const all = pics().length, done = pics().filter(picDone).length, left = picPool().length;
     PIC_CLEAR = false;
     openSheet(`<h3>🖼️ Picture quiz</h3><p class="sub">${all} everyday words with pictures${done ? ` · <b>${done} right ✓</b>` : ""}</p>
     <div class="bar" style="margin:8px 0 4px"><i style="width:${done * 100 / all}%"></i></div>
     <div class="set picSkip"><div class="l"><b>Skip pictures I got right</b><span>${S().picSkip ? `${left} pictures left to learn` : "All pictures can come again"}</span></div>
-      <button class="sw ${S().picSkip ? "on" : ""}" onclick="picSkipToggle()" aria-label="Skip pictures I got right"></button></div>
+      <button class="sw ${S().picSkip ? "on" : ""}" ${act("click", ["picSkipToggle"])} aria-label="Skip pictures I got right"></button></div>
     ${left ? `<div class="list" style="margin-top:6px">
     ${row("🎲", "Mix all", "A bit of everything", "pics")}
     ${row("🔑", "Picture → word", "See a picture, choose the German word", "picword")}
     ${row("🔤", "Word → picture", "Read the word, choose the picture", "wordpic")}
     ${canSpeak() ? row("🔊", "Listen → picture", "Hear the word, choose the picture", "piclisten") : ""}</div>` : `<div class="empty" style="padding:16px 0"><div class="e">🎉</div>You got all ${all} pictures right! Start again, or turn off “Skip pictures I got right” to practise them all.</div>`}
-    ${done ? `<button class="btn ghost full" id="picClr" style="margin-top:10px" onclick="picClear()">Start again – show all pictures as new</button>` : ""}`);
+    ${done ? `<button class="btn ghost full" id="picClr" style="margin-top:10px" ${act("click", ["picClear"])}>Start again – show all pictures as new</button>` : ""}`);
   }
   function picSkipToggle() {
     S().picSkip = !S().picSkip;
@@ -16523,7 +16634,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   function tSay(el) {
     speakDe(el.dataset.say);
   }
-  var tSpk = (text) => canSpeak() ? `<button class="spk tSpk" data-say="${esc(plain(text))}" onclick="event.stopPropagation();tSay(this)" aria-label="Listen">🔊</button>` : "";
+  var tSpk = (text) => canSpeak() ? `<button class="spk tSpk" data-say="${esc(plain(text))}" ${act("click", ["stop"], ["tSay", THIS])} aria-label="Listen">🔊</button>` : "";
   var tCol = (c) => c === "gold" ? "gold" : c;
   function tipOfDay() {
     const d = Math.floor(Date.now() / 864e5);
@@ -16531,26 +16642,26 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   }
   function tipCard() {
     const t = tipOfDay();
-    return `<div class="tipDay" onclick="go('trick',{id:'${t.id}'})" role="button"><div class="tdK">💡 Tipp des Tages</div>
+    return `<div class="tipDay" ${act("click", ["go", "trick", { id: String(t.id) }])} role="button"><div class="tdK">💡 Tipp des Tages</div>
     <div class="tdH">${t.tip[0]}</div><div class="tdEx">${esc(t.tip[1])}</div><div class="tdGo">Open trick ›</div></div>`;
   }
   function tricksEntry() {
     const n = ALL_TRICKS.filter((t) => tDone(t.id)).length;
-    return `<div class="card" onclick="go('tricks')" style="cursor:pointer"><div class="row"><div class="ico">💡</div><div class="grow"><div style="font-weight:800">Tricks &amp; Tipps</div>
+    return `<div class="card" ${act("click", ["go", "tricks"])} style="cursor:pointer"><div class="row"><div class="ico">💡</div><div class="grow"><div style="font-weight:800">Tricks &amp; Tipps</div>
     <div class="sub">${n} of ${ALL_TRICKS.length} tricks done · short rules + quick quiz</div><div class="bar" style="margin-top:8px"><i style="width:${n * 100 / ALL_TRICKS.length}%"></i></div></div><span class="chev">›</span></div></div>`;
   }
   function prepEntry() {
     const g = TRICK_GROUPS.find((x) => x.id === "prep");
     if (!g) return "";
     const n = g.tricks.filter((t) => tDone(t.id)).length;
-    return `<div class="card" onclick="go('tgroup',{id:'prep'})" style="cursor:pointer"><div class="row"><div class="ico">📦</div><div class="grow"><div style="font-weight:800">Präpositionen mit Bildern</div>
+    return `<div class="card" ${act("click", ["go", "tgroup", { id: "prep" }])} style="cursor:pointer"><div class="row"><div class="ico">📦</div><div class="grow"><div style="font-weight:800">Präpositionen mit Bildern</div>
     <div class="sub">in, auf, unter · Dativ or Akkusativ · am/im/um · ${n} of ${g.tricks.length} done</div></div><span class="chev">›</span></div></div>`;
   }
   function vTricks() {
     return header("Tricks & Tipps", "Short rules that help you learn faster") + `<div class="wrap">${tipCard()}<div class="sec">All tricks</div>
     ${TRICK_GROUPS.map((g) => {
       const n = g.tricks.filter((t) => tDone(t.id)).length;
-      return `<div class="card tGrp" onclick="go('tgroup',{id:'${g.id}'})"><div class="row"><div class="ico">${g.icon}</div><div class="grow"><div style="font-weight:800">${esc(g.name)}</div><div class="sub">${esc(g.sub)}</div></div>
+      return `<div class="card tGrp" ${act("click", ["go", "tgroup", { id: String(g.id) }])}><div class="row"><div class="ico">${g.icon}</div><div class="grow"><div style="font-weight:800">${esc(g.name)}</div><div class="sub">${esc(g.sub)}</div></div>
         <span class="tCnt ${n === g.tricks.length ? "all" : ""}">${n}/${g.tricks.length}</span></div></div>`;
     }).join("")}
     <p class="sub" style="text-align:center">Each trick: a few short cards, then a quick quiz.</p></div>`;
@@ -16559,19 +16670,19 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     const g = TRICK_GROUPS.find((x) => x.id === c.id);
     return header(g.icon + " " + g.name, esc(g.sub)) + `<div class="wrap"><div class="card list" style="padding:4px 16px">${g.tricks.map((t, i) => {
       const b = tBest(t.id);
-      return `<div class="item" onclick="go('trick',{id:'${t.id}'})"><div class="tNum ${b !== void 0 ? "ok" : ""}">${b !== void 0 ? "✓" : i + 1}</div><div class="grow"><div class="t">${esc(t.title)}</div>
+      return `<div class="item" ${act("click", ["go", "trick", { id: String(t.id) }])}><div class="tNum ${b !== void 0 ? "ok" : ""}">${b !== void 0 ? "✓" : i + 1}</div><div class="grow"><div class="t">${esc(t.title)}</div>
       <div class="d">${t.cards.length} card${t.cards.length > 1 ? "s" : ""}${b !== void 0 ? ` · best quiz ${b}%` : ""}</div></div><span class="chev">›</span></div>`;
     }).join("")}</div>
-    <button class="btn full" onclick="startQuiz('trickgrp','${g.id}')">Mixed quiz: all ${esc(g.name)}</button></div>`;
+    <button class="btn full" ${act("click", ["startQuiz", "trickgrp", String(g.id)])}>Mixed quiz: all ${esc(g.name)}</button></div>`;
   }
   function vTrick(c) {
     const t = TRICK[c.id], k = Math.min(c.card || 0, t.cards.length - 1), last = k === t.cards.length - 1;
     const idx = t.group.tricks.indexOf(t);
     return header(t.title, `${esc(t.group.name)} · trick ${idx + 1} of ${t.group.tricks.length}`) + `<div class="wrap" style="padding-bottom:calc(110px + var(--navH, 0px))">
     <div class="tCard" id="tCard">${tCard(t.cards[k])}</div>
-    ${t.cards.length > 1 ? `<div class="tDots">${t.cards.map((_, i) => `<i class="${i === k ? "on" : ""}" onclick="tGo(${i})"></i>`).join("")}</div>` : ""}</div>
-    <div class="sticky"><div class="row" style="gap:10px">${k > 0 ? `<button class="btn ghost" onclick="tGo(${k - 1})">‹ Back</button>` : ""}
-    ${last ? `<button class="btn full grow" onclick="startQuiz('trick','${t.id}')">${tBest(t.id) !== void 0 ? "Revise quiz" : "Start quiz"}${tBest(t.id) !== void 0 ? ` · best ${tBest(t.id)}%` : ""}</button>` : `<button class="btn full grow" onclick="tGo(${k + 1})">Next card ›</button>`}</div></div>`;
+    ${t.cards.length > 1 ? `<div class="tDots">${t.cards.map((_, i) => `<i class="${i === k ? "on" : ""}" ${act("click", ["tGo", i])}></i>`).join("")}</div>` : ""}</div>
+    <div class="sticky"><div class="row" style="gap:10px">${k > 0 ? `<button class="btn ghost" ${act("click", ["tGo", k - 1])}>‹ Back</button>` : ""}
+    ${last ? `<button class="btn full grow" ${act("click", ["startQuiz", "trick", String(t.id)])}>${tBest(t.id) !== void 0 ? "Revise quiz" : "Start quiz"}${tBest(t.id) !== void 0 ? ` · best ${tBest(t.id)}%` : ""}</button>` : `<button class="btn full grow" ${act("click", ["tGo", k + 1])}>Next card ›</button>`}</div></div>`;
   }
   function tGo(i) {
     const c = cur(), t = TRICK[c.id];
@@ -16689,14 +16800,14 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     }
     return `<div class="qcard"><div class="qsub">${esc(q.sub)}</div><div class="qq bEn">“${esc(q.q)}”</div></div>
     <div class="bWrap"><div class="bAns" id="bAns"></div><div class="bPool" id="bPool"></div>
-    <button class="btn full" id="bCheck" onclick="bCheck()" disabled>Check</button></div><div class="fb" id="fb"></div>`;
+    <button class="btn full" id="bCheck" ${act("click", ["bCheck"])} disabled>Check</button></div><div class="fb" id="fb"></div>`;
   }
   function bDraw() {
     const q = qz().qs[qz().i], P = qz().pick, done = qz().answered;
     const a = $("#bAns"), p = $("#bPool"), b = $("#bCheck");
     if (!a) return;
-    a.innerHTML = P.length ? P.map((ti, k) => `<button class="tile" ${done ? "disabled" : ""} onclick="bTap(${k},1)">${esc(q.options[ti])}</button>`).join("") : `<span class="bPh">Tap the words below in the right order</span>`;
-    p.innerHTML = q.options.map((o, i) => `<button class="tile ${P.includes(i) ? "used" : ""}" ${P.includes(i) || done ? "disabled" : ""} onclick="bTap(${i},0)">${esc(o)}</button>`).join("");
+    a.innerHTML = P.length ? P.map((ti, k) => `<button class="tile" ${done ? "disabled" : ""} ${act("click", ["bTap", k, 1])}>${esc(q.options[ti])}</button>`).join("") : `<span class="bPh">Tap the words below in the right order</span>`;
+    p.innerHTML = q.options.map((o, i) => `<button class="tile ${P.includes(i) ? "used" : ""}" ${P.includes(i) || done ? "disabled" : ""} ${act("click", ["bTap", i, 0])}>${esc(o)}</button>`).join("");
     b.disabled = P.length !== q.options.length;
     b.style.display = done ? "none" : "";
   }
@@ -16865,12 +16976,12 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     const isArt = q.kind === "art";
     const qq = isArt && !q.lesson ? `<span class="${S().colors ? "" : ""}">${esc(q.q)}</span>` : esc(q.q);
     const low = q.kind !== "build" && picOpts(q);
-    return `${low ? `<div class="picScreen">` : ""}<div class="qtop"><button class="iconBtn" onclick="quitQuiz()" aria-label="Close">${ICON.close}</button>
+    return `${low ? `<div class="picScreen">` : ""}<div class="qtop"><button class="iconBtn" ${act("click", ["quitQuiz"])} aria-label="Close">${ICON.close}</button>
     <div class="qprog"><div class="bar"><i style="width:${qz().i * 100 / qz().qs.length}%"></i></div></div><div class="qcount">${qz().i + 1}/${qz().qs.length}</div>
-    <button class="iconBtn star ${saved ? "on" : ""}" onclick="toggleSave(this)" aria-label="Save question">${ICON.star}</button></div>
+    <button class="iconBtn star ${saved ? "on" : ""}" ${act("click", ["toggleSave", THIS])} aria-label="Save question">${ICON.star}</button></div>
     ${S().timer ? `<div class="timer" id="timer"><span class="tclock">⏱</span><div class="tbar"><i id="tbar"></i></div><b id="tsec">${timeLimit()}</b></div>` : ""}
     ${q.kind === "build" ? buildView(q) : `<div class="qcard"><div class="qsub">${esc(q.sub)}</div>${q.scene ? `<div class="pScene qScene">${prepSvg(q.scene)}</div>` : ""}${isPicQ(q) ? picQuestion(q) : `<div class="qq">${qq}</div>`}${q.hint ? `<div class="qhint">${esc(q.hint)}</div>` : '<div class="qhint"></div>'}</div>
-    <div class="opts ${isArt && q.options.length === 3 && !q.lesson ? "artOpts" : ""}${picOpts(q) ? "picOpts" : ""}">${q.options.map((o, i) => `<button class="opt o-${esc(o.toLowerCase())}" data-i="${i}" onclick="answer(${i})">${esc(o)}</button>`).join("")}</div>${low ? picFoot(q) : ""}
+    <div class="opts ${isArt && q.options.length === 3 && !q.lesson ? "artOpts" : ""}${picOpts(q) ? "picOpts" : ""}">${q.options.map((o, i) => `<button class="opt o-${esc(o.toLowerCase())}" data-i="${i}" ${act("click", ["answer", i])}>${esc(o)}</button>`).join("")}</div>${low ? picFoot(q) : ""}
     <div class="fb" id="fb"></div>`}${low ? "</div>" : ""}`;
   }
   function answer(i) {
@@ -16905,11 +17016,11 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     fb.className = "fb " + (ok ? "good" : "wrong");
     const title = ok ? "✓ Correct!" : timeout ? "⏰ Time's up!" : "✗ Wrong";
     const wid = qWordId(q), spk = isPicQ(q) && canSpeak();
-    fb.innerHTML = `<div class="ttl">${title}${wid || spk ? `<span class="fbBtns">${wid ? bmBtn(wid) : ""}${spk ? `<button class="spk" onclick="speakDe(QZ.qs[QZ.i].kind === 'pw' ? QZ.qs[QZ.i].a : QZ.qs[QZ.i].q)" aria-label="Listen">🔊</button>` : ""}</span>` : ""}</div>
+    fb.innerHTML = `<div class="ttl">${title}${wid || spk ? `<span class="fbBtns">${wid ? bmBtn(wid) : ""}${spk ? `<button class="spk" ${act("click", ["qzSpeak"])} aria-label="Listen">🔊</button>` : ""}</span>` : ""}</div>
     <div class="ans">${ok ? `Your answer: <b>${esc(optText(q, pick))}</b>` : `Your answer: <b style="color:var(--bad)">${timeout ? "— (no answer)" : esc(optText(q, pick))}</b><br>Correct answer: <b style="color:var(--ok)">${esc(optText(q, q.a))}</b>`}</div>
     ${q.full ? `<div class="sent"><div class="de">${esc(q.full)}</div>${q.tr ? `<div class="en">🇬🇧 ${esc(q.tr)}</div>` : ""}</div>` : ""}
     <div class="why">${esc(q.explain)}</div>${ok ? "" : tenseTip(q, pick)}
-    <button class="btn full" onclick="nextQ()">${qz().i + 1 < qz().qs.length ? "Next" : "See result"}</button>`;
+    <button class="btn full" ${act("click", ["nextQ"])}>${qz().i + 1 < qz().qs.length ? "Next" : "See result"}</button>`;
     if (q.kind === "build") {
       bDraw();
       const ba = $("#bAns");
@@ -16986,8 +17097,8 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   }
   function confirmQuit() {
     openSheet(`<h3>Leave the quiz?</h3><p class="sub">Your progress in this quiz will be lost.</p>
-  <button class="btn full" style="margin-top:16px" onclick="closeSheet();STACK.pop();restoreView()">Leave quiz</button>
-  <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Keep going</button>`);
+  <button class="btn full" style="margin-top:16px" ${act("click", ["closeSheet"], ["STACK.pop"], ["restoreView"])}>Leave quiz</button>
+  <button class="btn ghost full" style="margin-top:8px" ${act("click", ["closeSheet"])}>Keep going</button>`);
     return false;
   }
   function finishQuiz() {
@@ -17031,10 +17142,10 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     const lessonId = qz().type === "lesson" ? qz().id : null;
     return `<div class="result"><div class="bigRing" style="--p:0;--c:${col}"><b><span>${pct}%<small>${qz().score} of ${qz().qs.length}</small></span></b></div>
     <h2>${msg[0]}</h2><p class="sub">${msg[1]}</p>${c.done ? `<div class="lsDoneBox" style="display:inline-block">✓ ${qz().type === "trick" ? "Trick" : "Lesson"} learned</div><br>` : ""}${c.xp ? `<div class="xpGain">+${c.xp} points${c.perfect ? " · all right 🏆" : ""}${c.secs !== 30 ? ` · ${c.secs ? "⏱ " + c.secs + " s" : "no timer"} ×${quizMult(c.secs)}` : ""}</div>` : ""}${c.revise ? `<div class="xpGain rev">↻ Revision · no new points</div>` : ""}
-    ${qz().type !== "review" ? `<button class="btn full" style="margin-top:22px" onclick="retry()">Try again</button>` : srsDue().length ? `<button class="btn full" style="margin-top:22px" onclick="retry()">Review more (${srsDue().length} due)</button>` : `<div class="xpGain" style="margin-top:14px">🧠 Review done for today</div>`}
-    ${lessonId ? `<button class="btn ghost full" onclick="STACK.pop();render(true)">Read lesson</button>` : ""}
-    ${ST.wrong.length && qz().type !== "wrong" ? `<button class="btn ghost full" onclick="STACK=[{s:'home',tab:'wrong'}];render(true)">Review wrong answers (${ST.wrong.length})</button>` : ""}
-    <button class="btn ghost full" onclick="navTo('home')">Back to home</button></div>`;
+    ${qz().type !== "review" ? `<button class="btn full" style="margin-top:22px" ${act("click", ["retry"])}>Try again</button>` : srsDue().length ? `<button class="btn full" style="margin-top:22px" ${act("click", ["retry"])}>Review more (${srsDue().length} due)</button>` : `<div class="xpGain" style="margin-top:14px">🧠 Review done for today</div>`}
+    ${lessonId ? `<button class="btn ghost full" ${act("click", ["STACK.pop"], ["render", true])}>Read lesson</button>` : ""}
+    ${ST.wrong.length && qz().type !== "wrong" ? `<button class="btn ghost full" ${act("click", ["toWrongList"])}>Review wrong answers (${ST.wrong.length})</button>` : ""}
+    <button class="btn ghost full" ${act("click", ["navTo", "home"])}>Back to home</button></div>`;
   }
   function retry() {
     STACK.pop();
@@ -17056,7 +17167,15 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     } catch (e) {
     }
   })();
-  expose({ startQuiz, answer, nextQ, toggleSave, quitQuiz, finishQuiz, retry, lsDone });
+  var qzSpeak = () => {
+    const q = QZ && QZ.qs[QZ.i];
+    if (q) speakDe(q.kind === "pw" ? q.a : q.q);
+  };
+  var toWrongList = () => {
+    setSTACK([{ s: "home", tab: "wrong" }]);
+    render(true);
+  };
+  expose({ qzSpeak, toWrongList, startQuiz, answer, nextQ, toggleSave, quitQuiz, finishQuiz, retry, lsDone });
   exposeVar("QZ", () => QZ, (v) => {
     QZ = v;
   });
@@ -17074,8 +17193,8 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     const tabs = [["learn", "Learn"], ["saved", "Saved", ST.saved.length + bmIds().length], ["wrong", "Wrong", ST.wrong.length]];
     const body = c.tab === "saved" ? qListTab("saved") : c.tab === "wrong" ? qListTab("wrong") : learnTab();
     return `<div class="top"><div class="row"><div class="grow"><h1><svg class="logo" viewBox="28 26 146 160">${LOGO_SVG.replace(/font-family="J"/g, 'font-family="Plus Jakarta Sans"')}</svg>${APP.name}</h1><div class="sub">${greeting()} Ready to learn?</div></div>
-    <button class="chip skChip" onclick="streakSheet()" aria-label="Your streak">🔥 ${streak()} day${streak() === 1 ? "" : "s"}</button></div>
-    <div class="tabs">${tabs.map(([k, l, n]) => `<button class="tab ${c.tab === k ? "on" : ""}" onclick="cur().tab='${k}';render(true)">${l}${n ? `<span class="cnt">${n}</span>` : ""}</button>`).join("")}</div></div>
+    <button class="chip skChip" ${act("click", ["streakSheet"])} aria-label="Your streak">🔥 ${streak()} day${streak() === 1 ? "" : "s"}</button></div>
+    <div class="tabs">${tabs.map(([k, l, n]) => `<button class="tab ${c.tab === k ? "on" : ""}" ${act("click", ["homeTab", k])}>${l}${n ? `<span class="cnt">${n}</span>` : ""}</button>`).join("")}</div></div>
     <div class="wrap">${body}</div>`;
   }
   function todayCard() {
@@ -17085,11 +17204,11 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     const p = Math.round(done * 100 / Math.max(1, ids.length));
     return `<div class="hero"><div class="flag"></div><div class="row"><div class="grow"><h3>Today's words</h3><p>${done} of ${ids.length} learned · daily goal ${S().daily}</p></div>
     <div class="ring" style="--p:${p}"><b>${p}%</b></div></div>
-    <button class="btn gold full" onclick="go('today')">${done >= ids.length && ids.length ? "Review today's words" : done ? "Continue" : "Start learning"}</button></div>`;
+    <button class="btn gold full" ${act("click", ["go", "today"])}>${done >= ids.length && ids.length ? "Review today's words" : done ? "Continue" : "Start learning"}</button></div>`;
   }
   function learnTab() {
     const total = WORDS.length, n = learnedCount();
-    let h = todayCard() + dictBar() + funCard() + remCard() + lbAskCard() + lbCard() + (S().hWotd ? wotdCard() : "") + (S().hTip ? tipCard() : "") + (S().hExam ? examCard() : "") + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + reviewCard() + `<div class="card" onclick="navTo('words')" style="cursor:pointer"><div class="row"><div class="ico">📚</div><div class="grow"><div style="font-weight:800">All words & categories</div>
+    let h = todayCard() + dictBar() + funCard() + remCard() + lbAskCard() + lbCard() + (S().hWotd ? wotdCard() : "") + (S().hTip ? tipCard() : "") + (S().hExam ? examCard() : "") + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + reviewCard() + `<div class="card" ${act("click", ["navTo", "words"])} style="cursor:pointer"><div class="row"><div class="ico">📚</div><div class="grow"><div style="font-weight:800">All words & categories</div>
     <div class="sub">${n} of ${total} learned · ${CATEGORIES.length} categories</div><div class="bar" style="margin-top:8px"><i style="width:${n * 100 / total}%"></i></div></div><span class="chev">›</span></div></div>`;
     h += readingCard() + `<div class="sec">Grammar</div>` + tricksEntry() + prepEntry() + groupCards();
     return h;
@@ -17097,19 +17216,23 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   function groupCards() {
     return GRAMMAR_GROUPS.map((g) => {
       const av = g.topics.filter((t) => hasLesson(t.id)).length;
-      return `<div class="card" style="cursor:pointer;padding:6px 16px" onclick="go('group',{id:'${g.id}'})"><div class="list"><div class="item" style="border:0">
+      return `<div class="card" style="cursor:pointer;padding:6px 16px" ${act("click", ["go", "group", { id: String(g.id) }])}><div class="list"><div class="item" style="border:0">
     <div class="ico">${g.icon}</div><div class="grow"><div class="t">${g.name}</div><div class="d">${g.topics.length} topics${av ? ` · ${av} ready` : " · coming soon"}${av ? ` · <span class="${g.topics.filter((t) => lsDone(t.id)).length === av ? "okTxt" : ""}">${g.topics.filter((t) => lsDone(t.id)).length} done</span>` : ""}</div>
     <div class="gEx">${esc(g.topics[0].ex)}</div></div><span class="chev">›</span></div></div></div>`;
     }).join("");
   }
-  expose({ greeting });
+  var homeTab = (k) => {
+    cur().tab = k;
+    render(true);
+  };
+  expose({ greeting, homeTab });
 
   // web/src/features/words.ts
   var searchQ = "";
   function vWords() {
     const n = learnedCount(), t = WORDS.length;
     return `<div class="top"><h1>Words</h1><div class="sub">${n} of ${t} words learned</div><div class="bar" style="margin-top:10px"><i style="width:${n * 100 / t}%"></i></div>
-    <input class="search" style="margin-top:12px" placeholder="Search German or English…" value="${esc(searchQ)}" oninput="searchQ=this.value;doSearch()"></div>
+    <input class="search" style="margin-top:12px" placeholder="Search German or English…" value="${esc(searchQ)}" ${act("input", ["searchSet", VALUE])}></div>
     <div class="wrap" id="wordsBody">${wordsBody()}</div>`;
   }
   function wordsBody() {
@@ -17121,11 +17244,11 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       <div class="wen" style="margin-top:2px">${esc(w.en)}</div><div class="wpl">${esc(w.ex)}</div></div>
       <span class="lvl">${w.lvl}</span>${isLearned(w.id) ? ' <span title="learned">✅</span>' : ""}${bmBtn(w.id)}</div></div>`).join("")}</div>`;
     }
-    return todayCard() + `<div class="card" style="cursor:pointer" onclick="go('learned')"><div class="row"><div class="ico">✅</div><div class="grow"><div style="font-weight:800">Learned words</div><div class="sub">${learnedCount()} words · review quiz & undo</div></div><span class="chev">›</span></div></div>
-    <div class="card" style="cursor:pointer" onclick="go('bookmarks')"><div class="row"><div class="ico">⭐</div><div class="grow"><div style="font-weight:800">Bookmarked words</div><div class="sub">${bmCount()} words · your favourites</div></div><span class="chev">›</span></div></div>
+    return todayCard() + `<div class="card" style="cursor:pointer" ${act("click", ["go", "learned"])}><div class="row"><div class="ico">✅</div><div class="grow"><div style="font-weight:800">Learned words</div><div class="sub">${learnedCount()} words · review quiz & undo</div></div><span class="chev">›</span></div></div>
+    <div class="card" style="cursor:pointer" ${act("click", ["go", "bookmarks"])}><div class="row"><div class="ico">⭐</div><div class="grow"><div style="font-weight:800">Bookmarked words</div><div class="sub">${bmCount()} words · your favourites</div></div><span class="chev">›</span></div></div>
     <div class="sec">Categories</div><div class="catGrid">${CATEGORIES.map((c) => {
       const p = catProgress(c);
-      return `<div class="cat" onclick="go('category',{id:'${c.id}'})"><div class="e">${c.icon}</div><div class="n">${c.name}</div><div class="g">${c.de} · ${p.n}/${p.t}</div><div class="bar"><i style="width:${p.p}%"></i></div></div>`;
+      return `<div class="cat" ${act("click", ["go", "category", { id: String(c.id) }])}><div class="e">${c.icon}</div><div class="n">${c.name}</div><div class="g">${c.de} · ${p.n}/${p.t}</div><div class="bar"><i style="width:${p.p}%"></i></div></div>`;
     }).join("")}</div>`;
   }
   function doSearch() {
@@ -17138,7 +17261,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     ${wdeRow(w)}${w.type === "n" ? `<div class="wpl">${w.pl === "PL" ? "Only used in the plural" : w.pl === "–" ? "Plural: usually no plural" : "Plural: die " + esc(w.pl)}</div>` : ""}
     <div class="wen">${esc(w.en)}</div>
     ${wexBox(w)}${relHtml(w)}
-    <button class="btn full" onclick="learnWord(this)">✓ Mark as learned</button></div>`;
+    <button class="btn full" ${act("click", ["learnWord", THIS])}>✓ Mark as learned</button></div>`;
   }
   function cardList(ids, doneHtml) {
     const un = ids.filter((id) => !isLearned(id));
@@ -17150,19 +17273,19 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     const cat2 = CAT[c.id], p = catProgress(cat2);
     CARD_CTX = { ids: cat2.words, done: catDone(cat2) };
     return header(cat2.name, `${cat2.de} · ${p.n} of ${p.t} learned`) + `<div class="wrap"><div class="bar" style="margin-bottom:14px"><i id="pbar" style="width:${p.p}%"></i></div>
-    ${cardList(cat2.words, catDone(cat2))}${p.n >= 4 ? `<button class="btn ghost full" style="margin-top:6px" onclick="startQuiz('cat','${cat2.id}')">Quiz this category</button>` : ""}</div>`;
+    ${cardList(cat2.words, catDone(cat2))}${p.n >= 4 ? `<button class="btn ghost full" style="margin-top:6px" ${act("click", ["startQuiz", "cat", String(cat2.id)])}>Quiz this category</button>` : ""}</div>`;
   }
   function catDone(cat2) {
     return `<div class="done card"><div class="e">🎉</div><h3>Category complete!</h3><p class="sub">You learned all ${cat2.words.length} words in ${cat2.name}.</p>
-  <button class="btn full" style="margin-top:14px" onclick="startQuiz('cat','${cat2.id}')">Test yourself</button>
-  <button class="btn ghost full" style="margin-top:8px" onclick="appBack()">Back to categories</button></div>`;
+  <button class="btn full" style="margin-top:14px" ${act("click", ["startQuiz", "cat", String(cat2.id)])}>Test yourself</button>
+  <button class="btn ghost full" style="margin-top:8px" ${act("click", ["appBack"])}>Back to categories</button></div>`;
   }
   function vToday() {
     const ids = todayWords();
     const done = ids.filter(isLearned).length;
     const fin = `<div class="done card"><div class="e">🏆</div><h3>Daily goal reached!</h3><p class="sub">You learned ${ids.length} new words today. Come back tomorrow for more.</p>
-    <button class="btn full" style="margin-top:14px" onclick="startQuiz('today')">Quiz today's words</button>
-    <button class="btn ghost full" style="margin-top:8px" onclick="navTo('words')">Browse categories</button></div>`;
+    <button class="btn full" style="margin-top:14px" ${act("click", ["startQuiz", "today"])}>Quiz today's words</button>
+    <button class="btn ghost full" style="margin-top:8px" ${act("click", ["navTo", "words"])}>Browse categories</button></div>`;
     CARD_CTX = { ids, done: fin, today: true };
     return header("Today's words", `${done} of ${ids.length} learned`) + `<div class="wrap"><div class="bar" style="margin-bottom:14px"><i id="pbar" style="width:${done * 100 / Math.max(1, ids.length)}%"></i></div>${cardList(ids, fin)}</div>`;
   }
@@ -17207,19 +17330,19 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     const ids = Object.keys(ST.learned).filter((id) => W[id]).sort((a, b) => ST.learned[b] - ST.learned[a]);
     if (!ids.length) return header("Learned words") + `<div class="wrap"><div class="empty"><div class="e">📖</div>No learned words yet.<br>Tap “Mark as learned” on a word card.</div></div>`;
     return header("Learned words", `${ids.length} words`) + `<div class="wrap">
-    <button class="btn full" style="margin-bottom:12px" onclick="startQuiz('learned')" ${ids.length < 4 ? "disabled" : ""}>Review quiz</button>
+    <button class="btn full" style="margin-bottom:12px" ${act("click", ["startQuiz", "learned"])} ${ids.length < 4 ? "disabled" : ""}>Review quiz</button>
     <div class="card">${ids.map((id) => {
       const w = W[id];
       return `<div class="mini row"><div class="grow"><div class="wde">${gw(w)}</div><div class="sub">${esc(w.en)}</div></div>
-      ${bmBtn(id)}<button class="btn ghost small" onclick="unlearn(${jsq(id)})">Unlearn</button></div>`;
+      ${bmBtn(id)}<button class="btn ghost small" ${act("click", ["unlearn", String(id)])}>Unlearn</button></div>`;
     }).join("")}</div></div>`;
   }
   var spokenWord = (w) => w.type === "n" ? (w.pl === "PL" ? "die " : w.art + " ") + w.de : w.de;
   function wdeRow(w) {
-    return canSpeak() ? `<div class="row wdeRow"><div class="wde grow">${gw(w)}</div><button class="spk" onclick="speakW(this,'w')" aria-label="Listen to the word">🔊</button></div>` : `<div class="wde">${gw(w)}</div>`;
+    return canSpeak() ? `<div class="row wdeRow"><div class="wde grow">${gw(w)}</div><button class="spk" ${act("click", ["speakW", THIS, "w"])} aria-label="Listen to the word">🔊</button></div>` : `<div class="wde">${gw(w)}</div>`;
   }
   function wexBox(w) {
-    return `<div class="wex">${canSpeak() ? `<button class="spk spkS" onclick="speakW(this,'ex')" aria-label="Listen to the example">🔊</button>` : ""}<div class="a">${esc(w.ex)}</div><div class="b">${esc(w.exEn)}</div></div>`;
+    return `<div class="wex">${canSpeak() ? `<button class="spk spkS" ${act("click", ["speakW", THIS, "ex"])} aria-label="Listen to the example">🔊</button>` : ""}<div class="a">${esc(w.ex)}</div><div class="b">${esc(w.exEn)}</div></div>`;
   }
   function speakW(el, part) {
     const card = el.closest("[data-id]"), w = card && W[card.dataset.id];
@@ -17233,7 +17356,11 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     toast("Moved back to new words");
     render();
   }
-  expose({ doSearch, learnWord, speakW, unlearn });
+  var searchSet = (v) => {
+    searchQ = v;
+    doSearch();
+  };
+  expose({ searchSet, doSearch, learnWord, speakW, unlearn });
   exposeVar("searchQ", () => searchQ, (v) => {
     searchQ = v;
   });
@@ -17244,7 +17371,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   }
   var isBm = (id) => !!(ST.bookmarks && ST.bookmarks[id]);
   function bmBtn(id) {
-    return `<button class="bm ${isBm(id) ? "on" : ""}" data-bm="${esc(id)}" onclick="event.stopPropagation();toggleBm(this)" aria-label="Bookmark word">${ICON.star}</button>`;
+    return `<button class="bm ${isBm(id) ? "on" : ""}" data-bm="${esc(id)}" ${act("click", ["stop"], ["toggleBm", THIS])} aria-label="Bookmark word">${ICON.star}</button>`;
   }
   function toggleBm(btn) {
     const id = btn.dataset.bm;
@@ -17280,14 +17407,14 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     const swPick = ty === "all" || ty === "s" ? swLv : [];
     BM_SEL = pick;
     const tyName = (BM_TYPES.find((x) => x[0] === ty) || [0, ""])[1];
-    const segBtn = (v, l) => `<button class="${lv === v ? "on" : ""}" onclick="bmSet('lv','${v}')">${l}<span class="bmN">${lvCount(v)}</span></button>`;
-    const chip2 = (k, l, cnt2) => `<button class="${ty === k ? "on" : ""}" onclick="bmSet('ty','${k}')">${l} · ${cnt2}</button>`;
+    const segBtn = (v, l) => `<button class="${lv === v ? "on" : ""}" ${act("click", ["bmSet", "lv", String(v)])}>${l}<span class="bmN">${lvCount(v)}</span></button>`;
+    const chip2 = (k, l, cnt2) => `<button class="${ty === k ? "on" : ""}" ${act("click", ["bmSet", "ty", String(k)])}>${l} · ${cnt2}</button>`;
     const groups = ty === "all" ? BM_TYPES.filter(([k]) => k !== "s").map(([k, l]) => [l, pick.filter((id) => bmType(W[id]) === k)]).filter((g) => g[1].length) : [[null, pick]];
     const label2 = `${lv === "all" ? "" : lv + " "}${ty === "all" ? "words" : tyName.toLowerCase()}`;
     return header("Bookmarked words", `${n} word${n === 1 ? "" : "s"}`) + `<div class="wrap">
     <div class="seg bmLv">${segBtn("all", "All")}${segBtn("A1", "A1")}${segBtn("A2", "A2")}${segBtn("B1", "B1")}</div>
     <div class="chips bmTy">${chip2("all", "All types", inLv.length + swLv.length)}${BM_TYPES.filter(([k]) => count(k)).map(([k, l]) => chip2(k, l, count(k))).join("")}</div>
-    ${pick.length ? `<button class="btn full" style="margin-bottom:12px" onclick="startQuiz('bookmarks')" ${pick.length < 4 ? "disabled" : ""}>Quiz ${pick.length === ids.length ? "my bookmarks" : `these ${pick.length} ${label2}`}${pick.length < 4 ? " (needs 4 words)" : ""}</button>` : ""}
+    ${pick.length ? `<button class="btn full" style="margin-bottom:12px" ${act("click", ["startQuiz", "bookmarks"])} ${pick.length < 4 ? "disabled" : ""}>Quiz ${pick.length === ids.length ? "my bookmarks" : `these ${pick.length} ${label2}`}${pick.length < 4 ? " (needs 4 words)" : ""}</button>` : ""}
     ${groups.map(([l, g]) => (l ? `<div class="sec">${l} · ${g.length}</div>` : "") + g.map((id) => bmCard(W[id])).join("")).join("")}
     ${swPick.length ? `<div class="sec">From the stories · ${swPick.length}</div>${swPick.map(swCard).join("")}` : ""}
     ${!pick.length && !swPick.length ? `<div class="empty"><div class="e">⭐</div>No ${label2} bookmarked yet.</div>` : ""}</div>`;
@@ -17473,8 +17600,8 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     const can = xpTotal() >= FREEZE_COST;
     openSheet(`<div style="text-align:center"><div style="font-size:3.2rem">🥶</div><h3>You missed yesterday</h3>
     <p class="sub">Your ${o.n}-day streak is about to end.${can ? ` Save it with a streak freeze for ${FREEZE_COST} points?` : ` A streak freeze costs ${FREEZE_COST} points — you have ${xpTotal()}.`}</p>
-    ${can ? `<button class="btn gold full" style="margin-top:12px" onclick="useFreeze('${o.day}')">❄️ Save my streak (−${FREEZE_COST} points)</button>` : ""}
-    <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">${can ? "No, start again" : "OK"}</button></div>`);
+    ${can ? `<button class="btn gold full" style="margin-top:12px" ${act("click", ["useFreeze", String(o.day)])}>❄️ Save my streak (−${FREEZE_COST} points)</button>` : ""}
+    <button class="btn ghost full" style="margin-top:8px" ${act("click", ["closeSheet"])}>${can ? "No, start again" : "OK"}</button></div>`);
   }
   function useFreeze(day) {
     if (xpTotal() < FREEZE_COST || ST.days.includes(day)) return closeSheet();
@@ -17501,11 +17628,11 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     if (!w || isLearned(w.id)) return "";
     const lv = S().wotdLv || "A1", done = false;
     const art = w.type === "n" && S().colors ? `<span class="c-${w.art}">${w.art}</span> ` : w.type === "n" ? w.art + " " : "";
-    return `<div class="card wotd"><div class="row"><div class="grow"><div class="typ">⭐ Word of the day · <span class="link" onclick="wotdLevel()">${lv} ▾</span></div>
+    return `<div class="card wotd"><div class="row"><div class="grow"><div class="typ">⭐ Word of the day · <span class="link" ${act("click", ["wotdLevel"])}>${lv} ▾</span></div>
       <div class="wotdW">${art}${esc(w.de)}</div><div class="sub">${esc(w.en)}</div></div>
-      <div class="wotdBtns">${bmBtn(w.id)}<button class="spk" onclick="speakDe(${esc(JSON.stringify(label(w)))})" aria-label="Listen">🔊</button></div></div>
+      <div class="wotdBtns">${bmBtn(w.id)}<button class="spk" ${act("click", ["speakDe", String(label(w))])} aria-label="Listen">🔊</button></div></div>
     <div class="wotdEx">${esc(w.ex)}<span>${esc(w.exEn)}</span></div>
-    <button class="btn ${done ? "ghost" : ""} small full" style="margin-top:10px" onclick="wotdLearn()" ${done ? "disabled" : ""}>${done ? "✓ Learned" : "✓ Mark as learned"}</button></div>`;
+    <button class="btn ${done ? "ghost" : ""} small full" style="margin-top:10px" ${act("click", ["wotdLearn"])} ${done ? "disabled" : ""}>${done ? "✓ Learned" : "✓ Mark as learned"}</button></div>`;
   }
   function wotdLearn() {
     const w = wotd();
@@ -17519,14 +17646,14 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     render();
   }
   function wotdLevel() {
-    const row = (lv, d) => `<div class="pack ${S().wotdLv === lv ? "on" : ""}" onclick="setS('wotdLv','${lv}');closeSheet()"><span class="radio"></span><div class="grow"><b>${lv}</b><span>${d}</span></div></div>`;
+    const row = (lv, d) => `<div class="pack ${S().wotdLv === lv ? "on" : ""}" ${act("click", ["setS", "wotdLv", String(lv)], ["closeSheet"])}><span class="radio"></span><div class="grow"><b>${lv}</b><span>${d}</span></div></div>`;
     openSheet(`<h3>⭐ Word of the day</h3><p class="sub">Which level should your word of the day be?</p><div class="packs">
     ${row("A1", "Beginner — everyday basics")}${row("A2", "Elementary — more everyday topics")}${row("B1", "Intermediate — work, society, opinions")}</div>`);
   }
   function funCard() {
     const xp = xpTotal(), L = levelInfo(xp), c = challenge(), nb = Object.keys(ST.badges || {}).length;
     return `<div class="card funCard">
-    <div class="row" onclick="go('badges')" style="cursor:pointer"><div class="lvBadge">${L.n}</div><div class="grow"><div style="font-weight:800">${L.name}</div>
+    <div class="row" ${act("click", ["go", "badges"])} style="cursor:pointer"><div class="lvBadge">${L.n}</div><div class="grow"><div style="font-weight:800">${L.name}</div>
       <div class="bar" style="margin-top:6px"><i style="width:${L.p}%"></i></div><div class="sub" style="font-size:.78rem;margin-top:4px">${L.next ? `${L.need} points to ${LEVELS[L.i + 1][1]}` : "Top level reached!"} · 🏅 ${nb} badge${nb === 1 ? "" : "s"} ›</div></div></div>
     ${c.done ? "" : `<div class="wkCh"><div class="row"><span style="font-size:1.3rem">${c.done ? "🏆" : c.ico}</span><div class="grow"><div style="font-weight:700;font-size:.9rem">Weekly challenge: ${c.text}</div>
       <div class="sub" style="font-size:.78rem">${c.done ? `Done! +${CHALLENGE_BONUS} points` : `${c.val} of ${c.goal} · +${CHALLENGE_BONUS} points · new challenge every Monday`}</div></div></div>
@@ -17588,14 +17715,14 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     if (fresh.length) {
       save();
       const b = fresh[0];
-      return celebrateSheet(b.ico, "New badge!", `<b>${b.name}</b> — ${b.how}.${fresh.length > 1 ? ` And ${fresh.length - 1} more.` : ""}`, `+${freshPts} points<div><span class="link" style="font-size:.9rem" onclick="closeSheet();go('badges')">See all badges ›</span></div>`);
+      return celebrateSheet(b.ico, "New badge!", `<b>${b.name}</b> — ${b.how}.${fresh.length > 1 ? ` And ${fresh.length - 1} more.` : ""}`, `+${freshPts} points<div><span class="link" style="font-size:.9rem" ${act("click", ["closeSheet"], ["go", "badges"])}>See all badges ›</span></div>`);
     }
   }
   function celebrateSheet(ico, title, text, big) {
     SFX.celebrate();
     confetti();
     openSheet(`<div style="text-align:center"><div style="font-size:3.4rem">${ico}</div><h3>${title}</h3><p class="sub">${text}</p><div class="skBonus" style="font-size:1.5rem">${big}</div>
-    <button class="btn full" style="margin-top:14px" onclick="closeSheet()">Great!</button></div>`);
+    <button class="btn full" style="margin-top:14px" ${act("click", ["closeSheet"])}>Great!</button></div>`);
   }
   expose({ levelInfo, BADGE_GROUPS, BADGES, BADGES_V40, BADGE, badgePts, wkState, challenge, useFreeze, wotd, wotdLearn, wotdLevel });
 
@@ -17617,11 +17744,11 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     const real = realLbName(), nick = ST.lbNick && ST.lbNick.nick || "";
     openSheet(`<h3>Name on the leaderboard</h3><p class="sub">Other learners see this name. Your account and your progress stay the same.</p>
     <div class="packs" id="nickPacks">
-      <div class="pack ${NICK_ON ? "" : "on"}" data-m="0" onclick="pickNick(false)"><span class="radio"></span><div class="grow"><b>My name</b><span>${esc(real)}</span></div></div>
-      <div class="pack ${NICK_ON ? "on" : ""}" data-m="1" onclick="pickNick(true)"><span class="radio"></span><div class="grow"><b>A nickname</b><span>Hide your real name</span></div></div></div>
-    <input class="inp" id="nickInp" maxlength="20" placeholder="Your nickname (2–20 characters)" value="${esc(nick)}" style="margin-top:10px;${NICK_ON ? "" : "display:none"}" autocomplete="off" oninput="$('#nickErr').textContent=''">
+      <div class="pack ${NICK_ON ? "" : "on"}" data-m="0" ${act("click", ["pickNick", false])}><span class="radio"></span><div class="grow"><b>My name</b><span>${esc(real)}</span></div></div>
+      <div class="pack ${NICK_ON ? "on" : ""}" data-m="1" ${act("click", ["pickNick", true])}><span class="radio"></span><div class="grow"><b>A nickname</b><span>Hide your real name</span></div></div></div>
+    <input class="inp" id="nickInp" maxlength="20" placeholder="Your nickname (2–20 characters)" value="${esc(nick)}" style="margin-top:10px;${NICK_ON ? "" : "display:none"}" autocomplete="off" ${act("input", ["nickErrClear"])}>
     <div id="nickErr" style="color:var(--bad);font-size:.85rem;min-height:1.2em;margin-top:4px"></div>
-    <button class="btn full" style="margin-top:6px" onclick="saveNick()">Save</button>`);
+    <button class="btn full" style="margin-top:6px" ${act("click", ["saveNick"])}>Save</button>`);
   }
   function pickNick(on) {
     NICK_ON = on;
@@ -17660,26 +17787,33 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     ST.lbShowAt = Date.now();
     setS("lbShow", on);
   }
+  var lbShowToggle = () => lbShowSet(!S().lbShow);
+  var nickErrClear = () => {
+    $("#nickErr").textContent = "";
+  };
   var lbAskNeeded = () => !!(cloudOn() && SES && CLOUD.pulled && !ST.lbShowAt);
   function lbAskCard() {
     if (!lbAskNeeded()) return "";
     return `<div class="card remAsk lbAsk"><div class="row"><div class="ico">🏆</div><div class="grow"><div style="font-weight:800">Join the leaderboard?</div><div class="sub">Other learners would see your name (or a nickname) and your learning numbers: points, words, streak, quizzes (count, perfect ones, average score), stories, badges, when you started and when you were last active. You can change this any time in Settings → Account.</div></div></div>
-    <div class="row" style="gap:8px;margin-top:12px"><button class="btn small grow" onclick="lbAnswer(true)">Yes, show me</button><button class="btn ghost small" onclick="lbAnswer(false)">No, stay hidden</button></div></div>`;
+    <div class="row" style="gap:8px;margin-top:12px"><button class="btn small grow" ${act("click", ["lbAnswer", true])}>Yes, show me</button><button class="btn ghost small" ${act("click", ["lbAnswer", false])}>No, stay hidden</button></div></div>`;
   }
   function lbAnswer(on) {
     lbShowSet(on);
     if (on) lbNameSheet();
   }
   var LB_RETRY = null;
+  var LB_BUSY = 0;
+  var lbBusy = () => LB_BUSY > 0;
   async function lbPush(keepalive) {
     if (!SES || !CLOUD.pulled) return;
+    LB_BUSY++;
     try {
       const h = { "Content-Type": "application/json", Authorization: "Bearer " + await token() };
       if (!S().lbShow) {
-        if (!ST.flags.lbHidden) {
-          const r2 = await lbWrite({ name: "", hidden: true, xp: xpTotal(), weekXp: xpWeek(), week: weekStart() }, h, keepalive);
+        if (!ST.flags.lbGone) {
+          const r2 = await fsCommit([{ delete: docName("leaderboard/" + SES.uid) }], h, keepalive);
           if (r2.ok) {
-            ST.flags.lbHidden = 1;
+            ST.flags.lbGone = 1;
             try {
               localStorage.setItem(KEY, JSON.stringify(ST));
             } catch (e) {
@@ -17688,7 +17822,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
         }
         return;
       }
-      ST.flags.lbHidden = 0;
+      ST.flags.lbGone = 0;
       const base = { name: lbName(), xp: xpTotal(), weekXp: xpWeek(), week: weekStart(), words: learnedCount(), streak: streak() };
       let r = await lbWrite(Object.assign({}, base, lbMore()), h, keepalive);
       if (r.status === 403) r = await lbWrite(base, h, keepalive);
@@ -17697,6 +17831,8 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
         lbPush();
       }, 65e3);
     } catch (e) {
+    } finally {
+      LB_BUSY--;
     }
   }
   var LB_BAN = "";
@@ -17709,10 +17845,9 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       return;
     }
     LB_BAN = "";
-    const u = (LB.list || []).find((x) => x.uid === uid);
     try {
       const h = { "Content-Type": "application/json", Authorization: "Bearer " + await token() };
-      const r = await fsCommit([{ update: { name: docName("lbban/" + uid), fields: { name: fsVal(u ? u.name || "" : ""), at: fsVal(/* @__PURE__ */ new Date()) } } }, { delete: docName("leaderboard/" + uid) }], h);
+      const r = await fsCommit([{ update: { name: docName("lbban/" + uid), fields: { at: fsVal(/* @__PURE__ */ new Date()) } } }, { delete: docName("leaderboard/" + uid) }], h);
       if (!r.ok) throw new Error("HTTP " + r.status);
       LB.list = (LB.list || []).filter((x) => x.uid !== uid);
       closeSheet();
@@ -17758,6 +17893,8 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       } while (page);
       LB.list = list;
       LB.at = Date.now();
+      const old = isAdminUser() ? list.filter((u) => u.hidden && u.uid !== SES.uid).slice(0, 400) : [];
+      if (old.length) fsCommit(old.map((u) => ({ delete: docName("leaderboard/" + u.uid) })), { "Content-Type": "application/json", Authorization: "Bearer " + await token() }).catch(() => void 0);
     } catch (e) {
       LB.error = e.message;
     }
@@ -17787,8 +17924,8 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       ${box(num(u.stories), "stories")}${box(num(u.perfect), "perfect quizzes")}${box(num(u.badges), "badges")}</div>
     ${top.length ? `<div class="sub" style="text-align:center;margin-top:14px;font-weight:700">Latest badges</div><div class="pfBadges">${top.map((id) => `<span title="${esc(BADGE[id].name)}">${BADGE[id].ico}</span>`).join("")}</div>` : ""}
     ${old ? `<p class="sub" style="text-align:center;font-size:.8rem;margin-top:12px">More numbers appear when ${esc(u.name || "this learner")} updates the app.</p>` : ""}
-    <button class="btn full" style="margin-top:14px" onclick="closeSheet()">Close</button>
-    ${isAdminUser() && u.uid !== SES.uid ? `<button class="btn ghost full warn" id="lbBanBtn" style="margin-top:8px" onclick="lbBan(${jsq(u.uid)})">🚫 Remove from leaderboard (developer)</button>` : ""}`);
+    <button class="btn full" style="margin-top:14px" ${act("click", ["closeSheet"])}>Close</button>
+    ${isAdminUser() && u.uid !== SES.uid ? `<button class="btn ghost full warn" id="lbBanBtn" style="margin-top:8px" ${act("click", ["lbBan", String(u.uid)])}>🚫 Remove from leaderboard (developer)</button>` : ""}`);
     LB_BAN = "";
   }
   function lbRows() {
@@ -17819,7 +17956,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       const me = lbRows().find((u) => u.uid === SES.uid);
       if (me && me.pts) line = `You're <b>#${me.rank}</b> ${LB.tab === "week" ? "this week" : "overall"} · ${me.pts} points`;
     } else if (SES && !LB.list && !LB.loading) setTimeout(loadBoard, 0);
-    return `<div class="card lbEntry" onclick="go('leaderboard')" style="margin-top:12px"><div class="row"><div class="ico">🏆</div><div class="grow"><div style="font-weight:800">Leaderboard</div><div class="sub">${line}</div></div><span class="chev">›</span></div></div>`;
+    return `<div class="card lbEntry" ${act("click", ["go", "leaderboard"])} style="margin-top:12px"><div class="row"><div class="ico">🏆</div><div class="grow"><div style="font-weight:800">Leaderboard</div><div class="sub">${line}</div></div><span class="chev">›</span></div></div>`;
   }
   function shareApp() {
     const t = "Let's learn German together! 🇩🇪 Join me on the Deutsch Daily leaderboard: https://abrarkhan009.github.io/deutsch-daily/";
@@ -17837,7 +17974,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     const how = `<div class="tip"><b>How to earn points</b>Quiz with all answers right and the 30 s timer: 5 questions +${quizFull(5)}, 10 questions +${quizFull(10)}, 20 questions +${quizFull(20)} (fewer right: that share; shorter timer up to ×2, no timer ×0.6) · grammar and trick quizzes: once per question · learn a word: A1 +${WORD_XP.A1}, A2 +${WORD_XP.A2}, B1 +${WORD_XP.B1} · every 7-day streak: +${STREAK_BONUS} bonus · daily goal: +${GOAL_BONUS} · weekly challenge: +${CHALLENGE_BONUS} · new badge: +50 to +3000</div>`;
     if (!cloudOn()) return head + `<div class="wrap"><div class="empty"><div class="e">🏆</div>The leaderboard is available in the Android app.</div></div>`;
     if (!SES) return head + `<div class="wrap"><div class="empty"><div class="e">🏆</div>Sign in to join the leaderboard and compete with other learners.</div>
-    <button class="btn full" onclick="authSheet('in')">Sign in</button><button class="btn ghost full" style="margin-top:8px" onclick="authSheet('up')">Create account</button>${how}</div>`;
+    <button class="btn full" ${act("click", ["authSheet", "in"])}>Sign in</button><button class="btn ghost full" style="margin-top:8px" ${act("click", ["authSheet", "up"])}>Create account</button>${how}</div>`;
     if (!LB.list && !LB.loading && !LB.error) setTimeout(loadBoard, 0);
     const rows = lbRows(), medal = ["🥇", "🥈", "🥉"], me = SES.uid;
     const ini = (u) => esc((u.name || "?").trim().charAt(0).toUpperCase() || "?");
@@ -17845,28 +17982,28 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     const podium = top.length && top[0].pts ? `<div class="podium">${[1, 0, 2].map((i) => {
       const u = top[i];
       if (!u) return `<div class="pod empty"></div>`;
-      return `<div class="pod p${i + 1} ${u.uid === me ? "me" : ""}" onclick="lbProfile(${jsq(u.uid)})" style="cursor:pointer"><div class="pm">${medal[u.rank - 1] || ""}</div><div class="avatar">${ini(u)}</div>
+      return `<div class="pod p${i + 1} ${u.uid === me ? "me" : ""}" ${act("click", ["lbProfile", String(u.uid)])} style="cursor:pointer"><div class="pm">${medal[u.rank - 1] || ""}</div><div class="avatar">${ini(u)}</div>
         <div class="pn">${esc(u.name || "Learner")}</div><div class="pp">${u.pts} pts</div><div class="pb">${u.rank}</div></div>`;
     }).join("")}</div>` : "";
-    const list = rows.map((u) => `<div class="lbRow ${u.uid === me ? "me" : ""}" onclick="lbProfile(${jsq(u.uid)})"><div class="lbRank">${u.rank <= 3 && u.pts ? medal[u.rank - 1] : u.rank}</div><div class="avatar sm">${ini(u)}</div>
+    const list = rows.map((u) => `<div class="lbRow ${u.uid === me ? "me" : ""}" ${act("click", ["lbProfile", String(u.uid)])}><div class="lbRank">${u.rank <= 3 && u.pts ? medal[u.rank - 1] : u.rank}</div><div class="avatar sm">${ini(u)}</div>
       <div class="grow"><div class="lbName">${esc(u.name || "Learner")}<span class="lvChip">${lvShort(u.xp)}</span>${u.uid === me ? ` <span class="you">You</span>` : ""}</div><div class="sub">🔥 ${u.streak || 0} · ${u.words || 0} words${u.quizzes != null ? ` · ${u.quizzes} quizzes` : ""}</div></div>
       <div class="lbPts">${u.pts}<small>pts</small></div></div>`).join("");
     return head + `<div class="wrap">
-    <div class="seg" style="margin:0 0 14px"><button class="${LB.tab === "week" ? "on" : ""}" onclick="setLbTab('week')">This week</button><button class="${LB.tab === "all" ? "on" : ""}" onclick="setLbTab('all')">All time</button></div>
-    ${S().lbShow && !ST.flags.lbNameSeen ? `<div class="tip"><b>New: choose your leaderboard name</b>Use your real name or a nickname. <span class="link" onclick="lbNameSheet()">Choose name</span></div>` : ""}
-    ${S().lbShow ? `<div class="sub" style="margin:-4px 0 12px;text-align:center">You appear as <b>${esc(lbName())}</b> · <span class="link" onclick="lbNameSheet()">Change</span></div>` : ""}
+    <div class="seg" style="margin:0 0 14px"><button class="${LB.tab === "week" ? "on" : ""}" ${act("click", ["setLbTab", "week"])}>This week</button><button class="${LB.tab === "all" ? "on" : ""}" ${act("click", ["setLbTab", "all"])}>All time</button></div>
+    ${S().lbShow && !ST.flags.lbNameSeen ? `<div class="tip"><b>New: choose your leaderboard name</b>Use your real name or a nickname. <span class="link" ${act("click", ["lbNameSheet"])}>Choose name</span></div>` : ""}
+    ${S().lbShow ? `<div class="sub" style="margin:-4px 0 12px;text-align:center">You appear as <b>${esc(lbName())}</b> · <span class="link" ${act("click", ["lbNameSheet"])}>Change</span></div>` : ""}
     ${lbAskNeeded() ? lbAskCard() : !S().lbShow ? `<div class="tip"><b>You are hidden</b>Turn on "Show me on the leaderboard" in Settings → Account to compete.</div>` : ""}
     ${LB.error ? `<div class="err">${esc(LB.error)}</div>` : ""}
     ${LB.loading && !LB.list ? `<div class="empty">Loading…</div>` : podium + (rows.length ? `<div class="card lbList">${list}</div>` : `<div class="empty">No one is here yet. Be the first!</div>`)}
-    ${rows.length === 1 && rows[0].uid === me ? `<div class="tip"><b>Invite friends</b>Share the app so you have someone to compete with. <span class="link" onclick="shareApp()">Share app</span></div>` : ""}
+    ${rows.length === 1 && rows[0].uid === me ? `<div class="tip"><b>Invite friends</b>Share the app so you have someone to compete with. <span class="link" ${act("click", ["shareApp"])}>Share app</span></div>` : ""}
     ${rows.length ? `<p class="sub" style="text-align:center;font-size:.8rem;margin:-4px 0 10px">Tap a learner to see more</p>` : ""}
-    <button class="btn ghost full" style="margin-top:4px" onclick="loadBoard()" ${LB.loading ? "disabled" : ""}>${LB.loading ? "Loading…" : "↻ Refresh"}</button>
+    <button class="btn ghost full" style="margin-top:4px" ${act("click", ["loadBoard"])} ${LB.loading ? "disabled" : ""}>${LB.loading ? "Loading…" : "↻ Refresh"}</button>
     ${how}</div>`;
   }
   function setLB_RETRY(v) {
     LB_RETRY = v;
   }
-  expose({ lbName, lbNameSheet, pickNick, saveNick, lbShowSet, lbAskNeeded, lbAnswer, lbPush, lbBan, loadBoard, lbProfile, lbRows, shareApp, setLbTab });
+  expose({ lbName, lbNameSheet, pickNick, saveNick, lbShowSet, lbShowToggle, nickErrClear, lbAskNeeded, lbAnswer, lbPush, lbBan, loadBoard, lbProfile, lbRows, shareApp, setLbTab });
   exposeVar("LB_RETRY", () => LB_RETRY, (v) => {
     LB_RETRY = v;
   });
@@ -17906,12 +18043,16 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     if (o.hidden != null) c.hidden = o.hidden === true;
     return c;
   }
+  var savedEmail = () => {
+    const e = SES.email || "";
+    return e.endsWith("@" + USERNAME_DOMAIN) || jwtBody(SES.idToken).email_verified === true ? e : "";
+  };
   function summary() {
     const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum / ST.quiz.taken) : 0;
     const ai = appInfo();
     return {
       name: SES.name || "",
-      email: SES.email || "",
+      email: savedEmail(),
       words: learnedCount(),
       quizzes: ST.quiz.taken,
       avg,
@@ -18112,10 +18253,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
         const r = await fetch(docUrl(SES.uid).replace("/users/", "/leaderboard/"), { headers: { Authorization: "Bearer " + await token() } });
         if (r.ok) {
           const j = await r.json().catch(() => ({}));
-          if (j.fields && fsRead(j.fields.hidden) === true) {
-            S().lbShow = false;
-            ST.flags.lbHidden = 1;
-          }
+          if (j.fields && fsRead(j.fields.hidden) === true) S().lbShow = false;
         } else if (r.status !== 404) throw new Error("HTTP " + r.status);
       }
       CLOUD.pulled = true;
@@ -18187,7 +18325,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
 
   // web/src/cloud/account.ts
   var PRIVACY_URL = "https://abrarkhan009.github.io/deutsch-daily/privacy/";
-  var NOTICE = `Your name and learning progress are visible to the app developer (Abrar). The leaderboard shows your name and learning numbers (points, words, streak, quizzes, stories, badges) only if you agree. <span class="link" onclick="openUrl('${PRIVACY_URL}')">Privacy</span>`;
+  var NOTICE = `Your name and learning progress are visible to the app developer (Abrar). The leaderboard shows your name and learning numbers (points, words, streak, quizzes, stories, badges) only if you agree. <span class="link" ${act("click", ["openUrl", String(PRIVACY_URL)])}>Privacy</span>`;
   function toAuthEmail(id) {
     id = id.trim();
     if (id.includes("@")) return id.toLowerCase();
@@ -18204,16 +18342,16 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     <p class="sub" style="margin:2px 0 12px">Save your progress online and continue on any phone.</p>
     ${AUTH_TAB === "up" ? `<div class="hpick"><b>Show on my home screen</b><span>You can change this any time in Settings → Home screen.</span>
       ${[["hWotd", "⭐ Word of the day"], ["hTip", "💡 Tipp des Tages"], ["hExam", "🎓 Exam preparation"]].map(([k, l]) => `<label><input type="checkbox" data-home="${k}" ${S()[k] ? "checked" : ""}> ${l}</label>`).join("")}</div>` : ""}
-    ${google ? `<button class="btn full gbtn" onclick="googleStart()">${GOOGLE_G}Continue with Google</button>
+    ${google ? `<button class="btn full gbtn" ${act("click", ["googleStart"])}>${GOOGLE_G}Continue with Google</button>
       <div class="or"><span>or</span></div>` : ""}
     ${AUTH_TAB === "up" ? `<input class="inp" id="auName" placeholder="Your name" autocomplete="name">` : ""}
     <input class="inp" id="auId" placeholder="Email or username" autocomplete="username" autocapitalize="off">
     <input class="inp" id="auPw" type="password" placeholder="Password${AUTH_TAB === "up" ? " (at least 6 characters)" : ""}" autocomplete="${AUTH_TAB === "up" ? "new-password" : "current-password"}">
     ${AUTH_TAB === "up" ? `<p class="sub" style="font-size:.8rem;margin:-4px 2px 10px">No email? Just pick a username, e.g. <b>ali_khan</b>. (Without email, a forgotten password can't be reset.)</p>` : ""}
     <div id="auErr"></div>
-    <button class="btn full" id="auGo" onclick="${AUTH_TAB === "up" ? "doSignUp()" : "doSignIn()"}">${AUTH_TAB === "up" ? "Create account" : "Sign in"}</button>
-    ${AUTH_TAB === "in" ? `<p style="text-align:center;margin:12px 0 0"><span class="link" onclick="forgotPw()">Forgot password?</span></p>` : ""}
-    <p style="text-align:center;margin:12px 0 0" class="sub">${AUTH_TAB === "up" ? `Already have an account? <span class="link" onclick="closeSheet(true);authSheet('in')">Sign in</span>` : `New here? <span class="link" onclick="closeSheet(true);authSheet('up')">Create account</span>`}</p>
+    <button class="btn full" id="auGo" ${act("click", [AUTH_TAB === "up" ? "doSignUp" : "doSignIn"])}>${AUTH_TAB === "up" ? "Create account" : "Sign in"}</button>
+    ${AUTH_TAB === "in" ? `<p style="text-align:center;margin:12px 0 0"><span class="link" ${act("click", ["forgotPw"])}>Forgot password?</span></p>` : ""}
+    <p style="text-align:center;margin:12px 0 0" class="sub">${AUTH_TAB === "up" ? `Already have an account? <span class="link" ${act("click", ["closeSheet", true], ["authSheet", "in"])}>Sign in</span>` : `New here? <span class="link" ${act("click", ["closeSheet", true], ["authSheet", "up"])}>Create account</span>`}</p>
     <div class="notice">🔒 ${NOTICE}</div>`);
   }
   function authBusy(on, msg) {
@@ -18315,7 +18453,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   }
   function signOut() {
     openSheet(`<h3>Sign out?</h3><p class="sub">Your progress is saved online. If you sign in with another account on this phone, it starts with its own progress.</p>
-  <button class="btn full" style="margin-top:16px" onclick="doSignOut()">Sign out</button><button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`);
+  <button class="btn full" style="margin-top:16px" ${act("click", ["doSignOut"])}>Sign out</button><button class="btn ghost full" style="margin-top:8px" ${act("click", ["closeSheet"])}>Cancel</button>`);
   }
   async function doSignOut() {
     closeSheet();
@@ -18333,14 +18471,27 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     c.forEach((x) => S()[x.dataset.home] = x.checked);
     if (c.length) save();
   }
-  function googleStart() {
+  async function googleStart() {
     if (!(native && native.googleSignIn)) return;
     authErr("");
     authBusy(true);
     saveHomePick();
     try {
       localStorage.setItem(G_START, String(Date.now()));
+      localStorage.removeItem(G_SESSION);
     } catch (e) {
+    }
+    if (native.googleSignInUrl && !googleOldWay()) {
+      try {
+        const j = await idt("accounts:createAuthUri", { providerId: "google.com", continueUri: FIREBASE.authRedirect, authFlowType: "CODE_FLOW", customParameter: { prompt: "select_account" } });
+        if (j.authUri && j.sessionId) {
+          localStorage.setItem(G_SESSION, j.sessionId);
+          native.googleSignInUrl(j.authUri);
+          toast("Opening Google…");
+          return;
+        }
+      } catch (e) {
+      }
     }
     try {
       native?.googleSignIn?.(FIREBASE.webClientId, FIREBASE.authRedirect);
@@ -18350,6 +18501,45 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     }
   }
   var G_START = "dd_gstart";
+  var G_SESSION = "dd_gsession";
+  var G_OLD = "dd_gold";
+  var googleOldWay = () => {
+    try {
+      return Date.now() - +(localStorage.getItem(G_OLD) || 0) < 7 * 864e5;
+    } catch (e) {
+      return false;
+    }
+  };
+  async function googleFinish(body, code) {
+    toast("Signing in with Google…");
+    try {
+      const j = await idt("accounts:signInWithIdp", Object.assign({ requestUri: FIREBASE.authRedirect, returnIdpCredential: true, returnSecureToken: true }, body));
+      setSession(j, { provider: "google", verified: true, email: (j.email || "").toLowerCase(), name: j.displayName || j.fullName || j.firstName || "" });
+      await afterSignIn("Signed in with Google ✓");
+    } catch (e) {
+      closeSheet();
+      if (code) {
+        try {
+          localStorage.setItem(G_OLD, String(Date.now()));
+        } catch (_) {
+        }
+        toast("Google sign-in didn't work. Please try again.");
+      } else toast(e.message);
+    }
+  }
+  window.onGoogleCode = async function(query) {
+    let session = "";
+    try {
+      session = localStorage.getItem(G_SESSION) || "";
+      localStorage.removeItem(G_SESSION);
+    } catch (e) {
+    }
+    if (!googleExpected() || !session) {
+      toast("Sign-in link ignored. Tap “Continue with Google” to sign in.");
+      return;
+    }
+    await googleFinish({ requestUri: FIREBASE.authRedirect + "?" + String(query), sessionId: session }, true);
+  };
   function googleExpected() {
     let t = 0;
     try {
@@ -18364,20 +18554,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       toast("Sign-in link ignored. Tap “Continue with Google” to sign in.");
       return;
     }
-    toast("Signing in with Google…");
-    try {
-      const j = await idt("accounts:signInWithIdp", {
-        postBody: "id_token=" + encodeURIComponent(idToken) + "&providerId=google.com",
-        requestUri: FIREBASE.authRedirect,
-        returnIdpCredential: true,
-        returnSecureToken: true
-      });
-      setSession(j, { provider: "google", verified: true, email: (j.email || "").toLowerCase(), name: j.displayName || j.fullName || j.firstName || "" });
-      await afterSignIn("Signed in with Google ✓");
-    } catch (e) {
-      closeSheet();
-      toast(e.message);
-    }
+    await googleFinish({ postBody: "id_token=" + encodeURIComponent(idToken) + "&providerId=google.com" }, false);
   };
   window.onGoogleError = function(msg) {
     toast(msg || "Google sign-in was cancelled");
@@ -18407,21 +18584,21 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     if (!cloudOn()) return "";
     if (!SES) return `<div class="sec" style="margin-top:8px">Account</div><div class="card">
     <div class="row"><div class="ico">☁️</div><div class="grow"><div style="font-weight:800">Save your progress online</div><div class="sub">Sign in to keep your words and scores safe and use them on another phone.</div></div></div>
-    <button class="btn full" style="margin-top:12px" onclick="authSheet('in')">Sign in</button>
-    <button class="btn ghost full" style="margin-top:8px" onclick="authSheet('up')">Create account</button>
+    <button class="btn full" style="margin-top:12px" ${act("click", ["authSheet", "in"])}>Sign in</button>
+    <button class="btn ghost full" style="margin-top:8px" ${act("click", ["authSheet", "up"])}>Create account</button>
     <div class="notice">🔒 ${NOTICE}</div></div>`;
     const needVerify = !SES.verified && !isUsernameEmail(SES.email) && SES.provider !== "google";
     return `<div class="sec" style="margin-top:8px">Account</div><div class="card">
     <div class="row"><div class="avatar">${esc((SES.name || shownId() || "?").trim().charAt(0).toUpperCase())}</div><div class="grow"><div style="font-weight:800">${esc(SES.name || "Learner")}</div><div class="sub">${esc(shownId())}${SES.provider === "google" ? " · Google" : ""}</div></div></div>
     <div class="savedLine" id="savedLine">${savedLineText()}</div>
     ${needVerify ? `<div class="tip" style="margin:12px 0 0"><b>Please verify your email</b>We sent you a link. Open it, then tap "I have verified".
-      <div class="row" style="margin-top:10px;gap:8px"><button class="btn small ghost" onclick="resendVerify()">Send link again</button><button class="btn small" onclick="checkVerified()">I have verified</button></div></div>` : ""}
-    <div class="set" style="padding:12px 0 0"><div class="l"><b>Show me on the leaderboard</b><span>Other learners see your name, points and streak</span></div><button class="sw ${S().lbShow ? "on" : ""}" onclick="lbShowSet(!S().lbShow)" aria-label="Show me on the leaderboard"></button></div>
-    ${S().lbShow ? `<div class="set" style="padding:12px 0 0;cursor:pointer" onclick="lbNameSheet()"><div class="l"><b>Name on the leaderboard</b><span>${esc(lbName())}</span></div><span class="link">Change</span></div>` : ""}
-    ${isAdminUser() ? `<button class="btn gold full" style="margin-top:12px" onclick="go('admin')">📊 Learner progress</button>` : ""}
-    <button class="btn ghost full" style="margin-top:10px" onclick="signOut()">Sign out</button>
-    <button class="btn ghost full" style="margin-top:8px" onclick="exportData()">📦 Download my data</button>
-    <button class="btn ghost full warn" style="margin-top:8px" onclick="deleteAccountSheet()">🗑️ Delete account</button>
+      <div class="row" style="margin-top:10px;gap:8px"><button class="btn small ghost" ${act("click", ["resendVerify"])}>Send link again</button><button class="btn small" ${act("click", ["checkVerified"])}>I have verified</button></div></div>` : ""}
+    <div class="set" style="padding:12px 0 0"><div class="l"><b>Show me on the leaderboard</b><span>Other learners see your name, points and streak</span></div><button class="sw ${S().lbShow ? "on" : ""}" ${act("click", ["lbShowToggle"])} aria-label="Show me on the leaderboard"></button></div>
+    ${S().lbShow ? `<div class="set" style="padding:12px 0 0;cursor:pointer" ${act("click", ["lbNameSheet"])}><div class="l"><b>Name on the leaderboard</b><span>${esc(lbName())}</span></div><span class="link">Change</span></div>` : ""}
+    ${isAdminUser() ? `<button class="btn gold full" style="margin-top:12px" ${act("click", ["go", "admin"])}>📊 Learner progress</button>` : ""}
+    <button class="btn ghost full" style="margin-top:10px" ${act("click", ["signOut"])}>Sign out</button>
+    <button class="btn ghost full" style="margin-top:8px" ${act("click", ["exportData"])}>📦 Download my data</button>
+    <button class="btn ghost full warn" style="margin-top:8px" ${act("click", ["deleteAccountSheet"])}>🗑️ Delete account</button>
     <div class="notice">🔒 ${NOTICE}</div></div>`;
   }
   var EXPORT_TEXT = "";
@@ -18449,8 +18626,8 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     EXPORT_TEXT = JSON.stringify(out, null, 1);
     const share = !!(native && native.shareData), kb = Math.max(1, Math.round(EXPORT_TEXT.length / 1024));
     openSheet(`<h3>📦 Your data</h3><p class="sub">Everything the app keeps about you, in JSON format (${kb} KB). ${share ? "Share it to keep a copy, for example in Google Drive or an email to yourself." : "Copy it and paste it into a note or an email to yourself."}</p>
-    ${share ? `<button class="btn full" style="margin-top:14px" onclick="shareExport()">📤 Share / save</button>` : ""}
-    <button class="btn ${share ? "ghost " : ""}full" style="margin-top:8px" onclick="copyExport()">📋 Copy</button>
+    ${share ? `<button class="btn full" style="margin-top:14px" ${act("click", ["shareExport"])}>📤 Share / save</button>` : ""}
+    <button class="btn ${share ? "ghost " : ""}full" style="margin-top:8px" ${act("click", ["copyExport"])}>📋 Copy</button>
     <textarea class="inp" id="expText" readonly style="margin-top:10px;height:140px;font:12px/1.4 monospace">${esc(EXPORT_TEXT.length > 2e4 ? EXPORT_TEXT.slice(0, 2e4) + "\n…" : EXPORT_TEXT)}</textarea>`);
   }
   function copyExport() {
@@ -18483,7 +18660,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     if (!SES) return;
     openSheet(`<h3>Delete your account?</h3><p class="sub">This deletes your account <b>${esc(shownId())}</b>, your progress saved online and your leaderboard entry. <b>This can't be undone.</b></p>
     <p class="sub" style="margin-top:8px">The progress on this phone stays. You can remove it with Settings → Reset progress.</p><div id="delErr"></div>
-    <button class="btn full danger" id="delGo" style="margin-top:16px" onclick="doDeleteAccount()">Delete my account</button><button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`);
+    <button class="btn full danger" id="delGo" style="margin-top:16px" ${act("click", ["doDeleteAccount"])}>Delete my account</button><button class="btn ghost full" style="margin-top:8px" ${act("click", ["closeSheet"])}>Cancel</button>`);
   }
   async function doDeleteAccount() {
     if (!SES) return;
@@ -18503,12 +18680,13 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     try {
       const t = await token();
       if (Date.now() / 1e3 - (+jwtBody(t).auth_time || 0) > 4 * 60)
-        return fail(`<div class="err">For your safety, please sign in again first. Then you can delete the account. <span class="link" onclick="reauthForDelete()">Sign in again</span></div>`);
+        return fail(`<div class="err">For your safety, please sign in again first. Then you can delete the account. <span class="link" ${act("click", ["reauthForDelete"])}>Sign in again</span></div>`);
       clearTimeout(CLOUD.timer);
       clearTimeout(LB_RETRY);
       setLB_RETRY(null);
       CLOUD.pulled = false;
       CLOUD.dirty = false;
+      for (let i = 0; (CLOUD.saving || lbBusy()) && i < 100; i++) await new Promise((r) => setTimeout(r, 200));
       const h = { Authorization: "Bearer " + t };
       for (const url of [lbUrl(SES.uid), docUrl(SES.uid)]) {
         const r = await fetch(url, { method: "DELETE", headers: h });
@@ -18539,7 +18717,40 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   });
 
   // web/src/cloud/admin.ts
-  var ADMIN = { list: null, error: "", loading: false };
+  var ADMIN = { list: null, error: "", loading: false, fb: [], fbError: "" };
+  var FB_ID = /^[A-Za-z0-9_-]{1,200}$/;
+  async function loadFeedback() {
+    ADMIN.fbError = "";
+    try {
+      const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/feedback?pageSize=100&orderBy=at%20desc`, { headers: { Authorization: "Bearer " + await token() } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(r.status === 403 ? "Publish the new database rules first (Firebase console → Firestore → Rules)." : j.error && j.error.message || "HTTP " + r.status);
+      ADMIN.fb = (j.documents || []).map((d) => {
+        const f = d.fields || {}, s = (k) => String(fsRead(f[k]) ?? "").slice(0, 3e3);
+        return { id: String(d.name).split("/").pop() || "", type: s("type"), message: s("message"), name: s("name"), email: s("email"), app: s("app"), at: Number(fsRead(f.at)) || 0 };
+      }).filter((m) => FB_ID.test(m.id));
+    } catch (e) {
+      ADMIN.fbError = e.message;
+    }
+  }
+  var FB_DEL = "";
+  async function fbDelete(id) {
+    if (!isAdminUser() || !FB_ID.test(id)) return;
+    if (FB_DEL !== id) {
+      FB_DEL = id;
+      render();
+      return;
+    }
+    FB_DEL = "";
+    try {
+      const r = await fetch("https://firestore.googleapis.com/v1/" + docName("feedback/" + id), { method: "DELETE", headers: { Authorization: "Bearer " + await token() } });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      ADMIN.fb = ADMIN.fb.filter((m) => m.id !== id);
+    } catch (e) {
+      ADMIN.fbError = "Could not delete: " + e.message;
+    }
+    render();
+  }
   async function loadAdmin() {
     ADMIN.loading = true;
     ADMIN.error = "";
@@ -18565,6 +18776,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     } catch (e) {
       ADMIN.error = e.message;
     }
+    await loadFeedback();
     ADMIN.loading = false;
     if (cur().s === "admin") render();
   }
@@ -18585,12 +18797,19 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     };
     return header("Learner progress", "Only visible to you") + `<div class="wrap">
     <div class="stats"><div class="stat"><b>${L.length}</b><span>Accounts</span></div><div class="stat"><b>${active}</b><span>Active in last 24 h</span></div></div>
-    <button class="btn ghost full" style="margin-bottom:12px" onclick="loadAdmin()" ${ADMIN.loading ? "disabled" : ""}>${ADMIN.loading ? "Loading…" : "↻ Refresh"}</button>
+    <button class="btn ghost full" style="margin-bottom:12px" ${act("click", ["loadAdmin"])} ${ADMIN.loading ? "disabled" : ""}>${ADMIN.loading ? "Loading…" : "↻ Refresh"}</button>
     ${ADMIN.error ? `<div class="err">${esc(ADMIN.error)}</div>` : ""}
+    <div class="sec">💬 Feedback${ADMIN.fb.length ? ` (${ADMIN.fb.length})` : ""}</div>
+    ${ADMIN.fbError ? `<div class="err">${esc(ADMIN.fbError)}</div>` : ""}
+    ${ADMIN.fb.map((m) => `<div class="card fbMsg"><div class="sub" style="font-size:.8rem"><b>${esc(m.type || "Feedback")}</b> · ${m.at ? ago(m.at) : ""}${m.app ? " · " + esc(m.app) : ""}</div>
+      <div style="white-space:pre-wrap;word-break:break-word;margin:6px 0">${esc(m.message)}</div>
+      ${m.name || m.email ? `<div class="sub" style="word-break:break-all">— ${esc(m.name)} ${m.email ? `&lt;${esc(m.email)}&gt;` : ""}</div>` : ""}
+      <button class="btn ghost small${FB_DEL === m.id ? " warn" : ""}" style="margin-top:8px" ${act("click", ["fbDelete", m.id])}>${FB_DEL === m.id ? "Tap again to delete" : "Delete"}</button></div>`).join("") || (ADMIN.loading || ADMIN.fbError ? "" : `<div class="empty">No feedback yet.</div>`)}
+    <div class="sec">Accounts</div>
     ${L.map(card).join("") || (ADMIN.loading ? "" : `<div class="empty">No accounts yet.</div>`)}
     <p class="sub" style="text-align:center;font-size:.8rem">● green = active in the last 2 days · orange = 2–5 days · red = 5+ days</p></div>`;
   }
-  expose({ loadAdmin });
+  expose({ loadAdmin, fbDelete });
 
   // web/src/features/share.ts
   var SHARE_URL = "https://abrarkhan009.github.io/deutsch-daily/";
@@ -18606,8 +18825,8 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   function shareSheet() {
     openSheet(`<h3>📤 Share Deutsch Daily</h3><p class="sub">Friends can scan this code with their phone camera, or you send them the link.</p>
     <div class="shQr">${SHARE_QR}<span>Scan to download the app</span></div>
-    <div class="shLink"><span>${esc(SHARE_URL)}</span><button class="btn small" onclick="shareCopy()">Copy</button></div>
-    <div class="shApps">${SHARE_APPS.map(([n, ico], i) => `<button class="shApp" onclick="shareTo(${i})"><span>${ico}</span>${n}</button>`).join("")}</div>`);
+    <div class="shLink"><span>${esc(SHARE_URL)}</span><button class="btn small" ${act("click", ["shareCopy"])}>Copy</button></div>
+    <div class="shApps">${SHARE_APPS.map(([n, ico], i) => `<button class="shApp" ${act("click", ["shareTo", i])}><span>${ico}</span>${n}</button>`).join("")}</div>`);
   }
   function shareTo(i) {
     const url = SHARE_APPS[i][2]();
@@ -18668,28 +18887,28 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       const google = native && native.googleSignIn && typeof cloudOn === "function" && cloudOn() && FIREBASE.webClientId;
       return `<div class="welcome">${dots}<svg class="wLogo" viewBox="28 26 146 160">${LOGO_SVG.replace(/font-family="J"/g, 'font-family="Plus Jakarta Sans"')}</svg>
       <h1>Willkommen! 👋</h1><p class="sub">Learn German in simple English, from A1 to B1. Free, and most of it works offline.</p>
-      <div class="wBtns">${google ? `<button class="btn full gbtn" onclick="googleStart()">${GOOGLE_G}Continue with Google</button>` : ""}
-        ${typeof cloudOn === "function" && cloudOn() ? `<button class="btn full ${google ? "ghost" : ""}" onclick="authSheet('up')">Create account with email</button>
-        <p class="sub" style="text-align:center;margin:10px 0 0">Already have an account? <span class="link" onclick="authSheet('in')">Sign in</span></p>` : ""}
-        <button class="btn ghost full" style="margin-top:14px" onclick="wStep(2)">Skip for now</button>
+      <div class="wBtns">${google ? `<button class="btn full gbtn" ${act("click", ["googleStart"])}>${GOOGLE_G}Continue with Google</button>` : ""}
+        ${typeof cloudOn === "function" && cloudOn() ? `<button class="btn full ${google ? "ghost" : ""}" ${act("click", ["authSheet", "up"])}>Create account with email</button>
+        <p class="sub" style="text-align:center;margin:10px 0 0">Already have an account? <span class="link" ${act("click", ["authSheet", "in"])}>Sign in</span></p>` : ""}
+        <button class="btn ghost full" style="margin-top:14px" ${act("click", ["wStep", 2])}>Skip for now</button>
         <p class="sub" style="text-align:center;font-size:.8rem;margin-top:8px">An account keeps your progress safe online. You can also create one later in Settings.</p></div>
       ${wFeatures()}</div>`;
     }
     if (c.step === 2) {
-      const lvRow = (lv) => `<div class="pack ${d.lv === lv ? "on" : ""}" onclick="wLv('${lv}')"><span class="radio"></span><div class="grow"><b>${LV_NAMES[lv][0]}</b><span>${LV_NAMES[lv][1]}</span></div></div>`;
+      const lvRow = (lv) => `<div class="pack ${d.lv === lv ? "on" : ""}" ${act("click", ["wLv", String(lv)])}><span class="radio"></span><div class="grow"><b>${LV_NAMES[lv][0]}</b><span>${LV_NAMES[lv][1]}</span></div></div>`;
       return `<div class="welcome">${dots}<h2>About you</h2>
-      <label class="wLab">What should we call you?</label><input class="inp" id="wName" maxlength="30" placeholder="Your first name (optional)" value="${esc(d.name)}" oninput="WD.name=this.value">
+      <label class="wLab">What should we call you?</label><input class="inp" id="wName" maxlength="30" placeholder="Your first name (optional)" value="${esc(d.name)}" ${act("input", ["wdName", VALUE])}>
       <label class="wLab">Your German level</label><div class="packs">${["A1", "A2", "B1"].map(lvRow).join("")}</div>
-      <button class="wTest" onclick="ltStart()"><span>🤔</span><span class="grow"><b>Not sure? Take a short test</b><span>20 grammar questions, 20 seconds each. We suggest your level.</span></span><span class="chev">›</span></button>
-      <label class="wLab">New words per day</label><div class="seg">${[5, 10, 15, 20].map((n) => `<button class="${d.daily === n ? "on" : ""}" onclick="WD.daily=${n};render()">${n}</button>`).join("")}</div>
+      <button class="wTest" ${act("click", ["ltStart"])}><span>🤔</span><span class="grow"><b>Not sure? Take a short test</b><span>20 grammar questions, 20 seconds each. We suggest your level.</span></span><span class="chev">›</span></button>
+      <label class="wLab">New words per day</label><div class="seg">${[5, 10, 15, 20].map((n) => `<button class="${d.daily === n ? "on" : ""}" ${act("click", ["wdDaily", n])}>${n}</button>`).join("")}</div>
       <div id="wErr"></div>
-      <button class="btn full" style="margin-top:18px" onclick="wNext2()">Next</button>
-      <button class="btn ghost full" style="margin-top:8px" onclick="wStep(1)">Back</button></div>`;
+      <button class="btn full" style="margin-top:18px" ${act("click", ["wNext2"])}>Next</button>
+      <button class="btn ghost full" style="margin-top:8px" ${act("click", ["wStep", 1])}>Back</button></div>`;
     }
     return `<div class="welcome">${dots}<h2>Your home screen</h2><p class="sub">What would you like to see every day? You can change this any time in Settings → Home screen.</p>
     <div class="hpick" style="margin-top:14px">${[["hWotd", "⭐ Word of the day", "One new word every day"], ["hTip", "💡 Tipp des Tages", "A short German tip every day"], ["hExam", "🎓 Exam preparation", "Goethe and telc practice"]].map(([k, l, s]) => `<label><input type="checkbox" data-home="${k}" ${S()[k] ? "checked" : ""}><span class="grow">${l}<small>${s}</small></span></label>`).join("")}</div>
-    <button class="btn gold full" style="margin-top:18px" onclick="welcomeDone()">Start learning 🚀</button>
-    <button class="btn ghost full" style="margin-top:8px" onclick="wStep(2)">Back</button></div>`;
+    <button class="btn gold full" style="margin-top:18px" ${act("click", ["welcomeDone"])}>Start learning 🚀</button>
+    <button class="btn ghost full" style="margin-top:8px" ${act("click", ["wStep", 2])}>Back</button></div>`;
   }
   function wFeatures() {
     const round = (n) => n >= 1e3 ? (Math.floor(n / 100) * 100).toLocaleString("en") + "+" : n >= 50 ? Math.floor(n / 10) * 10 + "+" : String(n);
@@ -18805,14 +19024,14 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     if (!LT) return STACK.pop(), vWelcome(cur());
     if (LT.i >= LT.qs.length) return ltResult();
     const q = LT.qs[LT.i], n = LT.qs.length, p = LT.picked;
-    return `<div class="top"><div class="hdr"><button class="iconBtn" onclick="ltQuit()" aria-label="Back">${ICON.back}</button><h2>Level test</h2></div>
+    return `<div class="top"><div class="hdr"><button class="iconBtn" ${act("click", ["ltQuit"])} aria-label="Back">${ICON.back}</button><h2>Level test</h2></div>
       <div class="sub" style="padding-left:48px">Question ${LT.i + 1} of ${n}</div></div><div class="wrap">
     <div class="bar" style="margin-bottom:12px"><i style="width:${LT.i * 100 / n}%"></i></div>
     <div class="timer ${LT.timeUp ? "low" : ""}" id="ltTimer"><span class="tclock">⏱</span><div class="tbar"><i id="ltBar" style="width:${p === null ? 100 : 0}%"></i></div><b id="ltSec">${p === null ? LT_SECS : 0}</b></div>
     ${LT.timeUp ? `<p class="sub" style="text-align:center;margin:0 0 8px;color:var(--bad);font-weight:700">⏰ Time's up!</p>` : ""}
     <div class="card"><div class="ltQ">${esc(q.q)}</div>
-      ${q.options.map((o, oi) => `<button class="rqO ${p === null ? "" : o === q.a ? "ok" : oi === p ? "bad" : "dim"}" ${p !== null ? "disabled" : ""} onclick="ltPick(${oi})">${esc(o)}</button>`).join("")}
-      <button class="link" style="margin-top:12px;background:none;border:0;font:inherit" ${p !== null ? "disabled" : ""} onclick="ltPick(-1)">I don't know</button></div>
+      ${q.options.map((o, oi) => `<button class="rqO ${p === null ? "" : o === q.a ? "ok" : oi === p ? "bad" : "dim"}" ${p !== null ? "disabled" : ""} ${act("click", ["ltPick", oi])}>${esc(o)}</button>`).join("")}
+      <button class="link" style="margin-top:12px;background:none;border:0;font:inherit" ${p !== null ? "disabled" : ""} ${act("click", ["ltPick", -1])}>I don't know</button></div>
     <p class="sub" style="text-align:center;font-size:.8rem">Don't guess: “I don't know” gives a better result.</p></div>`;
   }
   function ltPick(oi, timeUp) {
@@ -18846,13 +19065,13 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       A2: "You know most A1 basics. A2 is the right next step.",
       B1: LT.right.B1 >= 0.6 * of("B1") ? "Great! You already know a lot — B1 is the highest level in this app." : "You know A1 and A2 well. Continue with B1."
     }[lv] || "Start from the beginning — the basics come quickly.";
-    return `<div class="top"><div class="hdr"><button class="iconBtn" onclick="ltQuit()" aria-label="Back">${ICON.back}</button><h2>Your result</h2></div></div><div class="wrap">
+    return `<div class="top"><div class="hdr"><button class="iconBtn" ${act("click", ["ltQuit"])} aria-label="Back">${ICON.back}</button><h2>Your result</h2></div></div><div class="wrap">
     <div class="card" style="text-align:center"><div style="font-size:3rem">🎯</div><div class="sub">${all} of ${LT.qs.length} right</div>
       <div class="ltLv">${lv}</div><b>${LV_NAMES[lv][0]}</b><p class="sub">${why}</p>
       <div class="ltBars">${["A1", "A2", "B1"].map((l) => `<div><span>${l}</span><div class="bar"><i style="width:${LT.right[l] * 100 / of(l)}%"></i></div><span>${LT.right[l]}/${of(l)}</span></div>`).join("")}</div>
       <p class="sub" style="font-size:.78rem">This is a short guide, not an official exam result.</p></div>
-    <button class="btn gold full" onclick="ltUse('${lv}')">Use ${lv}</button>
-    <button class="btn ghost full" style="margin-top:8px" onclick="ltQuit()">Choose myself</button></div>`;
+    <button class="btn gold full" ${act("click", ["ltUse", String(lv)])}>Use ${lv}</button>
+    <button class="btn ghost full" style="margin-top:8px" ${act("click", ["ltQuit"])}>Choose myself</button></div>`;
   }
   function ltUse(lv) {
     ltStop();
@@ -18867,7 +19086,14 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     STACK.pop();
     render();
   }
-  expose({ wStep, wLv, wNext2, welcomeDone, ltQuestions, ltTimer, ltStart, ltPick, ltLevel, ltUse, ltQuit });
+  var wdName = (v) => {
+    WD.name = v;
+  };
+  var wdDaily = (n) => {
+    WD.daily = n;
+    render();
+  };
+  expose({ wdName, wdDaily, wStep, wLv, wNext2, welcomeDone, ltQuestions, ltTimer, ltStart, ltPick, ltLevel, ltUse, ltQuit });
   exposeVar("WD", () => WD, (v) => {
     WD = v;
   });
@@ -18909,7 +19135,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   }
   function vGroup(c) {
     const g = GRAMMAR_GROUPS.find((x) => x.id === c.id);
-    return header(g.name, `${g.topics.length} topics`) + `<div class="wrap"><div class="card list" style="padding:4px 16px">${g.topics.map((t) => hasLesson(t.id) ? `<div class="item" onclick="go('lesson',{id:'${t.id}'})">${lsDone(t.id) ? `<div class="tNum ok lsTick">✓</div>` : ""}<div class="grow"><div class="t">${esc(t.title)}</div><div class="gEx">${esc(t.ex)}</div></div><span class="chev">›</span></div>` : `<div class="item dis"><div class="grow"><div class="t">${esc(t.title)}</div><div class="gEx">${esc(t.ex)}</div></div><span class="soon">SOON</span></div>`).join("")}</div></div>`;
+    return header(g.name, `${g.topics.length} topics`) + `<div class="wrap"><div class="card list" style="padding:4px 16px">${g.topics.map((t) => hasLesson(t.id) ? `<div class="item" ${act("click", ["go", "lesson", { id: String(t.id) }])}>${lsDone(t.id) ? `<div class="tNum ok lsTick">✓</div>` : ""}<div class="grow"><div class="t">${esc(t.title)}</div><div class="gEx">${esc(t.ex)}</div></div><span class="chev">›</span></div>` : `<div class="item dis"><div class="grow"><div class="t">${esc(t.title)}</div><div class="gEx">${esc(t.ex)}</div></div><span class="soon">SOON</span></div>`).join("")}</div></div>`;
   }
   function vLesson(c) {
     const t = LESSON_TOPICS[c.id], L = LESSONS[c.id];
@@ -18925,7 +19151,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     <div class="card"><h4>Examples</h4>${L.examples.map((e) => `<div class="ex"><div class="a">${esc(e[0])}</div><div class="b">${esc(e[1])}</div></div>`).join("")}</div>
     <div class="tip"><b>💡 Remember</b>${esc(L.remember)}</div>
     <div class="card mist"><h4>Common mistake</h4><div class="w">✗ ${esc(L.mistake.wrong)}</div><div class="r">✓ ${esc(L.mistake.right)}</div><div class="y">${esc(L.mistake.why)}</div></div>
-    </div><div class="sticky"><button class="btn full" onclick="startQuiz('lesson','${c.id}')">${done ? "Revise quiz" : "Start Quiz"} · ${L.quiz.length} questions</button></div>`;
+    </div><div class="sticky"><button class="btn full" ${act("click", ["startQuiz", "lesson", String(c.id)])}>${done ? "Revise quiz" : "Start Quiz"} · ${L.quiz.length} questions</button></div>`;
   }
 
   // web/src/features/settings.ts
@@ -18934,11 +19160,11 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum / ST.quiz.taken) : 0;
     const lessons = Object.keys(LESSONS).length;
     return `<div class="top"><h1>Settings</h1></div><div class="wrap">${accountSection()}
-  <button class="card shareRow" onclick="shareSheet()"><span class="shIco">📤</span><span class="grow"><b>Share this app</b><span>Send Deutsch Daily to friends: WhatsApp, Gmail, Messenger or a QR code</span></span><span class="chev">›</span></button>
+  <button class="card shareRow" ${act("click", ["shareSheet"])}><span class="shIco">📤</span><span class="grow"><b>Share this app</b><span>Send Deutsch Daily to friends: WhatsApp, Gmail, Messenger or a QR code</span></span><span class="chev">›</span></button>
   <div class="sec" style="margin-top:8px">Sound & feedback</div><div class="card" style="padding:4px 16px">
-    <div class="set"><div class="l" style="cursor:pointer" onclick="${S().sound ? "packSheet()" : "toast('Turn on sound effects first')"}"><b>Sound effects</b><span>${S().sound ? `Style: ${esc(curPack().name)} · <u>change</u> ›` : "Off"}</span></div><button class="sw ${S().sound ? "on" : ""}" onclick="setS('sound',!S().sound)" aria-label="Sound effects"></button></div>${seg("volume", "Volume", [["low", "Low"], ["medium", "Medium"], ["high", "High"]])}${sw("vibrate", "Vibrate on wrong answer", "")}</div>
+    <div class="set"><div class="l" style="cursor:pointer" ${act("click", S().sound ? ["packSheet"] : ["toast", "Turn on sound effects first"])}><b>Sound effects</b><span>${S().sound ? `Style: ${esc(curPack().name)} · <u>change</u> ›` : "Off"}</span></div><button class="sw ${S().sound ? "on" : ""}" ${act("click", ["toggleS", "sound"])} aria-label="Sound effects"></button></div>${seg("volume", "Volume", [["low", "Low"], ["medium", "Medium"], ["high", "High"]])}${sw("vibrate", "Vibrate on wrong answer", "")}</div>
   <div class="sec">Pronunciation</div><div class="card" style="padding:4px 16px">
-    <div class="set"><div class="l" style="cursor:pointer" onclick="voiceSheet()"><b>Voice</b><span>${esc(voiceLabel())} · <u>change</u> ›</span></div></div>
+    <div class="set"><div class="l" style="cursor:pointer" ${act("click", ["voiceSheet"])}><b>Voice</b><span>${esc(voiceLabel())} · <u>change</u> ›</span></div></div>
     ${seg("rate", "Speaking speed", [[0.7, "Slow"], [0.9, "Normal"], [1.05, "Fast"]])}</div>
   <div class="sec">Learning</div><div class="card" style="padding:4px 16px">
     ${seg("myLv", "My level (new words start here)", [["A1", "A1"], ["A2", "A2"], ["B1", "B1"]])}${seg("daily", "Daily new words", [[5, "5"], [10, "10"], [15, "15"], [20, "20"]])}${seg("qlen", "Quiz length (all right with the 30 s timer: 5 → 100 points, 10 → 200, 20 → 300)", [[5, "5"], [10, "10"], [20, "20"]])}
@@ -18951,28 +19177,28 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     ${seg("theme", "Theme", [["system", "System"], ["light", "Light"], ["dark", "Dark"]])}${seg("text", "Text size", [["small", "Small"], ["medium", "Medium"], ["large", "Large"]])}</div>
   <div class="sec">My progress</div><div class="card"><div class="stats">
     <div class="stat"><b>${learnedCount()}</b><span>Words learned</span></div><div class="stat"><b>${ST.quiz.taken}</b><span>Quizzes taken</span></div>
-    <div class="stat"><b>${avg}%</b><span>Average score</span></div><div class="stat" onclick="streakSheet()" style="cursor:pointer"><b>🔥 ${streak()}</b><span>Day streak ›</span></div></div>
-    <button class="btn ghost full" onclick="confirmReset()">Reset progress</button></div>
+    <div class="stat"><b>${avg}%</b><span>Average score</span></div><div class="stat" ${act("click", ["streakSheet"])} style="cursor:pointer"><b>🔥 ${streak()}</b><span>Day streak ›</span></div></div>
+    <button class="btn ghost full" ${act("click", ["confirmReset"])}>Reset progress</button></div>
   <div class="sec">Privacy</div><div class="card" style="padding:4px 16px">${sw("stats", "Share anonymous usage stats", "Only counts like “app opened”. No personal data, no cookies.")}</div>
-  <div class="sec">Feedback</div><div class="card"><p class="sub" style="margin:0 0 12px">Found a mistake or have an idea? I read every message.</p><button class="btn full" onclick="feedbackSheet()">✍️ Write feedback</button></div>
+  <div class="sec">Feedback</div><div class="card"><p class="sub" style="margin:0 0 12px">Found a mistake or have an idea? I read every message.</p><button class="btn full" ${act("click", ["feedbackSheet"])}>✍️ Write feedback</button></div>
   <div class="sec">About</div><div class="card about" style="padding:4px 16px">
     <div class="set"><div class="l"><b>${APP.name}</b><span>Learn German in simple English</span></div></div>
     <div class="set"><div class="l"><b>App version</b></div><div class="v">${ai ? esc(ai.versionName) + " (" + esc(ai.versionCode) + ")" : "Web version"}</div></div>
     <div class="set"><div class="l"><b>Content version</b></div><div class="v">v${APP.contentVersion} · ${APP.contentDate}</div></div>
     <div class="set"><div class="l"><b>Content</b></div><div class="v">${WORDS.length} words · ${lessons} lessons</div></div>
-    <div class="setBlock"><button class="btn ghost full" onclick="checkUpdates()">Check for updates</button></div>
-    <div class="set"><div class="l"><b>Contact</b></div><span class="link" onclick="openUrl('mailto:${APP.email}')">${APP.email}</span></div>
-    <div class="set"><div class="l"><b>Developer</b><span>${APP.dev}</span></div><span class="link" onclick="openUrl('${APP.linkedin}')">${ICON.linkedin} LinkedIn</span></div>
-    <div class="set"><div class="l"><b>Dictionary data</b><span>Wiktionary · CC BY-SA 4.0</span></div><span class="link" onclick="dictAbout()">Details</span></div>
-    <div class="set"><div class="l"><b>Font</b><span>Plus Jakarta Sans · © 2020 The Plus Jakarta Sans Project Authors · SIL Open Font License 1.1</span></div><span class="link" onclick="openUrl('https://openfontlicense.org')">Licence</span></div>
-    <div class="set"><div class="l"><b>Source code</b><span>Open source on GitHub</span></div><span class="link" onclick="openUrl('${APP.github}')">${ICON.github} GitHub</span></div>
+    <div class="setBlock"><button class="btn ghost full" ${act("click", ["checkUpdates"])}>Check for updates</button></div>
+    <div class="set"><div class="l"><b>Contact</b></div><span class="link" ${act("click", ["openUrl", "mailto:" + String(APP.email)])}>${APP.email}</span></div>
+    <div class="set"><div class="l"><b>Developer</b><span>${APP.dev}</span></div><span class="link" ${act("click", ["openUrl", String(APP.linkedin)])}>${ICON.linkedin} LinkedIn</span></div>
+    <div class="set"><div class="l"><b>Dictionary data</b><span>Wiktionary · CC BY-SA 4.0</span></div><span class="link" ${act("click", ["dictAbout"])}>Details</span></div>
+    <div class="set"><div class="l"><b>Font</b><span>Plus Jakarta Sans · © 2020 The Plus Jakarta Sans Project Authors · SIL Open Font License 1.1</span></div><span class="link" ${act("click", ["openUrl", "https://openfontlicense.org"])}>Licence</span></div>
+    <div class="set"><div class="l"><b>Source code</b><span>Open source on GitHub</span></div><span class="link" ${act("click", ["openUrl", String(APP.github)])}>${ICON.github} GitHub</span></div>
   </div><p class="sub" style="text-align:center;margin:18px 0 6px">Made with ❤️ in Chemnitz</p></div>`;
   }
   function confirmReset() {
     openSheet(`<h3>Reset all progress?</h3><p class="sub">Learned words, points, badges, streak, leaderboard name, quiz stats, saved questions and wrong answers will be deleted (also online). Your settings stay. This cannot be undone.</p>
   <label class="rsBm"><input type="checkbox" id="rsBm"> Also delete my bookmarked words (words and story words)</label>
-  <button class="btn full" style="margin-top:16px;background:var(--bad);color:#fff" onclick="doReset()">Yes, reset everything</button>
-  <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`);
+  <button class="btn full" style="margin-top:16px;background:var(--bad);color:#fff" ${act("click", ["doReset"])}>Yes, reset everything</button>
+  <button class="btn ghost full" style="margin-top:8px" ${act("click", ["closeSheet"])}>Cancel</button>`);
   }
   function doReset() {
     const all = !!($("#rsBm") && $("#rsBm").checked), bm = ST.bookmarks, sw2 = ST.storyWords, prof = ST.profile, show = S().lbShow, at = ST.lbShowAt;
@@ -19003,11 +19229,11 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   var FB = { type: "Suggestion" };
   function feedbackSheet() {
     openSheet(`<h3>Write feedback</h3><p class="sub">Your message goes straight to the developer.</p>
-  <div class="chips">${["Suggestion", "Problem", "Content mistake", "Other"].map((t) => `<button class="${FB.type === t ? "on" : ""}" onclick="FB.type='${t}';this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${t}</button>`).join("")}</div>
-  <textarea class="inp" id="fbMsg" placeholder="Your message…"></textarea>
-  <input class="inp" id="fbName" placeholder="Your name (optional)">
-  <input class="inp" id="fbMail" type="email" placeholder="Your email (optional, for a reply)">
-  <div id="fbErr"></div><button class="btn full" id="fbSend" onclick="sendFeedback()">Send</button>`);
+  <div class="chips">${["Suggestion", "Problem", "Content mistake", "Other"].map((t) => `<button class="${FB.type === t ? "on" : ""}" ${act("click", ["fbType", t, THIS])}>${t}</button>`).join("")}</div>
+  <textarea class="inp" id="fbMsg" maxlength="3000" placeholder="Your message…"></textarea>
+  <input class="inp" id="fbName" maxlength="80" placeholder="Your name (optional)">
+  <input class="inp" id="fbMail" type="email" maxlength="120" placeholder="Your email (optional, for a reply)">
+  <div id="fbErr"></div><button class="btn full" id="fbSend" ${act("click", ["sendFeedback"])}>Send</button>`);
   }
   function mailtoFallback() {
     const m = $("#fbMsg") ? $("#fbMsg").value : "";
@@ -19017,8 +19243,87 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
 ${APP.name} · content v${APP.contentVersion}`;
     openUrl(`mailto:${APP.feedbackTo}?subject=${encodeURIComponent(APP.name + " feedback: " + FB.type)}&body=${encodeURIComponent(body)}`);
   }
+  var FB_KEY = "dd_fb_sent";
+  var fbTimes = () => {
+    try {
+      const a = JSON.parse(localStorage.getItem(FB_KEY) || "[]");
+      return Array.isArray(a) ? a.filter((t) => typeof t === "number" && Date.now() - t < 864e5) : [];
+    } catch (e) {
+      return [];
+    }
+  };
+  function fbLimit() {
+    const t = fbTimes();
+    if (t.some((x) => Date.now() - x < 6e4)) return "please wait a minute before sending again.";
+    return t.length >= 5 ? "you have sent 5 messages today. Please try again tomorrow, or use your email app." : "";
+  }
+  function fbSent() {
+    try {
+      localStorage.setItem(FB_KEY, JSON.stringify([...fbTimes(), Date.now()]));
+    } catch (e) {
+    }
+  }
+  var FB_ANON = "dd_fb_anon";
+  var fsUrl = (path) => "https://firestore.googleapis.com/v1/" + docName(path);
+  async function fbAuth() {
+    if (SES) return { uid: SES.uid, idToken: await token() };
+    let a;
+    try {
+      a = JSON.parse(localStorage.getItem(FB_ANON) || "null");
+    } catch (e) {
+      a = null;
+    }
+    const rt = a && (a.rt || (a.rtBox && native ? native.unseal?.(a.rtBox) : null));
+    if (a && a.uid && a.idToken && Date.now() < (a.exp || 0)) return { uid: a.uid, idToken: a.idToken };
+    let j = null;
+    if (a && a.uid && rt) {
+      const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE.apiKey}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(rt)
+      });
+      const k = await r.json().catch(() => ({}));
+      if (r.ok) j = { localId: k.user_id, idToken: k.id_token, refreshToken: k.refresh_token, expiresIn: k.expires_in };
+    }
+    if (!j) {
+      const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FIREBASE.apiKey}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ returnSecureToken: true })
+      });
+      const k = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(/ADMIN_ONLY|OPERATION_NOT_ALLOWED/.test(k.error && k.error.message || "") ? "feedback isn't switched on yet." : "server error " + r.status);
+      j = k;
+    }
+    const box = j.refreshToken && native ? native.seal?.(j.refreshToken) : null;
+    const keep = { uid: j.localId, idToken: j.idToken, exp: Date.now() + (parseInt(j.expiresIn || "3600", 10) - 60) * 1e3, ...box ? { rtBox: box } : { rt: j.refreshToken } };
+    try {
+      localStorage.setItem(FB_ANON, JSON.stringify(keep));
+    } catch (e) {
+    }
+    return { uid: keep.uid, idToken: keep.idToken };
+  }
+  async function fbSave(msg, name, mail) {
+    const { uid, idToken } = await fbAuth(), h = { "Content-Type": "application/json", Authorization: "Bearer " + idToken };
+    const m = await fsGetFields(fsUrl("fbmeta/" + uid), h);
+    const n = m ? Number(m.n) || 0 : 0, w = m ? Number(m.w) || 1 : 1;
+    if (m && Date.now() - (Number(m.last) || 0) < 6e4) return "please wait a minute before sending again.";
+    const fresh = !!m && n >= 5;
+    if (fresh && Date.now() - (Number(m.start) || 0) < 864e5) return "you have sent 5 messages in 24 hours. Please try again tomorrow, or use your email app.";
+    const T = (...f2) => f2.map((x) => ({ fieldPath: x, setToServerValue: "REQUEST_TIME" }));
+    const meta = docName("fbmeta/" + uid);
+    const mw = !m ? { update: { name: meta, fields: { n: fsVal(1), w: fsVal(1) } }, updateTransforms: T("start", "last") } : fresh ? { update: { name: meta, fields: { n: fsVal(1), w: fsVal(w + 1) } }, updateMask: { fieldPaths: ["n", "w"] }, updateTransforms: T("start", "last") } : { update: { name: meta, fields: { n: fsVal(n + 1) } }, updateMask: { fieldPaths: ["n"] }, updateTransforms: T("last") };
+    const id = !m ? `${uid}_1_1` : fresh ? `${uid}_${w + 1}_1` : `${uid}_${w}_${n + 1}`;
+    const ai = appInfo(), f = { type: fsVal(FB.type), message: fsVal(msg), app: fsVal(`${ai ? ai.versionName : "web"} · content v${APP.contentVersion}`) };
+    if (name) f.name = fsVal(name.slice(0, 80));
+    if (mail) f.email = fsVal(mail.slice(0, 120));
+    const r = await fsCommit([mw, { update: { name: docName("feedback/" + id), fields: f }, updateTransforms: T("at"), currentDocument: { exists: false } }], h);
+    if (r.status === 403) return "please wait a minute between messages (at most 5 in 24 hours).";
+    if (!r.ok) throw new Error("server error " + r.status);
+    return "";
+  }
   async function sendFeedback() {
-    const msg = $("#fbMsg").value.trim(), err = $("#fbErr"), btn = $("#fbSend");
+    const msg = $("#fbMsg").value.trim().slice(0, 3e3), err = $("#fbErr"), btn = $("#fbSend");
     if (msg.length < 3) {
       err.innerHTML = `<div class="err">Please write a short message first.</div>`;
       return;
@@ -19026,37 +19331,28 @@ ${APP.name} · content v${APP.contentVersion}`;
     const fail = (why) => {
       btn.disabled = false;
       btn.textContent = "Send";
-      err.innerHTML = `<div class="err">Could not send: ${esc(why)}<br><button class="btn ghost small" style="margin-top:8px" onclick="mailtoFallback()">Send by email app</button></div>`;
+      err.innerHTML = `<div class="err">Could not send: ${esc(why)}<br><button class="btn ghost small" style="margin-top:8px" ${act("click", ["mailtoFallback"])}>Send by email app</button></div>`;
     };
-    if (!WEB3FORMS_KEY) return fail("feedback service is not set up yet.");
+    const wait = fbLimit();
+    if (wait) return fail(wait);
     btn.disabled = true;
     btn.textContent = "Sending…";
     try {
-      const ai = appInfo();
-      const r = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          access_key: WEB3FORMS_KEY,
-          subject: `${APP.name} feedback: ${FB.type}`,
-          from_name: $("#fbName").value.trim() || "Anonymous user",
-          email: $("#fbMail").value.trim() || void 0,
-          type: FB.type,
-          message: msg,
-          app_version: ai ? ai.versionName : "web",
-          content_version: APP.contentVersion
-        })
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.success) return fail(j.message || "server error " + r.status);
+      const why = await fbSave(msg, $("#fbName").value.trim(), $("#fbMail").value.trim());
+      if (why) return fail(why);
+      fbSent();
       closeSheet();
       SFX.right();
       toast("Thank you! Feedback sent 💛");
     } catch (e) {
-      fail(navigator.onLine === false ? "no internet connection." : "network error.");
+      fail(navigator.onLine === false ? "no internet connection." : e?.message || "network error.");
     }
   }
-  expose({ feedbackSheet, mailtoFallback, sendFeedback });
+  var fbType = (t, el) => {
+    FB.type = t;
+    el.parentElement?.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === el));
+  };
+  expose({ fbType, feedbackSheet, mailtoFallback, sendFeedback });
   exposeVar("FB", () => FB, (v) => {
     FB = v;
   });
@@ -19196,7 +19492,7 @@ ${APP.name} · content v${APP.contentVersion}`;
     }
     nav.classList.toggle("hide", noNav);
     const sec = section();
-    nav.innerHTML = [["home", "Home"], ["words", "Words"], ["grammar", "Grammar"], ["quiz", "Quiz"], ["settings", "Settings"]].map(([k, l]) => `<button class="${sec === k ? "on" : ""}" onclick="navTo('${k === "quiz" ? "quizhub" : k}')"><span class="pill">${ICON[k]}</span>${l}</button>`).join("");
+    nav.innerHTML = [["home", "Home"], ["words", "Words"], ["grammar", "Grammar"], ["quiz", "Quiz"], ["settings", "Settings"]].map(([k, l]) => `<button class="${sec === k ? "on" : ""}" ${act("click", ["navTo", String(k === "quiz" ? "quizhub" : k)])}><span class="pill">${ICON[k]}</span>${l}</button>`).join("");
     document.documentElement.style.setProperty("--navH", noNav ? "0px" : nav.offsetHeight + "px");
     if (scrollTop) window.scrollTo(0, 0);
     if (c.s !== "exset" && c.s !== "story") stopTurns();

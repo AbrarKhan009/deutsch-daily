@@ -1,6 +1,7 @@
 // Builds the app into one self-contained file: build/index.html (scripts, styles and fonts inline).
 // The Android app ships this file and downloads newer copies of it (signed) from GitHub Pages.
 import { build } from "esbuild";
+import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -34,11 +35,16 @@ const fonts = [400, 600, 700, 800].map(weight => {
   return `@font-face{font-family:'Plus Jakarta Sans';font-weight:${weight};font-style:normal;font-display:swap;src:url(data:font/woff2;base64,${data}) format('woff2')}`;
 }).join("\n");
 
-const html = read(join(WEB, "index.html"))
+const page = read(join(WEB, "index.html"))
   .replace("{{FONTS}}", () => fonts)
   .replace("{{CSS}}", () => read(join(WEB, "app.css")))
   .replace("{{JS}}", () => js)
   .replace("{{CONTENT_VERSION}}", String(release.content.version));
+// The CSP allows only these scripts, by hash: the app itself, and the one line the Android app adds (light or dark phone).
+const sha = (code: string): string => `'sha256-${createHash("sha256").update(code, "utf8").digest("base64")}'`;
+const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1] ?? "");
+if (scripts.length !== 1) throw new Error("expected exactly one <script> in web/index.html");
+const html = page.replace("{{SCRIPT_HASHES}}", () => [...scripts, "window.__systemDark=true;", "window.__systemDark=false;"].map(sha).join(" "));
 
 mkdirSync(join(ROOT, "build"), { recursive: true });
 writeFileSync(join(ROOT, "build", "index.html"), html);

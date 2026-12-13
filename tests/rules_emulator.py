@@ -92,6 +92,10 @@ check("normal save (all fields, like the app) works", commit("amy", full, AE, se
 check("old app save (no xp fields) works", commit("amy", {k: v for k, v in full.items() if k not in ("xp", "weekXp")}, AE, server_time=False, path="users") == 200)
 check("username account (no email claim, empty email) works", commit("bob", dict(full, email=""), B, server_time=False, path="users") == 200)
 check("code hidden in a number refused", commit("amy", dict(full, words="<img src=x onerror=alert(1)>"), AE, server_time=False, path="users") == 403)
+check("unverified real email refused (someone else's address)", commit("amy", full, tok("amy", "amy@x.de", False), server_time=False, path="users") == 403)
+check("unverified account saving with an empty email works", commit("amy", dict(full, email=""), tok("amy", "amy@x.de", False), server_time=False, path="users") == 200)
+check("username account email works", commit("uli", dict(full, email="uli@users.deutsch-daily-525aa.web.app"), tok("uli", "uli@users.deutsch-daily-525aa.web.app", False), server_time=False, path="users") == 200)
+check("look-alike username domain refused", commit("ulo", dict(full, email="ulo@users.deutsch-daily-525aa.web.app.evil.de"), tok("ulo", "ulo@users.deutsch-daily-525aa.web.app.evil.de", False), server_time=False, path="users") == 403)
 check("fake email in own record refused", commit("amy", dict(full, email="engrabrar1990@gmail.com"), AE, server_time=False, path="users") == 403)
 check("huge name refused", commit("amy", dict(full, name="x" * 500), AE, server_time=False, path="users") == 403)
 check("unknown field in progress refused", commit("amy", dict(full, coins=5), AE, server_time=False, path="users") == 403)
@@ -101,6 +105,43 @@ check("fake developer email can't read progress", req("GET", f"{BASE}/users/alic
 # ---- "Delete my account": a learner deletes their own leaderboard entry and progress
 commit("dora", entry(300, 300), tok("dora")); commit("dora", {"data": "{}"}, tok("dora"), server_time=False, path="users")
 check("learner deletes own leaderboard entry", req("DELETE", f"{BASE}/leaderboard/dora", token=tok("dora")) == 200)
+# ---- hiding (content v49+): the app deletes its own entry in a commit, even when there is none
+gone = lambda uid, token: req("POST", f"{BASE}:commit", {"writes": [{"delete": f"projects/{P}/databases/(default)/documents/leaderboard/{uid}"}]}, token)
+check("hiding deletes own entry", (commit("hana", entry(), tok("hana")), gone("hana", tok("hana")))[1] == 200 and req("GET", f"{BASE}/leaderboard/hana", token=B) == 404)
+check("hiding without an entry works", gone("hana", tok("hana")) == 200)
+check("learner can't hide someone else", gone("alice", tok("hana")) == 403)
 check("learner deletes own progress", req("DELETE", f"{BASE}/users/dora", token=tok("dora")) == 200)
 check("both are gone", req("GET", f"{BASE}/leaderboard/dora", token=B) == 404 and req("GET", f"{BASE}/users/dora", token=ADMIN) == 404)
+# ---- feedback (content v49+): one message a minute, 5 in 24 hours, only the developer reads them
+DOC = f"projects/{P}/databases/(default)/documents"
+T = lambda *f: [{"fieldPath": x, "setToServerValue": "REQUEST_TIME"} for x in f]
+def fb(uid, w, n, mode, token=None, fid=None, meta=True, **extra):
+    mw = {"new": {"update": {"name": f"{DOC}/fbmeta/{uid}", "fields": {"n": val(1), "w": val(1)}}, "updateTransforms": T("start", "last")},
+          "next": {"update": {"name": f"{DOC}/fbmeta/{uid}", "fields": {"n": val(n)}}, "updateMask": {"fieldPaths": ["n"]}, "updateTransforms": T("last")},
+          "window": {"update": {"name": f"{DOC}/fbmeta/{uid}", "fields": {"n": val(1), "w": val(w)}}, "updateMask": {"fieldPaths": ["n", "w"]}, "updateTransforms": T("start", "last")}}[mode]
+    fields = {"type": val("Bug"), "message": val("Die App ist super!"), "app": val("1.4.1 · content v49")}; fields.update({k: val(v) for k, v in extra.items()})
+    fw = {"update": {"name": f"{DOC}/feedback/{fid or f'{uid}_{w}_{n}'}", "fields": fields}, "updateTransforms": T("at"), "currentDocument": {"exists": False}}
+    return req("POST", f"{BASE}:commit", {"writes": ([mw] if meta else []) + [fw]}, tok(uid) if token is None else token)
+fseed = lambda uid, n, w, start_ago, last_ago: req("PATCH", f"{BASE}/fbmeta/{uid}", {"fields": {"n": val(n), "w": val(w), "start": val(now() - start_ago), "last": val(now() - last_ago)}}, "owner")
+H, M = datetime.timedelta(hours=1), datetime.timedelta(minutes=1)
+check("feedback: not signed in refused", fb("fay", 1, 1, "new", token="") in (401, 403))
+check("feedback: first message works", fb("fay", 1, 1, "new") == 200)
+check("feedback: a second message within a minute refused", fb("fay", 1, 2, "next") == 403)
+fseed("fay", 1, 1, H, 2 * M)
+check("feedback: a minute later the next message works", fb("fay", 1, 2, "next") == 200)
+fseed("fay", 2, 1, H, 2 * M)
+check("feedback: message without a counter step refused", fb("fay", 1, 3, "next", meta=False) == 403)
+check("feedback: message id not matching the counter refused", fb("fay", 1, 3, "next", fid="fay_1_9") == 403)
+check("feedback: counter jumping ahead refused", fb("fay", 1, 4, "next") == 403)
+check("feedback: unknown field refused", fb("fay", 1, 3, "next", coins=5) == 403)
+check("feedback: huge message refused", fb("fay", 1, 3, "next", message="x" * 3001) == 403)
+check("feedback: someone else's counter refused", fb("fay", 1, 3, "next", token=tok("eve")) == 403)
+fseed("fay", 5, 1, H, 2 * M)
+check("feedback: a 6th message in 24 hours refused", fb("fay", 1, 6, "next") == 403 and fb("fay", 2, 1, "window") == 403)
+fseed("fay", 5, 1, 25 * H, 2 * M)
+check("feedback: 24 hours later a new window works", fb("fay", 2, 1, "window") == 200)
+check("feedback: learners can't read messages", req("GET", f"{BASE}/feedback/fay_1_1", token=tok("fay")) == 403 and req("GET", f"{BASE}/feedback/fay_1_1", token=B) == 403)
+check("feedback: developer can read and delete messages", req("GET", f"{BASE}/feedback/fay_1_1", token=ADMIN) == 200 and req("DELETE", f"{BASE}/feedback/fay_1_1", token=ADMIN) == 200)
+check("feedback: learners can't delete messages", req("DELETE", f"{BASE}/feedback/fay_1_2", token=tok("fay")) == 403)
+check("feedback: own counter readable, others' not", req("GET", f"{BASE}/fbmeta/fay", token=tok("fay")) == 200 and req("GET", f"{BASE}/fbmeta/fay", token=B) == 403)
 print("ALL PASSED" if not fails else "FAILED: " + ", ".join(fails)); sys.exit(1 if fails else 0)

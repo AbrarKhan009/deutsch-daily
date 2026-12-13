@@ -8,7 +8,6 @@ export const APP = {name:"Deutsch Daily", contentVersion: CONTENT_VERSION, conte
   email:"engr.abrar096@gmail.com", feedbackTo:"engrabrar1990@gmail.com",
   dev:"Muhammad Abrar Khan", linkedin:"https://www.linkedin.com/in/abrar-khan-35b456b0",
   github:"https://github.com/AbrarKhan009/deutsch-daily"};
-export const WEB3FORMS_KEY = "8377995b-2048-462f-be21-3fd451de001d";
 export const GOATCOUNTER = "deutschdaily";
 /* ---------- storage ---------- */
 export const KEY = "dd_state_v1";
@@ -18,5 +17,5 @@ export const DEFAULTS = {settings:{sound:true, volume:"medium", vibrate:true, da
    // "Later" only hides the message until the app is opened again
 export const APK_URL = "https://abrarkhan009.github.io/deutsch-daily/download/DeutschDaily.apk";
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ APP });

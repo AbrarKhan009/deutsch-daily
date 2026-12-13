@@ -14,7 +14,8 @@
     </queries>
     <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher"
  android:allowBackup="false" android:theme="@style/AppTheme">
-        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+        <!-- taskAffinity="": another app can't place its screens in this app's task (StrandHogg on older Android) -->
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:taskAffinity=""
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode|smallestScreenSize|screenLayout"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

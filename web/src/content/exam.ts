@@ -310,5 +310,5 @@ Object.assign(READING_COMMON, {
   Klassenlehrerin:["die Klassenlehrerin","class teacher (woman)"], "Gesprächstermin":["der Gesprächstermin","appointment for a talk"], Kurstag:["der Kurstag","course day"],
   Kursraum:["der Kursraum","classroom"], "Grillplätze":["der Grillplatz","barbecue area"], Freizeitangebote:["das Freizeitangebot","leisure activity"]});
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ EXAM });

@@ -3,6 +3,7 @@ import { cur, render } from "./router";
 import { S, save } from "./state";
 import { openSheet } from "./ui";
 import { expose, exposeVar } from "./bridge";
+import { act } from "./act";
 
 /* ---------- sound (Web Audio, no files) ---------- */
 let AC: any = null, MASTER: any = null;
@@ -118,13 +119,13 @@ export const COMBO = {n: 0, at: 0};
 function previewPack(id: any){ const play: any = (k: any) => { if (!audio()) return; try{ (SOUND_PACKS[id] || SOUND_PACKS.classic)[k](AC.currentTime, 1); }catch(e){} };
   play("right"); setTimeout(() => play("wrong"), 750); setTimeout(() => play("done"), 1700); }
 export const curPack = () => SOUND_PACKS[S().soundPack] || SOUND_PACKS.classic;
-function packList(){ return Object.entries(SOUND_PACKS).map(([id, p]) => `<div class="pack ${(S().soundPack || "classic") === id ? "on" : ""}" onclick="pickPack('${id}')">
+function packList(){ return Object.entries(SOUND_PACKS).map(([id, p]) => `<div class="pack ${(S().soundPack || "classic") === id ? "on" : ""}" ${act("click", ["pickPack", String(id)])}>
     <span class="radio"></span><div class="grow"><b>${(p as any).name}</b><span>${(p as any).desc}</span></div>
-    <button class="play" onclick="event.stopPropagation();previewPack('${id}')" aria-label="Preview">▶</button></div>`).join(""); }
+    <button class="play" ${act("click", ["stop"], ["previewPack", String(id)])} aria-label="Preview">▶</button></div>`).join(""); }
 function packSheet(){ openSheet(`<h3>Sound style</h3><p class="sub" style="margin:2px 0 0">Tap a style to choose it. Tap ▶ to hear correct, wrong and complete.</p>
-  <div class="packs" id="packs">${packList()}</div><button class="btn full" style="margin-top:14px" onclick="closeSheet()">Done</button>`); }
+  <div class="packs" id="packs">${packList()}</div><button class="btn full" style="margin-top:14px" ${act("click", ["closeSheet"])}>Done</button>`); }
 function pickPack(id: any){ S().soundPack = id; save(); SFX.right(); const l = $("#packs"); if (l) l.innerHTML = packList(); if (cur().s === "settings") render(); }
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ audio, previewPack, packSheet, pickPack });
 exposeVar("AC", () => AC, (v: any) => { AC = v; });

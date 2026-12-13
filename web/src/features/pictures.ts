@@ -9,6 +9,7 @@ import { openSheet, toast } from "../core/ui";
 import { withEx } from "./quiz/questions";
 import { qz } from "./quiz/quiz";
 import { expose, exposeVar } from "../core/bridge";
+import { act } from "../core/act";
 
 /* ---------- Picture quiz ----------
    Three question kinds built from content/pics.js:
@@ -53,30 +54,30 @@ export function picQuestion(q: any){
   if (q.kind === "lp") return "";   // the speaker sits under the pictures (picFoot), close to the thumb
   return `<div class="qq">${esc(q.q)}</div>`; }
 /* picture answers sit low on the screen, near the thumb; under them: the speaker (listening) and room for the answer box */
-export const picFoot = (q: any) => `<div class="picFoot">${q.kind === "lp" ? `<div class="picListen"><button class="spk big" onclick="picSay()" aria-label="Listen again">🔊</button>
-    <div id="picWord"><span class="link" onclick="picReveal()">Can't hear it? Show the word</span></div></div>` : ""}</div>`;
+export const picFoot = (q: any) => `<div class="picFoot">${q.kind === "lp" ? `<div class="picListen"><button class="spk big" ${act("click", ["picSay"])} aria-label="Listen again">🔊</button>
+    <div id="picWord"><span class="link" ${act("click", ["picReveal"])}>Can't hear it? Show the word</span></div></div>` : ""}</div>`;
 function picReveal(){ const b = $("#picWord"); if (b) b.innerHTML = `<b>${esc(qz().qs[qz().i].q)}</b>`; }
 export function picAutoSay(){ if (qz().qs[qz().i].kind !== "lp" || qz().said === qz().i) return; qz().said = qz().i; if (canSpeak()) picSay(); else picReveal(); }
 let PIC_CLEAR = false;
-function picPicker(){ const row = (ico: any, t: any, d: any, type: any) => `<div class="item" onclick="closeSheet();startQuiz('${type}')"><div class="ico">${ico}</div><div class="grow"><div class="t">${t}</div><div class="d">${d}</div></div><span class="chev">›</span></div>`;
+function picPicker(){ const row = (ico: any, t: any, d: any, type: any) => `<div class="item" ${act("click", ["closeSheet"], ["startQuiz", String(type)])}><div class="ico">${ico}</div><div class="grow"><div class="t">${t}</div><div class="d">${d}</div></div><span class="chev">›</span></div>`;
   const all = pics().length, done = pics().filter(picDone).length, left = picPool().length;
   PIC_CLEAR = false;
   openSheet(`<h3>🖼️ Picture quiz</h3><p class="sub">${all} everyday words with pictures${done ? ` · <b>${done} right ✓</b>` : ""}</p>
     <div class="bar" style="margin:8px 0 4px"><i style="width:${done * 100 / all}%"></i></div>
     <div class="set picSkip"><div class="l"><b>Skip pictures I got right</b><span>${S().picSkip ? `${left} pictures left to learn` : "All pictures can come again"}</span></div>
-      <button class="sw ${S().picSkip ? "on" : ""}" onclick="picSkipToggle()" aria-label="Skip pictures I got right"></button></div>
+      <button class="sw ${S().picSkip ? "on" : ""}" ${act("click", ["picSkipToggle"])} aria-label="Skip pictures I got right"></button></div>
     ${left ? `<div class="list" style="margin-top:6px">
     ${row("🎲", "Mix all", "A bit of everything", "pics")}
     ${row("🔑", "Picture → word", "See a picture, choose the German word", "picword")}
     ${row("🔤", "Word → picture", "Read the word, choose the picture", "wordpic")}
     ${canSpeak() ? row("🔊", "Listen → picture", "Hear the word, choose the picture", "piclisten") : ""}</div>`
     : `<div class="empty" style="padding:16px 0"><div class="e">🎉</div>You got all ${all} pictures right! Start again, or turn off “Skip pictures I got right” to practise them all.</div>`}
-    ${done ? `<button class="btn ghost full" id="picClr" style="margin-top:10px" onclick="picClear()">Start again – show all pictures as new</button>` : ""}`); }
+    ${done ? `<button class="btn ghost full" id="picClr" style="margin-top:10px" ${act("click", ["picClear"])}>Start again – show all pictures as new</button>` : ""}`); }
 function picSkipToggle(){ S().picSkip = !S().picSkip; save(); picPicker(); }
 function picClear(){ const b = $("#picClr");
   if (!PIC_CLEAR){ PIC_CLEAR = true; if (b){ b.textContent = "Tap again to clear your ✓ for all pictures"; b.classList.add("warn"); } return; }
   ST.picOk = {}; save(); toast("Pictures start again"); picPicker(); }
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ PIC_ALL, pics, qPic, picPool, picQs, optText, picSay, picReveal, picPicker, picSkipToggle, picClear });
 exposeVar("PIC_LIST", () => PIC_LIST, (v: any) => { PIC_LIST = v; });

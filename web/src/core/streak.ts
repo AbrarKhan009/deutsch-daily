@@ -3,6 +3,7 @@ import { SFX } from "./sound";
 import { ST, dayKey, save, todayStr } from "./state";
 import { confetti, openSheet } from "./ui";
 import { expose } from "./bridge";
+import { act } from "./act";
 
 export const cnt = () => (ST.cnt = ST.cnt || {});
 // time of day and coming back: noted whenever the learner learns (markDay)
@@ -31,15 +32,15 @@ function streakSheet(){ const s = streak(), today = ST.days.includes(todayStr())
     ${today ? "" : `<div class="tip" style="margin:10px 0 0"><b>Keep your streak!</b>Open the app and learn something today, or your streak starts again at 0.</div>`}
     <div class="skCal">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = new Date(); d.setDate(d.getDate() - 27 + i); return `<b>${["Su","Mo","Tu","We","Th","Fr","Sa"][d.getDay()]}</b>`; }).join("")}${cells}</div>
     <div class="stats" style="margin-top:12px"><div class="stat"><b>${bestStreak()}</b><span>Best streak</span></div><div class="stat"><b>${bonuses}</b><span>Week bonuses</span></div></div>
-    <button class="btn full" style="margin-top:12px" onclick="closeSheet();startQuiz('mixed')">Practise now</button>`); }
+    <button class="btn full" style="margin-top:12px" ${act("click", ["closeSheet"], ["startQuiz", "mixed"])}>Practise now</button>`); }
 function streakBonusSheet(s: any){ SFX.celebrate(); confetti();
   openSheet(`<div style="text-align:center"><div style="font-size:3.4rem">🔥🎁</div><h3>${s}-day streak!</h3>
     <p class="sub">You learned ${s} days in a row. Here is your bonus:</p><div class="skBonus">+${STREAK_BONUS} points</div>
-    <button class="btn full" style="margin-top:14px" onclick="closeSheet()">Great!</button></div>`); }
+    <button class="btn full" style="margin-top:14px" ${act("click", ["closeSheet"])}>Great!</button></div>`); }
 export function streak(){ const set = new Set(ST.days); let n = 0; const d = new Date();
   if (!set.has(todayStr())) d.setDate(d.getDate() - 1);
   for (;;){ const k = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); if (set.has(k)){ n++; d.setDate(d.getDate()-1); } else break; }
   return n; }
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ cnt, noteLearnTime, markDay, checkStreakBonus, streakSheet, streak });

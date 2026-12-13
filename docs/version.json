@@ -5,10 +5,19 @@
     "notes": "New: 🔔 daily reminder — one notification a day so you never lose your streak (Settings → Daily reminder). 🔠 Text follows your phone's font size. 🔒 Safer: app updates must be signed by the developer, and the sign-in and links are checked more strictly."
   },
   "content": {
-    "version": 48,
-    "date": "2026-12-13",
+    "version": 49,
+    "date": "2026-12-14",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 49,
+        "notes": [
+          "🔒 More privacy: when you hide from the leaderboard, your entry is removed completely",
+          "🔒 Safer accounts: your email is saved with your account only after you verify it",
+          "🛡️ Stronger protection: the app now refuses to run any code that isn't part of it",
+          "💬 Feedback now goes straight to the app's own secure database instead of an outside form service"
+        ]
+      },
       {
         "version": 48,
         "notes": [

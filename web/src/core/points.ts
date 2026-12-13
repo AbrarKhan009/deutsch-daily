@@ -26,5 +26,5 @@ export const xpWeek = () => { const w = weekStart(); return Math.max(0, Object.e
 export const TIME_OPTIONS = [5, 10, 15, 20, 30];
 export const timeLimit = () => TIME_OPTIONS.includes(+S().timerSecs) ? +S().timerSecs : 30;
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ spentTotal, XP, wordXP, addXP, xpTotal, quizFull, quizMult, xpWeek });

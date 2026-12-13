@@ -32,5 +32,5 @@ export function todayWords(){ const d = todayStr();
 export function catProgress(c: any){ const n = c.words.filter(isLearned).length; return {n, t:c.words.length, p:Math.round(n*100/c.words.length)}; }
 export function artColor(s: any){ return String(s).replace(/^(der|die|das)\b/, m => `<span class="c-${m}" style="font-weight:800">${m}</span>`); }
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ W, CAT, label, sameMeaning, hasLesson, isLearned, learnedCount, todayWords });

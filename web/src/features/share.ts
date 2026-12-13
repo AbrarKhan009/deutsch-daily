@@ -2,6 +2,7 @@ import { esc } from "../core/dom";
 import { native } from "../core/native";
 import { openSheet, toast } from "../core/ui";
 import { expose } from "../core/bridge";
+import { act } from "../core/act";
 
 /* QR code (made outside the repo, design-assets/make_share_qr.py) for https://abrarkhan009.github.io/deutsch-daily/ */
 const SHARE_URL = 'https://abrarkhan009.github.io/deutsch-daily/';
@@ -18,13 +19,13 @@ const SHARE_APPS = [
 function shareSheet(){
   openSheet(`<h3>📤 Share Deutsch Daily</h3><p class="sub">Friends can scan this code with their phone camera, or you send them the link.</p>
     <div class="shQr">${SHARE_QR}<span>Scan to download the app</span></div>
-    <div class="shLink"><span>${esc(SHARE_URL)}</span><button class="btn small" onclick="shareCopy()">Copy</button></div>
-    <div class="shApps">${SHARE_APPS.map(([n, ico], i) => `<button class="shApp" onclick="shareTo(${i})"><span>${ico}</span>${n}</button>`).join("")}</div>`); }
+    <div class="shLink"><span>${esc(SHARE_URL)}</span><button class="btn small" ${act("click", ["shareCopy"])}>Copy</button></div>
+    <div class="shApps">${SHARE_APPS.map(([n, ico], i) => `<button class="shApp" ${act("click", ["shareTo", (i)])}><span>${ico}</span>${n}</button>`).join("")}</div>`); }
 function shareTo(i: any){ const url = (SHARE_APPS[i]![2] as () => string)(); if (native && native.openUrl) native.openUrl(url); else window.open(url, "_blank"); }
 function shareCopy(){ const done = () => toast("Link copied — paste it anywhere");
   const old = () => { const t = document.createElement("textarea"); t.value = SHARE_TEXT; t.style.position = "fixed"; t.style.opacity = "0"; document.body.append(t); t.select();
     try { document.execCommand("copy"); done(); } catch (e) { toast("Couldn't copy — hold the link to copy it"); } t.remove(); };
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(SHARE_TEXT).then(done, old); else old(); }
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ SHARE_TEXT, shareSheet, shareTo, shareCopy });

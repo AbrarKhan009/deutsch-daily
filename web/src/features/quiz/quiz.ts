@@ -5,8 +5,9 @@ import { TRICK_GROUPS } from "../../content/tricks";
 import { $, esc, shuffle } from "../../core/dom";
 import { CAT, LESSON_TOPICS, W, hasLesson, todayWords } from "../../core/lexicon";
 import { addXP, quizFull, quizMult, quizSecs, timeLimit } from "../../core/points";
-import { STACK, go, render, restoreView } from "../../core/router";
+import { STACK, go, render, restoreView, setSTACK } from "../../core/router";
 import { SFX } from "../../core/sound";
+import { speakDe } from "../../core/speech";
 import { S, ST, save, todayStr } from "../../core/state";
 import { cnt, markDay } from "../../core/streak";
 import { ICON, confetti, openSheet, sheetOpen, toast } from "../../core/ui";
@@ -17,6 +18,7 @@ import { PERSONS, REG_VERBS, lessonQs, qArticle, qConj, qDeEn, qEnDe, qGap, qOpp
 import { reviewQs, srsAnswer, srsDue } from "../review";
 import { TRICK, bDraw, buildView, prepSvg, tBest, tenseTip, trickGroupQs, trickQs } from "../tricks";
 import { expose, exposeVar } from "../../core/bridge";
+import { act, THIS } from "../../core/act";
 
 const quizShare = (right: any) => Math.round(quizFull(qz().qs.length) * quizMult(qz().secs == null ? quizSecs() : qz().secs) * right / qz().qs.length);
 const quizXP = () => quizShare(qz().score);
@@ -52,12 +54,12 @@ export function vQuiz(){ const q = qz().qs[qz().i]; const saved = ST.saved.some(
   const isArt = q.kind === "art";
   const qq = isArt && !q.lesson ? `<span class="${S().colors?"":""}">${esc(q.q)}</span>` : esc(q.q);
   const low = q.kind !== "build" && picOpts(q);   // picture answers: placed low, near the thumb
-  return `${low ? `<div class="picScreen">` : ""}<div class="qtop"><button class="iconBtn" onclick="quitQuiz()" aria-label="Close">${ICON.close}</button>
+  return `${low ? `<div class="picScreen">` : ""}<div class="qtop"><button class="iconBtn" ${act("click", ["quitQuiz"])} aria-label="Close">${ICON.close}</button>
     <div class="qprog"><div class="bar"><i style="width:${qz().i*100/qz().qs.length}%"></i></div></div><div class="qcount">${qz().i+1}/${qz().qs.length}</div>
-    <button class="iconBtn star ${saved?"on":""}" onclick="toggleSave(this)" aria-label="Save question">${ICON.star}</button></div>
+    <button class="iconBtn star ${saved?"on":""}" ${act("click", ["toggleSave", THIS])} aria-label="Save question">${ICON.star}</button></div>
     ${S().timer ? `<div class="timer" id="timer"><span class="tclock">⏱</span><div class="tbar"><i id="tbar"></i></div><b id="tsec">${timeLimit()}</b></div>` : ""}
     ${q.kind === "build" ? buildView(q) : `<div class="qcard"><div class="qsub">${esc(q.sub)}</div>${q.scene ? `<div class="pScene qScene">${prepSvg(q.scene)}</div>` : ""}${isPicQ(q) ? picQuestion(q) : `<div class="qq">${qq}</div>`}${q.hint?`<div class="qhint">${esc(q.hint)}</div>`:'<div class="qhint"></div>'}</div>
-    <div class="opts ${isArt && (q.options as any).length===3 && !q.lesson ? "artOpts":""}${picOpts(q) ? "picOpts" : ""}">${(q.options as any).map((o: any, i: any) => `<button class="opt o-${esc(o.toLowerCase())}" data-i="${i}" onclick="answer(${i})">${esc(o)}</button>`).join("")}</div>${low ? picFoot(q) : ""}
+    <div class="opts ${isArt && (q.options as any).length===3 && !q.lesson ? "artOpts":""}${picOpts(q) ? "picOpts" : ""}">${(q.options as any).map((o: any, i: any) => `<button class="opt o-${esc(o.toLowerCase())}" data-i="${i}" ${act("click", ["answer", (i)])}>${esc(o)}</button>`).join("")}</div>${low ? picFoot(q) : ""}
     <div class="fb" id="fb"></div>`}${low ? "</div>" : ""}`; }
 export function answer(i: any){ if (qz().answered) return; qz().answered = true; stopTimer();
   const q = qz().qs[qz().i], timeout = i < 0, pick = timeout ? null : typeof i === "string" ? i : (q.options as any)[i], ok = !timeout && (pick === q.a || ((q.alt || []) as any).includes(pick));
@@ -70,11 +72,11 @@ export function answer(i: any){ if (qz().answered) return; qz().answered = true;
   const fb = $("#fb"); fb.className = "fb " + (ok ? "good" : "wrong");
   const title = ok ? "✓ Correct!" : timeout ? "⏰ Time's up!" : "✗ Wrong";
   const wid = qWordId(q), spk = isPicQ(q) && canSpeak();
-  fb.innerHTML = `<div class="ttl">${title}${wid || spk ? `<span class="fbBtns">${wid ? bmBtn(wid) : ""}${spk ? `<button class="spk" onclick="speakDe(QZ.qs[QZ.i].kind === 'pw' ? QZ.qs[QZ.i].a : QZ.qs[QZ.i].q)" aria-label="Listen">🔊</button>` : ""}</span>` : ""}</div>
+  fb.innerHTML = `<div class="ttl">${title}${wid || spk ? `<span class="fbBtns">${wid ? bmBtn(wid) : ""}${spk ? `<button class="spk" ${act("click", ["qzSpeak"])} aria-label="Listen">🔊</button>` : ""}</span>` : ""}</div>
     <div class="ans">${ok ? `Your answer: <b>${esc(optText(q, pick))}</b>` : `Your answer: <b style="color:var(--bad)">${timeout ? "— (no answer)" : esc(optText(q, pick))}</b><br>Correct answer: <b style="color:var(--ok)">${esc(optText(q, q.a))}</b>`}</div>
     ${q.full ? `<div class="sent"><div class="de">${esc(q.full)}</div>${q.tr ? `<div class="en">🇬🇧 ${esc(q.tr)}</div>` : ""}</div>` : ""}
     <div class="why">${esc(q.explain)}</div>${ok ? "" : tenseTip(q, pick)}
-    <button class="btn full" onclick="nextQ()">${qz().i + 1 < qz().qs.length ? "Next" : "See result"}</button>`;
+    <button class="btn full" ${act("click", ["nextQ"])}>${qz().i + 1 < qz().qs.length ? "Next" : "See result"}</button>`;
   if (q.kind === "build"){ bDraw(); const ba = $("#bAns"); if (ba) ba.classList.add(ok ? "ok" : "bad"); }
   requestAnimationFrame(() => fb.classList.add("show")); }
 const softWin = () => Math.min(10, Math.floor(timeLimit() / 2));
@@ -104,8 +106,8 @@ function toggleSave(btn: any){ const q = qz().qs[qz().i]; const k = ST.saved.fin
   else { ST.saved.unshift(stripQ(q)); btn.classList.add("on"); toast("Saved ⭐"); } save(); }
 export function quitQuiz(){ if (QZ && qz().i > 0 && !confirmQuit()) return; STACK.pop(); restoreView(); }
 function confirmQuit(){ openSheet(`<h3>Leave the quiz?</h3><p class="sub">Your progress in this quiz will be lost.</p>
-  <button class="btn full" style="margin-top:16px" onclick="closeSheet();STACK.pop();restoreView()">Leave quiz</button>
-  <button class="btn ghost full" style="margin-top:8px" onclick="closeSheet()">Keep going</button>`); return false; }
+  <button class="btn full" style="margin-top:16px" ${act("click", ["closeSheet"], ["STACK.pop"], ["restoreView"])}>Leave quiz</button>
+  <button class="btn ghost full" style="margin-top:8px" ${act("click", ["closeSheet"])}>Keep going</button>`); return false; }
 function finishQuiz(){ const pct: any = Math.round(qz().score*100/qz().qs.length), P = quizPoints();
   const revise = P.fixed && !P.xp && !P.first;   // a fixed quiz done again with nothing new: revision only, no points and it doesn't count as a new quiz
   if (!revise){ ST.quiz.taken++; ST.quiz.pctSum += pct; if (pct === 100) cnt().perfect = (cnt().perfect || 0) + 1; funQuiz(pct); }
@@ -121,10 +123,10 @@ export function vResult(c: any){ const pct = c.pct; const col = pct >= 70 ? "var
   const lessonId = qz().type === "lesson" ? qz().id : null;
   return `<div class="result"><div class="bigRing" style="--p:0;--c:${col}"><b><span>${pct}%<small>${qz().score} of ${qz().qs.length}</small></span></b></div>
     <h2>${msg[0]}</h2><p class="sub">${msg[1]}</p>${c.done ? `<div class="lsDoneBox" style="display:inline-block">✓ ${qz().type === "trick" ? "Trick" : "Lesson"} learned</div><br>` : ""}${c.xp ? `<div class="xpGain">+${c.xp} points${c.perfect ? " · all right 🏆" : ""}${c.secs !== 30 ? ` · ${c.secs ? "⏱ " + c.secs + " s" : "no timer"} ×${quizMult(c.secs)}` : ""}</div>` : ""}${c.revise ? `<div class="xpGain rev">↻ Revision · no new points</div>` : ""}
-    ${qz().type !== "review" ? `<button class="btn full" style="margin-top:22px" onclick="retry()">Try again</button>` : srsDue().length ? `<button class="btn full" style="margin-top:22px" onclick="retry()">Review more (${srsDue().length} due)</button>` : `<div class="xpGain" style="margin-top:14px">🧠 Review done for today</div>`}
-    ${lessonId ? `<button class="btn ghost full" onclick="STACK.pop();render(true)">Read lesson</button>` : ""}
-    ${ST.wrong.length && qz().type !== "wrong" ? `<button class="btn ghost full" onclick="STACK=[{s:'home',tab:'wrong'}];render(true)">Review wrong answers (${ST.wrong.length})</button>` : ""}
-    <button class="btn ghost full" onclick="navTo('home')">Back to home</button></div>`; }
+    ${qz().type !== "review" ? `<button class="btn full" style="margin-top:22px" ${act("click", ["retry"])}>Try again</button>` : srsDue().length ? `<button class="btn full" style="margin-top:22px" ${act("click", ["retry"])}>Review more (${srsDue().length} due)</button>` : `<div class="xpGain" style="margin-top:14px">🧠 Review done for today</div>`}
+    ${lessonId ? `<button class="btn ghost full" ${act("click", ["STACK.pop"], ["render", true])}>Read lesson</button>` : ""}
+    ${ST.wrong.length && qz().type !== "wrong" ? `<button class="btn ghost full" ${act("click", ["toWrongList"])}>Review wrong answers (${ST.wrong.length})</button>` : ""}
+    <button class="btn ghost full" ${act("click", ["navTo", "home"])}>Back to home</button></div>`; }
 function retry(){ STACK.pop(); startQuiz(qz().type, qz().id); }
 // Quizzes whose questions never change (grammar lessons, tricks, mixes of them, saved and wrong questions):
 // each question gives points only the first time it is answered right; finishing a lesson or trick gives its bonus once.
@@ -137,8 +139,10 @@ function quizPoints(){ if (!FIXED_QZ.includes(qz().type)) return {xp: quizXP(), 
 // Bars animate on result ring
 (function(){ try{ CSS.registerProperty({name:"--p", syntax:"<number>", inherits:false, initialValue:"0"}); }catch(e){} })();
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
-expose({ startQuiz, answer, nextQ, toggleSave, quitQuiz, finishQuiz, retry, lsDone });
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
+const qzSpeak = () => { const q = QZ && QZ.qs[QZ.i]; if (q) speakDe(q.kind === "pw" ? q.a : q.q); };
+const toWrongList = () => { setSTACK([{s: "home", tab: "wrong"}]); render(true); };
+expose({ qzSpeak, toWrongList, startQuiz, answer, nextQ, toggleSave, quitQuiz, finishQuiz, retry, lsDone });
 exposeVar("QZ", () => QZ, (v: any) => { QZ = v; });
 
 /** The running quiz. Call only while a quiz is open. */

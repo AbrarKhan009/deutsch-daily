@@ -330,5 +330,5 @@ export const TRICK_GROUPS: any[] = [
    {q:"Er fährt ___ Österreich.", a:"nach", o:["in die","zu"], x:"Countries without an article → nach.", t:"He's going to Austria."}]}}]}
 ];
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ TRICK_GROUPS });

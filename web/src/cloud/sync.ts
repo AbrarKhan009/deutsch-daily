@@ -1,5 +1,5 @@
 import { lbPush } from "./leaderboard";
-import { CLOUD, FIREBASE, SES, cloudOn, refreshUser, sesLoad, token } from "./session";
+import { CLOUD, FIREBASE, SES, USERNAME_DOMAIN, cloudOn, jwtBody, refreshUser, sesLoad, token } from "./session";
 import { APP, KEY } from "../core/config";
 import { esc } from "../core/dom";
 import { learnedCount } from "../core/lexicon";
@@ -26,8 +26,12 @@ export function cleanDoc(o: any, nums: any, strs: any){ const c: any = {uid: o.u
   nums.forEach((k: any) => { if (o[k] != null){ const n = Number(o[k]); c[k] = Number.isFinite(n) ? n : 0; } });
   strs.forEach((k: any) => { if (o[k] != null) c[k] = String(o[k]).slice(0, 200); });
   if (o.hidden != null) c.hidden = o.hidden === true; return c; }
+// A real email is saved only once it is verified (firestore.rules), so nobody can claim someone else's address.
+// Username accounts have an address under the app's own domain that can't receive mail.
+const savedEmail = () => { const e = SES!.email || "";
+  return e.endsWith("@" + USERNAME_DOMAIN) || jwtBody(SES!.idToken).email_verified === true ? e : ""; };
 function summary(){ const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum / ST.quiz.taken) : 0; const ai = appInfo();
-  return {name: SES!.name || "", email: SES!.email || "", words: learnedCount(), quizzes: ST.quiz.taken, avg, best: ST.quiz.best || 0,
+  return {name: SES!.name || "", email: savedEmail(), words: learnedCount(), quizzes: ST.quiz.taken, avg, best: ST.quiz.best || 0,
     streak: streak(), days: ST.days.length, xp: xpTotal(), weekXp: xpWeek(), last: new Date(), app: (ai ? ai.versionName : "web") + " · content v" + APP.contentVersion,
     data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords, tricks: ST.tricks, lsDone: ST.lsDone, paid: ST.paid, srs: ST.srs, lbNick: ST.lbNick, profile: ST.profile, lbShow: !!S().lbShow, lbShowAt: ST.lbShowAt || 0, bonus: ST.bonus, badges: ST.badges, spent: ST.spent, freezes: ST.freezes, wk: ST.wk, cnt: ST.cnt})}; }
 export async function cloudPush(keepalive?: any){ if (!cloudOn() || !SES) return; if (!CLOUD.pulled){ CLOUD.dirty = true; return; }
@@ -93,7 +97,7 @@ function mergeCloud(raw: unknown){ const c: any = cleanCloud(raw); if (!c || typ
 export async function syncNow(){ if (!cloudOn() || !SES) return;
   try{ const c = await cloudPull();
     if (c && typeof c.lbShow !== "boolean" && ST.lbShowAt == null){ const r = await fetch(docUrl(SES.uid).replace("/users/", "/leaderboard/"), {headers:{Authorization:"Bearer " + await token()}});
-      if (r.ok){ const j = await r.json().catch(() => ({})); if (j.fields && fsRead(j.fields.hidden) === true){ S().lbShow = false; ST.flags.lbHidden = 1; } }
+      if (r.ok){ const j = await r.json().catch(() => ({})); if (j.fields && fsRead(j.fields.hidden) === true) S().lbShow = false; }
       else if (r.status !== 404) throw new Error("HTTP " + r.status); }
     CLOUD.pulled = true; if (mergeCloud(c)) render(); await cloudPush(); }
   catch(e: any){ CLOUD.error = e.message; updateSavedLine(); } }
@@ -119,5 +123,5 @@ export function fsCommit(writes: any, h: any, keepalive?: any){ return fetch(com
 export function cloudInit(){ sesLoad(); if (!cloudOn() || !SES) return; CLOUD.lastSync = Date.now();
   token().then(() => SES!.provider !== "google" && !SES!.verified ? refreshUser() : null).catch(() => undefined).then(syncNow); }
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ cleanDoc, summary, mergeCloud, syncNow, ago });

@@ -135,7 +135,7 @@ async def main():
         await pg.evaluate("addXP(XP.word); save()"); check("learning adds 10", await pg.evaluate("xpTotal()") == 340)
         # hide me
         await pg.evaluate("setS('lbShow', false)"); await pg.wait_for_timeout(5000)
-        check("hiding keeps the entry but removes the name (learners can't delete)", "deleted" not in PUSH and LB["me"]["name"]["stringValue"] == "" and LB["me"]["hidden"]["booleanValue"] is True)
+        check("hiding deletes my entry (nothing about me stays readable)", "me" not in LB and any(w.get("delete", "").endswith("/leaderboard/me") for c in COMMITS for w in c))
         check("hidden learners are not listed", await pg.evaluate("loadBoard().then(() => lbRows().every(u => u.uid !== 'me'))"))
         await pg.evaluate("go('leaderboard')"); await pg.wait_for_timeout(300)
         check("hidden tip shown", await pg.locator(".tip", has_text="You are hidden").count() == 1)

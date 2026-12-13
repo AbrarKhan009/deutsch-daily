@@ -10,6 +10,7 @@ import { bmBtn } from "./bookmarks";
 import { canSpeak } from "./pictures";
 import { qz, answer } from "./quiz/quiz";
 import { expose } from "../core/bridge";
+import { act, THIS } from "../core/act";
 
 /* ---------- TRICKS & TIPPS ---------- */
 export const TRICK: Record<string, any> = {};
@@ -21,37 +22,37 @@ export const tBest = (id: any) => (ST.tricks || {})[id];
 const tDone = (id: any) => tBest(id) !== undefined;
 const plain = (s: any) => String(s).replace(/<[^>]+>/g, "").replace(/\p{Extended_Pictographic}|\uFE0F|[\u{1F1E6}-\u{1F1FF}]/gu, "").replace(/\s*\+\s*(Akk|Dat)\b/g, "").replace(/\s*→\s*/g, ", ").replace(/·/g, ",").trim();
 function tSay(el: any){ speakDe(el.dataset.say); }
-const tSpk = (text: any) => canSpeak() ? `<button class="spk tSpk" data-say="${esc(plain(text))}" onclick="event.stopPropagation();tSay(this)" aria-label="Listen">🔊</button>` : "";
+const tSpk = (text: any) => canSpeak() ? `<button class="spk tSpk" data-say="${esc(plain(text))}" ${act("click", ["stop"], ["tSay", THIS])} aria-label="Listen">🔊</button>` : "";
 const tCol = (c: any) => c === "gold" ? "gold" : c;
 function tipOfDay(){ const d = Math.floor(Date.now() / 864e5); return ALL_TRICKS[d % ALL_TRICKS.length]; }
 export function tipCard(){ const t = tipOfDay();
-  return `<div class="tipDay" onclick="go('trick',{id:'${(t as any).id}'})" role="button"><div class="tdK">💡 Tipp des Tages</div>
+  return `<div class="tipDay" ${act("click", ["go", "trick", {id: String((t as any).id)}])} role="button"><div class="tdK">💡 Tipp des Tages</div>
     <div class="tdH">${(t as any).tip[0]}</div><div class="tdEx">${esc((t as any).tip[1])}</div><div class="tdGo">Open trick ›</div></div>`; }
 export function tricksEntry(){ const n = ALL_TRICKS.filter(t => tDone((t as any).id)).length;
-  return `<div class="card" onclick="go('tricks')" style="cursor:pointer"><div class="row"><div class="ico">💡</div><div class="grow"><div style="font-weight:800">Tricks &amp; Tipps</div>
+  return `<div class="card" ${act("click", ["go", "tricks"])} style="cursor:pointer"><div class="row"><div class="ico">💡</div><div class="grow"><div style="font-weight:800">Tricks &amp; Tipps</div>
     <div class="sub">${n} of ${ALL_TRICKS.length} tricks done · short rules + quick quiz</div><div class="bar" style="margin-top:8px"><i style="width:${n*100/ALL_TRICKS.length}%"></i></div></div><span class="chev">›</span></div></div>`; }
 export function prepEntry(){ const g = TRICK_GROUPS.find(x => x.id === "prep"); if (!g) return ""; const n = g.tricks.filter((t: any) => tDone(t.id)).length;
-  return `<div class="card" onclick="go('tgroup',{id:'prep'})" style="cursor:pointer"><div class="row"><div class="ico">📦</div><div class="grow"><div style="font-weight:800">Präpositionen mit Bildern</div>
+  return `<div class="card" ${act("click", ["go", "tgroup", {id: "prep"}])} style="cursor:pointer"><div class="row"><div class="ico">📦</div><div class="grow"><div style="font-weight:800">Präpositionen mit Bildern</div>
     <div class="sub">in, auf, unter · Dativ or Akkusativ · am/im/um · ${n} of ${g.tricks.length} done</div></div><span class="chev">›</span></div></div>`; }
 export function vTricks(){
   return header("Tricks & Tipps", "Short rules that help you learn faster") + `<div class="wrap">${tipCard()}<div class="sec">All tricks</div>
     ${TRICK_GROUPS.map(g => { const n = g.tricks.filter((t: any) => tDone(t.id)).length;
-      return `<div class="card tGrp" onclick="go('tgroup',{id:'${g.id}'})"><div class="row"><div class="ico">${g.icon}</div><div class="grow"><div style="font-weight:800">${esc(g.name)}</div><div class="sub">${esc(g.sub)}</div></div>
+      return `<div class="card tGrp" ${act("click", ["go", "tgroup", {id: String(g.id)}])}><div class="row"><div class="ico">${g.icon}</div><div class="grow"><div style="font-weight:800">${esc(g.name)}</div><div class="sub">${esc(g.sub)}</div></div>
         <span class="tCnt ${n === g.tricks.length ? "all" : ""}">${n}/${g.tricks.length}</span></div></div>`; }).join("")}
     <p class="sub" style="text-align:center">Each trick: a few short cards, then a quick quiz.</p></div>`; }
 export function vTGroup(c: any){ const g = TRICK_GROUPS.find(x => x.id === c.id);
   return header(g!.icon + " " + g!.name, esc(g!.sub)) + `<div class="wrap"><div class="card list" style="padding:4px 16px">${g!.tricks.map((t: any, i: number) => { const b = tBest(t.id);
-    return `<div class="item" onclick="go('trick',{id:'${t.id}'})"><div class="tNum ${b !== undefined ? "ok" : ""}">${b !== undefined ? "✓" : i + 1}</div><div class="grow"><div class="t">${esc(t.title)}</div>
+    return `<div class="item" ${act("click", ["go", "trick", {id: String(t.id)}])}><div class="tNum ${b !== undefined ? "ok" : ""}">${b !== undefined ? "✓" : i + 1}</div><div class="grow"><div class="t">${esc(t.title)}</div>
       <div class="d">${t.cards.length} card${t.cards.length > 1 ? "s" : ""}${b !== undefined ? ` · best quiz ${b}%` : ""}</div></div><span class="chev">›</span></div>`; }).join("")}</div>
-    <button class="btn full" onclick="startQuiz('trickgrp','${g!.id}')">Mixed quiz: all ${esc(g!.name)}</button></div>`; }
+    <button class="btn full" ${act("click", ["startQuiz", "trickgrp", String(g!.id)])}>Mixed quiz: all ${esc(g!.name)}</button></div>`; }
 export function vTrick(c: any){ const t = TRICK[c.id], k = Math.min(c.card || 0, t.cards.length - 1), last = k === t.cards.length - 1;
   const idx = t.group.tricks.indexOf(t);
   return header(t.title, `${esc(t.group.name)} · trick ${idx + 1} of ${t.group.tricks.length}`) + `<div class="wrap" style="padding-bottom:calc(110px + var(--navH, 0px))">
     <div class="tCard" id="tCard">${tCard(t.cards[k])}</div>
-    ${t.cards.length > 1 ? `<div class="tDots">${t.cards.map((_: any, i: any) => `<i class="${i === k ? "on" : ""}" onclick="tGo(${i})"></i>`).join("")}</div>` : ""}</div>
-    <div class="sticky"><div class="row" style="gap:10px">${k > 0 ? `<button class="btn ghost" onclick="tGo(${k - 1})">‹ Back</button>` : ""}
-    ${last ? `<button class="btn full grow" onclick="startQuiz('trick','${t.id}')">${tBest(t.id) !== undefined ? "Revise quiz" : "Start quiz"}${tBest(t.id) !== undefined ? ` · best ${tBest(t.id)}%` : ""}</button>`
-           : `<button class="btn full grow" onclick="tGo(${k + 1})">Next card ›</button>`}</div></div>`; }
+    ${t.cards.length > 1 ? `<div class="tDots">${t.cards.map((_: any, i: any) => `<i class="${i === k ? "on" : ""}" ${act("click", ["tGo", (i)])}></i>`).join("")}</div>` : ""}</div>
+    <div class="sticky"><div class="row" style="gap:10px">${k > 0 ? `<button class="btn ghost" ${act("click", ["tGo", (k - 1)])}>‹ Back</button>` : ""}
+    ${last ? `<button class="btn full grow" ${act("click", ["startQuiz", "trick", String(t.id)])}>${tBest(t.id) !== undefined ? "Revise quiz" : "Start quiz"}${tBest(t.id) !== undefined ? ` · best ${tBest(t.id)}%` : ""}</button>`
+           : `<button class="btn full grow" ${act("click", ["tGo", (k + 1)])}>Next card ›</button>`}</div></div>`; }
 function tGo(i: any){ const c: any = cur(), t = TRICK[c.id]; if (i < 0 || i >= t.cards.length) return; c.card = i; render(true); }
 export function tSwipe(){ const el: any = $("#tCard"); if (!el || el.dataset.sw) return; el.dataset.sw = 1; let x0: any = null, y0 = 0;
   el.addEventListener("touchstart", (e: any) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
@@ -105,11 +106,11 @@ export function trickGroupQs(g: any, n: any){ return shuffle(g.tricks.flatMap((t
 export function buildView(q: any){ if (qz().pickFor !== qz().i){ qz().pickFor = qz().i; qz().pick = []; }
   return `<div class="qcard"><div class="qsub">${esc(q.sub)}</div><div class="qq bEn">“${esc(q.q)}”</div></div>
     <div class="bWrap"><div class="bAns" id="bAns"></div><div class="bPool" id="bPool"></div>
-    <button class="btn full" id="bCheck" onclick="bCheck()" disabled>Check</button></div><div class="fb" id="fb"></div>`; }
+    <button class="btn full" id="bCheck" ${act("click", ["bCheck"])} disabled>Check</button></div><div class="fb" id="fb"></div>`; }
 export function bDraw(){ const q = qz().qs[qz().i], P = qz().pick, done = qz().answered;
   const a = $("#bAns"), p = $("#bPool"), b = $("#bCheck"); if (!a) return;
-  a.innerHTML = (P! as any).length ? (P! as any).map((ti: any, k: any) => `<button class="tile" ${done ? "disabled" : ""} onclick="bTap(${k},1)">${esc((q.options as any)[ti])}</button>`).join("") : `<span class="bPh">Tap the words below in the right order</span>`;
-  p.innerHTML = (q.options as any).map((o: any, i: any) => `<button class="tile ${(P! as any).includes(i) ? "used" : ""}" ${(P! as any).includes(i) || done ? "disabled" : ""} onclick="bTap(${i},0)">${esc(o)}</button>`).join("");
+  a.innerHTML = (P! as any).length ? (P! as any).map((ti: any, k: any) => `<button class="tile" ${done ? "disabled" : ""} ${act("click", ["bTap", (k), 1])}>${esc((q.options as any)[ti])}</button>`).join("") : `<span class="bPh">Tap the words below in the right order</span>`;
+  p.innerHTML = (q.options as any).map((o: any, i: any) => `<button class="tile ${(P! as any).includes(i) ? "used" : ""}" ${(P! as any).includes(i) || done ? "disabled" : ""} ${act("click", ["bTap", (i), 0])}>${esc(o)}</button>`).join("");
   b.disabled = (P! as any).length !== (q.options as any).length; b.style.display = done ? "none" : ""; }
 function bTap(i: any, fromAns: any){ if (qz().answered) return; if (fromAns) (qz().pick! as any).splice(i, 1); else if (!(qz().pick! as any).includes(i)) (qz().pick! as any).push(i); SFX.pop?.(); bDraw(); }
 function bCheck(){ const q = qz().qs[qz().i]; if ((qz().pick! as any).length !== (q.options as any).length) return; const s = (qz().pick! as any).map((i: any) => (q.options as any)[i]).join(" ");
@@ -167,5 +168,5 @@ export function prepSvg(k: any){
   };
   return `<svg viewBox="0 0 200 150" role="img" aria-hidden="true"><path d="M0 130 H200" stroke="#B8B2A6" stroke-width="2"/>${S[k] || ""}</svg>`; }
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ TRICK, ALL_TRICKS, tSay, tGo, tCard, trickQs, trickGroupQs, bDraw, bTap, bCheck });

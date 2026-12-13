@@ -29,7 +29,7 @@ async def main():
             await row.click(); await pg.wait_for_timeout(500)
             name = SHOTS / f"sh{'2_dark' if dark else '1'}.png"; await pg.screenshot(path=str(name))
             png = await pg.locator(".shQr").screenshot(path=str(SHOTS / "sh_qr.png"))
-            await pg.add_script_tag(content=JSQR)
+            await pg.evaluate("src => (0, eval)(src)", JSQR)   # the test's QR reader (an inline <script> is blocked by the app's CSP)
             data = await pg.evaluate(DECODE, base64.b64encode(png).decode())
             check(f"QR code scans to the download page ({data})", data == SITE)
             if dark: break

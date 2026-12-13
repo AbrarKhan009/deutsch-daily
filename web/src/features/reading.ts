@@ -1,11 +1,11 @@
 import { WORDS } from "../content/parse";
 import { READING, READING_COMMON, READING_NAMES } from "../content/reading";
-import { esc, jsq, shuffle } from "../core/dom";
+import { esc, shuffle } from "../core/dom";
 import { TYPE, gw, isLearned } from "../core/lexicon";
 import { XP, addXP } from "../core/points";
 import { back, cur, render } from "../core/router";
 import { SFX } from "../core/sound";
-import { playBtn } from "../core/speech";
+import { nameTurns, playBtn, sentTurns } from "../core/speech";
 import { ST, save } from "../core/state";
 import { markDay } from "../core/streak";
 import { ICON, header, openSheet, toast } from "../core/ui";
@@ -13,6 +13,7 @@ import { bmBtn, bmIds } from "./bookmarks";
 import { cjBox, cjIsVerb } from "./conjugation";
 import { DICT_FORMS, dictAvailable, dictCard, dictDe, dictLetter, dictNorm, dictRecords, setDICT_Q } from "./dictionary";
 import { expose } from "../core/bridge";
+import { act, THIS } from "../core/act";
 
 /* ---------- Reading: short stories, tap any word for its meaning ----------
    Stories: content/reading.js (READING). Word lookup order: the story's own note → the app's words → offline dictionary. */
@@ -21,26 +22,26 @@ const RD = Object.fromEntries(READING.map(r => [r.id, r]));
 const RD_TOKEN = /[A-Za-zÄÖÜäöüßéè0-9]+(?:-[A-Za-zÄÖÜäöüßéè0-9]+)*/g;
 const rdDone = (id: any) => !!(ST.read && ST.read[id]);
 export function readingCard(){ const done = READING.filter(r => rdDone(r.id)).length;
-  return `<div class="sec">Reading</div><div class="card rdEntry" onclick="go('reading')" style="cursor:pointer"><div class="row"><div class="ico">📰</div><div class="grow">
+  return `<div class="sec">Reading</div><div class="card rdEntry" ${act("click", ["go", "reading"])} style="cursor:pointer"><div class="row"><div class="ico">📰</div><div class="grow">
     <div style="font-weight:800">Short stories</div><div class="sub">${READING.length} stories · A1–B1 · tap any word to see its meaning${done ? ` · ${done} read` : ""}</div></div><span class="chev">›</span></div></div>`; }
 export function vReading(){ const done = READING.filter(r => rdDone(r.id)).length;
   return header("📰 Reading", `${READING.length} short stories · ${done} read`) + `<div class="wrap">
     <div class="tip"><b>How it works</b>Tap any word to see what it means. Use 🔊 Read aloud to hear the story, and Show English for the translation.</div>
     ${RD_LV.map(lv => { const list = READING.filter(r => r.lvl === lv); if (!list.length) return "";
       return `<div class="sec">${lv}</div>` + list.map(r => { const d = ST.read[r.id];
-        return `<div class="card rdItem" onclick="go('story',{id:'${r.id}'})"><div class="row"><div class="rdIco">${r.icon}</div><div class="grow">
+        return `<div class="card rdItem" ${act("click", ["go", "story", {id: String(r.id)}])}><div class="row"><div class="rdIco">${r.icon}</div><div class="grow">
           <div class="t">${esc(r.title)}</div><div class="sub">${esc(r.en)} · ${r.s.length} sentences</div>${r.type ? `<span class="rdType">${r.hard ? `🎯 Exam training · ${r.q.length} Fragen` : "📝 Exam practice"} · ${esc(r.type)}</span>` : ""}</div>
           ${d ? ((d.of || (r.hard ? 6 : 3)) < r.q.length ? `<span class="rdDone rdNew">+${r.q.length - (d.of || (r.hard ? 6 : 3))} new questions</span>` : `<span class="rdDone">✓ ${d.score}/${r.q.length}</span>`) : `<span class="chev">›</span>`}</div></div>`; }).join(""); }).join("")}</div>`; }
 export function rdTokens(text: any, si: any){ let out = "", last = 0;
   text.replace(RD_TOKEN, (m: any, off: any) => { out += esc(text.slice(last, off));
-    out += /^\d+$/.test(m) ? esc(m) : `<span class="tw" data-s="${si}" onclick="rdTap(this)">${esc(m)}</span>`; last = off + m.length; return m; });
+    out += /^\d+$/.test(m) ? esc(m) : `<span class="tw" data-s="${si}" ${act("click", ["rdTap", THIS])}>${esc(m)}</span>`; last = off + m.length; return m; });
   return out + esc(text.slice(last)); }
 // Explanations mix English and German: German quotes (“…”) are tappable, plus words the story notes on purpose
 function rdWhy(text: any, si: any, r: any){ return text.split(/(“[^”]*”)/).map((part: any) => {
     if (part.startsWith("“")) return "“" + rdTokens(part.slice(1, -1), si) + "”";
     let out = "", last = 0;
     part.replace(RD_TOKEN, (m: any, off: any) => { out += esc(part.slice(last, off));
-      out += r.g?.[m] && !/^\d+$/.test(m) ? `<span class="tw" data-s="${si}" onclick="rdTap(this)">${esc(m)}</span>` : esc(m); last = off + m.length; return m; });
+      out += r.g?.[m] && !/^\d+$/.test(m) ? `<span class="tw" data-s="${si}" ${act("click", ["rdTap", THIS])}>${esc(m)}</span>` : esc(m); last = off + m.length; return m; });
     return out + esc(part.slice(last)); }).join(""); }
 export function vStory(c: any){ const r = RD[c.id]; if (!r) return header("Reading") + `<div class="wrap"><div class="empty">Story not found.</div></div>`;
   c.ans = c.ans || {}; c.order = c.order || r.q.map((q: any) => q[1][0] === "Richtig" ? q[1].map((_: any, i: any) => i) : shuffle(q[1].map((_: any, i: any) => i)));
@@ -54,19 +55,19 @@ export function vStory(c: any){ const r = RD[c.id]; if (!r) return header("Readi
       const cls = a === undefined ? "" : oi === q[2] ? "ok" : oi === a ? "bad" : "dim";
       // once answered, German options become tappable words (a disabled button would swallow the taps)
       if (a !== undefined && r.hard) return `<div class="rqO ${cls}">${rdTokens(q[1][oi], 200 + qi * 10 + oi)}</div>`;
-      return `<button class="rqO ${cls}" ${a !== undefined ? "disabled" : ""} onclick="rdAns(${qi},${oi})">${esc(q[1][oi])}</button>`; }).join("")}
+      return `<button class="rqO ${cls}" ${a !== undefined ? "disabled" : ""} ${act("click", ["rdAns", (qi), (oi)])}>${esc(q[1][oi])}</button>`; }).join("")}
       ${a !== undefined ? `<div class="rqWhy ${a === q[2] ? "ok" : "bad"}"><b>${a === q[2] ? "Correct!" : "Not quite."}</b> ${r.hard ? rdWhy(q[3], 300 + qi, r) : esc(q[3])}</div>` : ""}</div>`; }).join("");
   const answered = Object.keys(c.ans).length === r.q.length, score = r.q.filter((q, qi) => c.ans[qi] === q[2]).length;
   const prev = ST.read[r.id];
   return header(r.title, `${r.lvl} · ${esc(r.en)}`) + `<div class="wrap">
-    <div class="row" style="gap:8px;margin-bottom:12px">${playBtn(`rd-${r.id}`, "🔊 Read aloud", r.dlg ? `()=>nameTurns(RD['${r.id}'].s.map(x=>x[0]))` : `()=>sentTurns(RD['${r.id}'].s.map(x=>x[0]).join(' '))`, "ghost small grow")}
-      <button class="btn ${showEn ? "" : "ghost"} small grow" onclick="cur().en=!cur().en;render()">${showEn ? "Hide" : "Show"} English</button></div>
+    <div class="row" style="gap:8px;margin-bottom:12px">${playBtn(`rd-${r.id}`, "🔊 Read aloud", r.dlg ? () => nameTurns(r.s.map(x => x[0])) : () => sentTurns(r.s.map(x => x[0]).join(" ")), "ghost small grow")}
+      <button class="btn ${showEn ? "" : "ghost"} small grow" ${act("click", ["rdEn"])}>${showEn ? "Hide" : "Show"} English</button></div>
     ${r.tip && !r.hard ? `<div class="tip rdTip"><b>${r.hard ? "🎯 Exam training" : "📝 Exam practice"} · ${esc(r.type)}</b>${esc(r.tip)}</div>` : ""}
     <div class="card rdText">${sents}</div>
     <div class="sec">${r.hard ? "Fragen zum Text · tap a word for its meaning" : "Check your understanding"}</div>${quiz}
     ${answered ? `<div class="card rdEnd"><div class="rdScore">${score} / ${r.q.length} correct</div>
       ${prev && (prev.of || (r.hard ? 6 : 3)) < r.q.length ? `<div class="sub">New questions in this story: you earn <b>+${(r.q.length - (prev.of || (r.hard ? 6 : 3))) * XP.correct} points</b>.</div>` : prev ? `<div class="sub">You read this story before. Points are only given the first time.</div>` : `<div class="sub">Well done! You earn <b>+${rdPoints(score)} points</b>.</div>`}
-      <button class="btn gold full" style="margin-top:12px" onclick="rdFinish()">${prev ? "Back to stories" : "Finish story"}</button></div>` : ""}
+      <button class="btn gold full" style="margin-top:12px" ${act("click", ["rdFinish"])}>${prev ? "Back to stories" : "Finish story"}</button></div>` : ""}
     <p class="dCredit">Stories written for Deutsch Daily.</p></div>`; }
 // in conversations the speaker's name is shown in bold
 const RD_SP = /^((?:Dr\. )?[A-ZÄÖÜ][a-zäöüß]+(?: [A-ZÄÖÜ][a-zäöüß]+)?): /;
@@ -128,14 +129,14 @@ async function rdTap(el: any){ const word = el.textContent, si = +el.dataset.s, 
   const appHtml = app.slice(0, 2).map(w => { const learned = isLearned(w.id);
     return `<div class="wcard rdApp ${w.type==="n"&&w.pl!=="PL"?"b-"+w.art:""}" data-id="${esc(w.id)}"><div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${(TYPE as any)[w.type]} · in the app</span>${bmBtn(w.id)}</div>
       <div class="wde">${gw(w)}</div>${w.type==="n"&&w.pl&&!/^(–|PL)$/.test(w.pl)?`<div class="wpl">Plural: die ${esc(w.pl)}</div>`:""}<div class="wen">${esc(w.en)}</div>
-      <button class="btn ${learned ? "learned" : "gold"} full small" onclick="dictLearn(this)">${learned ? "Learned ✓" : "Mark as learned"}</button></div>`; }).join("");
+      <button class="btn ${learned ? "learned" : "gold"} full small" ${act("click", ["dictLearn", THIS])}>${learned ? "Learned ✓" : "Mark as learned"}</button></div>`; }).join("");
   const dictHtml = dict.slice(0, app.length ? 1 : 2).map(dictCard).join("");
-  openSheet(`<div class="row" style="align-items:center"><h3 class="grow rdWord">${esc(word)}</h3><button class="spk" onclick="speakDe(${jsq(word)})" aria-label="Listen">🔊</button></div>
+  openSheet(`<div class="row" style="align-items:center"><h3 class="grow rdWord">${esc(word)}</h3><button class="spk" ${act("click", ["speakDe", String(word)])} aria-label="Listen">🔊</button></div>
     ${note ? `<div class="rdNote"><div class="typ">In this sentence</div><b>${esc(note[0])}</b> — ${esc(note[1])}</div>` : ""}
     ${cjHtml}${appHtml}${dictHtml}
-    ${RD_TAP ? `<button class="btn ghost full swBtn ${swHas(RD_TAP) ? "on" : ""}" style="margin-top:10px" onclick="swToggle(this)">${swHas(RD_TAP) ? "⭐ Saved in your bookmarks" : "☆ Save to my bookmarks"}</button>` : ""}
+    ${RD_TAP ? `<button class="btn ghost full swBtn ${swHas(RD_TAP) ? "on" : ""}" style="margin-top:10px" ${act("click", ["swToggle", THIS])}>${swHas(RD_TAP) ? "⭐ Saved in your bookmarks" : "☆ Save to my bookmarks"}</button>` : ""}
     ${!note && !app.length && !dict.length ? `<div class="empty" style="padding:14px 0">${dictAvailable() ? "No dictionary entry for this word." : "Update the app to see dictionary meanings for every word."}</div>` : ""}
-    ${dictAvailable() ? `<button class="btn ghost full" style="margin-top:10px" onclick="closeSheet();go('dict',{q:${jsq(word)}})">Search in dictionary ›</button>` : ""}`); }
+    ${dictAvailable() ? `<button class="btn ghost full" style="margin-top:10px" ${act("click", ["closeSheet"], ["go", "dict", {q: String(word)}])}>Search in dictionary ›</button>` : ""}`); }
 /* ---------- story words saved to bookmarks (words that are not app words) ---------- */
 let RD_TAP: any = null;
 const swKey = (x: any) => dictNorm(x.base);
@@ -151,12 +152,13 @@ function swToggle(btn: any){ const x: any = RD_TAP; if (!x) return; ST.storyWord
 function swRemove(k: any){ delete ST.storyWords[k]; save(); toast("Bookmark removed"); render(); }
 export function swCard([k, x]: any){ const st = RD[x.story];
   return `<div class="wcard swCard"><div class="wtop"><span class="typ">From the story${st ? ` · ${esc(st.title)}` : ""}</span>
-      <button class="bm on" onclick="swRemove(${jsq(k)})" aria-label="Remove bookmark">${ICON.star}</button></div>
-    <div class="row"><div class="wde grow">${esc(x.base)}</div><button class="spk" onclick="speakDe(${jsq(x.base)})" aria-label="Listen">🔊</button></div>
+      <button class="bm on" ${act("click", ["swRemove", String(k)])} aria-label="Remove bookmark">${ICON.star}</button></div>
+    <div class="row"><div class="wde grow">${esc(x.base)}</div><button class="spk" ${act("click", ["speakDe", String(x.base)])} aria-label="Listen">🔊</button></div>
     ${x.w && x.w.toLowerCase() !== x.base.toLowerCase().replace(/^(der|die|das|sich) /, "") ? `<div class="wpl">In the story: <b>${esc(x.w)}</b></div>` : ""}
     <div class="wen">${esc(x.en)}</div>
     ${x.de ? `<div class="wex"><div class="a">${esc(x.de)}</div>${x.deEn ? `<div class="b">${esc(x.deEn)}</div>` : ""}</div>` : ""}
-    ${st ? `<button class="btn ghost small" style="margin-top:8px" onclick="go('story',{id:'${x.story}'})">Open the story ›</button>` : ""}</div>`; }
+    ${st ? `<button class="btn ghost small" style="margin-top:8px" ${act("click", ["go", "story", {id: String(x.story)}])}>Open the story ›</button>` : ""}</div>`; }
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
-expose({ RD, RD_TOKEN, rdAns, rdFinish, rdApp, rdDict, rdTap, bmCount, swToggle, swRemove });
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
+const rdEn = () => { cur().en = !cur().en; render(); };
+expose({ rdEn, RD, RD_TOKEN, rdAns, rdFinish, rdApp, rdDict, rdTap, bmCount, swToggle, swRemove });

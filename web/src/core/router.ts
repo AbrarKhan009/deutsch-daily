@@ -26,6 +26,6 @@ let renderer: (scrollTop?: number) => void = () => undefined;
 export function setRenderer(f: any) { renderer = f; }
 export function render(scrollTop?: any) { renderer(scrollTop); }
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ cur, go, restoreView, back, navTo, section, render });
 exposeVar("STACK", () => STACK, (v: any) => { STACK = v; });

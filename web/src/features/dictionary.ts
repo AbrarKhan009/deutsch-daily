@@ -1,5 +1,5 @@
 import { WORDS } from "../content/parse";
-import { $, esc, jsq } from "../core/dom";
+import { $, esc } from "../core/dom";
 import { CAT, TYPE, gw, isLearned } from "../core/lexicon";
 import { native } from "../core/native";
 import { addXP, wordXP } from "../core/points";
@@ -11,6 +11,7 @@ import { header, openSheet, toast } from "../core/ui";
 import { bmBtn } from "./bookmarks";
 import { rdApp } from "./reading";
 import { expose } from "../core/bridge";
+import { act, EVENT, THIS } from "../core/act";
 
 /* ---------- Offline German–English dictionary ----------
    Data: docs/app/dict/de-<letter>.json, en-<letter>.json (built by tools/build_dict.py)
@@ -86,15 +87,15 @@ export function dictCard({r, how}: any){ const art = r[1] === "n" && r[2] && r[2
   const head = r[1] === "n" && r[2] && r[2].length ? dictGenders(r) : `<div class="dGen"><b>${esc(r[0])}</b></div>`;
   return `<div class="dcard ${art && r[2][0][0] !== "pl" ? "b-" + art : ""}"><div class="row" style="align-items:flex-start"><div class="grow">
       <div class="typ">${DICT_POS[r[1]] || ""}${how ? ` · <i>${esc(DICT_Q)}</i> is a form of <b>${esc(r[0])}</b>` : ""}</div>${head}</div>
-      <button class="spk" onclick="speakDe(${jsq(r[0])})" aria-label="Listen">🔊</button></div>
+      <button class="spk" ${act("click", ["speakDe", String(r[0])])} aria-label="Listen">🔊</button></div>
     ${r[5] ? `<div class="dWarn">⚠️ Offensive word. Don't use it; it is listed so you can understand it.</div>` : ""}
     <ol class="dSenses">${r[3].map((s: any) => `<li>${esc(s)}</li>`).join("")}</ol></div>`; }
 function dictAppCard(w: any){ const learned = isLearned(w.id);
   return `<div class="wcard dApp ${w.type==="n"&&w.pl!=="PL"?"b-"+w.art:""}" data-id="${esc(w.id)}"><div class="wtop"><span class="lvl">${w.lvl}</span><span class="typ">${(TYPE as any)[w.type]} · ${esc(CAT[w.cat].name)}</span>${bmBtn(w.id)}</div>
-    <div class="row"><div class="wde grow">${gw(w)}</div><button class="spk" onclick="speakDe(${jsq(w.de)})" aria-label="Listen">🔊</button></div>
+    <div class="row"><div class="wde grow">${gw(w)}</div><button class="spk" ${act("click", ["speakDe", String(w.de)])} aria-label="Listen">🔊</button></div>
     ${w.type==="n"?`<div class="wpl">${w.pl==="PL"?"Only used in the plural":w.pl==="–"?"Plural: usually no plural":"Plural: die "+esc(w.pl)}</div>`:""}
     <div class="wen">${esc(w.en)}</div><div class="wex"><div class="a">${esc(w.ex)}</div><div class="b">${esc(w.exEn)}</div></div>
-    <button class="btn ${learned ? "learned" : "gold"} full" onclick="dictLearn(this)">${learned ? "Learned ✓" : "Mark as learned"}</button></div>`; }
+    <button class="btn ${learned ? "learned" : "gold"} full" ${act("click", ["dictLearn", THIS])}>${learned ? "Learned ✓" : "Mark as learned"}</button></div>`; }
 function dictLearn(btn: any){ const id = btn.closest(".wcard").dataset.id;
   if (isLearned(id)){ addXP(-wordXP(id)); delete ST.learned[id]; save(); btn.className = "btn gold full"; btn.textContent = "Mark as learned"; toast("Moved back to new words"); return; }
   addXP(wordXP(id)); ST.learned[id] = Date.now(); markDay(); save(); SFX.pop();
@@ -111,26 +112,27 @@ async function dictRun(q: any){ const seq = ++DICT_SEQ; DICT_Q = q.trim(); cur()
   box.insertAdjacentHTML("beforeend", dictCredit()); }
 function dictInput(el: any){ clearTimeout(DICT_TIMER); const v = el.value; $("#dclr").style.display = v ? "" : "none"; DICT_TIMER = setTimeout(() => dictRun(v), 160); }
 function dictClear(){ const i = $("#dq"); i.value = ""; dictInput(i); i.focus(); }
-const dictHint = () => `<div class="tip"><b>Search in German or English</b>Try <span class="link" onclick="dictTry('ging')">ging</span>, <span class="link" onclick="dictTry('Häuser')">Häuser</span>, <span class="link" onclick="dictTry('strasse')">strasse</span> or <span class="link" onclick="dictTry('house')">house</span>.${native ? " Works without internet." : ""} You can type ä ö ü ß as ae oe ue ss.</div>` + dictCredit();
+const dictHint = () => `<div class="tip"><b>Search in German or English</b>Try <span class="link" ${act("click", ["dictTry", "ging"])}>ging</span>, <span class="link" ${act("click", ["dictTry", "Häuser"])}>Häuser</span>, <span class="link" ${act("click", ["dictTry", "strasse"])}>strasse</span> or <span class="link" ${act("click", ["dictTry", "house"])}>house</span>.${native ? " Works without internet." : ""} You can type ä ö ü ß as ae oe ue ss.</div>` + dictCredit();
 function dictTry(q: any){ const i = $("#dq"); i.value = q; dictInput(i); }
-const dictCredit = () => `<p class="dCredit">Dictionary data: <span class="link" onclick="dictAbout()">Wiktionary contributors · CC BY-SA 4.0</span></p>`;
+const dictCredit = () => `<p class="dCredit">Dictionary data: <span class="link" ${act("click", ["dictAbout"])}>Wiktionary contributors · CC BY-SA 4.0</span></p>`;
 function dictAbout(){ openSheet(`<h3>Dictionary data</h3>
   <p class="sub" style="margin-top:8px">The offline dictionary is built from:</p>
   <ul class="dSrc"><li><b>English Wiktionary</b> (German entries), extracted by <i>wiktextract</i> and published by kaikki.org: English meanings, word types and word forms.</li>
   <li><b>German Wiktionary</b>, via the <i>german-nouns</i> list by Gregor Weichbrodt: articles and plurals of nouns.</li>
   <li><b>Wiktionary frequency list</b> (TV and movie subtitles): which words come first.</li></ul>
-  <p class="sub">By the contributors to Wiktionary. Licence: <span class="link" onclick="openUrl('https://creativecommons.org/licenses/by-sa/4.0/')">CC BY-SA 4.0</span>. The data was selected, shortened and reformatted for this app. Meanings come from a volunteer dictionary, so they can contain mistakes.</p>
-  <button class="btn ghost full" style="margin-top:14px" onclick="closeSheet()">Close</button>`); }
+  <p class="sub">By the contributors to Wiktionary. Licence: <span class="link" ${act("click", ["openUrl", "https://creativecommons.org/licenses/by-sa/4.0/"])}>CC BY-SA 4.0</span>. The data was selected, shortened and reformatted for this app. Meanings come from a volunteer dictionary, so they can contain mistakes.</p>
+  <button class="btn ghost full" style="margin-top:14px" ${act("click", ["closeSheet"])}>Close</button>`); }
 export function vDict(c: any){
   const head = header("📖 Dictionary", "German ⇄ English" + (native ? " · works offline" : ""));
   if (!dictAvailable()) return head + `<div class="wrap"><div class="empty"><div class="e">📖</div>The offline dictionary needs the newest version of the app.</div>
-    <button class="btn gold full" onclick="native.checkUpdates()">Check for app update</button></div>`;
+    <button class="btn gold full" ${act("click", ["native.checkUpdates"])}>Check for app update</button></div>`;
   setTimeout(() => { const i = $("#dq"); if (!i) return; if (c.q){ i.value = c.q; dictInput(i); } else i.focus(); }, 30);
   return head + `<div class="wrap"><div class="dSearch"><span>🔍</span><input id="dq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
-    placeholder="Search any word… (ging, Häuser, house)" oninput="dictInput(this)" onkeydown="if(event.key==='Enter')this.blur()"><button id="dclr" class="dClr" style="display:none" onclick="dictClear()" aria-label="Clear">✕</button></div>
+    placeholder="Search any word… (ging, Häuser, house)" ${act("input", ["dictInput", THIS])} ${act("keydown", ["blurOnEnter", EVENT, THIS])}><button id="dclr" class="dClr" style="display:none" ${act("click", ["dictClear"])} aria-label="Clear">✕</button></div>
     <div id="dres">${dictHint()}</div></div>`; }
-export const dictBar = () => `<div class="dictBar" onclick="go('dict')" role="button"><span>🔍</span><span class="grow">Dictionary: search any word…</span>${native ? `<span class="dOff">offline</span>` : ""}</div>`;
+export const dictBar = () => `<div class="dictBar" ${act("click", ["go", "dict"])} role="button"><span>🔍</span><span class="grow">Dictionary: search any word…</span>${native ? `<span class="dOff">offline</span>` : ""}</div>`;
 export function setDICT_Q(v: any) { DICT_Q = v; }
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
-expose({ dictSearch, dictLearn, dictInput, dictClear, dictTry, dictAbout });
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
+const blurOnEnter = (ev: KeyboardEvent, el: HTMLElement) => { if (ev.key === "Enter") el.blur(); };
+expose({ blurOnEnter, dictSearch, dictLearn, dictInput, dictClear, dictTry, dictAbout });

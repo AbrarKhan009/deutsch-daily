@@ -15,7 +15,11 @@ service cloud.firestore {
       return d.keys().hasOnly(['name', 'email', 'words', 'quizzes', 'avg', 'best', 'streak', 'days',
                                'xp', 'weekXp', 'last', 'app', 'data'])
         && optStr(d, 'name', 100) && optStr(d, 'app', 80) && optStr(d, 'data', 900000)
-        && (!('email' in d) || d.email == '' || d.email == request.auth.token.get('email', ''))
+        && (!('email' in d) || d.email == '' || (d.email == request.auth.token.get('email', '')
+              // a real email only once it is verified (someone could sign up with another person's address);
+              // username accounts use an address under the app's own domain that can't receive mail
+              && (request.auth.token.get('email_verified', false) == true
+                  || d.email.matches('[^@]+@users[.]deutsch-daily-525aa[.]web[.]app'))))
         && optInt(d, 'words') && optInt(d, 'quizzes') && optInt(d, 'avg') && optInt(d, 'best')
         && optInt(d, 'streak') && optInt(d, 'days') && optInt(d, 'xp') && optInt(d, 'weekXp')
         && (!('last' in d) || d.last is timestamp);
@@ -32,8 +36,9 @@ service cloud.firestore {
     // the save time is the server's own time, and points grow at most 1 per 5 seconds since the last accepted save
     // (17,280 a day: about three times a very busy learning day). A learner who learns once a day is never held back;
     // after a long session on the same day the entry catches up a little later (the app tries again).
-    // New entries start with at most 100,000 points and 30,000 this week. Learners hide themselves with
-    // hidden: true and can delete their own entry ("Delete my account"); only the developer can block a learner (lbban).
+    // New entries start with at most 100,000 points and 30,000 this week. Learners hide themselves by deleting their
+    // own entry (since content v49; older app versions wrote hidden: true, which is still accepted so they stay hidden).
+    // Only the developer can block a learner (lbban).
     function optNum(d, k, max) {
       return !(k in d) || (d[k] is int && d[k] >= 0 && d[k] <= max);
     }
@@ -74,6 +79,38 @@ service cloud.firestore {
     match /lbban/{uid} {
       allow read: if isAdmin();
       allow write: if isAdmin();
+    }
+
+    // ---------- Feedback (content v49+) ----------
+    // Anyone signed in can send feedback (learners without an account get a hidden anonymous account for it):
+    // at most one message a minute and 5 in 24 hours. Each message is saved together with the sender's counter
+    // (fbmeta/{uid}: message n of window w, which began at `start`; `last` = time of the last message), and its id is
+    // "<uid>_<w>_<n>", so each step of the counter allows exactly one message. Only the developer can read them.
+    function fbCounter(d) {
+      return d.keys().hasOnly(['start', 'last', 'n', 'w']) && d.last == request.time && d.n is int && d.w is int;
+    }
+    match /fbmeta/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid && fbCounter(request.resource.data)
+        && request.resource.data.start == request.time && request.resource.data.n == 1 && request.resource.data.w == 1;
+      allow update: if request.auth != null && request.auth.uid == uid && fbCounter(request.resource.data)
+        && request.time > resource.data.last + duration.value(60, 's')
+        && ((request.resource.data.w == resource.data.w && request.resource.data.start == resource.data.start
+             && request.resource.data.n == resource.data.n + 1 && request.resource.data.n <= 5)
+          || (request.time > resource.data.start + duration.value(24, 'h') && request.resource.data.w == resource.data.w + 1
+             && request.resource.data.start == request.time && request.resource.data.n == 1));
+    }
+    function fbNow() { return getAfter(/databases/$(database)/documents/fbmeta/$(request.auth.uid)).data; }
+    match /feedback/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if request.auth != null
+        && fbNow().last == request.time
+        && id == request.auth.uid + '_' + string(fbNow().w) + '_' + string(fbNow().n)
+        && request.resource.data.keys().hasOnly(['type', 'message', 'name', 'email', 'app', 'at'])
+        && request.resource.data.at == request.time
+        && request.resource.data.message is string && request.resource.data.message.size() >= 3 && request.resource.data.message.size() <= 3000
+        && request.resource.data.type is string && request.resource.data.type.size() <= 30
+        && optStr(request.resource.data, 'name', 80) && optStr(request.resource.data, 'email', 120) && optStr(request.resource.data, 'app', 80);
     }
 
     // everything else is closed

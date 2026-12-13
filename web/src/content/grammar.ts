@@ -123,5 +123,5 @@ v2: {
 }
 };
 
-// Reached by name from HTML onclick strings, the Android app or the end-to-end tests.
+// Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ GRAMMAR_GROUPS, LESSONS });

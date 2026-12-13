@@ -6,12 +6,15 @@
 a{display:inline-block;background:#1C2132;color:#fff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px}</style></head>
 <body><div class="c"><div style="font-size:2.4rem">🔐</div><h1 id="t">Returning to Deutsch Daily…</h1><p id="m">If the app doesn't open by itself, tap the button.</p><a id="b" href="#">Open Deutsch Daily</a></div>
 <script>
-// Google sends the result in the URL fragment (#id_token=…&state=…). Hand it to the app via an Android intent link.
+// App 1.4.1+: Google sends a one-time code (?code=…&state=…); the whole answer goes back to the app, which needs it with
+// its own Firebase session. Older apps: Google sends the result in the URL fragment (#id_token=…&state=…).
+// Either way it is handed to the app via an Android intent link.
 var h = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search);
 var p = new URLSearchParams();
-["id_token","state","error"].forEach(function(k){ var v = h.get(k) || q.get(k); if (v) p.set(k, v); });
+if (q.get("code")) p = q;
+else ["id_token","state","error"].forEach(function(k){ var v = h.get(k) || q.get(k); if (v) p.set(k, v); });
 var link = "intent://auth?" + p.toString() + "#Intent;scheme=deutschdaily;package=com.abrar.deutschdaily;end";
 document.getElementById("b").href = link;
-if (!p.get("id_token") && !p.get("error")) { document.getElementById("t").textContent = "Nothing to do here"; document.getElementById("m").textContent = "This page is only used during Google sign-in in the Deutsch Daily app."; document.getElementById("b").style.display = "none"; }
+if (!p.get("id_token") && !p.get("code") && !p.get("error")) { document.getElementById("t").textContent = "Nothing to do here"; document.getElementById("m").textContent = "This page is only used during Google sign-in in the Deutsch Daily app."; document.getElementById("b").style.display = "none"; }
 else { if (p.get("error")) document.getElementById("t").textContent = "Sign-in cancelled"; history.replaceState(null, "", location.pathname); location.href = link; }
 </script></body></html>

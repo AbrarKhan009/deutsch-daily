@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
-        s.setAllowFileAccess(true);
+        s.setAllowFileAccess(false);   // not needed: file:///android_asset still works, other files stay closed
         s.setMediaPlaybackRequiresUserGesture(false);
         // follow the phone's font size (85–130 %, so the layout still fits)
         s.setTextZoom(Math.round(Math.max(0.85f, Math.min(1.3f, getResources().getConfiguration().fontScale)) * 100));
@@ -96,7 +96,7 @@ public class MainActivity extends Activity {
 
     void startGoogleSignIn() {
         String state = randomString(), nonce = randomString();
-        prefs.edit().putString("gstate", state).putString("gnonce", nonce).apply();
+        prefs.edit().putString("gstate", state).putString("gnonce", nonce).putString("gmode", "token").apply();
         Uri u = Uri.parse("https://accounts.google.com/o/oauth2/v2/auth").buildUpon()
             .appendQueryParameter("client_id", GOOGLE_CLIENT_ID)
             .appendQueryParameter("redirect_uri", AUTH_REDIRECT)
@@ -106,6 +106,18 @@ public class MainActivity extends Activity {
             .appendQueryParameter("nonce", nonce)
             .appendQueryParameter("prompt", "select_account")
             .build();
+        openGoogle(u);
+    }
+
+    /** Code flow (1.4.1+): Google returns only a one-time code, which works only together with the page's Firebase session. */
+    void startGoogleCodeSignIn(String authUri) {
+        String state = Safety.googleCodeState(authUri, GOOGLE_CLIENT_ID, AUTH_REDIRECT);
+        if (state == null) { js("window.onGoogleError && onGoogleError('Google sign-in failed, please try again')"); return; }
+        prefs.edit().putString("gstate", state).remove("gnonce").putString("gmode", "code").apply();
+        openGoogle(Uri.parse(authUri));
+    }
+
+    void openGoogle(Uri u) {
         Intent i = new Intent(Intent.ACTION_VIEW, u);
         Bundle extras = new Bundle();
         extras.putBinder("android.support.customtabs.extra.SESSION", null);   // opens as a Chrome Custom Tab
@@ -120,8 +132,14 @@ public class MainActivity extends Activity {
         if (u == null || !"deutschdaily".equals(u.getScheme()) || !"auth".equals(u.getHost())) return;
         setIntent(new Intent());   // handle only once
         String token = u.getQueryParameter("id_token"), state = u.getQueryParameter("state"), err = u.getQueryParameter("error");
-        String expected = prefs.getString("gstate", ""), nonce = prefs.getString("gnonce", "");
-        prefs.edit().remove("gstate").remove("gnonce").apply();
+        String expected = prefs.getString("gstate", ""), nonce = prefs.getString("gnonce", ""), mode = prefs.getString("gmode", "token");
+        prefs.edit().remove("gstate").remove("gnonce").remove("gmode").apply();
+        String code = u.getQueryParameter("code");
+        if (code != null || "code".equals(mode)) {
+            if ("code".equals(mode) && Safety.googleCodeOk(code, state, expected)) js("window.onGoogleCode && onGoogleCode(" + JSONObject.quote(u.getEncodedQuery()) + ")");
+            else js("window.onGoogleError && onGoogleError(" + JSONObject.quote(err != null ? "Google sign-in was cancelled" : "Google sign-in failed, please try again") + ")");
+            return;
+        }
         if (Safety.googleTokenOk(token, state, expected, nonce)) js("window.onGoogleToken && onGoogleToken(" + JSONObject.quote(token) + ")");
         else js("window.onGoogleError && onGoogleError(" + JSONObject.quote(err != null ? "Google sign-in was cancelled" : "Google sign-in failed, please try again") + ")");
     }
@@ -224,9 +242,12 @@ public class MainActivity extends Activity {
                 JSONObject content = v.getJSONObject("content");
                 int cv = content.getInt("version"), minApk = content.optInt("minApk", 1);
                 int myCode = versionCode();
-                if (Safety.versionOk(cv, loadedContentVersion) && minApk <= myCode) {
-                    String saved = readSignedOta();
-                    boolean have = saved != null && versionOf(saved) == cv;
+                String saved = readSignedOta();
+                int savedVersion = saved == null ? 0 : versionOf(saved);
+                // never go back: an older (but signed) file must not replace a newer one already downloaded or once seen
+                boolean have = savedVersion == cv && Safety.versionOk(cv, loadedContentVersion);
+                boolean newer = Safety.versionOk(cv, Math.max(loadedContentVersion, savedVersion)) && cv >= prefs.getInt("otaNewest", 0);
+                if ((have || newer) && minApk <= myCode) {
                     byte[] data = have ? null : fetchBytes(SITE + "app/index.html", Safety.MAX_CONTENT);
                     String sig = have ? null : new String(fetchBytes(SITE + "app/index.html.sig", 4096), "UTF-8");
                     if (have) {
@@ -239,7 +260,7 @@ public class MainActivity extends Activity {
                         o = new FileOutputStream(tmp); o.write(data); o.close();
                         stmp.renameTo(sf);
                         tmp.renameTo(f);
-                        prefs.edit().putInt("otaMinApk", minApk).apply();
+                        prefs.edit().putInt("otaMinApk", minApk).putInt("otaNewest", cv).apply();
                         js("showUpdateBanner('content','New update available',''," + cv + "," + manual + ")");
                         found = true;
                     }
@@ -458,6 +479,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void testReminder() { Reminder.show(MainActivity.this, true); }
         @JavascriptInterface public void googleSignIn(final String clientId, final String redirect) {   // the values from the page are ignored
             runOnUiThread(new Runnable() { public void run() { startGoogleSignIn(); } });
+        }
+        /** The sign-in refresh token is stored only encrypted with a key from the Android key store (TokenBox). */
+        @JavascriptInterface public String seal(String text) { return TokenBox.seal(getApplicationContext(), text); }
+        @JavascriptInterface public String unseal(String box) { return TokenBox.unseal(getApplicationContext(), box); }
+        @JavascriptInterface public void googleSignInUrl(final String authUri) {   // checked: only Google's page for this app
+            runOnUiThread(new Runnable() { public void run() { startGoogleCodeSignIn(authUri); } });
         }
         /** "Download my data": saves the JSON as a file and opens Android's share menu (Drive, email, Files …). */
         @JavascriptInterface public boolean shareData(final String subject, final String text) {

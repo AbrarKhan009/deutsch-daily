@@ -56,6 +56,39 @@ final class Safety {
         return state.equals(expectedState) && expectedNonce.equals(jwtClaim(token, "nonce"));
     }
 
+    /* Code flow (app 1.4.1+): the page gets Google's sign-in address from Firebase. It is opened only when it is Google's
+       own page for this app's client and return page, asking for a one-time code. Returns its state (checked when the
+       code comes back), or null. */
+    static String googleCodeState(String authUri, String clientId, String redirect) {
+        try {
+            java.net.URI u = new java.net.URI(authUri);
+            if (!"https".equals(u.getScheme()) || !"accounts.google.com".equals(u.getHost()) || u.getPort() != -1 || u.getRawUserInfo() != null
+                || u.getRawFragment() != null || u.getPath() == null || !u.getPath().startsWith("/o/oauth2/")) return null;
+            java.util.Map<String, String> q = query(u.getRawQuery());
+            if (q == null || !clientId.equals(q.get("client_id")) || !redirect.equals(q.get("redirect_uri")) || !"code".equals(q.get("response_type"))) return null;
+            String state = q.get("state");
+            return state != null && state.length() >= 16 && state.length() <= 4000 ? state : null;
+        } catch (Exception e) { return null; }
+    }
+
+    /** Decoded query values; null when a name appears twice (so a second client_id or redirect_uri can't slip in). */
+    static java.util.Map<String, String> query(String raw) throws Exception {
+        java.util.Map<String, String> m = new java.util.HashMap<String, String>();
+        if (raw == null || raw.isEmpty()) return m;
+        for (String part : raw.split("&")) {
+            int i = part.indexOf('=');
+            String k = java.net.URLDecoder.decode(i < 0 ? part : part.substring(0, i), "UTF-8");
+            String v = java.net.URLDecoder.decode(i < 0 ? "" : part.substring(i + 1), "UTF-8");
+            if (m.containsKey(k)) return null;
+            m.put(k, v);
+        }
+        return m;
+    }
+
+    static boolean googleCodeOk(String code, String state, String expectedState) {
+        return code != null && !code.isEmpty() && state != null && expectedState != null && !expectedState.isEmpty() && state.equals(expectedState);
+    }
+
     /* ---------- links ----------
        Only the app's own page opens inside the app (where the app bridge is). These kinds of links open in another
        app; everything else (intent:, file:, content:, javascript:, http: …) is ignored. */
