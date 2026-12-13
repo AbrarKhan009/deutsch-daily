@@ -1,0 +1,28 @@
+# Checks the LIVE site after GitHub Pages deploys, and once a day:
+# version.json, the signed app update (signature checked with the key inside the Android app),
+# the home / privacy / Google sign-in pages, and that the live app starts without errors.
+name: Live smoke test
+on:
+  deployment_status:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'github-pages')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803   # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6.3.0
+        with:
+          python-version: "3.12"
+      - run: pip install -r tests/requirements.txt
+      - name: Smoke test the live site
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python tests/smoke_live.py

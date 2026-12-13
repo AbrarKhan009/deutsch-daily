@@ -58,7 +58,8 @@ public class MainActivity extends Activity {
         s.setDatabaseEnabled(true);
         s.setAllowFileAccess(true);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setTextZoom(100);
+        // follow the phone's font size (85–130 %, so the layout still fits)
+        s.setTextZoom(Math.round(Math.max(0.85f, Math.min(1.3f, getResources().getConfiguration().fontScale)) * 100));
         web.setBackgroundColor(systemDark() ? Color.parseColor("#161B26") : Color.parseColor("#F3F4F7"));
         web.addJavascriptInterface(new Bridge(), "AndroidApp");
         web.setWebViewClient(new WebViewClient() {

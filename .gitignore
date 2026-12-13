@@ -18,3 +18,4 @@ node_modules/
 .firebase/
 firebase-debug.log
 firestore-debug.log
+.ruff_cache/

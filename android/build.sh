@@ -25,10 +25,10 @@ AAPT=$(tool aapt); ZIPALIGN=$(tool zipalign); APKSIGNER=$(tool apksigner)
 if [ -z "${PYTHON:-}" ]; then
   if [ -x "$ROOT/../.venv/Scripts/python.exe" ]; then PYTHON="$ROOT/../.venv/Scripts/python.exe"; else PYTHON=python3; fi; fi
 OUT=build; rm -rf "$OUT"; mkdir -p "$OUT"/{gen,classes,assets}
-"$PYTHON" "$ROOT/scripts/build_web.py"
+node "$ROOT/tools/build.ts"   # needs Node 22+ and "npm ci" in the repo root
 cp "$ROOT/build/index.html" "$OUT/assets/index.html"
-cp -r assets/dict "$OUT/assets/dict"   # offline dictionary (scripts/dict/build_dict.py)
-cp "$ROOT/web/src/OFL.txt" "$OUT/assets/font-licence-OFL.txt"   # licence of the embedded font
+cp -r "$ROOT/docs/app/dict" "$OUT/assets/dict"   # offline dictionary (tools/build_dict.py)
+cp "$ROOT/web/assets/fonts/OFL.txt" "$OUT/assets/font-licence-OFL.txt"   # licence of the embedded font
 # version from release.json
 CODE=$("$PYTHON" -c "import json;print(json.load(open('$ROOT/release.json', encoding='utf-8'))['apk']['code'])" | tr -d '\r')
 NAME=$("$PYTHON" -c "import json;print(json.load(open('$ROOT/release.json', encoding='utf-8'))['apk']['name'])" | tr -d '\r')

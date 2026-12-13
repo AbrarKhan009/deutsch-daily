@@ -4,14 +4,14 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Security checks without Android UI code, so they can be tested on a computer (scripts/test_android_safety.py). */
+/** Security checks without Android UI code, so they can be tested on a computer (tests/test_android_safety.py). */
 final class Safety {
     private Safety() { }
 
     /* ---------- signed content updates ----------
        app/index.html is only used when app/index.html.sig is a valid signature from the developer's content key
        (ECDSA P-256 / SHA-256). The private key stays on the developer's computer, outside the repo
-       (scripts/sign_content.py). Someone who gets into the GitHub account can't push code to the phones. */
+       (tools/sign_content.py). Someone who gets into the GitHub account can't push code to the phones. */
     static final String CONTENT_KEY =
         "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEwPBzSaqqVhlw6lCZJoAudTV3oI91m+GeBlDaaqZjDK9HeXEaT+87rm2FSGEgiPCvZWDMdk/2pbkc72EUPne3vA==";
     static final int MAX_CONTENT = 12 * 1024 * 1024;   // bytes; the app is about 1.5 MB

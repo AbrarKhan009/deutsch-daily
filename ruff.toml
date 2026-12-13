@@ -1,0 +1,5 @@
+# Python is used only for tests and small tools: check for bugs, not style.
+line-length = 200
+
+[lint]
+select = ["F", "E9", "B", "PLE"]

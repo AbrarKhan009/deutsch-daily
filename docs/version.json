@@ -5,10 +5,18 @@
     "notes": "New: 🗣️ choose the German voice (male or female) and the speaking speed in Settings → Pronunciation, and 🔊 on every word card."
   },
   "content": {
-    "version": 47,
-    "date": "2026-12-12",
+    "version": 48,
+    "date": "2026-12-13",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 48,
+        "notes": [
+          "👆 Easier to use: today's words are at the top of Home, and buttons are bigger and easier to tap",
+          "✅ Quiz answers now show ✓ or ✗, not only a colour, and text is easier to read",
+          "🌗 The app follows your phone's light or dark mode (you can still pick one in Settings)"
+        ]
+      },
       {
         "version": 47,
         "notes": [

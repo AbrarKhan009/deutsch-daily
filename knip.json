@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["web/src/main.ts", "tools/content-checks.ts", "tools/check-handlers.ts"],
+  "project": ["web/src/**/*.ts", "tools/**/*.ts"],
+  "ignoreDependencies": ["jsqr"]
+}

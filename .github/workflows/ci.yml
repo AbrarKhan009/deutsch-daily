@@ -1,0 +1,93 @@
+# Runs on every push to main and every pull request.
+# Stages: 1 static checks (types, lint, dead code, content rules) and security scan -> 2 build + browser tests.
+# The live site is checked after each deploy by smoke.yml.
+# Third-party actions are pinned to exact commits, so a moved tag can't change what runs.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  static:
+    name: Static checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803   # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce   # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Types (tsc strict)
+        run: npm run typecheck
+      - name: Lint (ESLint)
+        run: npm run lint
+      - name: Unused files and exports (knip)
+        run: npm run knip
+      - name: Content rules (articles, plurals, lessons, translations)
+        run: npm run check:content
+      - name: Inline onclick handlers (plain JS, all functions on window)
+        run: npm run check:handlers
+      - name: Python lint (ruff)
+        run: pipx run ruff==0.17.7 check tests tools
+
+  security:
+    name: Security scan (Trivy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803   # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25   # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          skip-dirs: node_modules,build
+          version: v0.77.0
+
+  e2e:
+    name: Build and browser tests
+    needs: [static]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803   # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce   # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6.3.0
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - run: npm run build
+      - name: Published app matches the source
+        run: cmp -s build/index.html docs/app/index.html || echo "::warning::docs/app/index.html differs from a fresh build (not published yet?)"
+      - run: pip install -r tests/requirements.txt
+      - name: Browser tests (Chrome) and Android safety checks (JDK + openssl)
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          failed=""
+          for t in tests/test_*.py; do
+            echo "::group::$t"
+            if python "$t"; then echo "passed: $t"; else failed="$failed $t"; fi
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then echo "::error::Failed:$failed"; exit 1; fi

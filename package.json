@@ -1,0 +1,28 @@
+{
+  "name": "deutsch-daily",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node tools/build.ts",
+    "typecheck": "tsc -p . && tsc -p tools",
+    "lint": "eslint . --max-warnings 969",
+    "knip": "knip",
+    "check:content": "node tools/check-content.ts",
+    "check:handlers": "node tools/check-handlers.ts",
+    "check": "npm run typecheck && npm run lint && npm run knip && npm run check:content && npm run check:handlers"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.12",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "jsqr": "1.4.0",
+    "knip": "6.55.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0"
+  }
+}
