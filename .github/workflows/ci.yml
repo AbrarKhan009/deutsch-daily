@@ -1,5 +1,5 @@
 # Runs on every push to main and every pull request.
-# Stages: 1 static checks (types, lint, dead code, content rules) and security scan -> 2 build + browser tests.
+# Stages: 1 static checks (types, lint, dead code, content rules), security scan and Firestore rules -> 2 build + browser tests.
 # The live site is checked after each deploy by smoke.yml.
 # Third-party actions are pinned to exact commits, so a moved tag can't change what runs.
 name: CI
@@ -58,6 +58,29 @@ jobs:
           exit-code: "1"
           skip-dirs: node_modules,build
           version: v0.77.0
+
+  rules:
+    name: Firestore rules (emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803   # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce   # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880   # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6.3.0
+        with:
+          python-version: "3.12"
+      - name: Rules checks in the local emulator (no real data)
+        env:
+          PYTHONIOENCODING: utf-8
+        run: npx --yes firebase-tools@15.39.0 emulators:exec --config firebase/firebase.json --only firestore --project demo-dd "python tests/rules_emulator.py"
 
   e2e:
     name: Build and browser tests

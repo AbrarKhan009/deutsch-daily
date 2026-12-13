@@ -57,7 +57,7 @@ export async function lbPush(keepalive?: any){ if (!SES || !CLOUD.pulled) return
     const base = {name: lbName(), xp: xpTotal(), weekXp: xpWeek(), week: weekStart(), words: learnedCount(), streak: streak()};
     let r = await lbWrite(Object.assign({}, base, lbMore()), h, keepalive);
     if (r.status === 403) r = await lbWrite(base, h, keepalive);   // older database rules don't take the extra numbers: keep the normal entry working
-    // many points at once right after the last save (e.g. a quiz just after a word): the rules allow the extra 1000 only a minute later
+    // points grow at most 1 per 5 seconds on the server (firestore.rules): after a long session the entry catches up later
     if (!r.ok && !LB_RETRY) LB_RETRY = setTimeout(() => { LB_RETRY = null; lbPush(); }, 65000);
   }catch(e){} }
 /* developer only: remove a learner from the leaderboard and block them from coming back (the rules allow this only for the developer) */

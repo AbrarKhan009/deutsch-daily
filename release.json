@@ -2,7 +2,7 @@
   "apk": {
     "code": 7,
     "name": "1.4.0",
-    "notes": "New: 🔔 daily reminder — one notification a day so you never lose your streak (Settings → Daily reminder). 🔒 Safer: app updates must be signed by the developer, and the sign-in and links are checked more strictly."
+    "notes": "New: 🔔 daily reminder — one notification a day so you never lose your streak (Settings → Daily reminder). 🔠 Text follows your phone's font size. 🔒 Safer: app updates must be signed by the developer, and the sign-in and links are checked more strictly."
   },
   "content": {
     "version": 48,

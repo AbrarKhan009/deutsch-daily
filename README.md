@@ -140,7 +140,8 @@ cp android/build/DeutschDaily.apk docs/download/
 
 # 3. Commit and push. GitHub Pages publishes it; phones update on next start.
 
-# 4. Firestore rules changed? Paste firebase/firestore.rules into Firebase console → Firestore → Rules → Publish.
+# 4. Firestore rules changed? Test them (tests/rules_emulator.py, also in CI), then paste
+#    firebase/firestore.rules into Firebase console → Firestore → Rules → Publish.
 ```
 
 > The APK keystore and the content-signing key (`~/.deutschdaily/content-sign-key.pem`, or `DD_CONTENT_KEY`) are **never** stored in this repository. Keep an offline backup of both.

@@ -1,8 +1,8 @@
 {
   "apk": {
-    "code": 6,
-    "name": "1.3.0",
-    "notes": "New: 🗣️ choose the German voice (male or female) and the speaking speed in Settings → Pronunciation, and 🔊 on every word card."
+    "code": 7,
+    "name": "1.4.0",
+    "notes": "New: 🔔 daily reminder — one notification a day so you never lose your streak (Settings → Daily reminder). 🔠 Text follows your phone's font size. 🔒 Safer: app updates must be signed by the developer, and the sign-in and links are checked more strictly."
   },
   "content": {
     "version": 48,

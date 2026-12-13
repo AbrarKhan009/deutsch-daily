@@ -11,7 +11,9 @@ service cloud.firestore {
     function optInt(d, k) { return !(k in d) || (d[k] is int && d[k] >= -100000000 && d[k] <= 100000000); }
     function optStr(d, k, max) { return !(k in d) || (d[k] is string && d[k].size() <= max); }
     function validUser(d) {
-      return d.size() <= 60
+      // only the fields the app writes (sync.ts summary()), nothing else can be stored
+      return d.keys().hasOnly(['name', 'email', 'words', 'quizzes', 'avg', 'best', 'streak', 'days',
+                               'xp', 'weekXp', 'last', 'app', 'data'])
         && optStr(d, 'name', 100) && optStr(d, 'app', 80) && optStr(d, 'data', 900000)
         && (!('email' in d) || d.email == '' || d.email == request.auth.token.get('email', ''))
         && optInt(d, 'words') && optInt(d, 'quizzes') && optInt(d, 'avg') && optInt(d, 'best')
@@ -27,8 +29,10 @@ service cloud.firestore {
 
     // ---------- Leaderboard ----------
     // Every signed-in learner can read it. Each learner can only write their own entry, with believable numbers:
-    // the save time is the server's own time, points can't grow faster than learning allows (5 per second since the
-    // last save, plus 1000 extra when the last save is at least a minute old). Learners hide themselves with
+    // the save time is the server's own time, and points grow at most 1 per 5 seconds since the last accepted save
+    // (17,280 a day: about three times a very busy learning day). A learner who learns once a day is never held back;
+    // after a long session on the same day the entry catches up a little later (the app tries again).
+    // New entries start with at most 100,000 points and 30,000 this week. Learners hide themselves with
     // hidden: true and can delete their own entry ("Delete my account"); only the developer can block a learner (lbban).
     function optNum(d, k, max) {
       return !(k in d) || (d[k] is int && d[k] >= 0 && d[k] <= max);
@@ -50,7 +54,7 @@ service cloud.firestore {
         && !exists(/databases/$(database)/documents/lbban/$(uid));
     }
     function allowedGrowth(old) {
-      return (request.time - old.updated).seconds() * 5 + ((request.time - old.updated).seconds() >= 60 ? 1000 : 0);
+      return (request.time - old.updated).seconds() / 5;
     }
     function believableGrowth(d, old) {
       return !(old.updated is timestamp) || !(old.xp is int) || !(old.weekXp is int)
@@ -60,7 +64,7 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow create: if request.auth != null && request.auth.uid == uid
         && validEntry(request.resource.data, uid)
-        && request.resource.data.xp <= 100000 && request.resource.data.weekXp <= 100000;
+        && request.resource.data.xp <= 100000 && request.resource.data.weekXp <= 30000;
       allow update: if request.auth != null && request.auth.uid == uid
         && validEntry(request.resource.data, uid)
         && believableGrowth(request.resource.data, resource.data);

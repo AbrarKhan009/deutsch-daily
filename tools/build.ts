@@ -12,6 +12,7 @@ interface Release { content: { version: number; date: string } }
 const release = JSON.parse(read(join(ROOT, "release.json"))) as Release;
 
 const bundle = await build({
+  absWorkingDir: ROOT,   // same bytes from any folder (android/build.sh runs it from android/)
   entryPoints: [join(WEB, "src", "main.ts")],
   bundle: true,
   format: "iife",
