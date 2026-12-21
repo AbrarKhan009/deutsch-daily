@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <!-- Only these servers can be reached, no frames (keeps the app bridge away from other pages). Scripts: only the app's own script (by its hash), no onclick="…" code, nothing built from text (the Android app's evaluateJavascript is not limited by this rule). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AE+AAcS9R921v+kM4NVY7QZ0OVAGdo2l6lz5/EADrL4=' 'sha256-86XMruECh8G5ecoK0zT78XRQr5KyZo+Lw7XgbIx9H2s=' 'sha256-HwJ1+U+CrSTjVHfZKVjoEwomMWrOR6L2AjlkRJsQ4vk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://deutschdaily.goatcounter.com; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://abrarkhan009.github.io; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Iejt9s2I5kvxXQO2nILp6L1wtbEh4vIzf+Q9okfKUvE=' 'sha256-86XMruECh8G5ecoK0zT78XRQr5KyZo+Lw7XgbIx9H2s=' 'sha256-HwJ1+U+CrSTjVHfZKVjoEwomMWrOR6L2AjlkRJsQ4vk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://deutschdaily.goatcounter.com; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://abrarkhan009.github.io; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="49">
+<meta name="content-version" content="50">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -596,6 +596,55 @@ button.chip{border:0;cursor:pointer;font-family:inherit} .skChip:active{transfor
 /* tablets: more columns */
 @media (min-width:600px) and (min-height:600px){.catGrid,.bgGrid{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:900px) and (min-height:700px){.catGrid,.bgGrid{grid-template-columns:repeat(4,1fr)}.pGrid,.tPics{grid-template-columns:repeat(3,1fr)}}
+/* ---------- games ---------- */
+.badTxt{color:var(--bad);font-weight:700}
+.gmCard{padding:14px 14px 12px} .gmHead{font-weight:800} .gmPts{font-size:.78rem;white-space:nowrap}
+.gmTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.gmTile{border:0;background:var(--card2);border-radius:14px;padding:10px 4px;min-height:96px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:inherit;cursor:pointer;text-align:center}
+.gmTile:active{transform:scale(.97)} .gmTile b{font-size:.8rem;font-weight:800;line-height:1.2} .gmIco{font-size:1.7rem;line-height:1.2} .gmSub{font-size:.72rem;color:var(--muted);line-height:1.25} .gmSub.okTxt{color:var(--ok)}
+.gmScreen{display:flex;flex-direction:column;min-height:calc(100vh - 20px);min-height:calc(100dvh - 20px)}
+.gmMid{text-align:center;font-size:1rem} .gmMid .sub{font-size:.85rem} .gmScore{font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums}
+.gmLives{min-width:76px;text-align:right;font-size:1.05rem;white-space:nowrap} .gmLives i{font-style:normal;filter:grayscale(1);opacity:.35} .gmTries{min-width:64px;text-align:right;font-size:.9rem;padding-right:8px}
+.gmStart{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 26px} .gmStart h2{margin:6px 0 4px;font-size:1.6rem} .gmStart p{margin:6px 0;line-height:1.5} .gmStart .btn{margin-top:20px;max-width:420px}
+.gmEndIco{font-size:3.6rem;line-height:1.1} .result.gmEnd{padding:26px 18px} .gmEnd .sec{text-align:left} .gmList{text-align:left;padding:2px 14px} .gmList .mini:last-child{border-bottom:0}
+.gmBig{font-size:3.4rem;font-weight:800;line-height:1.1;margin:4px 0 8px} .gmBig small{display:block;font-size:.9rem;font-weight:700;color:var(--muted)}
+.gmBest{display:inline-block;margin-top:10px;font-weight:800;color:var(--goldText)}
+/* Artikel-Regen */
+.rField{position:relative;flex:1;min-height:150px;margin:2px 14px 0;overflow:hidden;border-radius:18px 18px 0 0;border-bottom:4px solid var(--muted);background:linear-gradient(var(--card2),var(--bg))}
+.rDrop{position:absolute;left:0;top:0;max-width:88%;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:7px 14px;text-align:center;box-shadow:var(--shadow);will-change:transform}
+.rDrop b{display:block;font-size:1.2rem;font-weight:800;white-space:nowrap} .rDrop span{font-size:.8rem;color:var(--muted)} .rDrop b span{font-size:inherit} .rDrop b .art{color:inherit}
+.rDrop.on{border-color:var(--text)} .rDrop.ok{border-color:var(--ok);background:var(--okSoft)} .rDrop.bad{border-color:var(--bad);background:var(--badSoft)}
+.rDrop .g-der,.rDrop .g-der .art{color:var(--der)} .rDrop .g-die,.rDrop .g-die .art{color:var(--die)} .rDrop .g-das,.rDrop .g-das .art{color:var(--das)}
+.nocolor .rDrop b>span{color:inherit}
+.rNote{min-height:3em;padding:8px 18px 2px;text-align:center;font-weight:700;font-size:.95rem;line-height:1.35;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.rBtns{padding-bottom:max(6px,env(safe-area-inset-bottom))} .rBtns .opt:active{transform:scale(.96)}
+/* Bilderpaare */
+.pBoard{flex:1;display:grid;gap:8px;padding:6px 14px 10px;grid-auto-rows:minmax(72px,1fr);grid-template-columns:repeat(4,minmax(0,1fr));max-height:900px} .pBoard.p6{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pCard{border:2px solid transparent;border-radius:16px;background:var(--btn);color:var(--btnText);padding:2px;font:inherit;cursor:pointer;display:grid;place-items:center;min-width:0;container-type:inline-size}
+.pCard:active{transform:scale(.97)} .pCard.up{background:var(--card);color:var(--text);border-color:var(--line);box-shadow:var(--shadow);animation:pFlip .22s ease-out} .pCard.found{border-color:var(--ok);background:var(--okSoft);cursor:default}
+.pBack{font-size:1.5rem;font-weight:800;opacity:.55} .pPic{font-size:2.4rem;font-size:clamp(1.8rem,52cqi,4.4rem);line-height:1.1} .pWord{font-weight:800;font-size:.72rem;font-size:clamp(.6rem,calc(100cqi/(var(--n)*.74)),1.35rem);line-height:1.25;max-width:100%}
+.pWord .art{display:block}
+html.dark .pCard:not(.up){background:var(--goldSoft);color:var(--goldText)}
+@keyframes pFlip{from{transform:rotateY(80deg)}to{transform:none}}
+/* Worträtsel */
+.pz{--t:clamp(36px,min(calc((100vw - 64px)/5),calc((100vh - 350px)/6)),70px)} .pz.over{--t:40px}
+@supports (height:1dvh){.pz:not(.over){--t:clamp(36px,min(calc((100vw - 64px)/5),calc((100dvh - 350px)/6)),70px)}}
+.pzGrid{display:grid;gap:6px;justify-content:center;padding:4px 0} .pzRow{display:flex;gap:6px}
+.pzTile{position:relative;width:var(--t);height:var(--t);border:2px solid var(--line);border-radius:10px;display:grid;place-items:center;font-size:calc(var(--t)*.5);font-weight:800;line-height:1;background:var(--card)}
+.pzTile i,.pzKey i{position:absolute;right:3px;top:2px;font-style:normal;font-size:calc(var(--t)*.22)} .pzTile.typed{border-color:var(--muted)}
+.pzTile.ok,.pzKey.ok{border-color:var(--ok);background:var(--okSoft)} .pzTile.ok i{color:var(--ok)} .pzTile.near,.pzKey.near{border-color:var(--gold);background:var(--goldSoft)} .pzTile.near i{color:var(--goldText)} .pzTile.no{background:var(--card2);color:var(--muted)}
+.pzRow.fresh .pzTile{animation:pFlip .3s ease-out backwards} .pzRow.fresh .pzTile:nth-child(2){animation-delay:.08s} .pzRow.fresh .pzTile:nth-child(3){animation-delay:.16s} .pzRow.fresh .pzTile:nth-child(4){animation-delay:.24s} .pzRow.fresh .pzTile:nth-child(5){animation-delay:.32s}
+.pzNote{min-height:3.2em;padding:6px 16px;text-align:center;font-size:.88rem;font-weight:600;line-height:1.4;color:var(--muted);display:flex;flex-direction:column;justify-content:center} .pzNote b,.pzNote .g-der,.pzNote .g-die,.pzNote .g-das{color:var(--text)}
+.pzBoard{margin-top:auto;padding:0 6px max(4px,env(safe-area-inset-bottom))} .pzKeys{display:flex;gap:4px;margin-top:6px}
+.pzKey{position:relative;flex:1;min-width:0;height:50px;padding:0;border:2px solid transparent;border-radius:8px;background:var(--card);box-shadow:var(--shadow);font-size:1.05rem;font-weight:700;cursor:pointer;touch-action:manipulation} .pzKey:active{background:var(--card2)} .pzKey.wide{flex:1.7;background:var(--card2)} .pzKey.no{background:transparent;box-shadow:none;color:var(--muted);text-decoration:line-through}
+body:has(.pz:not(.over)) .toast{bottom:178px}   /* above the keyboard */
+.pzEnd{text-align:center;padding:4px 18px 10px} .pzEnd h2{margin:8px 0 2px} .pzEnd .card{margin-top:14px} .pzEnd .btn{margin-top:10px} .pzEx{padding:0 4px 12px;font-weight:600;font-size:.95rem} .pzEx span{display:block;color:var(--muted);font-weight:400;font-size:.88rem;margin-top:2px}
+.shRes{white-space:pre-line;background:var(--card2);border-radius:14px;padding:12px 14px;margin:12px 0;text-align:center;font-weight:700;line-height:1.5}
+@media (max-height:480px) and (orientation:landscape){   /* phone turned sideways: grid and keyboard side by side, more cards in a row */
+  .pz:not(.over){--t:min(calc((100vh - 116px)/6),56px);display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr auto} .pz:not(.over) .qtop{grid-column:1/-1;padding:4px 12px} .pz:not(.over) .pzGrid{grid-row:2/4;gap:4px;padding-left:14px;align-content:start} .pz:not(.over) .pzRow{gap:4px} .pz .pzKey{height:44px}
+  .pBoard,.pBoard.p6{grid-template-columns:repeat(6,minmax(0,1fr))} .pBoard.p8,.pBoard.p10{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .gmStart .gmEndIco{display:none} .rNote{min-height:1.6em;padding-top:4px} .rBtns .opt{padding:10px 0}}
+@media (prefers-reduced-motion:reduce){.pCard.up,.pzRow.fresh .pzTile{animation:none}}
 
 </style>
 </head>
@@ -13862,8 +13911,8 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
   var logo_svg_default = '<defs>\n  <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">\n    <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>\n    <stop offset=".33" stop-color="#DD1F26"/><stop offset=".64" stop-color="#DD1F26"/>\n    <stop offset=".64" stop-color="#F7C21B"/><stop offset="1" stop-color="#F2A900"/>\n  </linearGradient>\n  <linearGradient id="dflag" x1="0" y1="0" x2="0" y2="1">\n    <stop offset="0" stop-color="#1A1A1A"/><stop offset=".36" stop-color="#1A1A1A"/>\n    <stop offset=".36" stop-color="#DD1F26"/><stop offset=".68" stop-color="#DD1F26"/>\n    <stop offset=".68" stop-color="#F2B705"/><stop offset="1" stop-color="#F2B705"/>\n  </linearGradient>\n  <linearGradient id="curl" x1="0" y1="0" x2="1" y2="1">\n    <stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#E9A800"/>\n  </linearGradient>\n  <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#000" flood-opacity=".18"/></filter>\n</defs>\n<!-- calendar body + speech tail, white page with flag-coloured frame -->\n<path d="M44 44h112a14 14 0 0 1 14 14v84l-22 22H78l-26 20 4-20h-12a14 14 0 0 1-14-14V58a14 14 0 0 1 14-14z"\n      fill="#FFFFFF" stroke="url(#flag)" stroke-width="9" stroke-linejoin="round"/>\n<!-- black header band -->\n<path d="M44 44h112a14 14 0 0 1 14 14v12H30V58a14 14 0 0 1 14-14z" fill="#1A1A1A"/>\n<!-- page curl -->\n<path d="M147 165.5l24.5-24.5c-9 0-16.5 2.5-20.5 7s-5 10-4 17.5z" fill="url(#curl)" filter="url(#sh)"/><path d="M151 161.5c0-5 1.5-9 4.5-12s7-4.5 12-4.5" fill="none" stroke="#FFF6C8" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>\n<!-- binder rings -->\n<circle cx="74" cy="58" r="6" fill="#FFFFFF"/><circle cx="126" cy="58" r="6" fill="#FFFFFF"/>\n<rect x="70.5" y="30" width="7" height="30" rx="3.5" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="2"/>\n<rect x="122.5" y="30" width="7" height="30" rx="3.5" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="2"/>\n<!-- wordmark -->\n<text x="100" y="117" text-anchor="middle" font-family="J" font-weight="800" font-size="31" letter-spacing="-0.8"><tspan fill="url(#dflag)">D</tspan><tspan fill="#1A1A1A">eutsch</tspan></text>\n<text x="100" y="142" text-anchor="middle" font-family="J" font-weight="700" font-size="20" fill="#1A1A1A">daily</text>\n';
 
   // web/src/core/config.ts
-  var CONTENT_VERSION = 49;
-  var CONTENT_DATE = "2026-12-14";
+  var CONTENT_VERSION = 50;
+  var CONTENT_DATE = "2026-12-21";
   var LOGO_SVG = logo_svg_default;
   var HOME_CARDS = ["hWotd", "hTip", "hExam"];
   var APP = {
@@ -13924,7 +13973,8 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
     freezes: {},
     lsDone: {},
     paid: {},
-    srs: {}
+    srs: {},
+    games: { day: "", pts: 0, rain: 0, pairs: {}, puz: {} }
   };
   var APK_URL = "https://abrarkhan009.github.io/deutsch-daily/download/DeutschDaily.apk";
   expose({ APP });
@@ -13947,6 +13997,8 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
   var STACK = [{ s: "home", tab: "learn" }];
   var cur = () => STACK[STACK.length - 1];
   var NAV_KEEP = {};
+  var PLAY = ["quiz", "result", "rain", "pairs", "puzzle", "gameover"];
+  var playing = () => ["quiz", "rain", "pairs", "puzzle"].includes(cur().s);
   function go(s, p = {}) {
     cur().y = window.scrollY;
     STACK.push(Object.assign({ s }, p));
@@ -13970,7 +14022,7 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
     const from = section(), to = root === "quizhub" ? "quiz" : root;
     cur().y = window.scrollY;
     if (from !== to) {
-      NAV_KEEP[from] = STACK.filter((x) => x.s !== "quiz" && x.s !== "result");
+      NAV_KEEP[from] = STACK.filter((x) => !PLAY.includes(x.s));
       const saved = NAV_KEEP[to];
       if (saved && saved.length) {
         STACK = saved.slice();
@@ -14077,7 +14129,7 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
     c.height = innerHeight * dpr;
     x.scale(dpr, dpr);
     const cols = ["#F2B705", "#2563EB", "#DC2F45", "#14955A", "#1C2132", "#FFD84D"];
-    const P = Array.from({ length: 140 }, () => ({
+    const P2 = Array.from({ length: 140 }, () => ({
       x: innerWidth / 2 + (Math.random() - 0.5) * 80,
       y: innerHeight * 0.35,
       vx: (Math.random() - 0.5) * 13,
@@ -14091,7 +14143,7 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
     (function f(now) {
       const el = now - t0;
       x.clearRect(0, 0, innerWidth, innerHeight);
-      P.forEach((p) => {
+      P2.forEach((p) => {
         p.vy += 0.35;
         p.vx *= 0.99;
         p.x += p.vx;
@@ -15741,8 +15793,8 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     const word = el.textContent, si = +el.dataset.s, r = RD[cur().id];
     document.querySelectorAll(".tw.on").forEach((e) => e.classList.remove("on"));
     el.classList.add("on");
-    const note = r && (r.g?.[`${word}@${si}`] || r.g?.[word] || r.g?.[word.toLowerCase()] || r.g?.[word[0].toUpperCase() + word.slice(1)]) || READING_COMMON[word] || READING_COMMON[word.toLowerCase()] || (READING_NAMES[word] ? [word, READING_NAMES[word]] : null);
-    const nb = note ? note[0].replace(/^(der|die|das|sich) /, "") : "";
+    const note2 = r && (r.g?.[`${word}@${si}`] || r.g?.[word] || r.g?.[word.toLowerCase()] || r.g?.[word[0].toUpperCase() + word.slice(1)]) || READING_COMMON[word] || READING_COMMON[word.toLowerCase()] || (READING_NAMES[word] ? [word, READING_NAMES[word]] : null);
+    const nb = note2 ? note2[0].replace(/^(der|die|das|sich) /, "") : "";
     const useBase = nb && !/\s/.test(nb) && nb.toLowerCase() !== word.toLowerCase();
     let app = useBase ? rdApp(nb) : [], dict = [];
     if (useBase) {
@@ -15756,17 +15808,17 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     setDICT_Q(word);
     const q = si >= 100 ? r.q[si >= 300 ? si - 300 : si >= 200 ? Math.floor((si - 200) / 10) : si - 100] : null;
     const sentence = !q ? r.s[si] : si >= 300 ? [q[1][q[2]], ""] : si >= 200 ? [q[1][(si - 200) % 10], ""] : [q[0], ""];
-    const meaning = note ? note[1] : dict.length ? dict[0].r[3].slice(0, 2).join("; ") : "";
-    RD_TAP = (note || dict.length) && !app.length ? { w: word, base: note ? note[0] : dict[0].r[0], en: meaning, de: sentence[0], deEn: sentence[1], story: r.id } : null;
+    const meaning = note2 ? note2[1] : dict.length ? dict[0].r[3].slice(0, 2).join("; ") : "";
+    RD_TAP = (note2 || dict.length) && !app.length ? { w: word, base: note2 ? note2[0] : dict[0].r[0], en: meaning, de: sentence[0], deEn: sentence[1], story: r.id } : null;
     let vInf = null;
-    if (note && !/^(der|die|das) /.test(note[0]) && cjIsVerb(note[0])) vInf = note[0];
+    if (note2 && !/^(der|die|das) /.test(note2[0]) && cjIsVerb(note2[0])) vInf = note2[0];
     if (!vInf) {
       const v = app.find((w) => w.type === "v");
       if (v) vInf = v.de.replace(/^sich /, "").split(" ")[0];
     }
     if (!vInf) {
       const d = dict.find((h) => h.r[1] === "v" || h.r[1] === "r");
-      if (d && !note) vInf = d.r[0];
+      if (d && !note2) vInf = d.r[0];
     }
     const cjHtml = vInf && cjIsVerb(vInf) ? cjBox(vInf, word, sentence[0]) : "";
     const appHtml = app.slice(0, 2).map((w) => {
@@ -15777,10 +15829,10 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     }).join("");
     const dictHtml = dict.slice(0, app.length ? 1 : 2).map(dictCard).join("");
     openSheet(`<div class="row" style="align-items:center"><h3 class="grow rdWord">${esc(word)}</h3><button class="spk" ${act("click", ["speakDe", String(word)])} aria-label="Listen">🔊</button></div>
-    ${note ? `<div class="rdNote"><div class="typ">In this sentence</div><b>${esc(note[0])}</b> — ${esc(note[1])}</div>` : ""}
+    ${note2 ? `<div class="rdNote"><div class="typ">In this sentence</div><b>${esc(note2[0])}</b> — ${esc(note2[1])}</div>` : ""}
     ${cjHtml}${appHtml}${dictHtml}
     ${RD_TAP ? `<button class="btn ghost full swBtn ${swHas(RD_TAP) ? "on" : ""}" style="margin-top:10px" ${act("click", ["swToggle", THIS])}>${swHas(RD_TAP) ? "⭐ Saved in your bookmarks" : "☆ Save to my bookmarks"}</button>` : ""}
-    ${!note && !app.length && !dict.length ? `<div class="empty" style="padding:14px 0">${dictAvailable() ? "No dictionary entry for this word." : "Update the app to see dictionary meanings for every word."}</div>` : ""}
+    ${!note2 && !app.length && !dict.length ? `<div class="empty" style="padding:14px 0">${dictAvailable() ? "No dictionary entry for this word." : "Update the app to see dictionary meanings for every word."}</div>` : ""}
     ${dictAvailable() ? `<button class="btn ghost full" style="margin-top:10px" ${act("click", ["closeSheet"], ["go", "dict", { q: String(word) }])}>Search in dictionary ›</button>` : ""}`);
   }
   var RD_TAP = null;
@@ -16157,12 +16209,12 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     if (w.type === "p") return null;
     const re = new RegExp("(^|[^\\wäöüßÄÖÜ])(" + w.de.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?=[^\\wäöüßÄÖÜ]|$)");
     if (!re.test(w.ex)) return null;
-    const gap = w.ex.replace(re, "$1_____");
+    const gap2 = w.ex.replace(re, "$1_____");
     return {
       key: "gap:" + w.id,
       kind: "mc",
       sub: "Fill the gap",
-      q: gap,
+      q: gap2,
       hint: w.exEn,
       options: shuffle([w.de, ...distract(w, 3, (x) => x.de)]),
       a: w.de,
@@ -16266,10 +16318,10 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   }
   function srsFill() {
     ST.srs = ST.srs || {};
-    const miss = Object.keys(ST.learned).filter((id) => W[id] && !srsGet(id)).sort((a, b) => ST.learned[a] - ST.learned[b]);
-    if (!miss.length) return false;
-    const per = Math.max(REV_MAX, Math.ceil(miss.length / 90));
-    miss.forEach((id, i) => srsPut(id, 2, dayPlus(1 + Math.floor(i / per)), 0));
+    const miss2 = Object.keys(ST.learned).filter((id) => W[id] && !srsGet(id)).sort((a, b) => ST.learned[a] - ST.learned[b]);
+    if (!miss2.length) return false;
+    const per = Math.max(REV_MAX, Math.ceil(miss2.length / 90));
+    miss2.forEach((id, i) => srsPut(id, 2, dayPlus(1 + Math.floor(i / per)), 0));
     return true;
   }
   function srsDue(day) {
@@ -16429,185 +16481,6 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     render();
   };
   expose({ openNotifSettings, remToggle, remLater, dayPlus, srsGet, srsPut, srsSet, srsFill, srsDue, srsAnswer, srsMerge, remTurnOn, remSet, remTest });
-
-  // web/src/features/quiz/hub.ts
-  function vQuizHub() {
-    return `<div class="top"><h1>Quiz</h1><div class="sub">Practise with instant explanations</div></div><div class="wrap">${quizHubBody()}</div>`;
-  }
-  function quizHubBody() {
-    const row = (ico, t, d, call) => `<div class="item" ${act("click", call)}><div class="ico">${ico}</div><div class="grow"><div class="t">${t}</div><div class="d">${d}</div></div><span class="chev">›</span></div>`;
-    return examCard() + lbCard() + `<div class="sigCard" ${act("click", ["startQuiz", "article"])} style="margin-top:12px"><div class="arts"><span class="c-der">der</span><span class="c-die">die</span><span class="c-das">das</span></div>
-      <div style="font-weight:800;margin-top:4px">Article quiz</div><div class="sub">The #1 skill in German — guess the gender of each noun</div></div>
-    <div class="card list" style="padding:4px 16px">
-      ${row("🖼️", "Picture quiz", "See it, read it or hear it", ["picPicker"])}
-      ${row("🧠", "Smart review", ((n) => n ? n + " learned word" + (n === 1 ? "" : "s") + " due today" : "Nothing due · learned words come back after 1, 3, 7, 30, 90 days")((srsFill(), srsDue().length)), ["startQuiz", "review"])}
-      ${row("🎲", "Mixed quiz", "Words + grammar + verbs", ["startQuiz", "mixed"])}
-      ${row("📚", "Vocabulary quiz", "Meanings, opposites, fill the gap", ["startQuiz", "vocab"])}
-      ${row("🔤", "Word meanings", "German → English and English → German", ["startQuiz", "meaning"])}
-      ${row("↔️", "Opposites", "groß ≠ klein", ["startQuiz", "opp"])}
-      ${row("✏️", "Fill the gap", "Complete real sentences", ["startQuiz", "gap"])}
-      ${row("⚡", "Conjugation quiz", "ich lerne, du lernst …", ["startQuiz", "conj"])}
-      ${row("🎯", "Case quiz", "Nominativ, Akkusativ, Dativ, Genitiv", ["startQuiz", "group", "cases"])}
-    </div>
-    <div class="sec">Grammar by group</div><div class="card list" style="padding:4px 16px">${GRAMMAR_GROUPS.map((g) => {
-      const av = g.topics.filter((t) => hasLesson(t.id));
-      return row(g.icon, g.name, av.length ? `${av.length} quiz${av.length > 1 ? "zes" : ""} ready` : "Coming soon", av.length ? ["groupPicker", g.id] : ["toast", "Coming soon"]);
-    }).join("")}</div>
-    <div class="sec">By topic</div><div class="card list" style="padding:4px 16px">${Object.keys(LESSONS).map((id) => row("📝", esc(LESSON_TOPICS[id].title), esc(LESSON_TOPICS[id].ex), ["startQuiz", "lesson", id])).join("")}</div>`;
-  }
-  function groupPicker(gid) {
-    const g = GRAMMAR_GROUPS.find((x) => x.id === gid);
-    openSheet(`<h3>${g.icon} ${g.name}</h3><p class="sub">Pick a topic or mix them all</p><div class="list" style="margin-top:10px">
-    <div class="item" ${act("click", ["closeSheet"], ["startQuiz", "group", String(gid)])}><div class="ico">🎲</div><div class="grow"><div class="t">Mix all</div><div class="d">Questions from every ready topic</div></div><span class="chev">›</span></div>
-    ${g.topics.map((t) => hasLesson(t.id) ? `<div class="item" ${act("click", ["closeSheet"], ["startQuiz", "lesson", String(t.id)])}><div class="ico">📝</div><div class="grow"><div class="t">${esc(t.title)}</div><div class="d">${esc(t.ex)}</div></div><span class="chev">›</span></div>` : `<div class="item dis"><div class="ico">🔒</div><div class="grow"><div class="t">${esc(t.title)}</div><div class="d">Coming soon</div></div></div>`).join("")}</div>`);
-  }
-  function qListTab(kind) {
-    const L = ST[kind];
-    if (kind === "saved") {
-      const n = bmCount();
-      const bmRow = `<div class="card" style="cursor:pointer;margin-top:12px" ${act("click", ["go", "bookmarks"])}><div class="row"><div class="ico">⭐</div><div class="grow"><div style="font-weight:800">Bookmarked words</div><div class="sub">${n} word${n === 1 ? "" : "s"}${n >= 4 ? " · tap to review or quiz" : ""}</div></div><span class="chev">›</span></div></div>
-      <div class="sec">Saved questions</div>`;
-      if (!L.length) return bmRow + `<div class="empty" style="padding-top:16px"><div class="e">❔</div>No saved questions yet.<br>Tap the star during a quiz to save one.</div>`;
-      return bmRow + savedList(kind, L);
-    }
-    return savedList(kind, L);
-  }
-  function savedList(kind, L) {
-    if (!L.length) return kind === "saved" ? `<div class="empty"><div class="e">⭐</div>No saved questions yet.<br>Tap the star during a quiz to save one.</div>` : `<div class="empty"><div class="e">🎯</div>No wrong answers — great!<br>Questions you miss will appear here.</div>`;
-    return `<button class="btn full" style="margin:12px 0" ${act("click", ["startQuiz", String(kind)])}>Practice all (${L.length})</button>
-    <div class="card" style="padding:4px 16px">${L.map((q, i) => `<div class="qitem"><div class="grow"><div class="t">${esc(q.q)}</div><div class="d">✓ ${esc(q.a)}</div><div class="sub" style="font-size:.8rem">${esc(q.sub)}</div></div>
-      <button class="iconBtn" style="width:34px;height:34px" ${act("click", ["ST.__P0__.splice", i, 1], ["save"], ["render"])} aria-label="Remove">${ICON.close}</button></div>`).join("")}</div>
-    ${kind === "wrong" ? `<p class="sub" style="text-align:center">Answer a question correctly to remove it from this list.</p>` : ""}`;
-  }
-  expose({ groupPicker });
-
-  // web/src/features/pictures.ts
-  var PIC_ALL = PICTURES.trim().split("\n").map((l) => {
-    const [e, art, ...r] = l.trim().split(" ");
-    const de = r.filter((x) => !x.startsWith("#")).join(" ");
-    return { e, name: art + " " + de, groups: r.filter((x) => x.startsWith("#")), w: WORDS.find((w) => w.type === "n" && w.art === art && w.de === de) };
-  });
-  var PIC_NAME = {};
-  PIC_ALL.forEach((p) => PIC_NAME[p.e] = p.name);
-  var PIC_LIST = null;
-  function pics() {
-    if (PIC_LIST) return PIC_LIST;
-    let ok = () => true;
-    try {
-      const c = document.createElement("canvas");
-      c.width = c.height = 32;
-      const x = c.getContext("2d", { willReadFrequently: true });
-      const draw = (s) => {
-        x.clearRect(0, 0, 32, 32);
-        x.font = "22px sans-serif";
-        x.textBaseline = "top";
-        x.fillText(s, 2, 4);
-        return x.getImageData(0, 0, 32, 32).data.join();
-      };
-      const blank = draw(""), box = draw("􏿽");
-      ok = (e) => {
-        const d = draw(e.replace("️", "")), v = draw(e);
-        return d !== blank && d !== box && v !== blank && v !== box;
-      };
-    } catch (e) {
-    }
-    return PIC_LIST = PIC_ALL.filter((p) => p.w && ok(p.e));
-  }
-  var canSpeak = () => native ? !!native.speak : !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
-  function picOthers(p, n) {
-    const out = [];
-    for (const x of shuffle(pics())) {
-      if (x === p || [p, ...out].some((y) => y.groups.some((g) => x.groups.includes(g)) || sameMeaning(x.w.en, y.w.en))) continue;
-      out.push(x);
-      if (out.length >= n) break;
-    }
-    return out;
-  }
-  function qPic(p, kind) {
-    const all = shuffle([p, ...picOthers(p, 3)]), w = p.w, word = kind === "pw";
-    return withEx(w, {
-      key: kind + ":" + w.id,
-      kind,
-      wid: w.id,
-      sub: { pw: "What is this in German?", wp: "Which picture is it?", lp: "Listen and choose the picture" }[kind],
-      q: word ? p.e : label(w),
-      options: all.map((x) => word ? label(x.w) : x.e),
-      a: word ? label(w) : p.e,
-      explain: `${label(w)} = ${w.en}.${w.pl !== "–" && w.pl !== "PL" ? ` Plural: die ${w.pl}.` : ""}`
-    });
-  }
-  var picDone = (p) => !!(ST.picOk && ST.picOk[p.w.id]);
-  var picPool = () => S().picSkip ? pics().filter((p) => !picDone(p)) : pics();
-  function picMark(q) {
-    if (!q.wid) return;
-    ST.picOk = ST.picOk || {};
-    if (!ST.picOk[q.wid]) ST.picOk[q.wid] = Date.now();
-  }
-  function picQs(type, n) {
-    const kinds = { picword: ["pw"], wordpic: ["wp"], piclisten: ["lp"] }[type] || (canSpeak() ? ["pw", "wp", "lp"] : ["pw", "wp"]);
-    return shuffle(picPool()).slice(0, n).map((p, i) => qPic(p, kinds[i % kinds.length]));
-  }
-  var isPicQ = (q) => q.kind === "pw" || q.kind === "wp" || q.kind === "lp";
-  var picOpts = (q) => q.kind === "wp" || q.kind === "lp";
-  var optText = (q, o) => picOpts(q) && PIC_NAME[o] ? o + " " + PIC_NAME[o] : o;
-  var picSay = () => speakDe(qz().qs[qz().i].q);
-  function picQuestion(q) {
-    if (q.kind === "pw") return `<div class="picBig">${esc(q.q)}</div>`;
-    if (q.kind === "lp") return "";
-    return `<div class="qq">${esc(q.q)}</div>`;
-  }
-  var picFoot = (q) => `<div class="picFoot">${q.kind === "lp" ? `<div class="picListen"><button class="spk big" ${act("click", ["picSay"])} aria-label="Listen again">🔊</button>
-    <div id="picWord"><span class="link" ${act("click", ["picReveal"])}>Can't hear it? Show the word</span></div></div>` : ""}</div>`;
-  function picReveal() {
-    const b = $("#picWord");
-    if (b) b.innerHTML = `<b>${esc(qz().qs[qz().i].q)}</b>`;
-  }
-  function picAutoSay() {
-    if (qz().qs[qz().i].kind !== "lp" || qz().said === qz().i) return;
-    qz().said = qz().i;
-    if (canSpeak()) picSay();
-    else picReveal();
-  }
-  var PIC_CLEAR = false;
-  function picPicker() {
-    const row = (ico, t, d, type) => `<div class="item" ${act("click", ["closeSheet"], ["startQuiz", String(type)])}><div class="ico">${ico}</div><div class="grow"><div class="t">${t}</div><div class="d">${d}</div></div><span class="chev">›</span></div>`;
-    const all = pics().length, done = pics().filter(picDone).length, left = picPool().length;
-    PIC_CLEAR = false;
-    openSheet(`<h3>🖼️ Picture quiz</h3><p class="sub">${all} everyday words with pictures${done ? ` · <b>${done} right ✓</b>` : ""}</p>
-    <div class="bar" style="margin:8px 0 4px"><i style="width:${done * 100 / all}%"></i></div>
-    <div class="set picSkip"><div class="l"><b>Skip pictures I got right</b><span>${S().picSkip ? `${left} pictures left to learn` : "All pictures can come again"}</span></div>
-      <button class="sw ${S().picSkip ? "on" : ""}" ${act("click", ["picSkipToggle"])} aria-label="Skip pictures I got right"></button></div>
-    ${left ? `<div class="list" style="margin-top:6px">
-    ${row("🎲", "Mix all", "A bit of everything", "pics")}
-    ${row("🔑", "Picture → word", "See a picture, choose the German word", "picword")}
-    ${row("🔤", "Word → picture", "Read the word, choose the picture", "wordpic")}
-    ${canSpeak() ? row("🔊", "Listen → picture", "Hear the word, choose the picture", "piclisten") : ""}</div>` : `<div class="empty" style="padding:16px 0"><div class="e">🎉</div>You got all ${all} pictures right! Start again, or turn off “Skip pictures I got right” to practise them all.</div>`}
-    ${done ? `<button class="btn ghost full" id="picClr" style="margin-top:10px" ${act("click", ["picClear"])}>Start again – show all pictures as new</button>` : ""}`);
-  }
-  function picSkipToggle() {
-    S().picSkip = !S().picSkip;
-    save();
-    picPicker();
-  }
-  function picClear() {
-    const b = $("#picClr");
-    if (!PIC_CLEAR) {
-      PIC_CLEAR = true;
-      if (b) {
-        b.textContent = "Tap again to clear your ✓ for all pictures";
-        b.classList.add("warn");
-      }
-      return;
-    }
-    ST.picOk = {};
-    save();
-    toast("Pictures start again");
-    picPicker();
-  }
-  expose({ PIC_ALL, pics, qPic, picPool, picQs, optText, picSay, picReveal, picPicker, picSkipToggle, picClear });
-  exposeVar("PIC_LIST", () => PIC_LIST, (v) => {
-    PIC_LIST = v;
-  });
 
   // web/src/features/tricks.ts
   var TRICK = {};
@@ -16803,12 +16676,12 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     <button class="btn full" id="bCheck" ${act("click", ["bCheck"])} disabled>Check</button></div><div class="fb" id="fb"></div>`;
   }
   function bDraw() {
-    const q = qz().qs[qz().i], P = qz().pick, done = qz().answered;
+    const q = qz().qs[qz().i], P2 = qz().pick, done = qz().answered;
     const a = $("#bAns"), p = $("#bPool"), b = $("#bCheck");
     if (!a) return;
-    a.innerHTML = P.length ? P.map((ti, k) => `<button class="tile" ${done ? "disabled" : ""} ${act("click", ["bTap", k, 1])}>${esc(q.options[ti])}</button>`).join("") : `<span class="bPh">Tap the words below in the right order</span>`;
-    p.innerHTML = q.options.map((o, i) => `<button class="tile ${P.includes(i) ? "used" : ""}" ${P.includes(i) || done ? "disabled" : ""} ${act("click", ["bTap", i, 0])}>${esc(o)}</button>`).join("");
-    b.disabled = P.length !== q.options.length;
+    a.innerHTML = P2.length ? P2.map((ti, k) => `<button class="tile" ${done ? "disabled" : ""} ${act("click", ["bTap", k, 1])}>${esc(q.options[ti])}</button>`).join("") : `<span class="bPh">Tap the words below in the right order</span>`;
+    p.innerHTML = q.options.map((o, i) => `<button class="tile ${P2.includes(i) ? "used" : ""}" ${P2.includes(i) || done ? "disabled" : ""} ${act("click", ["bTap", i, 0])}>${esc(o)}</button>`).join("");
+    b.disabled = P2.length !== q.options.length;
     b.style.display = done ? "none" : "";
   }
   function bTap(i, fromAns) {
@@ -16870,7 +16743,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     const box = (x, y = 84, w = 56, h = 46) => `<path d="M${x} ${y} l-9 -11 M${x + w} ${y} l9 -11" stroke="#8A5A2B" stroke-width="3" stroke-linecap="round"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#D9A066" stroke="#8A5A2B" stroke-width="2.5"/><path d="M${x + 8} ${y + 10} h${w - 16}" stroke="#B9824A" stroke-width="2"/>`;
     const table = `<rect x="40" y="80" width="120" height="9" rx="2" fill="#9C6B3F"/><rect x="48" y="89" width="7" height="41" fill="#8A5A2B"/><rect x="145" y="89" width="7" height="41" fill="#8A5A2B"/>`;
     const wall = `<rect x="0" y="0" width="200" height="130" fill="#EADFCB"/>`;
-    const frame = (x, y, r = 0) => `<g transform="rotate(${r} ${x + 25} ${y + 20})"><rect x="${x}" y="${y}" width="50" height="40" fill="#BFE3F5" stroke="#8A5A2B" stroke-width="5"/><path d="M${x + 4} ${y + 36} l13 -16 l9 9 l8 -7 l12 14 z" fill="#4C9A5B"/><circle cx="${x + 38}" cy="${y + 11}" r="5" fill="#F2B705"/></g>`;
+    const frame2 = (x, y, r = 0) => `<g transform="rotate(${r} ${x + 25} ${y + 20})"><rect x="${x}" y="${y}" width="50" height="40" fill="#BFE3F5" stroke="#8A5A2B" stroke-width="5"/><path d="M${x + 4} ${y + 36} l13 -16 l9 9 l8 -7 l12 14 z" fill="#4C9A5B"/><circle cx="${x + 38}" cy="${y + 11}" r="5" fill="#F2B705"/></g>`;
     const arrow = (d) => `<path d="${d}" stroke="#DC2F45" stroke-width="3.5" fill="none" stroke-dasharray="7 6" stroke-linecap="round"/>`;
     const head = (x, y, a) => `<path d="M0 0 L-11 -7 L-11 7 Z" fill="#DC2F45" transform="translate(${x} ${y}) rotate(${a})"/>`;
     const book = (x, y) => `<rect x="${x}" y="${y}" width="34" height="10" rx="2" fill="#2563EB"/><rect x="${x + 3}" y="${y + 2}" width="28" height="3" fill="#E6EEFF"/>`;
@@ -16883,11 +16756,11 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       vor: box(82, 64, 56, 46) + cat2(96, 140, 42),
       zwischen: box(14) + box(130) + cat2(100, 127),
       ueber: table + `<path d="M100 0 V24" stroke="#555" stroke-width="2"/><path d="M80 46 L120 46 L110 24 L90 24 Z" fill="#F2B705" stroke="#B58700" stroke-width="2"/><circle cx="100" cy="49" r="5" fill="#FFF3B0"/><path d="M84 54 L74 66 M100 56 V70 M116 54 L126 66" stroke="#F2B705" stroke-width="2" stroke-linecap="round"/>`,
-      an: wall + frame(75, 32),
+      an: wall + frame2(75, 32),
       in_move: box(118) + cat2(42, 62, 36) + arrow("M58 42 Q108 4 140 64") + head(141, 70, 70),
       book_move: table + book(26, 22) + arrow("M62 28 Q100 10 104 64") + head(104, 70, 88),
       book_on: table + book(83, 70),
-      an_move: wall + frame(118, 74, 14) + `<rect x="62" y="22" width="50" height="40" fill="none" stroke="#8A5A2B" stroke-width="2" stroke-dasharray="5 5"/>` + arrow("M124 78 Q104 66 100 50") + head(98, 46, -110)
+      an_move: wall + frame2(118, 74, 14) + `<rect x="62" y="22" width="50" height="40" fill="none" stroke="#8A5A2B" stroke-width="2" stroke-dasharray="5 5"/>` + arrow("M124 78 Q104 66 100 50") + head(98, 46, -110)
     };
     return `<svg viewBox="0 0 200 150" role="img" aria-hidden="true"><path d="M0 130 H200" stroke="#B8B2A6" stroke-width="2"/>${S2[k] || ""}</svg>`;
   }
@@ -16981,9 +16854,10 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     <button class="iconBtn star ${saved ? "on" : ""}" ${act("click", ["toggleSave", THIS])} aria-label="Save question">${ICON.star}</button></div>
     ${S().timer ? `<div class="timer" id="timer"><span class="tclock">⏱</span><div class="tbar"><i id="tbar"></i></div><b id="tsec">${timeLimit()}</b></div>` : ""}
     ${q.kind === "build" ? buildView(q) : `<div class="qcard"><div class="qsub">${esc(q.sub)}</div>${q.scene ? `<div class="pScene qScene">${prepSvg(q.scene)}</div>` : ""}${isPicQ(q) ? picQuestion(q) : `<div class="qq">${qq}</div>`}${q.hint ? `<div class="qhint">${esc(q.hint)}</div>` : '<div class="qhint"></div>'}</div>
-    <div class="opts ${isArt && q.options.length === 3 && !q.lesson ? "artOpts" : ""}${picOpts(q) ? "picOpts" : ""}">${q.options.map((o, i) => `<button class="opt o-${esc(o.toLowerCase())}" data-i="${i}" ${act("click", ["answer", i])}>${esc(o)}</button>`).join("")}</div>${low ? picFoot(q) : ""}
+    <div class="opts ${isArt && q.options.length === 3 && !q.lesson ? "artOpts" : ""}${picOpts(q) ? "picOpts" : ""}">${q.options.map((o, i) => `<button class="opt${/^(der|die|das)$/.test(o) ? " o-" + o : ""}" data-i="${i}" ${act("click", ["answer", i])}>${esc(o)}</button>`).join("")}</div>${low ? picFoot(q) : ""}
     <div class="fb" id="fb"></div>`}${low ? "</div>" : ""}`;
   }
+  var oneStop = (s) => String(s).replace(/(^|[^.])([.!?…])\.(?!\.)/g, "$1$2");
   function answer(i) {
     if (qz().answered) return;
     qz().answered = true;
@@ -17000,12 +16874,11 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       (qz().ok = qz().ok || []).push(q.key);
       SFX.right();
       if (isPicQ(q)) picMark(q);
-      const k = ST.wrong.findIndex((x) => x.key === q.key);
-      if (k >= 0) ST.wrong.splice(k, 1);
+      dropWrong(q.key);
     } else {
       if (timeout) SFX.timeUp();
       else SFX.wrong();
-      if (!ST.wrong.some((x) => x.key === q.key)) ST.wrong.unshift(stripQ(q));
+      addWrong(q);
     }
     if (qz().type === "review") {
       const wid2 = qWordId(q);
@@ -17019,7 +16892,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     fb.innerHTML = `<div class="ttl">${title}${wid || spk ? `<span class="fbBtns">${wid ? bmBtn(wid) : ""}${spk ? `<button class="spk" ${act("click", ["qzSpeak"])} aria-label="Listen">🔊</button>` : ""}</span>` : ""}</div>
     <div class="ans">${ok ? `Your answer: <b>${esc(optText(q, pick))}</b>` : `Your answer: <b style="color:var(--bad)">${timeout ? "— (no answer)" : esc(optText(q, pick))}</b><br>Correct answer: <b style="color:var(--ok)">${esc(optText(q, q.a))}</b>`}</div>
     ${q.full ? `<div class="sent"><div class="de">${esc(q.full)}</div>${q.tr ? `<div class="en">🇬🇧 ${esc(q.tr)}</div>` : ""}</div>` : ""}
-    <div class="why">${esc(q.explain)}</div>${ok ? "" : tenseTip(q, pick)}
+    <div class="why">${esc(oneStop(q.explain))}</div>${ok ? "" : tenseTip(q, pick)}
     <button class="btn full" ${act("click", ["nextQ"])}>${qz().i + 1 < qz().qs.length ? "Next" : "See result"}</button>`;
     if (q.kind === "build") {
       bDraw();
@@ -17067,6 +16940,13 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     if (left <= 0) answer(-1);
   }
   var stripQ = (q) => ({ key: q.key, kind: q.kind, sub: q.sub, q: q.q, hint: q.hint || "", options: q.options.slice(), a: q.a, explain: q.explain, lesson: q.lesson || null, full: q.full || "", tr: q.tr || "", alt: q.alt || [], scene: q.scene || "" });
+  var addWrong = (q) => {
+    if (!ST.wrong.some((x) => x.key === q.key)) ST.wrong.unshift(stripQ(q));
+  };
+  var dropWrong = (key) => {
+    const k = ST.wrong.findIndex((x) => x.key === key);
+    if (k >= 0) ST.wrong.splice(k, 1);
+  };
   function nextQ() {
     qz().i++;
     qz().answered = false;
@@ -17102,8 +16982,8 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     return false;
   }
   function finishQuiz() {
-    const pct = Math.round(qz().score * 100 / qz().qs.length), P = quizPoints();
-    const revise = P.fixed && !P.xp && !P.first;
+    const pct = Math.round(qz().score * 100 / qz().qs.length), P2 = quizPoints();
+    const revise = P2.fixed && !P2.xp && !P2.first;
     if (!revise) {
       ST.quiz.taken++;
       ST.quiz.pctSum += pct;
@@ -17120,10 +17000,10 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     }
     if (qz().type === "review") ST.revDay = todayStr();
     ST.quiz.best = Math.max(ST.quiz.best || 0, pct);
-    addXP(P.xp);
+    addXP(P2.xp);
     markDay();
     save();
-    STACK[STACK.length - 1] = { s: "result", pct, xp: P.xp, perfect: qz().score === qz().qs.length && P.xp > 0, revise, done: qz().type === "lesson" || qz().type === "trick", secs: qz().secs };
+    STACK[STACK.length - 1] = { s: "result", pct, xp: P2.xp, perfect: qz().score === qz().qs.length && P2.xp > 0, revise, done: qz().type === "lesson" || qz().type === "trick", secs: qz().secs };
     render(true);
     setTimeout(() => {
       const r = $(".bigRing");
@@ -17156,10 +17036,10 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   function quizPoints() {
     if (!FIXED_QZ.includes(qz().type)) return { xp: quizXP(), fixed: false };
     ST.paid = ST.paid || {};
-    const fresh = [...new Set(qz().ok || [])].filter((k) => !ST.paid[k]);
-    fresh.forEach((k) => ST.paid[k] = 1);
-    const first = qz().type === "lesson" ? !lsDone(qz().id) : qz().type === "trick" ? tBest(qz().id) === void 0 : fresh.length > 0;
-    return { xp: quizShare(fresh.length), fixed: true, first };
+    const fresh2 = [...new Set(qz().ok || [])].filter((k) => !ST.paid[k]);
+    fresh2.forEach((k) => ST.paid[k] = 1);
+    const first = qz().type === "lesson" ? !lsDone(qz().id) : qz().type === "trick" ? tBest(qz().id) === void 0 : fresh2.length > 0;
+    return { xp: quizShare(fresh2.length), fixed: true, first };
   }
   (function() {
     try {
@@ -17183,6 +17063,298 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     if (!QZ) throw new Error("No quiz is running");
     return QZ;
   }
+
+  // web/src/features/pictures.ts
+  var PIC_ALL = PICTURES.trim().split("\n").map((l) => {
+    const [e, art, ...r] = l.trim().split(" ");
+    const de = r.filter((x) => !x.startsWith("#")).join(" ");
+    return { e, name: art + " " + de, groups: r.filter((x) => x.startsWith("#")), w: WORDS.find((w) => w.type === "n" && w.art === art && w.de === de) };
+  });
+  var PIC_NAME = {};
+  PIC_ALL.forEach((p) => PIC_NAME[p.e] = p.name);
+  var PIC_LIST = null;
+  function pics() {
+    if (PIC_LIST) return PIC_LIST;
+    let ok = () => true;
+    try {
+      const c = document.createElement("canvas");
+      c.width = c.height = 32;
+      const x = c.getContext("2d", { willReadFrequently: true });
+      const draw2 = (s) => {
+        x.clearRect(0, 0, 32, 32);
+        x.font = "22px sans-serif";
+        x.textBaseline = "top";
+        x.fillText(s, 2, 4);
+        return x.getImageData(0, 0, 32, 32).data.join();
+      };
+      const blank = draw2(""), box = draw2("􏿽");
+      ok = (e) => {
+        const d = draw2(e.replace("️", "")), v = draw2(e);
+        return d !== blank && d !== box && v !== blank && v !== box;
+      };
+    } catch (e) {
+    }
+    return PIC_LIST = PIC_ALL.filter((p) => p.w && ok(p.e));
+  }
+  var canSpeak = () => native ? !!native.speak : !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+  function picOthers(p, n) {
+    const out = [];
+    for (const x of shuffle(pics())) {
+      if (x === p || [p, ...out].some((y) => y.groups.some((g) => x.groups.includes(g)) || sameMeaning(x.w.en, y.w.en))) continue;
+      out.push(x);
+      if (out.length >= n) break;
+    }
+    return out;
+  }
+  function qPic(p, kind) {
+    const all = shuffle([p, ...picOthers(p, 3)]), w = p.w, word = kind === "pw";
+    return withEx(w, {
+      key: kind + ":" + w.id,
+      kind,
+      wid: w.id,
+      sub: { pw: "What is this in German?", wp: "Which picture is it?", lp: "Listen and choose the picture" }[kind],
+      q: word ? p.e : label(w),
+      options: all.map((x) => word ? label(x.w) : x.e),
+      a: word ? label(w) : p.e,
+      explain: `${label(w)} = ${w.en}.${w.pl !== "–" && w.pl !== "PL" ? ` Plural: die ${w.pl}.` : ""}`
+    });
+  }
+  var picDone = (p) => !!(ST.picOk && ST.picOk[p.w.id]);
+  var picPool = () => S().picSkip ? pics().filter((p) => !picDone(p)) : pics();
+  function picMark(q) {
+    if (!q.wid) return;
+    ST.picOk = ST.picOk || {};
+    if (!ST.picOk[q.wid]) ST.picOk[q.wid] = Date.now();
+  }
+  function picQs(type, n) {
+    const kinds = { picword: ["pw"], wordpic: ["wp"], piclisten: ["lp"] }[type] || (canSpeak() ? ["pw", "wp", "lp"] : ["pw", "wp"]);
+    return shuffle(picPool()).slice(0, n).map((p, i) => qPic(p, kinds[i % kinds.length]));
+  }
+  var isPicQ = (q) => q.kind === "pw" || q.kind === "wp" || q.kind === "lp";
+  var picOpts = (q) => q.kind === "wp" || q.kind === "lp";
+  var optText = (q, o) => picOpts(q) && PIC_NAME[o] ? o + " " + PIC_NAME[o] : o;
+  var picSay = () => speakDe(qz().qs[qz().i].q);
+  function picQuestion(q) {
+    if (q.kind === "pw") return `<div class="picBig">${esc(q.q)}</div>`;
+    if (q.kind === "lp") return "";
+    return `<div class="qq">${esc(q.q)}</div>`;
+  }
+  var picFoot = (q) => `<div class="picFoot">${q.kind === "lp" ? `<div class="picListen"><button class="spk big" ${act("click", ["picSay"])} aria-label="Listen again">🔊</button>
+    <div id="picWord"><span class="link" ${act("click", ["picReveal"])}>Can't hear it? Show the word</span></div></div>` : ""}</div>`;
+  function picReveal() {
+    const b = $("#picWord");
+    if (b) b.innerHTML = `<b>${esc(qz().qs[qz().i].q)}</b>`;
+  }
+  function picAutoSay() {
+    if (qz().qs[qz().i].kind !== "lp" || qz().said === qz().i) return;
+    qz().said = qz().i;
+    if (canSpeak()) picSay();
+    else picReveal();
+  }
+  var PIC_CLEAR = false;
+  function picPicker() {
+    const row = (ico, t, d, type) => `<div class="item" ${act("click", ["closeSheet"], ["startQuiz", String(type)])}><div class="ico">${ico}</div><div class="grow"><div class="t">${t}</div><div class="d">${d}</div></div><span class="chev">›</span></div>`;
+    const all = pics().length, done = pics().filter(picDone).length, left = picPool().length;
+    PIC_CLEAR = false;
+    openSheet(`<h3>🖼️ Picture quiz</h3><p class="sub">${all} everyday words with pictures${done ? ` · <b>${done} right ✓</b>` : ""}</p>
+    <div class="bar" style="margin:8px 0 4px"><i style="width:${done * 100 / all}%"></i></div>
+    <div class="set picSkip"><div class="l"><b>Skip pictures I got right</b><span>${S().picSkip ? `${left} pictures left to learn` : "All pictures can come again"}</span></div>
+      <button class="sw ${S().picSkip ? "on" : ""}" ${act("click", ["picSkipToggle"])} aria-label="Skip pictures I got right"></button></div>
+    ${left ? `<div class="list" style="margin-top:6px">
+    ${row("🎲", "Mix all", "A bit of everything", "pics")}
+    ${row("🔑", "Picture → word", "See a picture, choose the German word", "picword")}
+    ${row("🔤", "Word → picture", "Read the word, choose the picture", "wordpic")}
+    ${canSpeak() ? row("🔊", "Listen → picture", "Hear the word, choose the picture", "piclisten") : ""}</div>` : `<div class="empty" style="padding:16px 0"><div class="e">🎉</div>You got all ${all} pictures right! Start again, or turn off “Skip pictures I got right” to practise them all.</div>`}
+    ${done ? `<button class="btn ghost full" id="picClr" style="margin-top:10px" ${act("click", ["picClear"])}>Start again – show all pictures as new</button>` : ""}`);
+  }
+  function picSkipToggle() {
+    S().picSkip = !S().picSkip;
+    save();
+    picPicker();
+  }
+  function picClear() {
+    const b = $("#picClr");
+    if (!PIC_CLEAR) {
+      PIC_CLEAR = true;
+      if (b) {
+        b.textContent = "Tap again to clear your ✓ for all pictures";
+        b.classList.add("warn");
+      }
+      return;
+    }
+    ST.picOk = {};
+    save();
+    toast("Pictures start again");
+    picPicker();
+  }
+  expose({ PIC_ALL, pics, qPic, picPool, picQs, optText, picSay, picReveal, picPicker, picSkipToggle, picClear });
+  exposeVar("PIC_LIST", () => PIC_LIST, (v) => {
+    PIC_LIST = v;
+  });
+
+  // web/src/features/games/shared.ts
+  var GAME_DAY_MAX = 150;
+  var PUZ_TRIES = 6;
+  var ptsToday = () => ST.games.day === todayStr() ? ST.games.pts : 0;
+  function gamePoints(n) {
+    const got = Math.max(0, Math.min(n, GAME_DAY_MAX - ptsToday()));
+    ST.games.pts = ptsToday() + got;
+    ST.games.day = todayStr();
+    if (got) addXP(got);
+    return got;
+  }
+  function gamesMerge(raw) {
+    if (!raw || typeof raw !== "object") return false;
+    const c = raw, g = ST.games;
+    let changed = false;
+    const int = (v, max) => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= max ? v : -1;
+    const entries = (v) => v && typeof v === "object" ? Object.entries(v) : [];
+    const today = todayStr(), pts = int(c.pts, GAME_DAY_MAX);
+    if (c.day === today && pts > ptsToday()) {
+      g.day = today;
+      g.pts = pts;
+      changed = true;
+    }
+    const rain = int(c.rain, 1e5);
+    if (rain > g.rain) {
+      g.rain = rain;
+      changed = true;
+    }
+    for (const [k, v] of entries(c.pairs)) {
+      const n = int(v, 1e4);
+      if (/^\d{1,2}$/.test(k) && n > 0 && !(g.pairs[k] <= n)) {
+        g.pairs[k] = n;
+        changed = true;
+      }
+    }
+    const better = (n, m) => m === void 0 || n > 0 && (m === 0 || n < m);
+    const mine = g.puz[today];
+    let theirs;
+    for (const [k, v] of entries(c.puz)) {
+      const n = int(v, PUZ_TRIES);
+      if (!/^\d{4}-\d\d-\d\d$/.test(k) || n < 0) continue;
+      if (k === today) theirs = n;
+      if (better(n, g.puz[k])) {
+        g.puz[k] = n;
+        changed = true;
+      }
+    }
+    const r = c.cur;
+    const cur2 = r && r.d === today && Array.isArray(r.g) && r.g.length <= PUZ_TRIES && r.g.every((x) => typeof x === "string" && /^[a-zäöüß]{5}$/.test(x)) ? { d: today, g: r.g, h: Math.max(0, int(r.h, 2)) } : null;
+    const result2 = g.puz[today];
+    const matches = (count) => result2 === void 0 ? count < PUZ_TRIES : count === (result2 || PUZ_TRIES);
+    const have = g.cur?.d === today ? g.cur : null;
+    const key = (x) => x.g.join() + x.h;
+    const keep = have && mine === result2 && matches(have.g.length) ? have : null;
+    if (cur2 && theirs === result2 && matches(cur2.g.length) && (!keep || cur2.g.length > keep.g.length || cur2.g.length === keep.g.length && key(cur2) < key(keep))) {
+      g.cur = cur2;
+      changed = true;
+    } else if (have && !keep && (have.g.length || have.h)) {
+      g.cur = { d: today, g: [], h: 0 };
+      changed = true;
+    }
+    return changed;
+  }
+  function gamesCard() {
+    const p = ptsToday(), done = ST.games.puz[todayStr()] !== void 0;
+    const tile = (ico, name, sub, call, on = false) => `<button class="gmTile" ${act("click", call)}><span class="gmIco">${ico}</span><b>${name}</b><span class="gmSub ${on ? "okTxt" : ""}">${sub}</span></button>`;
+    return `<div class="card gmCard"><div class="row"><div class="grow gmHead">🎮 Games</div><span class="sub gmPts">${p >= GAME_DAY_MAX ? "✓ " : ""}${p} of ${GAME_DAY_MAX} points today</span></div>
+    <div class="gmTiles">${tile("🌧️", "Artikel-Regen", "der, die or das?", ["go", "rain"])}${tile("🃏", "Bilderpaare", "picture + word", ["pairsPicker"])}
+      ${tile("🔤", "Worträtsel", done ? "✓ done today" : "new word today", ["go", "puzzle"], done)}</div></div>`;
+  }
+  function endGame(e, happy) {
+    setSTACK([...STACK.slice(0, -1), { s: "gameover", e }]);
+    render(true);
+    if (happy) {
+      SFX.celebrate();
+      confetti();
+    } else SFX.done();
+  }
+  var pointsLine = (xp) => xp ? `<div class="xpGain">+${xp} points</div>` : ptsToday() >= GAME_DAY_MAX ? `<div class="xpGain rev">You have all ${GAME_DAY_MAX} game points for today</div>` : "";
+  var wordRow = (w) => `<div class="mini row"><div class="grow"><div class="wde">${gw(w)}</div><div class="sub">${esc(w.en)}</div></div>
+  ${canSpeak() ? `<button class="spk" ${act("click", ["speakDe", label(w)])} aria-label="Listen">🔊</button>` : ""}${bmBtn(w.id)}</div>`;
+  function vGameOver(c) {
+    const e = c.e, ws = e.words.map((id) => W[id]).filter((w) => !!w);
+    return `<div class="result gmEnd"><div class="gmEndIco">${e.ico}</div><div class="gmBig">${esc(e.big)}<small>${esc(e.unit)}</small></div>
+    <h2>${esc(e.title)}</h2><p class="sub">${esc(e.text)}</p>${e.best ? `<div class="gmBest">🏅 New best</div><br>` : ""}${pointsLine(e.xp)}
+    <button class="btn full" style="margin-top:22px" ${act("click", ["gameAgain"])}>Play again</button>
+    ${ST.wrong.length ? `<button class="btn ghost full" ${act("click", ["toWrongList"])}>Review wrong answers (${ST.wrong.length})</button>` : ""}
+    <button class="btn ghost full" ${act("click", ["back"])}>Back</button>
+    ${ws.length ? `<div class="sec">${esc(e.listTitle)}</div><div class="card gmList">${ws.map(wordRow).join("")}</div>` : ""}</div>`;
+  }
+  function gameAgain() {
+    const e = cur().e, [name, ...args] = e.again;
+    setSTACK(STACK.slice(0, -1));
+    const from = cur(), y = from.y || 0;
+    window[name](...args);
+    from.y = y;
+  }
+  var gameTop = (middle, right) => `<div class="qtop"><button class="iconBtn" ${act("click", ["appBack"])} aria-label="Close">${ICON.close}</button><div class="grow gmMid">${middle}</div>${right}</div>`;
+  function quitSheet() {
+    openSheet(`<h3>Leave the game?</h3><p class="sub">This round will be lost.</p>
+    <button class="btn full" style="margin-top:16px" ${act("click", ["closeSheet"])}>Keep playing</button>
+    <button class="btn ghost full" style="margin-top:8px" ${act("click", ["closeSheet"], ["leaveGame"])}>Leave the game</button>`);
+  }
+  function leaveGame() {
+    setSTACK(STACK.slice(0, -1));
+    restoreView();
+  }
+  function gameDone(countsForStreak = true) {
+    if (countsForStreak) markDay();
+    save();
+  }
+  expose({ gamePoints, gamesMerge, gameAgain, leaveGame });
+
+  // web/src/features/quiz/hub.ts
+  function vQuizHub() {
+    return `<div class="top"><h1>Quiz</h1><div class="sub">Practise with instant explanations</div></div><div class="wrap">${quizHubBody()}</div>`;
+  }
+  function quizHubBody() {
+    const row = (ico, t, d, call) => `<div class="item" ${act("click", call)}><div class="ico">${ico}</div><div class="grow"><div class="t">${t}</div><div class="d">${d}</div></div><span class="chev">›</span></div>`;
+    return gamesCard() + examCard() + lbCard() + `<div class="sigCard" ${act("click", ["startQuiz", "article"])} style="margin-top:12px"><div class="arts"><span class="c-der">der</span><span class="c-die">die</span><span class="c-das">das</span></div>
+      <div style="font-weight:800;margin-top:4px">Article quiz</div><div class="sub">The #1 skill in German — guess the gender of each noun</div></div>
+    <div class="card list" style="padding:4px 16px">
+      ${row("🖼️", "Picture quiz", "See it, read it or hear it", ["picPicker"])}
+      ${row("🧠", "Smart review", ((n) => n ? n + " learned word" + (n === 1 ? "" : "s") + " due today" : "Nothing due · learned words come back after 1, 3, 7, 30, 90 days")((srsFill(), srsDue().length)), ["startQuiz", "review"])}
+      ${row("🎲", "Mixed quiz", "Words + grammar + verbs", ["startQuiz", "mixed"])}
+      ${row("📚", "Vocabulary quiz", "Meanings, opposites, fill the gap", ["startQuiz", "vocab"])}
+      ${row("🔤", "Word meanings", "German → English and English → German", ["startQuiz", "meaning"])}
+      ${row("↔️", "Opposites", "groß ≠ klein", ["startQuiz", "opp"])}
+      ${row("✏️", "Fill the gap", "Complete real sentences", ["startQuiz", "gap"])}
+      ${row("⚡", "Conjugation quiz", "ich lerne, du lernst …", ["startQuiz", "conj"])}
+      ${row("🎯", "Case quiz", "Nominativ, Akkusativ, Dativ, Genitiv", ["startQuiz", "group", "cases"])}
+    </div>
+    <div class="sec">Grammar by group</div><div class="card list" style="padding:4px 16px">${GRAMMAR_GROUPS.map((g) => {
+      const av = g.topics.filter((t) => hasLesson(t.id));
+      return row(g.icon, g.name, av.length ? `${av.length} quiz${av.length > 1 ? "zes" : ""} ready` : "Coming soon", av.length ? ["groupPicker", g.id] : ["toast", "Coming soon"]);
+    }).join("")}</div>
+    <div class="sec">By topic</div><div class="card list" style="padding:4px 16px">${Object.keys(LESSONS).map((id) => row("📝", esc(LESSON_TOPICS[id].title), esc(LESSON_TOPICS[id].ex), ["startQuiz", "lesson", id])).join("")}</div>`;
+  }
+  function groupPicker(gid) {
+    const g = GRAMMAR_GROUPS.find((x) => x.id === gid);
+    openSheet(`<h3>${g.icon} ${g.name}</h3><p class="sub">Pick a topic or mix them all</p><div class="list" style="margin-top:10px">
+    <div class="item" ${act("click", ["closeSheet"], ["startQuiz", "group", String(gid)])}><div class="ico">🎲</div><div class="grow"><div class="t">Mix all</div><div class="d">Questions from every ready topic</div></div><span class="chev">›</span></div>
+    ${g.topics.map((t) => hasLesson(t.id) ? `<div class="item" ${act("click", ["closeSheet"], ["startQuiz", "lesson", String(t.id)])}><div class="ico">📝</div><div class="grow"><div class="t">${esc(t.title)}</div><div class="d">${esc(t.ex)}</div></div><span class="chev">›</span></div>` : `<div class="item dis"><div class="ico">🔒</div><div class="grow"><div class="t">${esc(t.title)}</div><div class="d">Coming soon</div></div></div>`).join("")}</div>`);
+  }
+  function qListTab(kind) {
+    const L = ST[kind];
+    if (kind === "saved") {
+      const n = bmCount();
+      const bmRow = `<div class="card" style="cursor:pointer;margin-top:12px" ${act("click", ["go", "bookmarks"])}><div class="row"><div class="ico">⭐</div><div class="grow"><div style="font-weight:800">Bookmarked words</div><div class="sub">${n} word${n === 1 ? "" : "s"}${n >= 4 ? " · tap to review or quiz" : ""}</div></div><span class="chev">›</span></div></div>
+      <div class="sec">Saved questions</div>`;
+      if (!L.length) return bmRow + `<div class="empty" style="padding-top:16px"><div class="e">❔</div>No saved questions yet.<br>Tap the star during a quiz to save one.</div>`;
+      return bmRow + savedList(kind, L);
+    }
+    return savedList(kind, L);
+  }
+  function savedList(kind, L) {
+    if (!L.length) return kind === "saved" ? `<div class="empty"><div class="e">⭐</div>No saved questions yet.<br>Tap the star during a quiz to save one.</div>` : `<div class="empty"><div class="e">🎯</div>No wrong answers — great!<br>Questions you miss will appear here.</div>`;
+    return `<button class="btn full" style="margin:12px 0" ${act("click", ["startQuiz", String(kind)])}>Practice all (${L.length})</button>
+    <div class="card" style="padding:4px 16px">${L.map((q, i) => `<div class="qitem"><div class="grow"><div class="t">${esc(q.q)}</div><div class="d">✓ ${esc(q.a)}</div><div class="sub" style="font-size:.8rem">${esc(q.sub)}</div></div>
+      <button class="iconBtn" style="width:34px;height:34px" ${act("click", ["ST.__P0__.splice", i, 1], ["save"], ["render"])} aria-label="Remove">${ICON.close}</button></div>`).join("")}</div>
+    ${kind === "wrong" ? `<p class="sub" style="text-align:center">Answer a question correctly to remove it from this list.</p>` : ""}`;
+  }
+  expose({ groupPicker });
 
   // web/src/features/home.ts
   function greeting() {
@@ -17208,7 +17380,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   }
   function learnTab() {
     const total = WORDS.length, n = learnedCount();
-    let h = todayCard() + dictBar() + funCard() + remCard() + lbAskCard() + lbCard() + (S().hWotd ? wotdCard() : "") + (S().hTip ? tipCard() : "") + (S().hExam ? examCard() : "") + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + reviewCard() + `<div class="card" ${act("click", ["navTo", "words"])} style="cursor:pointer"><div class="row"><div class="ico">📚</div><div class="grow"><div style="font-weight:800">All words & categories</div>
+    let h = todayCard() + dictBar() + funCard() + remCard() + lbAskCard() + lbCard() + gamesCard() + (S().hWotd ? wotdCard() : "") + (S().hTip ? tipCard() : "") + (S().hExam ? examCard() : "") + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + reviewCard() + `<div class="card" ${act("click", ["navTo", "words"])} style="cursor:pointer"><div class="row"><div class="ico">📚</div><div class="grow"><div style="font-weight:800">All words & categories</div>
     <div class="sub">${n} of ${total} learned · ${CATEGORIES.length} categories</div><div class="bar" style="margin-top:8px"><i style="width:${n * 100 / total}%"></i></div></div><span class="chev">›</span></div></div>`;
     h += readingCard() + `<div class="sec">Grammar</div>` + tricksEntry() + prepEntry() + groupCards();
     return h;
@@ -17666,8 +17838,8 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     const d = todayStr(), xp = xpTotal(), L = levelInfo(xp);
     const first = !ST.badges;
     ST.badges = ST.badges || {};
-    let fresh = BADGES.filter((b) => !ST.badges[b.id] && bgReached(b));
-    fresh.forEach((b) => ST.badges[b.id] = d);
+    let fresh2 = BADGES.filter((b) => !ST.badges[b.id] && bgReached(b));
+    fresh2.forEach((b) => ST.badges[b.id] = d);
     if (!ST.flags.bg40) {
       ST.flags.bg40 = 1;
       const c0 = cnt();
@@ -17675,11 +17847,11 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       if (ST.badges.wk1) c0.wks = Math.max(c0.wks || 0, 1);
       if (!c0.since && ST.days.length) c0.since = [...ST.days].sort()[0];
       if (!first) {
-        fresh = fresh.filter((b) => !BADGES_V40.includes(b.id));
+        fresh2 = fresh2.filter((b) => !BADGES_V40.includes(b.id));
         save();
       }
     }
-    const freshPts = fresh.reduce((a, b) => a + b.pts, 0);
+    const freshPts = fresh2.reduce((a, b) => a + b.pts, 0);
     if (!first && freshPts) addXP(freshPts);
     if (first || ST.flags.lvl === void 0) {
       ST.flags.lvl = L.i;
@@ -17712,10 +17884,10 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       return celebrateSheet("⬆️", "Level up!", `You are now <b>${L.name}</b>.`, `Level ${L.n}`);
     }
     if (L.i < ST.flags.lvl) ST.flags.lvl = L.i;
-    if (fresh.length) {
+    if (fresh2.length) {
       save();
-      const b = fresh[0];
-      return celebrateSheet(b.ico, "New badge!", `<b>${b.name}</b> — ${b.how}.${fresh.length > 1 ? ` And ${fresh.length - 1} more.` : ""}`, `+${freshPts} points<div><span class="link" style="font-size:.9rem" ${act("click", ["closeSheet"], ["go", "badges"])}>See all badges ›</span></div>`);
+      const b = fresh2[0];
+      return celebrateSheet(b.ico, "New badge!", `<b>${b.name}</b> — ${b.how}.${fresh2.length > 1 ? ` And ${fresh2.length - 1} more.` : ""}`, `+${freshPts} points<div><span class="link" style="font-size:.9rem" ${act("click", ["closeSheet"], ["go", "badges"])}>See all badges ›</span></div>`);
     }
   }
   function celebrateSheet(ico, title, text, big) {
@@ -18063,7 +18235,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       weekXp: xpWeek(),
       last: /* @__PURE__ */ new Date(),
       app: (ai ? ai.versionName : "web") + " · content v" + APP.contentVersion,
-      data: JSON.stringify({ learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords, tricks: ST.tricks, lsDone: ST.lsDone, paid: ST.paid, srs: ST.srs, lbNick: ST.lbNick, profile: ST.profile, lbShow: !!S().lbShow, lbShowAt: ST.lbShowAt || 0, bonus: ST.bonus, badges: ST.badges, spent: ST.spent, freezes: ST.freezes, wk: ST.wk, cnt: ST.cnt })
+      data: JSON.stringify({ learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords, tricks: ST.tricks, lsDone: ST.lsDone, paid: ST.paid, srs: ST.srs, lbNick: ST.lbNick, profile: ST.profile, lbShow: !!S().lbShow, lbShowAt: ST.lbShowAt || 0, bonus: ST.bonus, badges: ST.badges, spent: ST.spent, freezes: ST.freezes, wk: ST.wk, cnt: ST.cnt, games: ST.games })
     };
   }
   async function cloudPush(keepalive) {
@@ -18213,6 +18385,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       changed = true;
     }
     if (c.srs && srsMerge(c.srs)) changed = true;
+    if (gamesMerge(c.games)) changed = true;
     if (c.profile && c.profile.name && !(ST.profile && ST.profile.name)) {
       ST.profile = Object.assign({}, c.profile);
       changed = true;
@@ -18784,7 +18957,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     if (!isAdminUser()) return header("Learner progress") + `<div class="wrap"><div class="empty"><div class="e">🔒</div>Only for the app developer.</div></div>`;
     if (!ADMIN.list && !ADMIN.loading && !ADMIN.error) setTimeout(loadAdmin, 0);
     const L = ADMIN.list || [], day = 864e5, now = Date.now();
-    const active = L.filter((u) => u.last && now - u.last < day).length;
+    const active2 = L.filter((u) => u.last && now - u.last < day).length;
     const card = (u) => {
       const d = u.last ? (now - u.last) / day : 99;
       const col = d < 2 ? "var(--ok)" : d < 5 ? "#F08A24" : "var(--bad)";
@@ -18796,7 +18969,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       <div class="sub" style="font-size:.8rem;margin-top:8px"><span style="color:${col};font-weight:700">● Last active ${u.last ? ago(u.last) : "never"}</span> · ${u.days || 0} day${u.days === 1 ? "" : "s"} learned${u.best ? ` · best ${u.best}%` : ""}${u.app ? ` · ${esc(u.app)}` : ""}</div></div>`;
     };
     return header("Learner progress", "Only visible to you") + `<div class="wrap">
-    <div class="stats"><div class="stat"><b>${L.length}</b><span>Accounts</span></div><div class="stat"><b>${active}</b><span>Active in last 24 h</span></div></div>
+    <div class="stats"><div class="stat"><b>${L.length}</b><span>Accounts</span></div><div class="stat"><b>${active2}</b><span>Active in last 24 h</span></div></div>
     <button class="btn ghost full" style="margin-bottom:12px" ${act("click", ["loadAdmin"])} ${ADMIN.loading ? "disabled" : ""}>${ADMIN.loading ? "Loading…" : "↻ Refresh"}</button>
     ${ADMIN.error ? `<div class="err">${esc(ADMIN.error)}</div>` : ""}
     <div class="sec">💬 Feedback${ADMIN.fb.length ? ` (${ADMIN.fb.length})` : ""}</div>
@@ -18815,18 +18988,28 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   var SHARE_URL = "https://abrarkhan009.github.io/deutsch-daily/";
   var SHARE_QR = '<svg shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" class="segno"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#1c2132" d="M2 2.5h7m3 0h3m1 0h2m1 0h5m1 0h1m2 0h7m-33 1h1m5 0h1m1 0h2m3 0h1m1 0h2m1 0h1m1 0h2m1 0h1m2 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h4m3 0h2m1 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m1 0h1m1 0h1m3 0h2m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m2 0h1m1 0h1m1 0h1m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m2 0h3m1 0h1m3 0h6m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-24 1h1m3 0h2m2 0h2m1 0h1m1 0h1m-22 1h3m1 0h2m2 0h2m1 0h1m1 0h1m2 0h2m2 0h1m2 0h1m5 0h2m-31 1h1m1 0h1m4 0h4m2 0h3m1 0h2m3 0h1m2 0h2m1 0h4m-30 1h1m2 0h3m1 0h1m1 0h6m5 0h3m1 0h3m1 0h2m-33 1h1m2 0h2m2 0h1m1 0h1m2 0h1m6 0h1m2 0h1m3 0h2m1 0h1m1 0h1m-32 1h2m1 0h2m1 0h2m1 0h5m4 0h3m4 0h1m1 0h3m2 0h1m-33 1h1m4 0h1m1 0h2m1 0h2m1 0h5m1 0h1m1 0h1m2 0h1m6 0h1m-30 1h10m3 0h1m2 0h2m2 0h1m3 0h2m1 0h1m-30 1h1m1 0h2m1 0h1m1 0h2m3 0h1m1 0h2m4 0h2m3 0h2m1 0h3m-31 1h4m2 0h1m1 0h2m2 0h1m1 0h2m2 0h2m1 0h3m1 0h2m1 0h3m-30 1h1m1 0h1m4 0h2m1 0h4m2 0h1m3 0h6m1 0h2m1 0h2m-31 1h2m1 0h3m1 0h1m2 0h4m1 0h2m2 0h2m1 0h2m1 0h2m1 0h2m-30 1h1m1 0h1m2 0h1m6 0h2m1 0h1m2 0h1m1 0h1m3 0h1m1 0h1m3 0h1m-29 1h1m1 0h2m2 0h3m2 0h1m2 0h2m1 0h1m2 0h1m4 0h2m-31 1h1m1 0h1m1 0h1m2 0h10m2 0h3m1 0h1m2 0h1m3 0h1m1 0h1m-31 1h1m3 0h1m1 0h1m3 0h1m1 0h3m6 0h2m1 0h2m1 0h4m-32 1h4m2 0h4m2 0h1m2 0h1m1 0h2m4 0h1m-25 1h1m4 0h6m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h5m2 0h2m-25 1h1m3 0h1m6 0h2m3 0h1m3 0h2m1 0h1m-32 1h7m2 0h1m4 0h2m2 0h2m3 0h2m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h2m1 0h1m3 0h3m3 0h1m1 0h2m3 0h4m-32 1h1m1 0h3m1 0h1m7 0h2m1 0h2m1 0h9m1 0h1m-31 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m2 0h3m1 0h1m2 0h1m1 0h4m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h1m4 0h2m1 0h1m1 0h1m1 0h1m1 0h2m-28 1h1m5 0h1m1 0h3m1 0h2m2 0h1m1 0h1m1 0h1m3 0h5m3 0h1m-33 1h7m2 0h1m2 0h1m1 0h2m1 0h1m1 0h5m4 0h1m1 0h1"/></svg>';
   var SHARE_TEXT = "I'm learning German with Deutsch Daily 🇩🇪 — a free Android app: 4,000+ words, quizzes, stories and Goethe/telc exam practice (A1–B1). Download it here: " + SHARE_URL;
+  var TEXT = SHARE_TEXT;
+  var SUBJECT = "Learn German with Deutsch Daily";
   var SHARE_APPS = [
-    ["WhatsApp", "💬", () => "https://wa.me/?text=" + encodeURIComponent(SHARE_TEXT)],
-    ["Gmail / Email", "✉️", () => "mailto:?subject=" + encodeURIComponent("Learn German with Deutsch Daily") + "&body=" + encodeURIComponent(SHARE_TEXT)],
+    ["WhatsApp", "💬", () => "https://wa.me/?text=" + encodeURIComponent(TEXT)],
+    ["Gmail / Email", "✉️", () => "mailto:?subject=" + encodeURIComponent(SUBJECT) + "&body=" + encodeURIComponent(TEXT)],
     ["Messenger", "💭", () => "fb-messenger://share/?link=" + encodeURIComponent(SHARE_URL)],
-    ["Telegram", "✈️", () => "https://t.me/share/url?url=" + encodeURIComponent(SHARE_URL) + "&text=" + encodeURIComponent(SHARE_TEXT.replace(" " + SHARE_URL, ""))],
-    ["SMS", "📱", () => "sms:?body=" + encodeURIComponent(SHARE_TEXT)]
+    ["Telegram", "✈️", () => "https://t.me/share/url?url=" + encodeURIComponent(SHARE_URL) + "&text=" + encodeURIComponent(TEXT.replace(SHARE_URL, "").trim())],
+    ["SMS", "📱", () => "sms:?body=" + encodeURIComponent(TEXT)]
   ];
+  var appBtns = (skip = "") => `<div class="shApps">${SHARE_APPS.map(([n, ico], i) => n === skip ? "" : `<button class="shApp" ${act("click", ["shareTo", i])}><span>${ico}</span>${n}</button>`).join("")}</div>`;
   function shareSheet() {
+    TEXT = SHARE_TEXT;
+    SUBJECT = "Learn German with Deutsch Daily";
     openSheet(`<h3>📤 Share Deutsch Daily</h3><p class="sub">Friends can scan this code with their phone camera, or you send them the link.</p>
     <div class="shQr">${SHARE_QR}<span>Scan to download the app</span></div>
     <div class="shLink"><span>${esc(SHARE_URL)}</span><button class="btn small" ${act("click", ["shareCopy"])}>Copy</button></div>
-    <div class="shApps">${SHARE_APPS.map(([n, ico], i) => `<button class="shApp" ${act("click", ["shareTo", i])}><span>${ico}</span>${n}</button>`).join("")}</div>`);
+    ${appBtns()}`);
+  }
+  function shareResult(text) {
+    TEXT = text + "\n" + SHARE_URL;
+    SUBJECT = "Deutsch Daily";
+    openSheet(`<h3>📤 Share my result</h3><div class="shRes">${esc(text)}</div><button class="btn full" ${act("click", ["shareCopy"])}>Copy</button>${appBtns("Messenger")}`);
   }
   function shareTo(i) {
     const url = SHARE_APPS[i][2]();
@@ -18834,10 +19017,10 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     else window.open(url, "_blank");
   }
   function shareCopy() {
-    const done = () => toast("Link copied — paste it anywhere");
+    const done = () => toast(TEXT === SHARE_TEXT ? "Link copied — paste it anywhere" : "Copied — paste it anywhere");
     const old = () => {
       const t = document.createElement("textarea");
-      t.value = SHARE_TEXT;
+      t.value = TEXT;
       t.style.position = "fixed";
       t.style.opacity = "0";
       document.body.append(t);
@@ -18850,7 +19033,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       }
       t.remove();
     };
-    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(SHARE_TEXT).then(done, old);
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(TEXT).then(done, old);
     else old();
   }
   expose({ SHARE_TEXT, shareSheet, shareTo, shareCopy });
@@ -19154,6 +19337,495 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     </div><div class="sticky"><button class="btn full" ${act("click", ["startQuiz", "lesson", String(c.id)])}>${done ? "Revise quiz" : "Start Quiz"} · ${L.quiz.length} questions</button></div>`;
   }
 
+  // web/src/features/games/rain.ts
+  var LIVES = 3;
+  var PTS_EACH = 2;
+  var PTS_MAX = 40;
+  var HOLD = 1400;
+  var TWO_ARTICLES = new Set("Joghurt Keks Cola Ketchup Bonbon Liter Meter Kilometer Quadratmeter Zentimeter Thermometer Viertel Drittel Silvester SMS E-Mail Laptop Tablet Radiergummi Radio Podcast Yoga Trikot Blog Sellerie Plastik Virus Backup Spam Taxi Sandwich Paprika Zucchini Kiwi Butter Teil Link Emoji Selfie App Foto Kundenservice Pfand Kompromiss Bikini Moment Azubi Deutsche Bekannte Jugendliche Erwachsene Verletzte Fortgeschrittene".split(" "));
+  var R = null;
+  var RAF = 0;
+  var rainWords = () => {
+    const ok = { A1: ["A1"], A2: ["A1", "A2"], B1: ["A1", "A2", "B1"] }[S().myLv] || ["A1"];
+    return WORDS.filter((w) => w.type === "n" && w.pl !== "PL" && ok.includes(w.lvl) && w.de.length <= 14 && !w.de.includes(" ") && !TWO_ARTICLES.has(w.de));
+  };
+  function makeQueue() {
+    const all = rainWords(), ids = new Set(ST.wrong.map((q) => q.key).filter((k) => k.startsWith("art:")).map((k) => k.slice(4)));
+    const old = shuffle(all.filter((w) => ids.has(w.id))).slice(0, 5), rest = shuffle(all.filter((w) => !old.includes(w)));
+    return [...shuffle([...old, ...rest.splice(0, 12)]), ...rest];
+  }
+  var fallSecs = () => Math.max(2.6, 8 * Math.pow(0.9, Math.floor((R?.score || 0) / 5)));
+  var gap = () => Math.max(0.36, 0.6 - 0.02 * Math.floor((R?.score || 0) / 5));
+  var active = () => R?.drops.find((d) => !d.end);
+  function vRain() {
+    if (!R || R.phase === "over") R = { phase: "ready", drops: [], queue: [], score: 0, lives: LIVES, wrong: [], n: 0, last: 0, hold: 0, note: "" };
+    const top = gameTop(`<b class="gmScore" id="rScore">${R.score}</b>`, `<div class="gmLives" id="rLives">${hearts()}</div>`);
+    if (R.phase === "ready") return `<div class="gmScreen">${top}<div class="gmStart"><div class="gmEndIco">🌧️</div><h2>Artikel-Regen</h2>
+      <p>Nouns fall from the sky. Tap <b class="c-der">der</b>, <b class="c-die">die</b> or <b class="c-das">das</b> before they land.</p>
+      <p class="sub">${LIVES} lives · it gets faster · ${ST.games.rain ? `your best: ${ST.games.rain}` : "how many can you catch?"}</p>
+      <button class="btn full" ${act("click", ["rainStart"])}>Start</button></div></div>`;
+    return `<div class="gmScreen">${top}<div class="rField" id="rField">${R.drops.map(dropHtml).join("")}</div>
+    <div class="rNote" id="rNote" aria-live="polite">${R.note}</div>
+    <div class="opts artOpts rBtns">${["der", "die", "das"].map((a) => `<button class="opt o-${a}" ${act("click", ["rainTap", a])}>${a}</button>`).join("")}</div></div>`;
+  }
+  var hearts = () => {
+    const n = R?.lives || 0;
+    return `<span role="img" aria-label="${n} lives left">${"❤️".repeat(n)}<i>${"❤️".repeat(LIVES - n)}</i></span>`;
+  };
+  var dropHtml = (d) => `<div class="rDrop" data-drop="${d.id}"><b>${esc(d.w.de)}</b><span>${esc(d.w.en.replace(/ ?\(.*?\)/g, "").split(/[;,]/)[0])}</span></div>`;
+  function rainStart() {
+    if (!R) return;
+    R.phase = "play";
+    R.queue = makeQueue();
+    R.last = performance.now();
+    render(true);
+  }
+  function rainLoop() {
+    cancelAnimationFrame(RAF);
+    if (cur().s !== "rain") {
+      R = null;
+      return;
+    }
+    if (R?.phase === "play") {
+      R.last = performance.now();
+      draw();
+      RAF = requestAnimationFrame(frame);
+    }
+  }
+  function frame(now) {
+    if (!R || cur().s !== "rain") return;
+    const dt = Math.min(50, now - R.last);
+    R.last = now;
+    if (R.phase === "play" && !sheetOpen && !document.hidden) step(dt, now);
+    if (R && R.phase === "play") {
+      draw();
+      RAF = requestAnimationFrame(frame);
+    }
+  }
+  function step(dt, now) {
+    if (!R) return;
+    const gone = R.drops.filter((d) => d.end && now >= d.end);
+    if (gone.length) {
+      R.drops = R.drops.filter((d) => !gone.includes(d));
+      gone.forEach((d) => dropEl(d)?.remove());
+    }
+    if (now < R.hold) return;
+    if (!R.lives) {
+      finish();
+      return;
+    }
+    const field = $("#rField"), h = field.clientHeight || 1, newest = R.drops[R.drops.length - 1];
+    if (!newest || newest.t >= Math.max(gap(), 74 / h)) spawn(field);
+    for (const d of R.drops) if (!d.end) d.t += dt / (fallSecs() * 1e3);
+    const a = active();
+    if (a && a.t >= 1) {
+      a.t = 1;
+      miss(a);
+    }
+  }
+  function spawn(field) {
+    if (!R) return;
+    if (!R.queue.length) R.queue = makeQueue();
+    const last = R.drops[R.drops.length - 1], d = { id: R.n++, w: R.queue.shift(), t: 0, x: last ? (last.x + 0.3 + Math.random() * 0.4) % 1 : Math.random(), end: 0 };
+    R.drops.push(d);
+    field.insertAdjacentHTML("beforeend", dropHtml(d));
+  }
+  var dropEl = (d) => document.querySelector(`#rField [data-drop="${d.id}"]`);
+  function draw() {
+    if (!R) return;
+    const f = document.querySelector("#rField");
+    if (!f) return;
+    const a = active(), fw = f.clientWidth, fh = f.clientHeight;
+    for (const d of R.drops) {
+      const el = dropEl(d);
+      if (!el) continue;
+      el.style.transform = `translate(${Math.round(d.x * Math.max(0, fw - el.offsetWidth))}px,${(d.t * fh - el.offsetHeight).toFixed(1)}px)`;
+      el.classList.toggle("on", d === a);
+    }
+  }
+  function rainTap(art) {
+    if (!R || R.phase !== "play" || performance.now() < R.hold) return;
+    const d = active();
+    if (!d) return;
+    if (art !== d.w.art) {
+      miss(d);
+      return;
+    }
+    R.score++;
+    SFX.right();
+    dropWrong("art:" + d.w.id);
+    close(d, true, 380);
+  }
+  function miss(d) {
+    if (!R) return;
+    R.lives--;
+    SFX.wrong();
+    if (!R.wrong.includes(d.w.id)) R.wrong.push(d.w.id);
+    addWrong(qArticle(d.w));
+    save();
+    R.hold = performance.now() + HOLD;
+    close(d, false, HOLD);
+    if (canSpeak()) setTimeout(() => {
+      if (cur().s === "rain") speakDe(label(d.w));
+    }, 350);
+  }
+  function close(d, ok, ms) {
+    if (!R) return;
+    d.end = performance.now() + ms;
+    R.note = `<span class="${ok ? "okTxt" : "badTxt"}">${ok ? "✓" : "✗"}</span> ${gw(d.w)} = ${esc(d.w.en)}`;
+    const el = dropEl(d);
+    if (el) {
+      el.classList.add(ok ? "ok" : "bad");
+      el.querySelector("b").innerHTML = `${ok ? "✓" : "✗"} ${gw(d.w)}`;
+    }
+    $("#rNote").innerHTML = R.note;
+    $("#rScore").textContent = String(R.score);
+    $("#rLives").innerHTML = hearts();
+  }
+  function finish() {
+    if (!R) return;
+    R.phase = "over";
+    const { score, wrong } = R, best = score > ST.games.rain;
+    if (best) ST.games.rain = score;
+    const xp = gamePoints(Math.min(PTS_MAX, score * PTS_EACH));
+    gameDone(score >= 5);
+    endGame({
+      ico: "🌧️",
+      big: String(score),
+      unit: score === 1 ? "word caught" : "words caught",
+      xp,
+      best: best && score >= 5,
+      words: wrong,
+      listTitle: "Words to practise",
+      again: ["go", "rain"],
+      title: score >= 30 ? "Fantastisch! 🏆" : score >= 15 ? "Sehr gut! 🎉" : score >= 5 ? "Nicht schlecht! 💪" : "Weiter üben! 🌱",
+      text: `Your best: ${ST.games.rain}. The words you missed are now in your wrong answers.`
+    }, score >= 15);
+  }
+  function rainBack() {
+    if (R?.phase === "play" && R.lives) quitSheet();
+    else leaveGame();
+  }
+  expose({ rainStart, rainTap, rainWords });
+  exposeVar("RAIN", () => R, (v) => {
+    R = v;
+  });
+
+  // web/src/features/games/pairs.ts
+  var POINTS = { 6: 15, 8: 20, 10: 25 };
+  var P = null;
+  function choose(n) {
+    const lv = { A1: ["A1"], A2: ["A1", "A2"], B1: ["A1", "A2", "B1"] }[S().myLv] || ["A1"], out = [];
+    for (const p of shuffle(pics())) {
+      if (p.w.de.length > 9 || !lv.includes(p.w.lvl)) continue;
+      if (out.some((x) => x.groups.some((g) => p.groups.includes(g)) || sameMeaning(x.w.en, p.w.en))) continue;
+      out.push(p);
+      if (out.length >= n) break;
+    }
+    return out;
+  }
+  function pairsPicker() {
+    const row = (n, t) => `<div class="item" ${act("click", ["closeSheet"], ["pairsStart", n])}><div class="ico">${n}</div><div class="grow"><div class="t">${t}</div><div class="d">${n} pairs${ST.games.pairs[n] ? ` · your best: ${ST.games.pairs[n]} tries` : ""}</div></div><span class="chev">›</span></div>`;
+    openSheet(`<h3>🃏 Bilderpaare</h3><p class="sub">Turn over two cards: a picture and its German word belong together.</p><div class="list" style="margin-top:10px">${row(6, "Easy")}${row(8, "Medium")}${row(10, "Hard")}</div>`);
+  }
+  function pairsStart(size) {
+    P = { size, cards: shuffle(choose(size).flatMap((p) => [{ id: p.w.id, e: p.e }, { id: p.w.id, e: "" }])), open: [], found: [], seen: [], tries: 0, miss: {}, timer: void 0, done: false };
+    go("pairs");
+  }
+  function vPairs() {
+    if (!P) return "";
+    return `<div class="gmScreen">${gameTop(`<b id="pFound">${P.found.length} of ${P.size}</b> pairs`, `<div class="gmTries"><b id="pTries">${P.tries}</b> tries</div>`)}
+    <div class="pBoard p${P.size}" id="pBoard">${P.cards.map(cardHtml).join("")}</div></div>`;
+  }
+  function cardHtml(c, i) {
+    if (!P) return "";
+    const found = P.found.includes(c.id), up2 = found || P.open.includes(i), w = W[c.id];
+    const name = up2 ? c.e ? "Picture: " + w.en : label(w) : `Card ${i + 1}, face down`;
+    return `<button class="pCard ${up2 ? "up" : ""} ${found ? "found" : ""}" data-i="${i}" aria-label="${esc(name)}" ${act("click", ["pairsTap", i])}>${!up2 ? `<span class="pBack">?</span>` : c.e ? `<span class="pPic">${c.e}</span>` : `<span class="pWord" lang="de" style="--n:${Math.max(4, w.de.length)}">${gw(w)}</span>`}</button>`;
+  }
+  function paint(...idx) {
+    for (const i of idx) {
+      const el = document.querySelector(`#pBoard [data-i="${i}"]`), c = P?.cards[i];
+      if (el && c) {
+        const box = document.createElement("div");
+        box.innerHTML = cardHtml(c, i);
+        el.replaceWith(box.firstElementChild);
+      }
+    }
+  }
+  var say = (id) => {
+    if (canSpeak()) speakDe(label(W[id]));
+  };
+  function pairsTap(i) {
+    if (!P || P.done) return;
+    const c = P.cards[i];
+    if (P.found.includes(c.id) || P.open.includes(i) && P.open.length < 2) return;
+    if (P.open.length === 2) hide();
+    if (P.open.includes(i)) return;
+    P.open.push(i);
+    if (P.open.length === 1) {
+      paint(i);
+      SFX.tick();
+      if (!c.e) say(c.id);
+      P.seen.push(i);
+      return;
+    }
+    P.tries++;
+    $("#pTries").textContent = String(P.tries);
+    const a = P.open[0], first = P.cards[a];
+    if (first.id === c.id) {
+      P.found.push(c.id);
+      P.open = [];
+      paint(a, i);
+      SFX.right();
+      say(c.id);
+      $("#pFound").textContent = `${P.found.length} of ${P.size}`;
+      if (P.found.length === P.size) {
+        P.done = true;
+        P.timer = setTimeout(finish2, 1100);
+      }
+      return;
+    }
+    const partner = P.cards.findIndex((x, k) => x.id === first.id && k !== a);
+    if (P.seen.includes(partner)) P.miss[first.id] = (P.miss[first.id] || 0) + 1;
+    P.seen.push(i);
+    paint(i);
+    SFX.tick();
+    if (!c.e) say(c.id);
+    P.timer = setTimeout(hide, 1300);
+  }
+  function hide() {
+    if (!P) return;
+    clearTimeout(P.timer);
+    const o = P.open;
+    P.open = [];
+    paint(...o);
+  }
+  function finish2() {
+    if (!P || cur().s !== "pairs") return;
+    const { size, tries, miss: miss2, cards } = P, old = ST.games.pairs[size], best = !old || tries < old;
+    if (best) ST.games.pairs[size] = tries;
+    const hard = Object.keys(miss2).filter((id) => miss2[id] >= 2);
+    hard.forEach((id) => addWrong(qDeEn(W[id])));
+    const xp = gamePoints(POINTS[size] || 0);
+    gameDone();
+    endGame({
+      ico: "🃏",
+      big: String(tries),
+      unit: "tries for " + size + " pairs",
+      xp,
+      best: best && !!old,
+      again: ["pairsStart", size],
+      words: hard.length ? hard : [...new Set(cards.map((c) => c.id))],
+      listTitle: hard.length ? "Words to practise" : "Words in this round",
+      title: tries <= size * 1.5 ? "Fantastisch! 🏆" : tries <= size * 2.2 ? "Sehr gut! 🎉" : "Geschafft! 💪",
+      text: `All pairs found. Your best: ${ST.games.pairs[size]} tries.`
+    }, tries <= size * 2.2);
+  }
+  function pairsLeft() {
+    if (P && cur().s !== "pairs") {
+      clearTimeout(P.timer);
+      P = null;
+    }
+  }
+  function pairsBack() {
+    if (P && P.tries && !P.done) quitSheet();
+    else leaveGame();
+  }
+  expose({ pairsPicker, pairsStart, pairsTap });
+  exposeVar("PAIRS", () => P, (v) => {
+    P = v;
+  });
+
+  // web/src/content/puzzle.ts
+  var PUZZLE_WORDS = `stark Konto Radio Zunge Pizza bauen teuer Feier Bauch Lachs Birne Ärmel Blume Kakao malen legen
+  Seite loben Preis Laden Party Regal Firma Marke Toast Enkel Nudel frech Regen Kreis immer Hafen
+  Musik Käfer Vater wenig Jacke Miete Karte Kopie Video Etage Sport Krimi Hobby breit Apfel Insel
+  Stift Kabel Osten Mitte Hotel Anruf Socke Stein sehen Suche Zebra Pfand Hilfe Möbel Schal Motor
+  Bluse Taste Mütze vorne April Kälte hören Kunst Abend reden Gurke Titel Farbe Nebel Süden Feuer
+  Monat total Liste Knopf Fisch Gerät lesen Linie Ampel Pilot mögen Decke Tisch Reihe etwas Hitze
+  Suppe Glück Spiel Kappe Küche Kanal haben Höhle heute Bauer Kreuz Weste Kleid reich schon Rasen
+  Pferd Münze Gabel Torte Beruf sauer Wurst Bohne Tafel Flöte Leben Minze leise eilig Milch Umzug
+  Stück Traum sagen baden Frage Stern Datum Kiste Junge Wagen Brief Wüste Durst Schaf krank Klima
+  jetzt glatt Salat Angst Kasse Geige Stadt Regel holen Magen Übung Kerze klein Halle Licht Datei
+  Wolke Wiese ruhig Alter Jeans still offen weich Tante Tonne Woche genug Handy Sahne geben Kunde
+  Onkel rufen Paket Sache Markt Liebe Döner Bitte lange Biene Platz Honig Sonne raten Lampe Start
+  Reise Kette Leute Fahrt Tasse Spatz gehen Lippe braun Notiz Mango hupen Vogel Erbse Nacht Kamel
+  Gleis Grund Punkt Anzug Gramm Visum Schuh fremd Fluss Tulpe Katze genau Liter flach Pause Tiger
+  links Wespe Müsli Seife Puppe ledig Stuhl Boden Essen sonst Meter Natur schön Sturm enden Ziege
+  Serie Thema Teich unten atmen Blatt`.split(/\s+/);
+
+  // web/src/features/games/puzzle.ts
+  var LEN = 5;
+  var POINTS2 = [50, 35, 20];
+  var TRIED = 10;
+  var FIRST_DAY = Date.UTC(2026, 11, 21);
+  var KEYS = ["qwertzuiopü", "asdfghjklöä", "yxcvbnmß"];
+  var typed = "";
+  var gained = 0;
+  var fresh = -1;
+  function puzzleWord(day = todayStr()) {
+    const [y, m, d] = day.split("-").map(Number), n = Math.round((Date.UTC(y, m - 1, d) - FIRST_DAY) / 864e5), len = PUZZLE_WORDS.length;
+    const de = PUZZLE_WORDS[(n % len + len) % len];
+    return WORDS.find((w) => w.de === de);
+  }
+  function puzzleMarks(guess, word) {
+    const g = [...guess], left = [...word.toLowerCase()], out = g.map(() => "no");
+    g.forEach((c, i) => {
+      if (left[i] === c) {
+        out[i] = "ok";
+        left[i] = null;
+      }
+    });
+    g.forEach((c, i) => {
+      if (out[i] === "ok") return;
+      const k = left.indexOf(c);
+      if (k >= 0) {
+        out[i] = "near";
+        left[k] = null;
+      }
+    });
+    return out;
+  }
+  function game() {
+    const d = todayStr(), c = ST.games.cur;
+    if (c && c.d === d) return c;
+    typed = "";
+    gained = 0;
+    return ST.games.cur = { d, g: [], h: 0 };
+  }
+  var result = () => ST.games.puz[todayStr()];
+  var up = (s) => s.replace(/[^ß]/g, (x) => x.toUpperCase());
+  var SIGN = { ok: "✓", near: "↔", no: "" };
+  var SAID = { ok: "right place", near: "in the word, other place", no: "not in the word" };
+  function grid() {
+    const { g } = game(), w = puzzleWord().de, over = result() !== void 0;
+    return Array.from({ length: PUZ_TRIES }, (_, r) => {
+      const guess = g[r], marks = guess ? puzzleMarks(guess, w) : [], now = !over && r === g.length, text = [...guess || (now ? typed : "")];
+      return `<div class="pzRow ${r === fresh ? "fresh" : ""}">${Array.from({ length: LEN }, (_x, i) => `<div class="pzTile ${marks[i] || (text[i] ? "typed" : "")}" ${marks[i] ? `role="img" aria-label="${up(text[i])}, ${SAID[marks[i]]}"` : ""}>${up(text[i] || "")}${marks[i] && SIGN[marks[i]] ? `<i>${SIGN[marks[i]]}</i>` : ""}</div>`).join("")}</div>`;
+    }).join("");
+  }
+  function keyboard() {
+    const { g } = game(), w = puzzleWord().de, best = {}, rank = { no: 1, near: 2, ok: 3 };
+    for (const guess of g) puzzleMarks(guess, w).forEach((m, i) => {
+      const c = guess[i];
+      if ((rank[m] || 0) > (rank[best[c] || ""] || 0)) best[c] = m;
+    });
+    const key = (c) => `<button class="pzKey ${best[c] || ""}" data-k="${c}" ${act("click", ["puzzleKey", c])} ${best[c] ? `aria-label="${up(c)}, ${SAID[best[c]]}"` : ""}>${up(c)}</button>`;
+    return KEYS.map((row, i) => `<div class="pzKeys">${i === 2 ? `<button class="pzKey wide" data-k="enter" ${act("click", ["puzzleKey", "enter"])} aria-label="Check the word">✓</button>` : ""}${[...row].map(key).join("")}${i === 2 ? `<button class="pzKey wide" data-k="back" ${act("click", ["puzzleKey", "back"])} aria-label="Delete letter">⌫</button>` : ""}</div>`).join("");
+  }
+  var MEANING = /* @__PURE__ */ new Map();
+  function note() {
+    const { g, h } = game(), w = puzzleWord(), last = g[g.length - 1], topic = ["adj", "adv", "verbs", "small"].includes(w.cat) ? "starts with " + up(w.de[0]) : esc(CAT[w.cat].name);
+    if (!MEANING.size) WORDS.forEach((x) => {
+      const k = x.de.toLowerCase();
+      if (x.de.length === LEN && !MEANING.has(k)) MEANING.set(k, x);
+    });
+    const known = last && MEANING.get(last);
+    const hints = [h > 0 ? `💡 ${TYPE[w.type]} · ${topic}` : "", h > 1 ? `= <b>${esc(w.en)}</b>` : ""].filter(Boolean).join(" ");
+    return (hints ? `<div>${hints}</div>` : "") + (known ? `<div>${gw(known)} = ${esc(known.en)}</div>` : !g.length && !h ? `<div>✓ right place · ↔ in the word, but another place</div>` : "");
+  }
+  function endCard() {
+    const r = result(), w = puzzleWord(), all = Object.keys(ST.games.puz), won = all.filter((d) => ST.games.puz[d]).length, run2 = puzzleRun();
+    return `<div class="pzEnd"><h2>${r ? ["", "Unglaublich! 🤯", "Fantastisch! 🏆", "Sehr gut! 🎉", "Gut gemacht! 👏", "Geschafft! 💪", "Puh, geschafft! 😅"][r] : "Schade! 🌱"}</h2>
+    <p class="sub">${r ? `Solved in ${r} of ${PUZ_TRIES} tries` : "The word was:"}</p>${pointsLine(gained)}
+    <div class="card gmList">${wordRow(w)}<div class="pzEx">${esc(w.ex)}<span>${esc(w.exEn)}</span></div></div>
+    <p class="sub">Solved ${won} of ${all.length}${run2 > 1 ? ` · ${run2} days in a row 🔥` : ""} · new word tomorrow</p>
+    <button class="btn full" ${act("click", ["puzzleShare"])}>Share my result</button><button class="btn ghost full" ${act("click", ["back"])}>Back</button></div>`;
+  }
+  function vPuzzle() {
+    const over = result() !== void 0, { h } = game(), first = todayStr().split("-").reverse().join(".");
+    return `<div class="gmScreen pz ${over ? "over" : ""}">${gameTop(`<b>Worträtsel</b> <span class="sub">${first}</span>`, over ? "" : `<button class="btn ghost small" id="pzHint" ${act("click", ["puzzleHint"])} ${h > 1 ? "disabled" : ""}>💡 Hint</button>`)}
+    <div class="pzGrid" id="pzGrid">${grid()}</div>${over ? endCard() : `<div class="pzNote" id="pzNote" aria-live="polite">${note()}</div><div class="pzBoard" id="pzBoard">${keyboard()}</div>`}</div>`;
+  }
+  function puzzleRun() {
+    const d = /* @__PURE__ */ new Date();
+    let n = 0;
+    if (!ST.games.puz[dayKey(d)]) d.setDate(d.getDate() - 1);
+    while (ST.games.puz[dayKey(d)]) {
+      n++;
+      d.setDate(d.getDate() - 1);
+    }
+    return n;
+  }
+  function puzzleHint() {
+    const c = game();
+    if (result() !== void 0 || c.h > 1) return;
+    if (!c.h) toast(`Hints cost points: ${POINTS2[0]} → ${POINTS2[1]} → ${POINTS2[2]}`);
+    c.h++;
+    save();
+    render();
+  }
+  function puzzleKey(k) {
+    if (result() !== void 0) return;
+    const c = game();
+    if (k === "back") typed = typed.slice(0, -1);
+    else if (k === "enter") {
+      check(c);
+      return;
+    } else if (typed.length < LEN) typed += k;
+    fresh = -1;
+    $("#pzGrid").innerHTML = grid();
+  }
+  function check(c) {
+    const w = puzzleWord();
+    if (typed.length < LEN) {
+      toast(`The word has ${LEN} letters`);
+      return;
+    }
+    if (c.g.includes(typed)) {
+      toast("You already tried this word");
+      return;
+    }
+    const right = typed === w.de.toLowerCase();
+    c.g.push(typed);
+    typed = "";
+    fresh = c.g.length - 1;
+    if (!right && c.g.length < PUZ_TRIES) {
+      save();
+      SFX.tick();
+      render();
+      return;
+    }
+    ST.games.puz[todayStr()] = right ? c.g.length : 0;
+    const days = Object.keys(ST.games.puz).sort();
+    days.slice(0, Math.max(0, days.length - 400)).forEach((d) => delete ST.games.puz[d]);
+    gained = gamePoints(right ? POINTS2[c.h] || 0 : TRIED);
+    if (!right) addWrong(qEnDe(w));
+    gameDone();
+    render(true);
+    if (right) {
+      SFX.celebrate();
+      confetti();
+    } else SFX.soft();
+    if (canSpeak()) setTimeout(() => {
+      if (cur().s === "puzzle") speakDe(label(w));
+    }, 900);
+  }
+  function puzzleShare() {
+    const w = puzzleWord().de, r = result(), BOX = { ok: "🟩", near: "🟨", no: "⬜" };
+    shareResult(`Deutsch Daily · Worträtsel ${todayStr().split("-").reverse().join(".")} · ${r || "X"}/${PUZ_TRIES}
+${game().g.map((x) => puzzleMarks(x, w).map((m) => BOX[m]).join("")).join("\n")}`);
+  }
+  function puzzleLeft() {
+    if (cur().s !== "puzzle") {
+      typed = "";
+      gained = 0;
+      fresh = -1;
+    }
+  }
+  document.addEventListener("keydown", (ev) => {
+    if (cur().s !== "puzzle" || sheetOpen || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    const k = ev.key.toLowerCase(), el = document.activeElement;
+    if (/^[a-zäöüß]$/.test(k)) puzzleKey(k);
+    else if (k === "backspace") puzzleKey("back");
+    else if (k === "enter" && (!el || el === document.body || el.classList.contains("pzKey"))) {
+      ev.preventDefault();
+      puzzleKey("enter");
+    }
+  });
+  expose({ puzzleWord, puzzleMarks, puzzleRun, puzzleKey, puzzleHint, puzzleShare });
+
   // web/src/features/settings.ts
   function vSettings() {
     const ai = appInfo();
@@ -19308,12 +19980,12 @@ ${APP.name} · content v${APP.contentVersion}`;
     const m = await fsGetFields(fsUrl("fbmeta/" + uid), h);
     const n = m ? Number(m.n) || 0 : 0, w = m ? Number(m.w) || 1 : 1;
     if (m && Date.now() - (Number(m.last) || 0) < 6e4) return "please wait a minute before sending again.";
-    const fresh = !!m && n >= 5;
-    if (fresh && Date.now() - (Number(m.start) || 0) < 864e5) return "you have sent 5 messages in 24 hours. Please try again tomorrow, or use your email app.";
+    const fresh2 = !!m && n >= 5;
+    if (fresh2 && Date.now() - (Number(m.start) || 0) < 864e5) return "you have sent 5 messages in 24 hours. Please try again tomorrow, or use your email app.";
     const T = (...f2) => f2.map((x) => ({ fieldPath: x, setToServerValue: "REQUEST_TIME" }));
     const meta = docName("fbmeta/" + uid);
-    const mw = !m ? { update: { name: meta, fields: { n: fsVal(1), w: fsVal(1) } }, updateTransforms: T("start", "last") } : fresh ? { update: { name: meta, fields: { n: fsVal(1), w: fsVal(w + 1) } }, updateMask: { fieldPaths: ["n", "w"] }, updateTransforms: T("start", "last") } : { update: { name: meta, fields: { n: fsVal(n + 1) } }, updateMask: { fieldPaths: ["n"] }, updateTransforms: T("last") };
-    const id = !m ? `${uid}_1_1` : fresh ? `${uid}_${w + 1}_1` : `${uid}_${w}_${n + 1}`;
+    const mw = !m ? { update: { name: meta, fields: { n: fsVal(1), w: fsVal(1) } }, updateTransforms: T("start", "last") } : fresh2 ? { update: { name: meta, fields: { n: fsVal(1), w: fsVal(w + 1) } }, updateMask: { fieldPaths: ["n", "w"] }, updateTransforms: T("start", "last") } : { update: { name: meta, fields: { n: fsVal(n + 1) } }, updateMask: { fieldPaths: ["n"] }, updateTransforms: T("last") };
+    const id = !m ? `${uid}_1_1` : fresh2 ? `${uid}_${w + 1}_1` : `${uid}_${w}_${n + 1}`;
     const ai = appInfo(), f = { type: fsVal(FB.type), message: fsVal(msg), app: fsVal(`${ai ? ai.versionName : "web"} · content v${APP.contentVersion}`) };
     if (name) f.name = fsVal(name.slice(0, 80));
     if (mail) f.email = fsVal(mail.slice(0, 120));
@@ -19362,7 +20034,7 @@ ${APP.name} · content v${APP.contentVersion}`;
   var UPD_LATER = {};
   window.showUpdateBanner = function(kind, info, url, version, manual, notes) {
     if (!manual && UPD_LATER[kind + version]) return;
-    if (cur().s === "quiz") {
+    if (playing()) {
       UPD_PENDING.push([kind, info, url, version, true, notes]);
       return;
     }
@@ -19424,7 +20096,7 @@ ${APP.name} · content v${APP.contentVersion}`;
     };
   }
   function flushUpdates() {
-    if (!UPD_PENDING.length || cur().s === "quiz") return;
+    if (!UPD_PENDING.length || playing()) return;
     const list = UPD_PENDING;
     UPD_PENDING = [];
     setTimeout(() => list.forEach((a) => window.showUpdateBanner?.(...a)), 600);
@@ -19440,6 +20112,14 @@ ${APP.name} · content v${APP.contentVersion}`;
       quitQuiz();
       return true;
     }
+    if (cur().s === "rain") {
+      rainBack();
+      return true;
+    }
+    if (cur().s === "pairs") {
+      pairsBack();
+      return true;
+    }
     if (back()) return true;
     if (cur().s === "home" && cur().tab !== "learn") {
       cur().tab = "learn";
@@ -19451,7 +20131,7 @@ ${APP.name} · content v${APP.contentVersion}`;
   function renderScreen(scrollTop) {
     const c = cur();
     const app = $("#app");
-    const R = {
+    const R2 = {
       welcome: vWelcome,
       lvtest: vLvTest,
       badges: vBadges,
@@ -19479,10 +20159,14 @@ ${APP.name} · content v${APP.contentVersion}`;
       quizhub: vQuizHub,
       settings: vSettings,
       quiz: vQuiz,
-      result: vResult
+      result: vResult,
+      rain: vRain,
+      pairs: vPairs,
+      puzzle: vPuzzle,
+      gameover: vGameOver
     }[c.s];
-    app.innerHTML = R ? R(c) : "";
-    const noNav = c.s === "quiz" || c.s === "result" || c.s === "welcome" || c.s === "lvtest";
+    app.innerHTML = R2 ? R2(c) : "";
+    const noNav = playing() || ["result", "gameover", "welcome", "lvtest"].includes(c.s);
     app.classList.toggle("noNav", noNav);
     let nav = $(".nav");
     if (!nav) {
@@ -19503,8 +20187,11 @@ ${APP.name} · content v${APP.contentVersion}`;
       if (qz().qs[qz().i].kind === "build") bDraw();
     } else {
       stopTimer();
-      flushUpdates();
+      if (!playing()) flushUpdates();
     }
+    rainLoop();
+    pairsLeft();
+    puzzleLeft();
     if (FUN_SCREENS.includes(c.s)) setTimeout(funCheck, 350);
     if (c.s === "trick") tSwipe();
     if (c.after) {

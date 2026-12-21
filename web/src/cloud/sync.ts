@@ -9,6 +9,7 @@ import { render } from "../core/router";
 import { S, ST, weekStart } from "../core/state";
 import { cnt, streak } from "../core/streak";
 import { wkState } from "../features/progress";
+import { gamesMerge } from "../features/games/shared";
 import { srsMerge } from "../features/review";
 import { expose } from "../core/bridge";
 
@@ -33,7 +34,7 @@ const savedEmail = () => { const e = SES!.email || "";
 function summary(){ const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum / ST.quiz.taken) : 0; const ai = appInfo();
   return {name: SES!.name || "", email: savedEmail(), words: learnedCount(), quizzes: ST.quiz.taken, avg, best: ST.quiz.best || 0,
     streak: streak(), days: ST.days.length, xp: xpTotal(), weekXp: xpWeek(), last: new Date(), app: (ai ? ai.versionName : "web") + " · content v" + APP.contentVersion,
-    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords, tricks: ST.tricks, lsDone: ST.lsDone, paid: ST.paid, srs: ST.srs, lbNick: ST.lbNick, profile: ST.profile, lbShow: !!S().lbShow, lbShowAt: ST.lbShowAt || 0, bonus: ST.bonus, badges: ST.badges, spent: ST.spent, freezes: ST.freezes, wk: ST.wk, cnt: ST.cnt})}; }
+    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords, tricks: ST.tricks, lsDone: ST.lsDone, paid: ST.paid, srs: ST.srs, lbNick: ST.lbNick, profile: ST.profile, lbShow: !!S().lbShow, lbShowAt: ST.lbShowAt || 0, bonus: ST.bonus, badges: ST.badges, spent: ST.spent, freezes: ST.freezes, wk: ST.wk, cnt: ST.cnt, games: ST.games})}; }
 export async function cloudPush(keepalive?: any){ if (!cloudOn() || !SES) return; if (!CLOUD.pulled){ CLOUD.dirty = true; return; }
   CLOUD.saving = true; CLOUD.dirty = false; updateSavedLine();
   try{ const f: any = {}; const s: any = summary(); for (const k in s) f[k] = fsVal(s[k]);
@@ -86,6 +87,7 @@ function mergeCloud(raw: unknown){ const c: any = cleanCloud(raw); if (!c || typ
   if (c.cnt){ const m: any = cnt(); for (const [k, v] of Object.entries(c.cnt)) if (k === "since" ? v && (!m.since || v < m.since) : (+(v as any) || 0) > (+m[k] || 0)){ m[k] = v; changed = true; } }
   for (const [k, v] of Object.entries(c.bonus || {})) if (!ST.bonus[k]){ (ST.bonus[k] as any) = v; changed = true; }
   if (c.srs && srsMerge(c.srs)) changed = true;
+  if (gamesMerge(c.games)) changed = true;
   if (c.profile && c.profile.name && !(ST.profile && ST.profile.name)){ ST.profile = Object.assign({}, c.profile); changed = true; }
   // "Show me on the leaderboard" belongs to the account: the newer choice wins (a fresh phone takes the account's choice)
   if (typeof c.lbShow === "boolean" && (ST.lbShowAt == null || (c.lbShowAt || 0) > ST.lbShowAt)){ S().lbShow = c.lbShow; ST.lbShowAt = c.lbShowAt || 0; changed = true; }

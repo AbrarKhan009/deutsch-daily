@@ -5,10 +5,21 @@
     "notes": "🔒 Security update: safer Google sign-in (the sign-in no longer passes through the browser history), your sign-in is stored encrypted on the phone, and other apps can't pretend to be Deutsch Daily."
   },
   "content": {
-    "version": 49,
-    "date": "2026-12-14",
+    "version": 50,
+    "date": "2026-12-21",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 50,
+        "notes": [
+          "🎮 New: three games (Home and Quiz tab), all free and offline",
+          "🌧️ Artikel-Regen: nouns fall from the sky — tap der, die or das before they land. 3 lives, and it gets faster",
+          "🃏 Bilderpaare: turn over cards and find the picture and its German word, read aloud every time",
+          "🔤 Worträtsel: one hidden 5-letter word a day, the same for everyone. 6 tries, hints if you need them, and you can share your result",
+          "📝 Words you miss in a game go to your wrong answers. Games give up to 150 points a day",
+          "🛠️ Fixed: some quiz answers looked different from the others (gold, small or with lines) or could not be seen"
+        ]
+      },
       {
         "version": 49,
         "notes": [

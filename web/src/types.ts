@@ -120,6 +120,8 @@ export interface State {
   lbNick?: { on: boolean; nick: string; at: number };
   lbShowAt?: number;
   revDay?: string;
+  /** results of the games (features/games/shared.ts) */
+  games: { day: string; pts: number; rain: number; pairs: Record<string, number>; puz: Record<string, number>; cur?: { d: string; g: string[]; h: number } };
   /** this week's challenge counters */
   wk?: { w: string; quiz: number; perfect: number; done: string };
 }

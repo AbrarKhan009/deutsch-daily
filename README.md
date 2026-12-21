@@ -36,6 +36,7 @@
 | 📦 **Präpositionen mit Bildern** | Picture cards (Wo ist die Katze?), Wo/Wohin, always Dativ/Akkusativ, time, verbs with prepositions, 31 practice sentences and a picture quiz |
 | 💡 **Tricks & Tipps** | 23 short tricks (der/die/das endings, verb position, im/ins, verb families, easy-to-mix-up words) with swipe cards, a daily tip and quizzes incl. a sentence builder |
 | ✅ **Quizzes that teach** | Article quiz, meanings DE↔EN, opposites, fill-the-gap, conjugation, grammar — each answer shows *your answer / correct answer / why* |
+| 🎮 **Games** | *Artikel-Regen* (tap der, die or das before the noun lands), *Bilderpaare* (find picture + word) and *Worträtsel* (one hidden word a day, the same for everyone) — missed words go to the wrong answers |
 | ⭐ **Saved & Wrong lists** | Star any question; wrong answers are collected for practice and removed once you get them right |
 | 🌙 **Comfortable design** | Light and soft dark mode, three text sizes, sounds made with Web Audio (no audio files) |
 | ☁️ **Accounts & online progress** | Sign in with Google, email or just a username — progress saves online automatically and merges on a new phone |

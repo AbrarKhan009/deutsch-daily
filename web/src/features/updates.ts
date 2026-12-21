@@ -1,7 +1,7 @@
 import { APK_URL, APP, LOGO_SVG } from "../core/config";
 import { esc } from "../core/dom";
 import { native, openUrl } from "../core/native";
-import { cur } from "../core/router";
+import { playing } from "../core/router";
 import { closeSheet, openSheet } from "../core/ui";
 
 /* ---------- update banner (called from Android) ---------- */
@@ -12,7 +12,7 @@ let UPD_PENDING: any = [];
 const UPD_LATER: any = {};
 window.showUpdateBanner = function(kind: any, info: any, url: any, version: any, manual: any, notes: any){
   if (!manual && UPD_LATER[kind + version]) return;
-  if (cur().s === "quiz"){ UPD_PENDING.push([kind, info, url, version, true, notes]); return; }   // don't interrupt a quiz
+  if (playing()){ UPD_PENDING.push([kind, info, url, version, true, notes]); return; }   // don't interrupt a quiz or a game
   if (kind === "apk") return showApkUpdate(info, url, version, notes);
   if (UPD_SHOWING === "apk") return;   // the app update is more important; new content comes with it anyway
   UPD_SHOWING = "content";
@@ -48,5 +48,5 @@ function showApkUpdate(info: any, _url: any, version: any, notes: any){
   sh.querySelector<HTMLElement>("#uYes")!.onclick = () => { UPD_SHOWING = ""; closeSheet(); openUrl(APK_URL); };   // always the official download page, never a link from version.json
   sh.querySelector<HTMLElement>("#uNo")!.onclick = () => { UPD_SHOWING = ""; closeSheet(); UPD_LATER["apk" + version] = 1; };
 }
-export function flushUpdates(){ if (!UPD_PENDING.length || cur().s === "quiz") return;
+export function flushUpdates(){ if (!UPD_PENDING.length || playing()) return;
   const list: any = UPD_PENDING; UPD_PENDING = []; setTimeout(() => list.forEach((a: any) => window.showUpdateBanner?.(...(a as [string, string, string?]))), 600); }

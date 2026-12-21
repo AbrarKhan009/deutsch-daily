@@ -4,6 +4,7 @@ import { WORDS } from "../web/src/content/parse";
 import { CATEGORIES } from "../web/src/content/words";
 import { LESSONS } from "../web/src/content/grammar";
 import { LESSON_TR } from "../web/src/content/lessons_tr";
+import { PUZZLE_WORDS } from "../web/src/content/puzzle";
 import type { Word } from "../web/src/types";
 
 interface LessonQ { a: string; options: string[] }
@@ -52,9 +53,18 @@ for (const [id, L] of Object.entries(lessons)) {
   else t.forEach((x, i) => { if (!x[0] || !x[1]) bad(`lesson ${id} q${i}: empty translation`); });
 }
 
+// daily word puzzle: 5 letters that are on its keyboard, every word known to the app (for its meaning), none twice
+const puzzle = new Set<string>();
+for (const p of PUZZLE_WORDS) {
+  if (!/^[A-Za-zÄÖÜäöü]{5}$/.test(p)) bad(`puzzle word ${p}: needs 5 letters`);
+  if (!WORDS.some(w => w.de === p)) bad(`puzzle word ${p}: not in the word list`);
+  if (puzzle.has(p.toLowerCase())) bad(`puzzle word ${p}: twice`);
+  puzzle.add(p.toLowerCase());
+}
+
 const counts: Record<string, number> = {};
 for (const w of WORDS) counts[w.type] = (counts[w.type] ?? 0) + 1;
-console.log(`words: ${WORDS.length} in ${CATEGORIES.length} categories`, counts, `· lessons: ${Object.keys(lessons).length}`);
+console.log(`words: ${WORDS.length} in ${CATEGORIES.length} categories`, counts, `· lessons: ${Object.keys(lessons).length} · puzzle words: ${puzzle.size}`);
 console.log(`(${otherForm} noun examples use another form of the noun — OK)`);
 console.log(problems.length ? `${problems.length} problem(s)` : "all checks passed");
 process.exitCode = problems.length ? 1 : 0;

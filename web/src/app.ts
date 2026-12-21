@@ -1,12 +1,16 @@
 import { vAdmin } from "./cloud/admin";
 import { vLeaderboard } from "./cloud/leaderboard";
 import { $ } from "./core/dom";
-import { back, cur, render, section } from "./core/router";
+import { back, cur, playing, render, section } from "./core/router";
 import { TURNS, stopTurns } from "./core/speech";
 import { ICON, closeSheet, sheetOpen } from "./core/ui";
 import { vBookmarks } from "./features/bookmarks";
 import { vDict } from "./features/dictionary";
 import { vExSet, vExSpeak, vExWrite, vExam } from "./features/exam";
+import { pairsBack, pairsLeft, vPairs } from "./features/games/pairs";
+import { puzzleLeft, vPuzzle } from "./features/games/puzzle";
+import { rainBack, rainLoop, vRain } from "./features/games/rain";
+import { vGameOver } from "./features/games/shared";
 import { vGrammar, vGroup, vLesson } from "./features/grammar";
 import { vHome } from "./features/home";
 import { picAutoSay } from "./features/pictures";
@@ -25,14 +29,16 @@ import { act } from "./core/act";
 window.appBack = function(){
   if (sheetOpen){ closeSheet(); return true; }
   if (cur().s === "quiz"){ quitQuiz(); return true; }
+  if (cur().s === "rain"){ rainBack(); return true; }
+  if (cur().s === "pairs"){ pairsBack(); return true; }
   if (back()) return true;
   if (cur().s === "home" && cur().tab !== "learn"){ cur().tab = "learn"; render(); return true; }
   return false; };
 export function renderScreen(scrollTop: any){ const c = cur(); const app = $("#app");
   const R = {welcome:vWelcome, lvtest:vLvTest, badges:vBadges, tricks:vTricks, tgroup:vTGroup, trick:vTrick, admin:vAdmin, leaderboard:vLeaderboard, dict:vDict, reading:vReading, story:vStory, exam:vExam, exset:vExSet, exwrite:vExWrite, exspeak:vExSpeak, home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
-    lesson:vLesson, quizhub:vQuizHub, settings:vSettings, quiz:vQuiz, result:vResult}[c.s];
+    lesson:vLesson, quizhub:vQuizHub, settings:vSettings, quiz:vQuiz, result:vResult, rain:vRain, pairs:vPairs, puzzle:vPuzzle, gameover:vGameOver}[c.s];
   app.innerHTML = R ? R(c) : "";
-  const noNav = c.s === "quiz" || c.s === "result" || c.s === "welcome" || c.s === "lvtest";
+  const noNav = playing() || ["result", "gameover", "welcome", "lvtest"].includes(c.s);
   app.classList.toggle("noNav", noNav);
   let nav = $<HTMLElement>(".nav"); if (!nav){ nav = document.createElement("nav"); nav.className = "nav"; document.body.appendChild(nav); }
   nav.classList.toggle("hide", noNav);
@@ -42,7 +48,8 @@ export function renderScreen(scrollTop: any){ const c = cur(); const app = $("#a
   document.documentElement.style.setProperty("--navH", noNav ? "0px" : nav.offsetHeight + "px");   // bottom buttons (Start quiz) sit above the menu, never on top of it
   if (scrollTop) window.scrollTo(0, 0);
   if (c.s !== "exset" && c.s !== "story") stopTurns(); else if (TURNS.key && !TURNS.key.endsWith("-" + c.id) && !TURNS.key.includes("-" + c.id + "-")) stopTurns();   // left the text: stop the voice (before a quiz question speaks its word)
-  if (c.s === "quiz"){ startTimer(); picAutoSay(); if (qz().qs[qz().i].kind === "build") bDraw(); } else { stopTimer(); flushUpdates(); }
+  if (c.s === "quiz"){ startTimer(); picAutoSay(); if (qz().qs[qz().i].kind === "build") bDraw(); } else { stopTimer(); if (!playing()) flushUpdates(); }
+  rainLoop(); pairsLeft(); puzzleLeft();   // a game runs only while its screen is open
   if (FUN_SCREENS.includes(c.s)) setTimeout(funCheck, 350);   // levels, badges, goals: only on calm screens, never mid-task   // leaving the screen stops a conversation
   if (c.s === "trick") tSwipe();
   if (c.after){ const f = c.after; c.after = null; f(); } }

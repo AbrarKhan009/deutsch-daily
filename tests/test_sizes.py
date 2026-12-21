@@ -19,6 +19,13 @@ SCREENS = {
  "exspeak": "[{s:'exspeak',lv:'A1',id:EXAM.A1.sprechen[0].id}]",
  "tricks": "[{s:'tricks'}]", "tgroup": "[{s:'tgroup',id:TRICK_GROUPS[0].id}]", "trick": "[{s:'trick',id:Object.keys(TRICK)[0]}]",
 }
+# games: each screen in the state with the most on it
+GAMES = {
+ "rain_start": "go('rain')", "rain": "go('rain');rainStart();RAIN.queue.unshift(...rainWords().sort((a,b)=>b.de.length-a.de.length).slice(0,3))",
+ "pairs_6": "pairsStart(6);PAIRS.found=PAIRS.cards.map(c=>c.id);render()", "pairs_10": "pairsStart(10);PAIRS.found=PAIRS.cards.map(c=>c.id);render()", "pairs_closed": "pairsStart(8)",
+ "gameover": "pairsStart(6);PAIRS.cards.forEach((c,i)=>{if(!PAIRS.found.includes(c.id)){pairsTap(i);pairsTap(PAIRS.cards.findIndex((x,k)=>k!==i&&x.id===c.id))}})",
+ "puzzle": "delete ST.games.puz[todayStr()];ST.games.cur={d:todayStr(),g:['kasse','stein','wwwww'],h:2};go('puzzle')", "puzzle_end": "ST.games.puz[todayStr()]=3;go('puzzle')",
+}
 QUIZZES = {"quiz_art": "startQuiz('article')", "quiz_mixed": "startQuiz('mixed')", "quiz_pic": "startQuiz('pics')", "quiz_lesson": "startQuiz('lesson', Object.keys(LESSONS)[0])"}
 CHECK = """() => { const W = innerWidth, bad = [];
   if (document.documentElement.scrollWidth > W + 1) bad.push('page scrolls sideways: ' + document.documentElement.scrollWidth);
@@ -34,16 +41,18 @@ async def main():
     res = {}
     async with async_playwright() as p:
         b = await p.chromium.launch(channel="chrome")
-        for w, h in SIZES:
+        turn = asyncio.Semaphore(4)   # four sizes at a time
+        async def size(w, h):
+          async with turn:
             ctx = await b.new_context(viewport={"width": w, "height": h}, device_scale_factor=1)
             await ctx.add_init_script("window.__noWelcome=1;window.__noFun=1;window.__csp=[];document.addEventListener('securitypolicyviolation',e=>__csp.push(e.violatedDirective+' '+e.blockedURI))")
             pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)))
             await pg.goto(URL); await pg.wait_for_timeout(300)
             await pg.evaluate("WORDS.slice(0, 30).forEach(w => ST.learned[w.id] = Date.now()); save()")
-            for name, st in list(SCREENS.items()) + list(QUIZZES.items()):
-                if name.startswith("quiz_"): await pg.evaluate("STACK=[{s:'quizhub'}];" + st)
+            for name, st in list(SCREENS.items()) + list(QUIZZES.items()) + list(GAMES.items()):
+                if name.startswith("quiz_") or name in GAMES: await pg.evaluate("STACK=[{s:'quizhub'}];" + st)
                 else: await pg.evaluate(f"STACK={st};render(true)")
-                await pg.wait_for_timeout(150)
+                await pg.wait_for_timeout(1300 if name in ("rain", "gameover") else 150)
                 r = await pg.evaluate(CHECK)
                 if r["bad"]: res[f"{w}x{h} {name}"] = r["bad"]
                 if name in ("home", "quiz_art", "category", "settings", "story") and (w, h) in [(320, 568), (768, 1024), (1280, 800), (915, 412)]:
@@ -55,8 +64,9 @@ async def main():
             want = {(320, 568): (320, "15.04px"), (393, 852): (393, "16px"), (768, 1024): (720, "17.92px"), (1024, 1366): (860, "19.52px"), (1280, 800): (860, "19.52px"), (915, 412): (720, "16px")}.get((w, h))
             if want and (m["appW"], m["font"]) != want: res[f"{w}x{h} layout"] = [f"width {m['appW']} text {m['font']}, expected {want}"]
             await ctx.close()
+        await asyncio.gather(*[size(w, h) for w, h in SIZES])
         await b.close()
     for k, v in res.items(): print("✗", k, "→", "; ".join(v))
-    print("checked", len(SIZES), "sizes x", len(SCREENS) + len(QUIZZES), "screens")
+    print("checked", len(SIZES), "sizes x", len(SCREENS) + len(QUIZZES) + len(GAMES), "screens")
     print("\n" + ("ALL PASSED" if not res else "FAILED: %d problems" % len(res))); raise SystemExit(1 if res else 0)
 asyncio.run(main())

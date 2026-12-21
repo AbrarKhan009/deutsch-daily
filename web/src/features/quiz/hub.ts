@@ -5,6 +5,7 @@ import { LESSON_TOPICS, hasLesson } from "../../core/lexicon";
 import { ST } from "../../core/state";
 import { ICON, openSheet } from "../../core/ui";
 import { examCard } from "../exam";
+import { gamesCard } from "../games/shared";
 import { bmCount } from "../reading";
 import { srsDue, srsFill } from "../review";
 import { expose } from "../../core/bridge";
@@ -14,7 +15,7 @@ import { type Call, act } from "../../core/act";
 export function vQuizHub(){ return `<div class="top"><h1>Quiz</h1><div class="sub">Practise with instant explanations</div></div><div class="wrap">${quizHubBody()}</div>`; }
 function quizHubBody(){
   const row = (ico: any, t: any, d: any, call: Call) => `<div class="item" ${act("click", call)}><div class="ico">${ico}</div><div class="grow"><div class="t">${t}</div><div class="d">${d}</div></div><span class="chev">›</span></div>`;
-  return examCard() + lbCard() + `<div class="sigCard" ${act("click", ["startQuiz", "article"])} style="margin-top:12px"><div class="arts"><span class="c-der">der</span><span class="c-die">die</span><span class="c-das">das</span></div>
+  return gamesCard() + examCard() + lbCard() + `<div class="sigCard" ${act("click", ["startQuiz", "article"])} style="margin-top:12px"><div class="arts"><span class="c-der">der</span><span class="c-die">die</span><span class="c-das">das</span></div>
       <div style="font-weight:800;margin-top:4px">Article quiz</div><div class="sub">The #1 skill in German — guess the gender of each noun</div></div>
     <div class="card list" style="padding:4px 16px">
       ${row("🖼️","Picture quiz","See it, read it or hear it",["picPicker"])}

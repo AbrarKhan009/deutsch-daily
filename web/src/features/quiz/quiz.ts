@@ -59,14 +59,16 @@ export function vQuiz(){ const q = qz().qs[qz().i]; const saved = ST.saved.some(
     <button class="iconBtn star ${saved?"on":""}" ${act("click", ["toggleSave", THIS])} aria-label="Save question">${ICON.star}</button></div>
     ${S().timer ? `<div class="timer" id="timer"><span class="tclock">⏱</span><div class="tbar"><i id="tbar"></i></div><b id="tsec">${timeLimit()}</b></div>` : ""}
     ${q.kind === "build" ? buildView(q) : `<div class="qcard"><div class="qsub">${esc(q.sub)}</div>${q.scene ? `<div class="pScene qScene">${prepSvg(q.scene)}</div>` : ""}${isPicQ(q) ? picQuestion(q) : `<div class="qq">${qq}</div>`}${q.hint?`<div class="qhint">${esc(q.hint)}</div>`:'<div class="qhint"></div>'}</div>
-    <div class="opts ${isArt && (q.options as any).length===3 && !q.lesson ? "artOpts":""}${picOpts(q) ? "picOpts" : ""}">${(q.options as any).map((o: any, i: any) => `<button class="opt o-${esc(o.toLowerCase())}" data-i="${i}" ${act("click", ["answer", (i)])}>${esc(o)}</button>`).join("")}</div>${low ? picFoot(q) : ""}
+    <div class="opts ${isArt && (q.options as any).length===3 && !q.lesson ? "artOpts":""}${picOpts(q) ? "picOpts" : ""}">${(q.options as any).map((o: any, i: any) => `<button class="opt${/^(der|die|das)$/.test(o) ? " o-" + o : ""}" data-i="${i}" ${act("click", ["answer", (i)])}>${esc(o)}</button>`).join("")}</div>${low ? picFoot(q) : ""}
     <div class="fb" id="fb"></div>`}${low ? "</div>" : ""}`; }
+// "Danke schön! = Thank you very much!" already ends with a sign: no second full stop after it ("..." stays)
+const oneStop = (s: unknown) => String(s).replace(/(^|[^.])([.!?…])\.(?!\.)/g, "$1$2");
 export function answer(i: any){ if (qz().answered) return; qz().answered = true; stopTimer();
   const q = qz().qs[qz().i], timeout = i < 0, pick = timeout ? null : typeof i === "string" ? i : (q.options as any)[i], ok = !timeout && (pick === q.a || ((q.alt || []) as any).includes(pick));
   document.querySelectorAll<HTMLElement>(".opt").forEach((b, j) => { const o = (q.options as any)[j];
     if (o === q.a) b.classList.add("ok"); else if (j === i) b.classList.add("bad"); else b.classList.add("dim"); });
-  if (ok){ qz().score++; ((qz().ok = qz().ok || []) as any).push(q.key); SFX.right(); if (isPicQ(q)) picMark(q); const k = ST.wrong.findIndex(x => (x as any).key === q.key); if (k >= 0) ST.wrong.splice(k, 1); }
-  else { if (timeout) SFX.timeUp(); else SFX.wrong(); if (!ST.wrong.some(x => (x as any).key === q.key)) ST.wrong.unshift(stripQ(q)); }
+  if (ok){ qz().score++; ((qz().ok = qz().ok || []) as any).push(q.key); SFX.right(); if (isPicQ(q)) picMark(q); dropWrong(q.key); }
+  else { if (timeout) SFX.timeUp(); else SFX.wrong(); addWrong(q); }
   if (qz().type === "review"){ const wid = qWordId(q); if (wid) srsAnswer(wid, ok); }
   save();
   const fb = $("#fb"); fb.className = "fb " + (ok ? "good" : "wrong");
@@ -75,7 +77,7 @@ export function answer(i: any){ if (qz().answered) return; qz().answered = true;
   fb.innerHTML = `<div class="ttl">${title}${wid || spk ? `<span class="fbBtns">${wid ? bmBtn(wid) : ""}${spk ? `<button class="spk" ${act("click", ["qzSpeak"])} aria-label="Listen">🔊</button>` : ""}</span>` : ""}</div>
     <div class="ans">${ok ? `Your answer: <b>${esc(optText(q, pick))}</b>` : `Your answer: <b style="color:var(--bad)">${timeout ? "— (no answer)" : esc(optText(q, pick))}</b><br>Correct answer: <b style="color:var(--ok)">${esc(optText(q, q.a))}</b>`}</div>
     ${q.full ? `<div class="sent"><div class="de">${esc(q.full)}</div>${q.tr ? `<div class="en">🇬🇧 ${esc(q.tr)}</div>` : ""}</div>` : ""}
-    <div class="why">${esc(q.explain)}</div>${ok ? "" : tenseTip(q, pick)}
+    <div class="why">${esc(oneStop(q.explain))}</div>${ok ? "" : tenseTip(q, pick)}
     <button class="btn full" ${act("click", ["nextQ"])}>${qz().i + 1 < qz().qs.length ? "Next" : "See result"}</button>`;
   if (q.kind === "build"){ bDraw(); const ba = $("#bAns"); if (ba) ba.classList.add(ok ? "ok" : "bad"); }
   requestAnimationFrame(() => fb.classList.add("show")); }
@@ -100,6 +102,9 @@ function tickTimer(){ if (!TMR) return; const now = performance.now();
   box.classList.toggle("low", sec <= softWin());
   if (left <= 0) answer(-1); }
 const stripQ = (q: any) => ({key:q.key, kind:q.kind, sub:q.sub, q:q.q, hint:q.hint||"", options:q.options.slice(), a:q.a, explain:q.explain, lesson:q.lesson||null, full:q.full||"", tr:q.tr||"", alt:q.alt||[], scene:q.scene||""});
+/** The "Wrong" list: a missed question goes in once, a right answer takes it out (quizzes and games). */
+export const addWrong = (q: any) => { if (!ST.wrong.some(x => (x as { key: string }).key === q.key)) ST.wrong.unshift(stripQ(q)); };
+export const dropWrong = (key: unknown) => { const k = ST.wrong.findIndex(x => (x as { key: string }).key === key); if (k >= 0) ST.wrong.splice(k, 1); };
 function nextQ(){ qz().i++; qz().answered = false; if (qz().i < qz().qs.length){ render(true); return; } finishQuiz(); }
 function toggleSave(btn: any){ const q = qz().qs[qz().i]; const k = ST.saved.findIndex(x => (x as any).key === q.key);
   if (k >= 0){ ST.saved.splice(k, 1); btn.classList.remove("on"); toast("Removed from Saved"); }

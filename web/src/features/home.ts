@@ -10,6 +10,7 @@ import { streak } from "../core/streak";
 import { bmIds } from "./bookmarks";
 import { dictBar } from "./dictionary";
 import { examCard } from "./exam";
+import { gamesCard } from "./games/shared";
 import { funCard, wotdCard } from "./progress";
 import { qListTab } from "./quiz/hub";
 import { lsDone } from "./quiz/quiz";
@@ -38,7 +39,7 @@ export function todayCard(){ const ids = todayWords(); const done = ids.filter(i
 function learnTab(){
   const total = WORDS.length, n = learnedCount();
   // the main action (today's words) comes first, so it is visible without scrolling
-  let h = todayCard() + dictBar() + funCard() + remCard() + lbAskCard() + lbCard() + (S().hWotd ? wotdCard() : "") + (S().hTip ? tipCard() : "") + (S().hExam ? examCard() : "") + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + reviewCard() +
+  let h = todayCard() + dictBar() + funCard() + remCard() + lbAskCard() + lbCard() + gamesCard() + (S().hWotd ? wotdCard() : "") + (S().hTip ? tipCard() : "") + (S().hExam ? examCard() : "") + `<div class="sec" style="margin-top:12px">Vocabulary</div>` + reviewCard() +
     `<div class="card" ${act("click", ["navTo", "words"])} style="cursor:pointer"><div class="row"><div class="ico">📚</div><div class="grow"><div style="font-weight:800">All words & categories</div>
     <div class="sub">${n} of ${total} learned · ${CATEGORIES.length} categories</div><div class="bar" style="margin-top:8px"><i style="width:${n*100/total}%"></i></div></div><span class="chev">›</span></div></div>`;
   h += readingCard() + `<div class="sec">Grammar</div>` + tricksEntry() + prepEntry() + groupCards();
