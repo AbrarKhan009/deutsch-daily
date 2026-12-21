@@ -124,7 +124,7 @@ GitHub Actions (`.github/workflows/`):
 
 1. **ci.yml** – on every push: static checks + Trivy security scan → build + all browser tests.
 2. **smoke.yml** – after every GitHub Pages deploy and daily: checks the live site and the signed update.
-3. **firebase-hosting.yml** – deploys the Google sign-in return page.
+3. **firebase-hosting.yml** – deploys the Google sign-in return page. No stored key: GitHub signs in to Google as `github-hosting-deploy`, which can only publish Hosting.
 
 ## 🚀 How to release
 

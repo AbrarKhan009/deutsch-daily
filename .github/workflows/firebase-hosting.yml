@@ -5,21 +5,32 @@ on:
     branches: [main]
     paths: ["firebase/hosting/**", ".github/workflows/firebase-hosting.yml"]
   workflow_dispatch:
-# Third-party actions are pinned to exact commits (a moved tag can't change what runs with the Firebase key),
-# and the job's GitHub token can only read the repo.
+# No key is stored anywhere: GitHub proves to Google which repo, branch and workflow is running, and gets a
+# short-lived login for github-hosting-deploy, an account that can only publish Firebase Hosting.
+# Google accepts only this workflow file on main, so renaming this file breaks the deploy.
+# Third-party actions are pinned to exact commits (a moved tag can't change what runs with that login).
 permissions:
   contents: read
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write   # lets this job ask GitHub for its identity token
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803   # v6.1.0
         with:
           persist-credentials: false
-      - uses: FirebaseExtended/action-hosting-deploy@500ac625ca2dd40cbd15f7659af953801858032a   # v0.11.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce   # v7.2.0
         with:
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          projectId: deutsch-daily-525aa
-          channelId: live
-          entryPoint: firebase/hosting
-          firebaseToolsVersion: 15.39.0   # pinned: this step holds the Firebase key
+          node-version: 24
+      - name: Install the Firebase tool (before the login exists)
+        run: npm install --prefix "$RUNNER_TEMP/fb" --ignore-scripts --no-audit --no-fund firebase-tools@15.39.0
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77   # v3.1.0
+        with:
+          workload_identity_provider: projects/43833341277/locations/global/workloadIdentityPools/github/providers/deutsch-daily-repo
+          service_account: github-hosting-deploy@deutsch-daily-525aa.iam.gserviceaccount.com
+      - name: Publish
+        working-directory: firebase/hosting
+        run: node "$RUNNER_TEMP/fb/node_modules/firebase-tools/lib/bin/firebase.js" deploy --only hosting --project deutsch-daily-525aa --non-interactive
