@@ -670,3 +670,29 @@ body:has(.pz:not(.over)) .toast{bottom:178px}   /* above the keyboard */
 .qitem.mxTop .t{font-weight:800}
 .mxSub{margin:-4px 4px 10px}
 .mxWarn{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--badSoft);font-size:.9rem;line-height:1.45}
+/* 🗣️ Sprich mit Lena: chat bubbles and the answer box */
+.tkGoal{margin-bottom:14px}
+.tkLog{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.tkMsg{display:flex;align-items:flex-end;gap:8px;max-width:100%}
+.tkMsg.me{justify-content:flex-end}
+.tkAv{flex:none;width:34px;height:34px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-size:1.1rem}
+.tkBub{max-width:78%;padding:10px 14px;border-radius:18px;line-height:1.45;overflow-wrap:anywhere;box-shadow:var(--shadow)}
+.tkMsg.bot .tkBub{background:var(--card);border-bottom-left-radius:6px}
+.tkMsg.me .tkBub{background:var(--der);color:#fff;border-bottom-right-radius:6px}
+.tkMsg.note .tkBub{background:var(--badSoft)}
+.tkEn{font-size:.85rem;opacity:.75;margin-top:4px}
+.tkMsg .tkSpk{flex:none;width:36px;height:36px}
+.tkHint{background:var(--card2);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:.92rem;line-height:1.45}
+.tkIdeas{margin:0 0 6px}
+.tkChips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tkChip{border:1.5px solid var(--line);background:var(--card2);color:var(--text);border-radius:999px;padding:8px 12px;min-height:40px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;text-align:left}
+.tkChip:active{transform:scale(.98)}
+.tkRow{display:flex;gap:8px;align-items:center}
+.tkRow input{flex:1;min-width:0;min-height:46px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font:inherit;font-size:1rem;background:var(--bg);color:var(--text)}
+.tkRow .tkSend{flex:none;width:52px;min-height:46px;padding:0;border-radius:14px}
+.tkMore{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:.88rem}
+.tkSum{margin:14px 0 4px;text-align:left}
+.tkSumRow{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tkSumRow:last-child{border-bottom:0}
+.tkTips{text-align:left;background:var(--card2);border-radius:12px;padding:10px 12px;margin-top:10px;line-height:1.5;font-size:.92rem}
+.tkTips div{margin-top:6px}

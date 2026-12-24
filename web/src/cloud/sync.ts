@@ -34,7 +34,7 @@ const savedEmail = () => { const e = SES!.email || "";
 function summary(){ const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum / ST.quiz.taken) : 0; const ai = appInfo();
   return {name: SES!.name || "", email: savedEmail(), words: learnedCount(), quizzes: ST.quiz.taken, avg, best: ST.quiz.best || 0,
     streak: streak(), days: ST.days.length, xp: xpTotal(), weekXp: xpWeek(), last: new Date(), app: (ai ? ai.versionName : "web") + " · content v" + APP.contentVersion,
-    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords, miss: ST.miss, tricks: ST.tricks, lsDone: ST.lsDone, paid: ST.paid, srs: ST.srs, lbNick: ST.lbNick, profile: ST.profile, lbShow: !!S().lbShow, lbShowAt: ST.lbShowAt || 0, bonus: ST.bonus, badges: ST.badges, spent: ST.spent, freezes: ST.freezes, wk: ST.wk, cnt: ST.cnt, games: ST.games})}; }
+    data: JSON.stringify({learned: ST.learned, bookmarks: ST.bookmarks, saved: ST.saved, wrong: ST.wrong, quiz: ST.quiz, days: ST.days, xp: ST.xp, read: ST.read, exam: ST.exam, picOk: ST.picOk, storyWords: ST.storyWords, miss: ST.miss, talk: ST.talk, tricks: ST.tricks, lsDone: ST.lsDone, paid: ST.paid, srs: ST.srs, lbNick: ST.lbNick, profile: ST.profile, lbShow: !!S().lbShow, lbShowAt: ST.lbShowAt || 0, bonus: ST.bonus, badges: ST.badges, spent: ST.spent, freezes: ST.freezes, wk: ST.wk, cnt: ST.cnt, games: ST.games})}; }
 export async function cloudPush(keepalive?: any){ if (!cloudOn() || !SES) return; if (!CLOUD.pulled){ CLOUD.dirty = true; return; }
   CLOUD.saving = true; CLOUD.dirty = false; updateSavedLine();
   try{ const f: any = {}; const s: any = summary(); for (const k in s) f[k] = fsVal(s[k]);
@@ -78,6 +78,10 @@ function mergeCloud(raw: unknown){ const c: any = cleanCloud(raw); if (!c || typ
   for (const [k, v] of Object.entries(c.storyWords || {})) if (!ST.storyWords[k]){ (ST.storyWords[k] as any) = v; changed = true; }
   ST.tricks = ST.tricks || {};
   for (const [k, v] of Object.entries(c.tricks || {})) if (!(ST.tricks[k] >= (v as any))){ (ST.tricks[k] as any) = v; changed = true; }
+  ST.talk = ST.talk || {};
+  for (const [k, v] of Object.entries(c.talk || {})){ const x = v as { at?: unknown; ok?: unknown; of?: unknown; day?: unknown };   // the newer result of a chat counts; values are checked
+    if (/^[a-z0-9-]{1,30}$/.test(k) && x && typeof x.at === "number" && typeof x.ok === "number" && typeof x.of === "number" && x.ok >= 0 && x.ok <= x.of && x.of <= 50 && typeof x.day === "string" && x.day.length <= 10
+      && !(ST.talk[k] && ST.talk[k]!.at >= x.at)){ ST.talk[k] = { at: x.at, ok: x.ok, of: x.of, day: x.day }; changed = true; } }
   ST.miss = ST.miss || {};
   for (const [k, v] of Object.entries(c.miss || {})) if (k.length <= 200 && typeof v === "number" && Number.isInteger(v) && v > 0 && v <= 9999 && v > (ST.miss[k] || 0)){ ST.miss[k] = v; changed = true; }
   ST.picOk = ST.picOk || {};

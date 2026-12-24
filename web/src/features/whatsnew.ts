@@ -15,7 +15,7 @@ interface Change { version: number; notes: string[]; go?: (string | null)[] }
 const LOG: Change[] = __CHANGELOG__.filter((c: Change) => c.version <= APP.contentVersion);
 // Screens a note may open. The bottom-bar tabs open with navTo, the others with go.
 const TABS = ["words", "grammar", "quizhub", "settings"];
-const SCREENS = new Set([...TABS, "wrong", "reading", "exam", "dict", "rain", "pairs", "puzzle", "tricks", "bookmarks", "leaderboard", "badges", "today"]);
+const SCREENS = new Set([...TABS, "wrong", "talk", "reading", "exam", "dict", "rain", "pairs", "puzzle", "tricks", "bookmarks", "leaderboard", "badges", "today"]);
 const seen = (): number => typeof ST.flags.wnSeen === "number" ? ST.flags.wnSeen : APP.contentVersion;
 
 /** Runs once at start, before trackStart() writes the new version into flags.contentSeen.

@@ -14,6 +14,8 @@ SCREENS = {
  "words": "[{s:'words'}]", "category": "[{s:'words'},{s:'category',id:CATEGORIES[0].id}]", "today": "[{s:'today'}]",
  "grammar": "[{s:'grammar'}]", "group": "[{s:'group',id:GRAMMAR_GROUPS[0].id}]", "lesson": "[{s:'lesson',id:Object.keys(LESSONS)[0]}]",
  "settings": "[{s:'settings'}]", "leaderboard": "[{s:'leaderboard'}]", "badges": "[{s:'badges'}]", "dict": "[{s:'dict',q:'Haus'}]",
+ "talk": "[{s:'talk'}]", "chat": "[{s:'chat',id:'intro',en:true,i:3,tries:2,res:[],name:'Abrar',tips:[],done:false,log:[{who:'bot',de:'Hallo! Ich bin Lena. Wie heißt du?',en:'Hello!'},{who:'me',de:'Ich heiße Abrar Ahmed Khan aus Lahore'},{who:'bot',de:'Wie bitte? Noch einmal, bitte.',note:true},{who:'bot',de:'Wie alt bist du?',en:'How old are you?'}]}]",
+ "chat_end": "[{s:'chat',id:'cafe',i:5,tries:0,res:[{ok:true,said:'Einen Kaffee, bitte.'},{ok:false,said:'Nein, danke.'},{ok:true,said:'Für hier'},{ok:true,said:'Nein, danke. Was kostet das?'},{ok:true,said:'Mit Karte, bitte.'}],name:'',tips:['Kaffee and Tee are der-words: say einen Kaffee.'],done:true,log:[{who:'bot',de:'Vielen Dank! Einen schönen Tag noch!'}]}]",
  "reading": "[{s:'reading'}]", "story": "[{s:'story',id:READING[0].id}]", "exam": "[{s:'exam'}]",
  "exset": "[{s:'exset',lv:'A1',id:EXAM.A1.lesen[0].id}]", "exwrite": "[{s:'exwrite',lv:'A1',id:EXAM.A1.schreiben[0].id}]",
  "exspeak": "[{s:'exspeak',lv:'A1',id:EXAM.A1.sprechen[0].id}]",

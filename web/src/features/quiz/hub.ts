@@ -53,7 +53,7 @@ function savedList(kind: any, L: any){
       <button class="iconBtn" style="width:34px;height:34px" ${act("click", ["ST.__P0__.splice", (i), 1], ["save"], ["render"])} aria-label="Remove">${ICON.close}</button></div>`).join("")}</div>
     ${kind==="wrong"?`<p class="sub" style="text-align:center">Answer a question correctly to remove it from this list.</p>`:""}`; }
 /* the mistakes made more than once come first, with how often; story and exam questions can open their text */
-const SRC_LINK: Record<string, string> = {story: "Open the story ›", exset: "Open the task ›"};
+const SRC_LINK: Record<string, string> = {story: "Open the story ›", exset: "Open the task ›", chat: "Open the chat ›"};
 function wrongList(L: { key: string; q: string; a: string; sub: string; src?: { s: string } | null }[]){
   const all = byMisses(L), top = all.filter(q => missCount(q.key) >= 2), rest = all.filter(q => missCount(q.key) < 2);
   const row = (q: typeof L[number]) => { const n = missCount(q.key);

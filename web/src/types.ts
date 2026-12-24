@@ -107,6 +107,8 @@ export interface State {
   storyWords: Record<string, number>;
   /** how often each question was answered wrong (key → times); stays when the question leaves the Wrong list */
   miss: Record<string, number>;
+  /** talk-back chats done: best answers understood at the first try (ok) of (of), last day, points of the last time */
+  talk: Record<string, { at: number; ok: number; of: number; day: string; gained?: number }>;
   tricks: Record<string, number>;
   spent: Record<string, number>;
   freezes: Record<string, number>;
@@ -150,6 +152,8 @@ export interface Story {
 
 /** The Android app's JavaScript interface (MainActivity.Bridge). Missing in a desktop browser. */
 export interface NativeApp {
+  /** a later app version: listen for German speech; the result comes back in window.talkHeard */
+  listen?(json: string): void;
   appInfo?(): string;
   setDark?(dark: boolean): void;
   checkUpdates?(): void;
@@ -188,6 +192,8 @@ declare global {
     setSystemDark?: (dark: boolean) => void;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- arguments come from Java
     showUpdateBanner?: (...args: any[]) => void;
+    /** the phone heard the learner (a later app version): a JSON list of up to five guesses */
+    talkHeard?: (json: string) => void;
     onGoogleToken?: (idToken: string) => Promise<void>;
     onGoogleCode?: (query: string) => Promise<void>;   // app 1.4.1+
     onGoogleError?: (msg?: string) => void;

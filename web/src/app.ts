@@ -20,6 +20,7 @@ import { qz, quitQuiz, startTimer, stopTimer, vQuiz, vResult } from "./features/
 import { vReading, vStory } from "./features/reading";
 import { vSettings } from "./features/settings";
 import { vWhatsNew } from "./features/whatsnew";
+import { vChat, vTalk } from "./features/talk";
 import { bDraw, tSwipe, vTGroup, vTrick, vTricks } from "./features/tricks";
 import { flushUpdates } from "./features/updates";
 import { vLvTest, vWelcome } from "./features/welcome";
@@ -37,7 +38,7 @@ window.appBack = function(){
   return false; };
 export function renderScreen(scrollTop: any){ const c = cur(); const app = $("#app");
   const R = {welcome:vWelcome, lvtest:vLvTest, badges:vBadges, tricks:vTricks, tgroup:vTGroup, trick:vTrick, admin:vAdmin, leaderboard:vLeaderboard, dict:vDict, reading:vReading, story:vStory, exam:vExam, exset:vExSet, exwrite:vExWrite, exspeak:vExSpeak, exwords:vExWords, home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
-    lesson:vLesson, quizhub:vQuizHub, settings:vSettings, whatsnew:vWhatsNew, quiz:vQuiz, result:vResult, rain:vRain, pairs:vPairs, puzzle:vPuzzle, gameover:vGameOver}[c.s];
+    lesson:vLesson, quizhub:vQuizHub, settings:vSettings, whatsnew:vWhatsNew, talk:vTalk, chat:vChat, quiz:vQuiz, result:vResult, rain:vRain, pairs:vPairs, puzzle:vPuzzle, gameover:vGameOver}[c.s];
   app.innerHTML = R ? R(c) : "";
   const noNav = playing() || ["result", "gameover", "welcome", "lvtest"].includes(c.s);
   app.classList.toggle("noNav", noNav);

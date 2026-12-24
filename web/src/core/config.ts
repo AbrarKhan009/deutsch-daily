@@ -13,7 +13,7 @@ export const GOATCOUNTER = "deutschdaily";
 export const KEY = "dd_state_v1";
 export const DEFAULTS = {settings:{sound:true, volume:"medium", vibrate:true, daily:10, qlen:10, colors:true,
   theme:"system", text:"medium", stats:true, timer:true, timerSecs:30, soundPack:"classic", lbShow:false, examLv:"A1", rainLv:"medium", picSkip:true, voice:"", rate:0.9, wotdLv:"A1", myLv:"A1", hWotd:false, hTip:false, hExam:false, remOn:false, remH:19}, learned:{}, bookmarks:{}, saved:[], wrong:[],
-  quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}, read:{}, exam:{}, exText:{}, picOk:{}, storyWords:{}, miss:{}, tricks:{}, spent:{}, freezes:{}, lsDone:{}, paid:{}, srs:{}, games:{day:"", pts:0, rain:0, pairs:{}, puz:{}}};
+  quiz:{taken:0, pctSum:0}, days:[], today:null, flags:{}, xp:{days:{}}, read:{}, exam:{}, exText:{}, picOk:{}, storyWords:{}, miss:{}, talk:{}, tricks:{}, spent:{}, freezes:{}, lsDone:{}, paid:{}, srs:{}, games:{day:"", pts:0, rain:0, pairs:{}, puz:{}}};
    // "Later" only hides the message until the app is opened again
 export const APK_URL = "https://abrarkhan009.github.io/deutsch-daily/download/DeutschDaily.apk";
 

@@ -37,6 +37,10 @@ function voiceFor(who: any, pool: any){ const rate = +S().rate || 0.9, g = who[0
     return {name: others[others.length - 1] || main, rate: rate * [0.86, 0.8, 0.95][(k - 1) % 3]}; }   // no man's voice known: another voice, slower
   if (g === "f" && k > 1) return others[k - 2] && (man || others.length > 1) ? {name: others[k - 2], rate} : {name: main, rate: rate * [1.12, 0.94, 1.06][(k - 2) % 3]};
   return {name: main, rate}; }
+/** One line in one person's voice ("f1" = the main woman's voice), e.g. Lena in the talk-back chats. */
+export function speakAs(text: string, who = "f1"){ stopTurns(true); hush(); const v = voiceFor(who, voicePool());
+  if (native && native.speakWith){ native.speakWith(text, v.name, v.rate); TURNS.busy = Date.now() + speechMs(text, v.rate); return; }
+  speakDe(text); }
 /* play / pause / continue: key = which text (one button per text, data-play="key") */
 function playTurns(key: any, turns: any, from?: any){ stopTurns(true); hush();
   TURNS.key = key; TURNS.list = turns; TURNS.pos = from || 0; TURNS.playing = true; const id = TURNS.id, pool = voicePool();
@@ -120,5 +124,5 @@ function voiceTry(name: any){ native?.speakWith?.(VOICE_SAMPLE, name, +S().rate 
 function voicePick(name: any){ S().voice = name; save(); voiceTry(name); voiceSheet(); if (cur().s === "settings") render(); }
 
 // Reached by name from buttons (act()), the Android app or the end-to-end tests.
-expose({ speakDe, HUSH, playTurns, playToggle, playAgain, voiceSample, sentTurns, nameTurns, voiceSheet, manVoiceSheet, manVoicePick, voiceTry, voicePick });
+expose({ speakDe, speakAs, HUSH, playTurns, playToggle, playAgain, voiceSample, sentTurns, nameTurns, voiceSheet, manVoiceSheet, manVoicePick, voiceTry, voicePick });
 exposeVar("TURNS", () => TURNS, (v: any) => { TURNS = v; });
