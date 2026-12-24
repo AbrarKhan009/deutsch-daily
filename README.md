@@ -36,8 +36,10 @@
 | 📦 **Präpositionen mit Bildern** | Picture cards (Wo ist die Katze?), Wo/Wohin, always Dativ/Akkusativ, time, verbs with prepositions, 31 practice sentences and a picture quiz |
 | 💡 **Tricks & Tipps** | 23 short tricks (der/die/das endings, verb position, im/ins, verb families, easy-to-mix-up words) with swipe cards, a daily tip and quizzes incl. a sentence builder |
 | ✅ **Quizzes that teach** | Article quiz, meanings DE↔EN, opposites, fill-the-gap, conjugation, grammar — each answer shows *your answer / correct answer / why* |
-| 🎮 **Games** | *Artikel-Regen* (tap der, die or das before the noun lands), *Bilderpaare* (find picture + word) and *Worträtsel* (one hidden word a day, the same for everyone) — missed words go to the wrong answers |
-| ⭐ **Saved & Wrong lists** | Star any question; wrong answers are collected for practice and removed once you get them right |
+| 🎮 **Games** | *Artikel-Regen* (tap der, die or das before the noun lands), *Bilderpaare* (find picture + word) and *Worträtsel* (one hidden word a day, the same for everyone) — missed words go to the wrong answers. Artikel-Regen has Easy (10 lives), Medium (6) and Hard (3) |
+| 🗣️ **Speaking** | *Sprich mit Lena*: talk-back chats (Stell dich vor, Im Café, Auf dem Markt). Lena asks with a woman's voice, the learner answers in German (typed or tapped, and said aloud); simple rules understand the learner's own answers; a summary with tips at the end |
+| ✨ **What's new** | After an update a card on Home opens the list of changes, each with a "Show me" button to that part of the app (also in Settings) |
+| ⭐ **Saved & Wrong lists** | Star any question; wrong answers from quizzes, games, stories, the exam and the chats are counted (✗ 3×), the most frequent first, and collected for practice and removed once you get them right |
 | 🌙 **Comfortable design** | Light and soft dark mode, three text sizes, sounds made with Web Audio (no audio files) |
 | ☁️ **Accounts & online progress** | Sign in with Google, email or just a username — progress saves online automatically and merges on a new phone |
 | 🔊 **Sound styles & timer** | Four sound styles (Classic bells, Soft marimba, Arcade 8-bit, Game show) and an adjustable 5–30 s question timer |
@@ -130,7 +132,8 @@ GitHub Actions (`.github/workflows/`):
 ## 🚀 How to release
 
 ```bash
-# 1. Content-only update: bump "content.version" in release.json
+# 1. Content-only update: bump "content.version" in release.json and add a changelog entry.
+#    "go" (optional) gives one screen per note for the "Show me" buttons on the What's new page, e.g. ["talk", "rain", "wrong", null]
 npm run check && npm run build
 cp build/index.html docs/app/index.html     # + copy the "content" block of release.json into docs/version.json
 python tools/sign_content.py                # → docs/app/index.html.sig (the app only accepts signed updates)

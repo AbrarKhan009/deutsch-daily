@@ -55,6 +55,7 @@ Tap targets: at least **44 × 44 px**. Spacing: multiples of 4 px.
 - **Hub screen** (Words, Grammar, Reading, Quiz): progress at the top, then a list of rows.
 - **Lesson screen**: explanation → examples → "Mark as learned" (one button, at the end).
 - **Quiz screen**: question, options, feedback, "Next". Result screen shows score and points.
+- **Chat screen** (Sprich mit Lena): situation card, bubbles (Lena on the left with 🔊, the learner on the right), then the answer box (hint, ideas to tap, input, send) in the page flow, never pinned over the messages. After each message the page scrolls to the newest one; the summary replaces the box.
 - **Empty state**: one sentence + one button that fixes it ("No saved words yet – Browse words").
 
 ## 5. Accessibility
@@ -72,8 +73,8 @@ app.ts         screen switch (renderScreen) and the Android back button
 types.ts       shared types: Word, State, Quiz, Session …
 core/          no feature imports: state, router, dom, ui, speech, sound, theme, points, streak, config
 cloud/         Firebase: session, sync, account, leaderboard, admin
-features/      one file per screen or area: home, words, grammar, reading, quiz/, games/, exam, settings …
-content/       data only: words, lessons, stories (German content)
+features/      one file per screen or area: home, words, grammar, reading, quiz/, games/, exam, talk, whatsnew, settings …
+content/       data only: words, lessons, stories, talk chats (German content)
 ```
 
 Rules:

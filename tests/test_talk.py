@@ -41,7 +41,7 @@ async def main():
 
         # 1. the answer checker
         res = await J(f"""{json.dumps(CASES)}.map(([c, i, said]) => {{ const t = TALK.find(x => x.id === c).turns[i]; return talkCheck(t, said); }})""")
-        bad = [f"{c[0]}#{c[1]} “{c[2]}” → {r}" for c, r in zip(CASES, res) if r["ok"] != c[3] or (c[4] and r.get("name") != c[4]) or (c[5] and not any(c[5] in x for x in r["tips"])) or (not c[5] and r["tips"])]
+        bad = [f"{c[0]}#{c[1]} “{c[2]}” → {r}" for c, r in zip(CASES, res, strict=True) if r["ok"] != c[3] or (c[4] and r.get("name") != c[4]) or (c[5] and not any(c[5] in x for x in r["tips"])) or (not c[5] and r["tips"])]
         check(f"{len(CASES)} answers are understood (or not) as expected {bad[:4]}", not bad)
         why = await J("""(() => { const t = TALK[0].turns[1]; return ['wie bitte', 'Noch einmal, bitte', 'ich weiß nicht', 'I am from Pakistan', 'xyz qqq www rrr'].map(s => talkCheck(t, s).why); })()""")
         check(f"repeat, help, English and unclear answers are told apart {why}", why == ["repeat", "repeat", "help", "english", "unclear"])
