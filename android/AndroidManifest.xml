@@ -7,10 +7,13 @@
     <!-- daily reminder (app 1.4.0) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- speaking to Lena (app 1.5.0): asked for only when the learner taps the microphone -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <queries>
         <intent><action android:name="android.intent.action.SENDTO"/><data android:scheme="mailto"/></intent>
         <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>
         <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
+        <intent><action android:name="android.speech.RecognitionService"/></intent>
     </queries>
     <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher"
  android:allowBackup="false" android:theme="@style/AppTheme">

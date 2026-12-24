@@ -152,8 +152,14 @@ export interface Story {
 
 /** The Android app's JavaScript interface (MainActivity.Bridge). Missing in a desktop browser. */
 export interface NativeApp {
-  /** a later app version: listen for German speech; the result comes back in window.talkHeard */
+  /** app 1.5.0: listen for German speech ({lang, hints}); every step comes back in window.talkHeard */
   listen?(json: string): void;
+  /** app 1.5.0: the learner is done speaking (the result follows) */
+  stopListen?(): void;
+  /** app 1.5.0: stop listening, no result */
+  cancelListen?(): void;
+  /** app 1.5.0: open the app's Android settings (to allow the microphone) */
+  micSettings?(): void;
   appInfo?(): string;
   setDark?(dark: boolean): void;
   checkUpdates?(): void;

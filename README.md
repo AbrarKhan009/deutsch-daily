@@ -29,7 +29,7 @@
 | | |
 |---|---|
 | 🎨 **der · die · das colours** | Every noun is colour-coded by gender (der = blue, die = red, das = green) everywhere in the app |
-| 📚 **Vocabulary** | 5,247 words in 47 categories (Daily Life, Food, Shopping, Computer & Internet, Offices & Insurance, Character …) with article, plural, example sentence and translation |
+| 📚 **Vocabulary** | 5,315 words in 47 categories (Daily Life, Food, Shopping, Computer & Internet, Offices & Insurance, Character …) with article, plural, example sentence and translation |
 | 🎯 **Today's words** | Daily goal (5–20 words), cards slide away when learned, streak counter, learned list with undo, search |
 | 🧩 **Grammar lessons** | "When to use", forms table, examples, a *Remember* tip and the most common mistake — then a 5-question quiz |
 | 🔤 **Verb forms** | Tapping a verb in a story explains the form (person, tense, separable prefix, Perfekt/Partizip, Konjunktiv II) and shows all forms (`web/src/conj.js`) |
@@ -37,7 +37,7 @@
 | 💡 **Tricks & Tipps** | 23 short tricks (der/die/das endings, verb position, im/ins, verb families, easy-to-mix-up words) with swipe cards, a daily tip and quizzes incl. a sentence builder |
 | ✅ **Quizzes that teach** | Article quiz, meanings DE↔EN, opposites, fill-the-gap, conjugation, grammar — each answer shows *your answer / correct answer / why* |
 | 🎮 **Games** | *Artikel-Regen* (tap der, die or das before the noun lands), *Bilderpaare* (find picture + word) and *Worträtsel* (one hidden word a day, the same for everyone) — missed words go to the wrong answers. Artikel-Regen has Easy (10 lives), Medium (6) and Hard (3) |
-| 🗣️ **Speaking** | *Sprich mit Lena*: talk-back chats (Stell dich vor, Im Café, Auf dem Markt). Lena asks with a woman's voice, the learner answers in German (typed or tapped, and said aloud); simple rules understand the learner's own answers; a summary with tips at the end |
+| 🗣️ **Speaking** | *Sprich mit Lena*: talk-back chats (Stell dich vor, Im Café, Auf dem Markt). Lena asks with a woman's voice, the learner answers in German (typed or tapped, and said aloud); simple rules understand the learner's own answers; a summary with tips at the end. With app 1.5.0 the learner can also answer by voice (Android's speech recognizer, German): the app asks for the microphone on the first tap and keeps no recordings |
 | ✨ **What's new** | After an update a card on Home opens the list of changes, each with a "Show me" button to that part of the app (also in Settings) |
 | ⭐ **Saved & Wrong lists** | Star any question; wrong answers from quizzes, games, stories, the exam and the chats are counted (✗ 3×), the most frequent first, and collected for practice and removed once you get them right |
 | 🌙 **Comfortable design** | Light and soft dark mode, three text sizes, sounds made with Web Audio (no audio files) |
@@ -140,6 +140,7 @@ python tools/sign_content.py                # → docs/app/index.html.sig (the a
 
 # 2. App update: bump "apk.code" and "apk.name" in release.json
 DD_KEYSTORE=/path/outside/repo/deutschdaily.jks ./android/build.sh   # DD_KS_PASS comes from the environment, never the command line
+#    (without DD_KEYSTORE build.sh stops with an unsigned android/build/aligned.apk, for signing outside the repo)
 cp android/build/DeutschDaily.apk docs/download/
 
 # 3. Commit and push. GitHub Pages publishes it; phones update on next start.

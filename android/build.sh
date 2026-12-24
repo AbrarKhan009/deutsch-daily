@@ -3,7 +3,7 @@
 # Linux:   needs aapt zipalign apksigner dalvik-exchange android-sdk-platform-23 (Ubuntu packages)
 # Windows: run in Git Bash; needs a JDK (JAVA_HOME) and the Android SDK (ANDROID_HOME) with
 #          platforms/android-23 and build-tools (aapt, zipalign, apksigner, d8)
-# Env: DD_KEYSTORE (path to .jks, kept OUTSIDE the repo), DD_KS_PASS, DD_KEY_ALIAS
+# Env: DD_KEYSTORE (path to .jks, kept OUTSIDE the repo), DD_KS_PASS, DD_KEY_ALIAS (no DD_KEYSTORE: unsigned APK only)
 #      optional: ANDROID_HOME, ANDROID_JAR, BUILD_TOOLS (folder with aapt …), PYTHON
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -44,6 +44,8 @@ else
 [ -f "$OUT/classes.dex" ] || { echo "dex step failed"; exit 1; }
 (cd "$OUT" && "$AAPT" add -f unsigned.apk classes.dex >/dev/null)
 "$ZIPALIGN" -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
+# without DD_KEYSTORE: stop here with an unsigned APK (the owner signs it with ../sign-apk.ps1, outside the repo)
+if [ -z "${DD_KEYSTORE:-}" ]; then echo "Not signed: android/$OUT/aligned.apk  (versionCode $CODE, $NAME)"; exit 0; fi
 "$APKSIGNER" sign --ks "$DD_KEYSTORE" --ks-pass env:DD_KS_PASS --ks-key-alias "${DD_KEY_ALIAS:-deutschdaily}" --out "$OUT/DeutschDaily.apk" "$OUT/aligned.apk"
 "$APKSIGNER" verify --print-certs "$OUT/DeutschDaily.apk" | head -3
 echo "APK: android/$OUT/DeutschDaily.apk  (versionCode $CODE, $NAME)"

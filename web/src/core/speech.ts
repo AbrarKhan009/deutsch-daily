@@ -71,7 +71,7 @@ export const dashTurns = (s: any, sp: any) => s.split(/ – /).map((text: any, i
 export const sentTurns = (s: any) => (s.match(/[^.!?]+[.!?]+[“”"]?\s*|[^.!?]+$/g) || [s]).map((text: any) => ({text: text.trim(), who: "n"})).filter((t: any) => t.text);
 // "Name: text" lines (conversation stories): women and men by name, one voice per person
 const NAMES_F = /^(Frau|Lena|Amira|Sara|Maria|Jana|Leyla|Sophie|Claudia|Elif|Sabine|Leonie|Anna|Julia|Lisa|Laura|Emma|Mia|Nina|Eva|Hanna|Sandra|Petra|Aylin|Fatma)\b|(in|innen)$/;
-const NAMES_M = /^(Dr\. |(Herr|Murat|Tom|Ali|Jonas|Karim|Kofi|Daniel|Ben|Markus|Jan|Frank|Max|Paul|Lukas|Felix|Peter|Thomas|Stefan|Ahmed|Omar|Kellner|Kunde|Hausmeister|Verkäufer|Lehrer|Arzt|Chef)\b)/;
+const NAMES_M = /^(Dr\. |(Herr|Mehmet|Murat|Tom|Ali|Jonas|Karim|Kofi|Daniel|Ben|Markus|Jan|Frank|Max|Paul|Lukas|Felix|Peter|Thomas|Stefan|Ahmed|Omar|Kellner|Kunde|Hausmeister|Verkäufer|Lehrer|Arzt|Chef)\b)/;
 const NAMES_N = /^(Durchsage|Thema der Woche|Anzeige|Person|Situation|Tipp|Alle)\b/;
 export function nameTurns(lines: any){ const tag: any = {}, n: any = {f: 0, m: 0}; let alt = 0;
   return lines.map((l: any) => { const m = l.match(/^([^:]{1,20}):\s/); if (!m) return {text: l, who: "n"};

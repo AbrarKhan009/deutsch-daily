@@ -52,6 +52,7 @@ button{font-family:inherit;color:inherit}
 .btn{border:0;border-radius:999px;padding:13px 20px;font-weight:700;font-size:1rem;background:var(--btn);color:var(--btnText);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn:active{transform:scale(.98)}
 .btn.full{width:100%}
+.btn.full+.btn.full{margin-top:10px}   /* full-width buttons one under the other never touch */
 .btn.ghost{background:var(--card2);color:var(--text)}
 .btn.gold{background:var(--gold);color:#1C2132}
 .btn.small{padding:8px 14px;font-size:.85rem;min-height:44px}
@@ -690,6 +691,15 @@ body:has(.pz:not(.over)) .toast{bottom:178px}   /* above the keyboard */
 .tkRow{display:flex;gap:8px;align-items:center}
 .tkRow input{flex:1;min-width:0;min-height:46px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font:inherit;font-size:1rem;background:var(--bg);color:var(--text)}
 .tkRow .tkSend{flex:none;width:52px;min-height:46px;padding:0;border-radius:14px}
+.tkEndBtns{display:flex;flex-direction:column;gap:10px;margin-top:14px} .tkEndBtns .btn.full+.btn.full{margin-top:0}
+.tkSecSub{margin:-4px 2px 10px}
+.tkMicBtn{min-height:52px;margin-bottom:10px;font-size:1.02rem}
+.tkMicBtn.on{background:var(--die);color:#fff;animation:micRing 1.4s ease-in-out infinite}
+@keyframes micRing{50%{box-shadow:0 0 0 6px var(--dieSoft)}}
+@media (prefers-reduced-motion:reduce){.tkMicBtn.on{animation:none}}
+.tkMicErr{background:var(--goldSoft);color:var(--text);border-radius:12px;padding:10px 12px;margin:-2px 0 10px;font-size:.92rem}
+.tkPriv{margin:-4px 0 10px;font-size:.8rem}
+.tkMicTag{font-size:.85em;opacity:.85}
 .tkMore{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:.88rem}
 .tkSum{margin:14px 0 4px;text-align:left}
 .tkSumRow{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}

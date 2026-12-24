@@ -84,9 +84,9 @@ async def main():
         check("tap 'liehen' → sich ausleihen", "ausleihen" in await pg.locator(".sheet").inner_text())
         await pg.screenshot(path=str(SHOTS / "r6_b1.png"))
         # exam stories
-        check("66 stories: 16 A1 + 29 A2 + 21 B1, 42 exam training, all with 6+ questions", await pg.evaluate("[READING.length, READING.filter(r=>r.lvl==='A1').length, READING.filter(r=>r.lvl==='A2').length, READING.filter(r=>r.hard).length, READING.filter(r=>r.lvl==='B1').length, READING.every(r=>r.q.length>=6)]") == [72, 16, 30, 48, 26, True])
+        check("76 stories: 18 A1 + 31 A2 + 27 B1, 50 exam training, all with 6+ questions", await pg.evaluate("[READING.length, READING.filter(r=>r.lvl==='A1').length, READING.filter(r=>r.lvl==='A2').length, READING.filter(r=>r.hard).length, READING.filter(r=>r.lvl==='B1').length, READING.every(r=>r.q.length>=6)]") == [76, 18, 31, 50, 27, True])
         await pg.evaluate("closeSheet(); go('reading')"); await pg.wait_for_timeout(400)
-        check("exam labels on cards", await pg.locator(".rdType").count() == 60 and await pg.locator(".rdType", has_text="Exam training").count() == 48)
+        check("exam labels on cards", await pg.locator(".rdType").count() == 64 and await pg.locator(".rdType", has_text="Exam training").count() == 50)
         await pg.evaluate("ST.read['r-zug'] = {at:1, score:3}; render()"); await pg.wait_for_timeout(200)
         check("old 3-question result shows +5 new questions", await pg.locator(".rdItem", has_text="Mit dem Zug").locator(".rdNew", has_text="+5 new").count() == 1)
         await pg.evaluate("go('story',{id:'r-zug'}); RD['r-zug'].q.forEach((q,i)=>rdAns(i,q[2]))"); x1 = await pg.evaluate("xpTotal()")

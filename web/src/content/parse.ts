@@ -31,6 +31,7 @@ import "./words_29";
 import "./words_30";
 import "./words_31";
 import "./words_32";
+import "./words_33";
 import { CATEGORIES } from "./words";
 import { expose } from "../core/bridge";
 

@@ -1,14 +1,33 @@
 {
   "apk": {
-    "code": 8,
-    "name": "1.4.1",
-    "notes": "🔒 Security update: safer Google sign-in (the sign-in no longer passes through the browser history), your sign-in is stored encrypted on the phone, and other apps can't pretend to be Deutsch Daily."
+    "code": 9,
+    "name": "1.5.0",
+    "notes": "🎤 Speak with Lena: answer the chats in Sprich mit Lena with your voice. Your phone's speech service turns your German into text, and any accent is fine if your phone understands you. The app asks for the microphone only when you tap 🎤 and never records your voice. Also new: five chats where you work at a hotel reception."
   },
   "content": {
-    "version": 53,
+    "version": 54,
     "date": "2026-12-24",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 54,
+        "notes": [
+          "🎤 With app 1.5.0: speak your answers to Lena. Tap 🎤 in Sprich mit Lena and answer in German; any accent is fine if your phone understands you",
+          "🏨 New: At the hotel reception. You work at the reception and five guests talk to you: check-in with an online booking, a guest without a booking, breakfast and dinner, rooms and the hotel, and paying",
+          "📖 4 new hotel stories, A1 to B1: Mehmet at the reception with guests who booked online or have no booking, questions about meals, the rooms and the hotel, and paying",
+          "📚 68 new hotel words and phrases: Buchungsnummer, Familienzimmer, Anzahlung, Zimmerkarte, Minibar, Tiefgarage, Haben Sie eine Reservierung? and more",
+          "💬 Lena shows what the phone heard. Not caught? Tap 🎤 again or write your answer: it never counts as a mistake",
+          "🔒 Your phone's speech service turns your voice into text. The app asks for the microphone only when you tap 🎤 and doesn't record your voice"
+        ],
+        "go": [
+          "talk",
+          "talk",
+          "reading",
+          "words",
+          "talk",
+          "settings"
+        ]
+      },
       {
         "version": 53,
         "notes": [

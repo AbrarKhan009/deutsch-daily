@@ -9,6 +9,9 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
 import android.view.View;
@@ -346,6 +349,9 @@ public class MainActivity extends Activity {
     }
     void speakGerman(final String text) {
         if (text == null || text.trim().isEmpty()) return;
+        // right after listening the phone still holds the speaker for a moment and drops the speech: Lena waits
+        long wait = micEndAt + 600 - android.os.SystemClock.uptimeMillis();
+        if (wait > 0 && web != null) { web.postDelayed(new Runnable() { public void run() { speakGerman(text); } }, wait); return; }
         if (tts == null) { initTts(text); return; }
         if (ttsReady) say(text); else ttsPending = text;
     }
@@ -418,6 +424,11 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         super.onRequestPermissionsResult(code, perms, res);
         if (code == 77) js("window.onNotifPerm && onNotifPerm(" + notificationsAllowed() + ")");
+        if (code == 78) {   // the microphone, asked for when the learner taps 🎤
+            String j = listenPending; listenPending = null;
+            if (micAllowed()) { if (j != null) startListening(j); }
+            else heardEv("error", "code", Build.VERSION.SDK_INT >= 23 && !shouldShowRequestPermissionRationale(MIC_PERM) ? "blocked" : "denied");
+        }
     }
     void openNotificationSettings() {
         try {
@@ -429,8 +440,86 @@ public class MainActivity extends Activity {
         }
     }
 
+    /* ---------- speaking to Lena (app 1.5.0): Android's own speech recognizer, in German ----------
+       The page calls listen(json) and gets each step back in window.talkHeard(json):
+       {ev:"start"} listening · {ev:"partial", text} · {ev:"end"} the learner stopped speaking ·
+       {ev:"result", guesses:[up to 5]} · {ev:"error", code}. The app doesn't record or keep the voice:
+       the phone's speech service turns it into text. The microphone is only asked for when the learner taps 🎤. */
+    static final String MIC_PERM = "android.permission.RECORD_AUDIO";
+    SpeechRecognizer sr; String listenPending = null; long micEndAt = 0;
+    boolean micAllowed() { return Build.VERSION.SDK_INT < 23 || checkSelfPermission(MIC_PERM) == android.content.pm.PackageManager.PERMISSION_GRANTED; }
+    void heardEv(String ev, String key, Object val) {
+        try { JSONObject o = new JSONObject().put("ev", ev); if (key != null) o.put(key, val);
+              js("window.talkHeard && talkHeard(" + JSONObject.quote(o.toString()) + ")"); } catch (Exception e) { }
+    }
+    void startListening(String json) {
+        if (!micAllowed()) { listenPending = json; requestPermissions(new String[]{ MIC_PERM }, 78); return; }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { heardEv("error", "code", "none"); return; }
+        if (tts != null) tts.stop();   // never listen to Lena's own voice
+        String lang = "de-DE"; java.util.ArrayList<String> hints = new java.util.ArrayList<String>();
+        try {
+            JSONObject o = new JSONObject(json == null ? "{}" : json);
+            String l = o.optString("lang", lang); if (l.matches("[a-z]{2}-[A-Z]{2}")) lang = l;
+            JSONArray h = o.optJSONArray("hints");
+            for (int i = 0; h != null && i < h.length() && hints.size() < 20; i++) { String s = h.optString(i, ""); if (s.length() > 0 && s.length() <= 120) hints.add(s); }
+        } catch (Exception e) { }
+        stopRecognizer();   // a new recognizer each time: some phones fail when one is used twice
+        try {
+            sr = SpeechRecognizer.createSpeechRecognizer(this);
+            sr.setRecognitionListener(new RecognitionListener() {
+                public void onReadyForSpeech(Bundle b) { heardEv("start", null, null); }
+                public void onBeginningOfSpeech() { }
+                public void onRmsChanged(float db) { }
+                public void onBufferReceived(byte[] buf) { }
+                public void onEndOfSpeech() { heardEv("end", null, null); }
+                public void onError(int code) { stopRecognizer(); heardEv("error", "code", micError(code)); }
+                public void onResults(Bundle b) {
+                    java.util.ArrayList<String> r = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    JSONArray g = new JSONArray();
+                    for (int i = 0; r != null && i < r.size() && g.length() < 5; i++) if (r.get(i) != null && r.get(i).length() > 0) g.put(r.get(i));
+                    stopRecognizer(); heardEv("result", "guesses", g);
+                }
+                public void onPartialResults(Bundle b) {
+                    java.util.ArrayList<String> r = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    if (r != null && !r.isEmpty() && r.get(0) != null && r.get(0).length() > 0) heardEv("partial", "text", r.get(0));
+                }
+                public void onEvent(int type, Bundle b) { }
+            });
+            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+                .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+                .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName())
+                .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);   // learners pause to think
+            if (Build.VERSION.SDK_INT >= 33 && !hints.isEmpty()) i.putStringArrayListExtra("android.speech.extra.BIASING_STRINGS", hints);   // Android 13+: the answers to expect
+            sr.startListening(i);
+        } catch (Exception e) { stopRecognizer(); heardEv("error", "code", "other"); }
+    }
+    void stopRecognizer() { if (sr != null) { try { sr.destroy(); } catch (Exception e) { } sr = null; micEndAt = android.os.SystemClock.uptimeMillis(); } }
+    static String micError(int code) {
+        switch (code) {
+            case 1: case 2: return "network";       // ERROR_NETWORK_TIMEOUT, ERROR_NETWORK
+            case 3: return "audio";                  // ERROR_AUDIO
+            case 5: case 6: case 7: return "nomatch"; // ERROR_CLIENT (often: nothing said), ERROR_SPEECH_TIMEOUT, ERROR_NO_MATCH
+            case 8: case 10: return "busy";          // ERROR_RECOGNIZER_BUSY, ERROR_TOO_MANY_REQUESTS
+            case 9: return "denied";                 // ERROR_INSUFFICIENT_PERMISSIONS
+            case 12: case 13: return "lang";         // ERROR_LANGUAGE_NOT_SUPPORTED, ERROR_LANGUAGE_UNAVAILABLE
+            default: return "other";                 // server and other errors
+        }
+    }
+    void openAppSettings() {
+        try { startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } catch (Exception e) { }
+    }
+
     @Override
-    protected void onDestroy() { if (tts != null) tts.shutdown(); super.onDestroy(); }
+    protected void onPause() {   // the app goes to the background: stop listening
+        if (sr != null) { stopRecognizer(); heardEv("error", "code", "stopped"); }
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() { stopRecognizer(); if (tts != null) tts.shutdown(); super.onDestroy(); }
 
     /* ---------- JavaScript bridge: window.AndroidApp ---------- */
     class Bridge {
@@ -459,6 +548,18 @@ public class MainActivity extends Activity {
                 ttsVoice = voice == null ? "" : voice; ttsRate = (rate >= 0.5f && rate <= 1.5f) ? rate : 0.9f; speakGerman(text); } });
         }
         @JavascriptInterface public String ttsVoices() { return germanVoices(); }
+        @JavascriptInterface public void listen(final String json) {   // app 1.5.0: speaking to Lena
+            runOnUiThread(new Runnable() { public void run() { startListening(json); } });
+        }
+        @JavascriptInterface public void stopListen() {   // the learner is done speaking: the result comes now
+            runOnUiThread(new Runnable() { public void run() { if (sr != null) try { sr.stopListening(); } catch (Exception e) { } } });
+        }
+        @JavascriptInterface public void cancelListen() {
+            runOnUiThread(new Runnable() { public void run() { if (sr != null) { try { sr.cancel(); } catch (Exception e) { } stopRecognizer(); } } });
+        }
+        @JavascriptInterface public void micSettings() {
+            runOnUiThread(new Runnable() { public void run() { openAppSettings(); } });
+        }
         @JavascriptInterface public void ttsSettings() {
             runOnUiThread(new Runnable() { public void run() {
                 try { startActivity(new Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { } } });

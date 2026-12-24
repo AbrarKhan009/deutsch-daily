@@ -49,7 +49,8 @@ export function renderScreen(scrollTop: any){ const c = cur(); const app = $("#a
     `<button class="${sec===k?"on":""}" ${act("click", ["navTo", String(k==="quiz"?"quizhub":k)])}><span class="pill">${(ICON as any)[k]}</span>${l}</button>`).join("");
   document.documentElement.style.setProperty("--navH", noNav ? "0px" : nav.offsetHeight + "px");   // bottom buttons (Start quiz) sit above the menu, never on top of it
   if (scrollTop) window.scrollTo(0, 0);
-  if (c.s !== "exset" && c.s !== "story") stopTurns(); else if (TURNS.key && !TURNS.key.endsWith("-" + c.id) && !TURNS.key.includes("-" + c.id + "-")) stopTurns();   // left the text: stop the voice (before a quiz question speaks its word)
+  // a chat with Lena redraws after each answer while she speaks: only leaving the chat stops her
+  if (c.s !== "exset" && c.s !== "story" && c.s !== "chat") stopTurns(); else if (TURNS.key && !TURNS.key.endsWith("-" + c.id) && !TURNS.key.includes("-" + c.id + "-")) stopTurns();   // left the text: stop the voice (before a quiz question speaks its word)
   if (c.s === "quiz"){ startTimer(); picAutoSay(); if (qz().qs[qz().i].kind === "build") bDraw(); } else { stopTimer(); if (!playing()) flushUpdates(); }
   rainLoop(); pairsLeft(); puzzleLeft();   // a game runs only while its screen is open
   if (FUN_SCREENS.includes(c.s)) setTimeout(funCheck, 350);   // levels, badges, goals: only on calm screens, never mid-task   // leaving the screen stops a conversation

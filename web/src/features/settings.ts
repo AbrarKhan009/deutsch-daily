@@ -39,7 +39,7 @@ export function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? M
     <div class="stat"><b>${learnedCount()}</b><span>Words learned</span></div><div class="stat"><b>${ST.quiz.taken}</b><span>Quizzes taken</span></div>
     <div class="stat"><b>${avg}%</b><span>Average score</span></div><div class="stat" ${act("click", ["streakSheet"])} style="cursor:pointer"><b>🔥 ${streak()}</b><span>Day streak ›</span></div></div>
     <button class="btn ghost full" ${act("click", ["confirmReset"])}>Reset progress</button></div>
-  <div class="sec">Privacy</div><div class="card" style="padding:4px 16px">${sw("stats","Share anonymous usage stats","Only counts like “app opened”. No personal data, no cookies.")}</div>
+  <div class="sec">Privacy</div><div class="card" style="padding:4px 16px">${sw("stats","Share anonymous usage stats","Only counts like “app opened”. No personal data, no cookies.")}${native?.listen ? `<div class="sub" style="padding:10px 0 12px;border-top:1px solid var(--line)">🎤 <b>Microphone:</b> only used when you tap 🎤 in Sprich mit Lena. Your phone's speech service (usually Google) turns your voice into text; Deutsch Daily doesn't record or keep your voice.</div>` : ""}</div>
   <div class="sec">Feedback</div><div class="card"><p class="sub" style="margin:0 0 12px">Found a mistake or have an idea? I read every message.</p><button class="btn full" ${act("click", ["feedbackSheet"])}>✍️ Write feedback</button></div>
   <div class="sec">About</div><div class="card about" style="padding:4px 16px">
     <div class="set"><div class="l"><b>${APP.name}</b><span>Learn German in simple English</span></div></div>

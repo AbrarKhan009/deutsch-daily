@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <!-- Only these servers can be reached, no frames (keeps the app bridge away from other pages). Scripts: only the app's own script (by its hash), no onclick="…" code, nothing built from text (the Android app's evaluateJavascript is not limited by this rule). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LUojSFC7E90+/xBXA+JzABi58mZQC6FE0wZSs8B7MAw=' 'sha256-86XMruECh8G5ecoK0zT78XRQr5KyZo+Lw7XgbIx9H2s=' 'sha256-HwJ1+U+CrSTjVHfZKVjoEwomMWrOR6L2AjlkRJsQ4vk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://deutschdaily.goatcounter.com; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://abrarkhan009.github.io; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/Y1YeMFmg9zhZhaWK+7O2Y6S07+fCMcaDkmNfe88C6Q=' 'sha256-86XMruECh8G5ecoK0zT78XRQr5KyZo+Lw7XgbIx9H2s=' 'sha256-HwJ1+U+CrSTjVHfZKVjoEwomMWrOR6L2AjlkRJsQ4vk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://deutschdaily.goatcounter.com; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://abrarkhan009.github.io; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="53">
+<meta name="content-version" content="54">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -67,6 +67,7 @@ button{font-family:inherit;color:inherit}
 .btn{border:0;border-radius:999px;padding:13px 20px;font-weight:700;font-size:1rem;background:var(--btn);color:var(--btnText);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn:active{transform:scale(.98)}
 .btn.full{width:100%}
+.btn.full+.btn.full{margin-top:10px}   /* full-width buttons one under the other never touch */
 .btn.ghost{background:var(--card2);color:var(--text)}
 .btn.gold{background:var(--gold);color:#1C2132}
 .btn.small{padding:8px 14px;font-size:.85rem;min-height:44px}
@@ -705,6 +706,15 @@ body:has(.pz:not(.over)) .toast{bottom:178px}   /* above the keyboard */
 .tkRow{display:flex;gap:8px;align-items:center}
 .tkRow input{flex:1;min-width:0;min-height:46px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font:inherit;font-size:1rem;background:var(--bg);color:var(--text)}
 .tkRow .tkSend{flex:none;width:52px;min-height:46px;padding:0;border-radius:14px}
+.tkEndBtns{display:flex;flex-direction:column;gap:10px;margin-top:14px} .tkEndBtns .btn.full+.btn.full{margin-top:0}
+.tkSecSub{margin:-4px 2px 10px}
+.tkMicBtn{min-height:52px;margin-bottom:10px;font-size:1.02rem}
+.tkMicBtn.on{background:var(--die);color:#fff;animation:micRing 1.4s ease-in-out infinite}
+@keyframes micRing{50%{box-shadow:0 0 0 6px var(--dieSoft)}}
+@media (prefers-reduced-motion:reduce){.tkMicBtn.on{animation:none}}
+.tkMicErr{background:var(--goldSoft);color:var(--text);border-radius:12px;padding:10px 12px;margin:-2px 0 10px;font-size:.92rem}
+.tkPriv{margin:-4px 0 10px;font-size:.8rem}
+.tkMicTag{font-size:.85em;opacity:.85}
 .tkMore{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:.88rem}
 .tkSum{margin:14px 0 4px;text-align:left}
 .tkSumRow{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -720,7 +730,7 @@ body:has(.pz:not(.over)) .toast{bottom:178px}   /* above the keyboard */
 "use strict";
 (() => {
   // <define:__CHANGELOG__>
-  var define_CHANGELOG_default = [{ version: 53, notes: ["🗣️ New: Sprich mit Lena — speaking practice. Lena asks, you answer in German: write your answer or tap an idea, and say it out loud", "👋 Three A1 chats: Stell dich vor (like the Goethe A1 speaking exam), Im Café and Auf dem Markt. Lena understands your own answers, small mistakes are fine", "📝 After each chat: what you said, tips, and the questions you needed help with go to your wrong answers"], go: ["talk", "talk", "wrong"] }, { version: 52, notes: ["🌧️ Artikel-Regen: choose Easy (10 lives), Medium (6 lives) or Hard (3 lives) before you start", "⭐ Harder levels give more points a word: Easy 1, Medium 2, Hard 3", "🏆 Each level keeps its own best score (your old best counts for Hard)", "🎯 Wrong answers show how often you missed each one (✗ 3×). The ones you miss most come first, and they come first when you practise", "📖 Questions you miss in stories and in the exam practice now go to your wrong answers too", `✨ New: after an update, Home shows "Check what's new" — every change, with a button that opens it. Also in Settings → What's new`], go: ["rain", "rain", "rain", "wrong", "wrong", "settings"] }, { version: 51, notes: ["📚 812 new words (now 5,247): words from the stories and from the A1–B1 exam word lists, each with article, plural and an example", '📖 New in every story: "Words in this story" — all the words it uses, sorted by level. Listen, save, or practise them in a quiz', "🎓 Exam: a word list for A1, A2 and B1, sorted by topic, plus a link to the official Goethe word list", "⭐ You can now save words that are only in the dictionary; they appear in your bookmarks", '🛠️ Fixed: "Liebe" at the start of a letter is now explained as "dear"'], go: ["words", "reading", "exam", "dict", "reading"] }, { version: 50, notes: ["🎮 New: three games (Home and Quiz tab), all free and offline", "🌧️ Artikel-Regen: nouns fall from the sky — tap der, die or das before they land. 3 lives, and it gets faster", "🃏 Bilderpaare: turn over cards and find the picture and its German word, read aloud every time", "🔤 Worträtsel: one hidden 5-letter word a day, the same for everyone. 6 tries, hints if you need them, and you can share your result", "📝 Words you miss in a game go to your wrong answers. Games give up to 150 points a day", "🛠️ Fixed: some quiz answers looked different from the others (gold, small or with lines) or could not be seen"], go: ["quizhub", "rain", "pairs", "puzzle", null, null] }, { version: 49, notes: ["🔒 More privacy: when you hide from the leaderboard, your entry is removed completely", "🔒 Safer accounts: your email is saved with your account only after you verify it", "🛡️ Stronger protection: the app now refuses to run any code that isn't part of it", "💬 Feedback now goes straight to the app's own secure database instead of an outside form service"] }, { version: 48, notes: ["👆 Easier to use: today's words are at the top of Home, and buttons are bigger and easier to tap", "✅ Quiz answers now show ✓ or ✗, not only a colour, and text is easier to read", "🌗 The app follows your phone's light or dark mode (you can still pick one in Settings)"] }];
+  var define_CHANGELOG_default = [{ version: 54, notes: ["🎤 With app 1.5.0: speak your answers to Lena. Tap 🎤 in Sprich mit Lena and answer in German; any accent is fine if your phone understands you", "🏨 New: At the hotel reception. You work at the reception and five guests talk to you: check-in with an online booking, a guest without a booking, breakfast and dinner, rooms and the hotel, and paying", "📖 4 new hotel stories, A1 to B1: Mehmet at the reception with guests who booked online or have no booking, questions about meals, the rooms and the hotel, and paying", "📚 68 new hotel words and phrases: Buchungsnummer, Familienzimmer, Anzahlung, Zimmerkarte, Minibar, Tiefgarage, Haben Sie eine Reservierung? and more", "💬 Lena shows what the phone heard. Not caught? Tap 🎤 again or write your answer: it never counts as a mistake", "🔒 Your phone's speech service turns your voice into text. The app asks for the microphone only when you tap 🎤 and doesn't record your voice"], go: ["talk", "talk", "reading", "words", "talk", "settings"] }, { version: 53, notes: ["🗣️ New: Sprich mit Lena — speaking practice. Lena asks, you answer in German: write your answer or tap an idea, and say it out loud", "👋 Three A1 chats: Stell dich vor (like the Goethe A1 speaking exam), Im Café and Auf dem Markt. Lena understands your own answers, small mistakes are fine", "📝 After each chat: what you said, tips, and the questions you needed help with go to your wrong answers"], go: ["talk", "talk", "wrong"] }, { version: 52, notes: ["🌧️ Artikel-Regen: choose Easy (10 lives), Medium (6 lives) or Hard (3 lives) before you start", "⭐ Harder levels give more points a word: Easy 1, Medium 2, Hard 3", "🏆 Each level keeps its own best score (your old best counts for Hard)", "🎯 Wrong answers show how often you missed each one (✗ 3×). The ones you miss most come first, and they come first when you practise", "📖 Questions you miss in stories and in the exam practice now go to your wrong answers too", `✨ New: after an update, Home shows "Check what's new" — every change, with a button that opens it. Also in Settings → What's new`], go: ["rain", "rain", "rain", "wrong", "wrong", "settings"] }, { version: 51, notes: ["📚 812 new words (now 5,247): words from the stories and from the A1–B1 exam word lists, each with article, plural and an example", '📖 New in every story: "Words in this story" — all the words it uses, sorted by level. Listen, save, or practise them in a quiz', "🎓 Exam: a word list for A1, A2 and B1, sorted by topic, plus a link to the official Goethe word list", "⭐ You can now save words that are only in the dictionary; they appear in your bookmarks", '🛠️ Fixed: "Liebe" at the start of a letter is now explained as "dear"'], go: ["words", "reading", "exam", "dict", "reading"] }, { version: 50, notes: ["🎮 New: three games (Home and Quiz tab), all free and offline", "🌧️ Artikel-Regen: nouns fall from the sky — tap der, die or das before they land. 3 lives, and it gets faster", "🃏 Bilderpaare: turn over cards and find the picture and its German word, read aloud every time", "🔤 Worträtsel: one hidden 5-letter word a day, the same for everyone. 6 tries, hints if you need them, and you can share your result", "📝 Words you miss in a game go to your wrong answers. Games give up to 150 points a day", "🛠️ Fixed: some quiz answers looked different from the others (gold, small or with lines) or could not be seen"], go: ["quizhub", "rain", "pairs", "puzzle", null, null] }, { version: 49, notes: ["🔒 More privacy: when you hide from the leaderboard, your entry is removed completely", "🔒 Safer accounts: your email is saved with your account only after you verify it", "🛡️ Stronger protection: the app now refuses to run any code that isn't part of it", "💬 Feedback now goes straight to the app's own secure database instead of an outside form service"] }];
 
   // web/src/core/bridge.ts
   function expose(values) {
@@ -6390,6 +6400,80 @@ v||sich beteiligen||to take part (an = in)|Alle Nachbarn beteiligen sich am Stra
 v||sich hineinversetzen||to put oneself in someone's shoes|Versuch dich mal in meine Lage hineinzuversetzen.|Try to put yourself in my position.|B1|
 v||sich nähern||to approach|Ein Gewitter nähert sich.|A thunderstorm is approaching.|B1|
 v||sich weigern||to refuse|Er weigert sich, das Formular zu unterschreiben.|He refuses to sign the form.|B1|
+`);
+
+  // web/src/content/words_33.ts
+  cat("travel", "Travel", "Reisen", "✈️", `
+n|der|Rezeptionist|Rezeptionisten|receptionist (man)|Der Rezeptionist gibt uns den Zimmerschlüssel.|The receptionist gives us the room key.|A2|
+n|die|Rezeptionistin|Rezeptionistinnen|receptionist (woman)|Die Rezeptionistin spricht drei Sprachen.|The receptionist speaks three languages.|A2|
+n|der|Hotelfachmann|Hotelfachleute|hotel specialist (trained, man)|Mein Bruder macht eine Ausbildung zum Hotelfachmann.|My brother is training to be a hotel specialist.|B1|
+n|die|Hotelfachfrau|Hotelfachfrauen|hotel specialist (trained, woman)|Sie arbeitet als Hotelfachfrau in einem großen Hotel.|She works as a hotel specialist in a big hotel.|B1|
+n|der|Hotelgast|Hotelgäste|hotel guest|Die Hotelgäste frühstücken im Garten.|The hotel guests have breakfast in the garden.|A2|
+n|die|Buchung|Buchungen|booking|Ich habe eine Buchung für zwei Nächte.|I have a booking for two nights.|A2|
+n|die|Buchungsnummer|Buchungsnummern|booking number|Wie ist Ihre Buchungsnummer?|What is your booking number?|A2|
+n|die|Buchungsbestätigung|Buchungsbestätigungen|booking confirmation|Die Buchungsbestätigung kommt per E-Mail.|The booking confirmation comes by email.|B1|
+n|die|Reservierungsnummer|Reservierungsnummern|reservation number|Haben Sie Ihre Reservierungsnummer?|Do you have your reservation number?|A2|
+v||stornieren||to cancel (a booking)|Ich möchte meine Buchung stornieren.|I would like to cancel my booking.|B1|
+n|die|Stornierung|Stornierungen|cancellation|Die Stornierung ist bis drei Tage vor der Anreise kostenlos.|Cancellation is free up to three days before arrival.|B1|
+n|das|Familienzimmer|Familienzimmer|family room|Das Familienzimmer hat vier Betten.|The family room has four beds.|A2|
+n|das|Zweibettzimmer|Zweibettzimmer|twin room|Wir möchten bitte ein Zweibettzimmer.|We would like a twin room, please.|A2|
+n|das|Nichtraucherzimmer|Nichtraucherzimmer|non-smoking room|Alle unsere Zimmer sind Nichtraucherzimmer.|All our rooms are non-smoking rooms.|A2|
+n|die|Suite|Suiten|suite|Die Suite hat ein großes Wohnzimmer.|The suite has a large living room.|B1|
+n|der|Zimmerpreis|Zimmerpreise|room rate|Das Frühstück ist im Zimmerpreis inklusive.|Breakfast is included in the room rate.|A2|
+n|das|Frühstücksbuffet|Frühstücksbuffets|breakfast buffet|Das Frühstücksbuffet ist von 7 bis 10 Uhr geöffnet.|The breakfast buffet is open from 7 to 10 am.|A2|
+n|der|Frühstücksraum|Frühstücksräume|breakfast room|Der Frühstücksraum ist im Erdgeschoss.|The breakfast room is on the ground floor.|A2|
+n|der|Speisesaal|Speisesäle|dining hall|Das Abendessen gibt es im Speisesaal.|Dinner is served in the dining hall.|B1|
+n|die|Anreise|Anreisen|arrival|Ihre Anreise ist am Montag.|Your arrival is on Monday.|A2|≠ Abreise
+n|die|Abreise|Abreisen|departure|Bitte bezahlen Sie bei der Abreise.|Please pay when you leave.|A2|≠ Anreise
+v||anreisen||to arrive (for a stay)|Wir reisen am Freitag an.|We arrive on Friday.|A2|≠ abreisen
+v||abreisen||to leave (after a stay)|Herr Weber reist morgen früh ab.|Mr Weber is leaving tomorrow morning.|A2|≠ anreisen
+n|der|Check-in|Check-ins|check-in|Der Check-in ist ab 15 Uhr möglich.|Check-in is possible from 3 pm.|A2|≠ Check-out
+n|der|Check-out|Check-outs|check-out|Der Check-out ist bis 11 Uhr.|Check-out is by 11 am.|A2|≠ Check-in
+n|der|Meldeschein|Meldescheine|hotel registration form|Bitte füllen Sie den Meldeschein aus.|Please fill in the registration form.|B1|
+n|die|Zimmerkarte|Zimmerkarten|key card|Mit der Zimmerkarte öffnen Sie auch den Aufzug.|The key card also opens the lift.|A2|
+n|die|Zimmernummer|Zimmernummern|room number|Meine Zimmernummer ist 214.|My room number is 214.|A1|
+n|der|Fahrstuhl|Fahrstühle|lift, elevator|Der Fahrstuhl ist gleich links.|The lift is just on the left.|A2|
+n|die|Minibar|Minibars|minibar|Die Getränke in der Minibar kosten extra.|The drinks in the minibar cost extra.|A2|
+n|der|Safe|Safes|safe|Legen Sie Ihren Pass in den Safe.|Put your passport in the safe.|A2|
+n|der|Kleiderschrank|Kleiderschränke|wardrobe|Der Kleiderschrank steht neben der Tür.|The wardrobe is next to the door.|A1|
+n|das|Kinderbett|Kinderbetten|cot, child's bed|Wir brauchen ein Kinderbett für unser Baby.|We need a cot for our baby.|A2|
+n|das|Zustellbett|Zustellbetten|extra bed|Ein Zustellbett kostet 20 Euro pro Nacht.|An extra bed costs 20 euros per night.|B1|
+n|die|Tiefgarage|Tiefgaragen|underground car park|Die Tiefgarage ist unter dem Hotel.|The underground car park is under the hotel.|A2|
+n|der|Fitnessraum|Fitnessräume|gym (room)|Der Fitnessraum ist rund um die Uhr geöffnet.|The gym is open around the clock.|A2|
+n|der|Wellnessbereich|Wellnessbereiche|spa area|Im Wellnessbereich gibt es eine Sauna und ein Schwimmbad.|In the spa area there is a sauna and a pool.|B1|
+n|der|Fahrradverleih|Fahrradverleihe|bike rental|Das Hotel hat einen Fahrradverleih.|The hotel has a bike rental.|A2|
+n|der|Shuttlebus|Shuttlebusse|shuttle bus|Der Shuttlebus fährt jede Stunde zum Flughafen.|The shuttle bus goes to the airport every hour.|A2|
+n|die|Lobby|Lobbys|lobby|Wir treffen uns um acht in der Lobby.|We'll meet in the lobby at eight.|A2|
+n|die|Hotelbar|Hotelbars|hotel bar|Die Hotelbar ist bis Mitternacht geöffnet.|The hotel bar is open until midnight.|A2|
+n|der|Zimmerservice|–|room service|Der Zimmerservice bringt das Frühstück ins Zimmer.|Room service brings breakfast to the room.|A2|
+n|die|Zimmerreinigung|Zimmerreinigungen|room cleaning, housekeeping|Die Zimmerreinigung kommt jeden Vormittag.|Housekeeping comes every morning.|B1|
+n|der|Weckruf|Weckrufe|wake-up call|Ich hätte gern einen Weckruf um sechs Uhr.|I'd like a wake-up call at six.|B1|
+n|die|Gepäckaufbewahrung|Gepäckaufbewahrungen|left luggage|Sie können Ihre Koffer in der Gepäckaufbewahrung lassen.|You can leave your suitcases in left luggage.|B1|
+n|der|Wäscheservice|Wäscheservices|laundry service|Der Wäscheservice wäscht Ihre Kleidung bis morgen.|The laundry service washes your clothes by tomorrow.|B1|
+n|der|Sonderwunsch|Sonderwünsche|special request|Haben Sie einen Sonderwunsch für Ihr Zimmer?|Do you have a special request for your room?|B1|
+n|das|Schweinefleisch|–|pork|Ich esse kein Schweinefleisch.|I don't eat pork.|A2|
+a||glutenfrei||gluten-free|Wir haben auch glutenfreies Brot.|We also have gluten-free bread.|B1|
+a||laktosefrei||lactose-free|Gibt es auch laktosefreie Milch?|Is there lactose-free milk too?|B1|
+a||belegt||occupied, taken|Leider sind alle Zimmer belegt.|Unfortunately all the rooms are taken.|A2|≠ frei
+a||willkommen||welcome|Herzlich willkommen in unserem Hotel!|A warm welcome to our hotel!|A1|
+n|die|Verfügbarkeit|Verfügbarkeiten|availability|Ich prüfe kurz die Verfügbarkeit.|I'll quickly check the availability.|B1|
+n|die|Anzahlung|Anzahlungen|deposit, down payment|Sie können jetzt eine Anzahlung machen.|You can make a deposit now.|B1|
+n|die|Vorauszahlung|Vorauszahlungen|payment in advance|Dieses Zimmer gibt es nur mit Vorauszahlung.|This room is only available with payment in advance.|B1|
+n|die|Kartenzahlung|Kartenzahlungen|card payment|Kartenzahlung ist ab fünf Euro möglich.|Card payment is possible from five euros.|B1|
+n|die|Barzahlung|Barzahlungen|cash payment|Bei Barzahlung bekommen Sie eine Quittung.|When you pay in cash you get a receipt.|B1|
+n|die|EC-Karte|EC-Karten|debit card (German bank card)|Kann ich mit EC-Karte bezahlen?|Can I pay with a debit card?|A2|
+a||kontaktlos||contactless|Sie können auch kontaktlos bezahlen.|You can also pay contactless.|A2|
+n|das|Kartenlesegerät|Kartenlesegeräte|card reader|Halten Sie die Karte an das Kartenlesegerät.|Hold the card against the card reader.|B1|
+n|der|Aufpreis|Aufpreise|extra charge|Ein Zimmer mit Balkon kostet 15 Euro Aufpreis.|A room with a balcony costs 15 euros extra.|B1|
+n|die|Ermäßigung|Ermäßigungen|discount, reduction|Für Kinder gibt es eine Ermäßigung.|There is a discount for children.|B1|
+n|die|Kurtaxe|Kurtaxen|tourist tax|Die Kurtaxe kostet zwei Euro pro Person und Nacht.|The tourist tax is two euros per person per night.|B1|
+n|der|Raucher|Raucher|smoker|Für Raucher gibt es eine Terrasse.|There is a terrace for smokers.|A2|≠ Nichtraucher
+`);
+  cat("phrases", "Everyday Phrases", "Alltagssätze", "💬", `
+p||Haben Sie eine Reservierung?||Do you have a reservation?|Guten Tag! Haben Sie eine Reservierung?|Hello! Do you have a reservation?|A2|
+p||Auf welchen Namen, bitte?||Under which name, please?|Sie haben reserviert? Auf welchen Namen, bitte?|You have a reservation? Under which name, please?|A2|
+p||Darf ich Ihren Ausweis sehen?||May I see your ID?|Für den Check-in: Darf ich Ihren Ausweis sehen?|For check-in: may I see your ID?|A2|
+p||Einen schönen Aufenthalt!||Enjoy your stay!|Hier ist Ihr Schlüssel. Einen schönen Aufenthalt!|Here is your key. Enjoy your stay!|A2|
 `);
 
   // web/src/content/parse.ts
@@ -12851,6 +12935,341 @@ v||sich weigern||to refuse|Er weigert sich, das Formular zu unterschreiben.|He r
     }
   );
 
+  // web/src/content/reading_hotel.ts
+  Object.assign(READING_NAMES, {
+    Mehmet: "a man's name",
+    Novak: "a family name",
+    Costa: "a family name",
+    Weber: "a family name",
+    Demir: "a family name",
+    Wagner: "a family name",
+    Lindner: "a family name",
+    Okafor: "a family name",
+    Anna: "a woman's name",
+    Lindenhof: "the hotel's name"
+  });
+  READING.push(
+    {
+      id: "h-checkin",
+      lvl: "A1",
+      icon: "🛎️",
+      type: "Gespräch",
+      dlg: true,
+      title: "Ein Gast mit Reservierung",
+      en: "A guest with a reservation",
+      s: [
+        ["Mehmet arbeitet an der Rezeption im Hotel Lindenhof. Es ist sieben Uhr abends.", "Mehmet works at the reception of Hotel Lindenhof. It is seven o'clock in the evening."],
+        ["Frau Novak: Guten Abend! Ich habe ein Zimmer reserviert.", "Ms Novak: Good evening! I have reserved a room."],
+        ["Mehmet: Guten Abend und herzlich willkommen! Auf welchen Namen, bitte?", "Mehmet: Good evening and welcome! Under which name, please?"],
+        ["Frau Novak: Auf den Namen Novak. Ich habe online gebucht.", "Ms Novak: Under the name Novak. I booked online."],
+        ["Mehmet: Haben Sie Ihre Buchungsnummer?", "Mehmet: Do you have your booking number?"],
+        ["Frau Novak: Ja, die Nummer ist 3057.", "Ms Novak: Yes, the number is 3057."],
+        ["Mehmet: Danke. Hier ist Ihre Buchung: ein Einzelzimmer für zwei Nächte. Das Zimmer ist schon bezahlt.", "Mehmet: Thank you. Here is your booking: a single room for two nights. The room is already paid for."],
+        ["Mehmet: Darf ich bitte Ihren Ausweis sehen?", "Mehmet: May I see your ID, please?"],
+        ["Frau Novak: Natürlich. Hier, bitte.", "Ms Novak: Of course. Here you are."],
+        ["Mehmet: Danke. Sie haben Zimmer 12 im ersten Stock. Hier ist Ihr Schlüssel.", "Mehmet: Thank you. You have room 12 on the first floor. Here is your key."],
+        ["Frau Novak: Wann gibt es Frühstück?", "Ms Novak: When is breakfast?"],
+        ["Mehmet: Von sieben bis zehn Uhr im Frühstücksraum. Das Frühstück ist inklusive.", "Mehmet: From seven to ten o'clock in the breakfast room. Breakfast is included."],
+        ["Frau Novak: Super! Gibt es im Zimmer WLAN?", "Ms Novak: Great! Is there Wi-Fi in the room?"],
+        ["Mehmet: Ja, das WLAN ist kostenlos.", "Mehmet: Yes, the Wi-Fi is free."],
+        ["Frau Novak: Und wo ist der Aufzug?", "Ms Novak: And where is the lift?"],
+        ["Mehmet: Dort links. Einen schönen Aufenthalt!", "Mehmet: Over there on the left. Enjoy your stay!"]
+      ],
+      g: {
+        "Rezeption": ["die Rezeption", "reception (desk)"],
+        "reserviert": ["reservieren", "reserved"],
+        "willkommen": ["herzlich willkommen", "welcome"],
+        "gebucht": ["buchen", "booked"],
+        "Buchungsnummer": ["die Buchungsnummer", "booking number"],
+        "Buchung": ["die Buchung", "booking"],
+        "Einzelzimmer": ["das Einzelzimmer", "single room"],
+        "Nächte": ["die Nacht", "night (zwei Nächte = two nights)"],
+        "bezahlt": ["bezahlen", "paid"],
+        "Ausweis": ["der Ausweis", "ID card"],
+        "Stock": ["der Stock", "floor (im ersten Stock = on the first floor)"],
+        "Schlüssel": ["der Schlüssel", "key"],
+        "Frühstücksraum": ["der Frühstücksraum", "breakfast room"],
+        "inklusive": ["inklusive", "included"],
+        "kostenlos": ["kostenlos", "free (of charge)"],
+        "Aufzug": ["der Aufzug", "lift, elevator"],
+        "Aufenthalt": ["der Aufenthalt", "stay"]
+      },
+      q: [
+        ["How did Ms Novak book the room?", ["Online", "By phone", "She has no booking"], 0, "“Ich habe online gebucht.”"],
+        ["What does Mehmet want to see?", ["Her ID", "Her credit card", "Her train ticket"], 0, "“Darf ich bitte Ihren Ausweis sehen?”"],
+        ["Does Ms Novak still have to pay for the room?", ["No, it is already paid", "Yes, now", "Yes, when she leaves"], 0, "“Das Zimmer ist schon bezahlt.”"],
+        ["Where is room 12?", ["On the first floor", "On the ground floor", "On the second floor"], 0, "“Zimmer 12 im ersten Stock”"],
+        ["How much extra is breakfast?", ["Nothing: it is included", "12 euros", "7 euros"], 0, "“Das Frühstück ist inklusive.”"],
+        ["Where is the lift?", ["On the left", "On the right", "Next to the restaurant"], 0, "“Dort links.” links = on the left."]
+      ]
+    },
+    {
+      id: "h-ohne",
+      lvl: "A1",
+      icon: "🧳",
+      type: "Gespräch",
+      dlg: true,
+      title: "Ein Zimmer für heute Nacht",
+      en: "A room for tonight",
+      s: [
+        ["Es ist neun Uhr abends. Herr Costa kommt mit seiner Familie zur Rezeption.", "It is nine o'clock in the evening. Mr Costa comes to the reception with his family."],
+        ["Herr Costa: Guten Abend! Haben Sie noch ein Zimmer frei?", "Mr Costa: Good evening! Do you still have a room available?"],
+        ["Mehmet: Guten Abend! Haben Sie eine Reservierung?", "Mehmet: Good evening! Do you have a reservation?"],
+        ["Herr Costa: Nein, leider nicht.", "Mr Costa: No, unfortunately not."],
+        ["Mehmet: Kein Problem. Für wie viele Personen?", "Mehmet: No problem. For how many people?"],
+        ["Herr Costa: Für vier Personen: zwei Erwachsene und zwei Kinder.", "Mr Costa: For four people: two adults and two children."],
+        ["Mehmet: Wir haben noch ein Familienzimmer frei. Es kostet 120 Euro pro Nacht.", "Mehmet: We still have a family room available. It costs 120 euros per night."],
+        ["Herr Costa: Ist das Frühstück inklusive?", "Mr Costa: Is breakfast included?"],
+        ["Mehmet: Nein, das Frühstück kostet 12 Euro pro Person. Für Kinder kostet es 6 Euro.", "Mehmet: No, breakfast costs 12 euros per person. For children it costs 6 euros."],
+        ["Herr Costa: Okay. Gibt es heute noch Abendessen?", "Mr Costa: Okay. Is there still dinner today?"],
+        ["Mehmet: Ja, unser Restaurant ist bis zehn Uhr offen. Heute gibt es Suppe, Fisch und Pizza.", "Mehmet: Yes, our restaurant is open until ten o'clock. Today there is soup, fish and pizza."],
+        ["Herr Costa: Prima, die Kinder essen gern Pizza! Was gibt es im Zimmer?", "Mr Costa: Great, the children love pizza! What is there in the room?"],
+        ["Mehmet: Es gibt zwei große Betten, eine Dusche, einen Fernseher und WLAN.", "Mehmet: There are two big beds, a shower, a TV and Wi-Fi."],
+        ["Herr Costa: Haben Sie auch einen Parkplatz?", "Mr Costa: Do you also have a car park?"],
+        ["Mehmet: Ja, der Parkplatz hinter dem Hotel ist kostenlos.", "Mehmet: Yes, the car park behind the hotel is free."],
+        ["Herr Costa: Sehr gut. Muss ich jetzt bezahlen?", "Mr Costa: Very good. Do I have to pay now?"],
+        ["Mehmet: Sie können jetzt oder morgen bezahlen, bar oder mit Karte.", "Mehmet: You can pay now or tomorrow, in cash or by card."],
+        ["Herr Costa: Dann bezahle ich morgen mit Karte.", "Mr Costa: Then I'll pay tomorrow by card."],
+        ["Mehmet: Gut. Hier ist Ihr Schlüssel: Zimmer 25 im zweiten Stock. Gute Nacht!", "Mehmet: Good. Here is your key: room 25 on the second floor. Good night!"]
+      ],
+      g: {
+        "Rezeption": ["die Rezeption", "reception (desk)"],
+        "frei": ["frei", "free, available"],
+        "Reservierung": ["die Reservierung", "reservation"],
+        "leider": ["leider", "unfortunately"],
+        "Personen": ["die Person", "person"],
+        "Erwachsene": ["der/die Erwachsene", "adult"],
+        "Familienzimmer": ["das Familienzimmer", "family room"],
+        "pro": ["pro", "per (pro Nacht = per night)"],
+        "inklusive": ["inklusive", "included"],
+        "Abendessen": ["das Abendessen", "dinner"],
+        "offen": ["offen", "open"],
+        "Fernseher": ["der Fernseher", "TV (set)"],
+        "Parkplatz": ["der Parkplatz", "car park, parking space"],
+        "hinter": ["hinter", "behind"],
+        "kostenlos": ["kostenlos", "free (of charge)"],
+        "bar": ["bar", "in cash"],
+        "Karte": ["die Karte", "card (here: bank card)"],
+        "Stock": ["der Stock", "floor (im zweiten Stock = on the second floor)"]
+      },
+      q: [
+        ["Does the Costa family have a reservation?", ["No", "Yes, online", "Yes, by phone"], 0, "“Haben Sie eine Reservierung?” – “Nein, leider nicht.”"],
+        ["How many children are there?", ["Two", "One", "Four"], 0, "“zwei Erwachsene und zwei Kinder” – four people, two of them children."],
+        ["How much is breakfast for a child?", ["6 euros", "12 euros", "Nothing"], 0, "“Für Kinder kostet es 6 Euro.” 12 euros is for adults."],
+        ["Which food is NOT on the menu tonight?", ["Chicken", "Soup", "Pizza"], 0, "“Heute gibt es Suppe, Fisch und Pizza.”"],
+        ["How much is the car park?", ["Nothing", "10 euros a day", "12 euros"], 0, "“Der Parkplatz hinter dem Hotel ist kostenlos.”"],
+        ["When and how does Mr Costa pay?", ["Tomorrow by card", "Now in cash", "Now by card"], 0, "“Dann bezahle ich morgen mit Karte.”"]
+      ]
+    },
+    {
+      id: "h-abend",
+      lvl: "A2",
+      icon: "🌙",
+      type: "Gespräch",
+      dlg: true,
+      hard: true,
+      title: "Ein langer Abend an der Rezeption",
+      en: "A long evening at the reception",
+      tip: RD_HARD_TIP,
+      s: [
+        ["Mehmet hat heute Spätschicht. Um sechs Uhr abends kommt der erste Gast an die Rezeption.", "Mehmet is on the late shift today. At six in the evening the first guest comes to the reception."],
+        ["Herr Weber: Guten Abend! Ich habe über eine Website ein Doppelzimmer gebucht und schon bezahlt.", "Mr Weber: Good evening! I booked a double room through a website and have already paid."],
+        ["Mehmet: Herzlich willkommen! Wie ist Ihre Buchungsnummer, bitte?", "Mehmet: Welcome! What is your booking number, please?"],
+        ["Herr Weber: 8812. Ich bleibe drei Nächte.", "Mr Weber: 8812. I'm staying three nights."],
+        ["Mehmet: Ja, ich sehe Ihre Buchung. Darf ich bitte Ihren Personalausweis sehen? Und unterschreiben Sie bitte hier den Meldeschein.", "Mehmet: Yes, I can see your booking. May I see your ID card, please? And please sign the registration form here."],
+        ["Herr Weber: Gern. Kann ich mein Auto in der Tiefgarage parken?", "Mr Weber: Sure. Can I park my car in the underground car park?"],
+        ["Mehmet: Ja, natürlich. Die Tiefgarage kostet zehn Euro pro Tag. Das bezahlen Sie bei der Abreise.", "Mehmet: Yes, of course. The underground car park costs ten euros per day. You pay that when you leave."],
+        ["Eine halbe Stunde später kommt Frau Demir aus Zimmer 31 zur Rezeption.", "Half an hour later Ms Demir from room 31 comes to the reception."],
+        ["Frau Demir: Entschuldigung, bis wann gibt es heute Abendessen?", "Ms Demir: Excuse me, until when is dinner served today?"],
+        ["Mehmet: Unser Restaurant ist von 18 bis 22 Uhr geöffnet. Das Menü mit drei Gängen kostet 29 Euro.", "Mehmet: Our restaurant is open from 6 to 10 pm. The three-course menu costs 29 euros."],
+        ["Frau Demir: Und was gibt es heute?", "Ms Demir: And what is there today?"],
+        ["Mehmet: Als Vorspeise gibt es Salat, als Hauptgericht Hähnchen mit Reis oder eine Gemüsepfanne und als Nachtisch Apfelkuchen.", "Mehmet: As a starter there is salad, as a main course chicken with rice or a vegetable stir-fry, and as dessert apple cake."],
+        ["Frau Demir: Ich esse kein Schweinefleisch. Ist das ein Problem?", "Ms Demir: I don't eat pork. Is that a problem?"],
+        ["Mehmet: Nein, gar nicht. Heute sind alle Gerichte ohne Schweinefleisch.", "Mehmet: No, not at all. Today all the dishes are without pork."],
+        ["Frau Demir: Wunderbar. Und wann gibt es morgen Frühstück?", "Ms Demir: Wonderful. And when is breakfast tomorrow?"],
+        ["Mehmet: Von halb sieben bis zehn Uhr im Frühstücksraum. Bei Ihnen ist das Frühstück im Zimmerpreis inklusive.", "Mehmet: From half past six to ten in the breakfast room. For you, breakfast is included in the room rate."],
+        ["Um neun Uhr kommt Herr Wagner. Er hat für eine ganze Woche reserviert.", "At nine o'clock Mr Wagner arrives. He has booked for a whole week."],
+        ["Herr Wagner: Ich möchte jetzt nur einen Teil bezahlen und den Rest am Ende. Geht das?", "Mr Wagner: I'd like to pay only part now and the rest at the end. Is that possible?"],
+        ["Mehmet: Ja, kein Problem. Sie können jetzt eine Anzahlung machen. Möchten Sie mit Karte bezahlen?", "Mehmet: Yes, no problem. You can make a deposit now. Would you like to pay by card?"],
+        ["Herr Wagner: Heute zahle ich bar. Den Rest bezahle ich bei der Abreise mit Kreditkarte.", "Mr Wagner: Today I'll pay in cash. I'll pay the rest by credit card when I leave."],
+        ["Mehmet: Gut. Hier ist Ihre Quittung über 300 Euro.", "Mehmet: Good. Here is your receipt for 300 euros."],
+        ["Herr Wagner: Danke. Was gibt es eigentlich alles im Hotel?", "Mr Wagner: Thanks. What is there in the hotel, by the way?"],
+        ["Mehmet: Wir haben eine Sauna, einen Fitnessraum und einen Fahrradverleih. Die Sauna ist von 16 bis 22 Uhr offen.", "Mehmet: We have a sauna, a gym and a bike rental. The sauna is open from 4 to 10 pm."],
+        ["Um elf Uhr ist Mehmets Schicht zu Ende. Er ist müde, aber zufrieden.", "At eleven o'clock Mehmet's shift is over. He is tired but happy."]
+      ],
+      g: {
+        "Spätschicht": ["die Spätschicht", "late shift"],
+        "Website": ["die Website", "website"],
+        "Doppelzimmer": ["das Doppelzimmer", "double room"],
+        "gebucht": ["buchen", "booked"],
+        "Buchungsnummer": ["die Buchungsnummer", "booking number"],
+        "Personalausweis": ["der Personalausweis", "ID card"],
+        "unterschreiben": ["unterschreiben", "to sign"],
+        "Meldeschein": ["der Meldeschein", "hotel registration form"],
+        "Tiefgarage": ["die Tiefgarage", "underground car park"],
+        "parken": ["parken", "to park"],
+        "Abreise": ["die Abreise", "departure (bei der Abreise = when you leave)"],
+        "halbe": ["eine halbe Stunde", "half an hour"],
+        "geöffnet": ["geöffnet", "open"],
+        "Gängen": ["der Gang", "course (of a meal): ein Menü mit drei Gängen = a three-course menu"],
+        "Vorspeise": ["die Vorspeise", "starter"],
+        "Hauptgericht": ["das Hauptgericht", "main course"],
+        "Gemüsepfanne": ["die Gemüsepfanne", "vegetable stir-fry"],
+        "Nachtisch": ["der Nachtisch", "dessert"],
+        "Schweinefleisch": ["das Schweinefleisch", "pork"],
+        "gar@13": ["gar nicht", "not at all"],
+        "Gerichte": ["das Gericht", "dish (food)"],
+        "halb": ["halb sieben", "half past six (6:30) – halb + the NEXT hour"],
+        "Frühstücksraum": ["der Frühstücksraum", "breakfast room"],
+        "Zimmerpreis": ["der Zimmerpreis", "room rate"],
+        "ganze": ["ganz", "whole"],
+        "Teil": ["der Teil", "part"],
+        "Rest": ["der Rest", "rest"],
+        "Anzahlung": ["die Anzahlung", "deposit, down payment"],
+        "bar": ["bar", "in cash"],
+        "Kreditkarte": ["die Kreditkarte", "credit card"],
+        "Quittung": ["die Quittung", "receipt"],
+        "eigentlich": ["eigentlich", "actually; by the way (in questions)"],
+        "Fitnessraum": ["der Fitnessraum", "gym"],
+        "Fahrradverleih": ["der Fahrradverleih", "bike rental"],
+        "Schicht": ["die Schicht", "shift (at work)"],
+        "zufrieden": ["zufrieden", "satisfied, happy"],
+        "Formular": ["das Formular", "form"],
+        "Parken": ["das Parken", "parking"],
+        "Schwein": ["das Schwein", "pig"],
+        "frühstücken": ["frühstücken", "to have breakfast"]
+      },
+      q: [
+        ["Richtig oder falsch? Herr Weber muss sein Zimmer noch bezahlen.", RD_RF, 1, "Falsch: “Ich habe … ein Doppelzimmer gebucht und schon bezahlt.” Only the car park is paid at departure."],
+        ["Was soll Herr Weber unterschreiben?", ["ein Formular für das Hotel", "eine Quittung", "eine Rechnung"], 0, "“unterschreiben Sie bitte hier den Meldeschein” – der Meldeschein is the hotel's registration form."],
+        ["Was kostet das Parken?", ["zehn Euro am Tag", "29 Euro pro Woche", "nichts"], 0, "“Die Tiefgarage kostet zehn Euro pro Tag.” pro Tag = am Tag."],
+        ["Was isst Frau Demir nicht?", ["Fleisch vom Schwein", "Hähnchen", "Gemüse"], 0, "“Ich esse kein Schweinefleisch.” Schweinefleisch = Fleisch vom Schwein (pork)."],
+        ["Ab wann kann man morgen frühstücken?", ["ab 6:30 Uhr", "ab 7:30 Uhr", "ab 10 Uhr"], 0, "“von halb sieben bis zehn Uhr” – halb sieben = 6:30, not 7:30!"],
+        ["Wie bezahlt Herr Wagner heute?", ["in bar", "mit Kreditkarte", "im Internet"], 0, "“Heute zahle ich bar.” bar = in bar (in cash). The credit card is for the rest at departure."],
+        ["Richtig oder falsch? Herr Wagner bezahlt heute schon alles.", RD_RF, 1, "Falsch: he pays only a part now (eine Anzahlung) and “den Rest am Ende”."]
+      ]
+    },
+    {
+      id: "h-problem",
+      lvl: "B1",
+      icon: "📋",
+      type: "Gespräch",
+      dlg: true,
+      hard: true,
+      title: "Ein schwieriger Samstag an der Rezeption",
+      en: "A difficult Saturday at the reception",
+      tip: RD_HARD_TIP,
+      s: [
+        ["Samstags ist im Hotel Lindenhof immer viel los. Heute arbeitet Mehmet zusammen mit seiner neuen Kollegin Anna an der Rezeption.", "On Saturdays Hotel Lindenhof is always busy. Today Mehmet is working at the reception with his new colleague Anna."],
+        ["Frau Lindner: Guten Tag! Ich habe vor einem Monat ein Doppelzimmer gebucht. Hier ist meine Buchungsbestätigung.", "Ms Lindner: Hello! I booked a double room a month ago. Here is my booking confirmation."],
+        ["Anna: Einen Moment, bitte … Unter dieser Buchungsnummer finde ich für heute leider nichts. Könnten Sie mir Ihren Nachnamen buchstabieren?", "Anna: One moment, please … Unfortunately I can't find anything for today under this booking number. Could you spell your surname for me?"],
+        ["Frau Lindner: L-I-N-D-N-E-R.", "Ms Lindner: L-I-N-D-N-E-R."],
+        ["Mehmet: Ah, jetzt sehe ich das Problem. Ihre Buchung ist erst für nächsten Samstag.", "Mehmet: Ah, now I see the problem. Your booking is only for next Saturday."],
+        ["Frau Lindner: Oh nein, da habe ich mich wohl im Datum geirrt! Hätten Sie trotzdem für heute noch ein Zimmer?", "Ms Lindner: Oh no, I must have got the date wrong! Would you still have a room for today?"],
+        ["Mehmet: Heute sind wir fast ausgebucht. Ich könnte Ihnen nur noch ein Familienzimmer anbieten. Das kostet allerdings 40 Euro mehr pro Nacht.", "Mehmet: Today we are almost fully booked. I could only offer you a family room. But it costs 40 euros more per night."],
+        ["Frau Lindner: Dann nehme ich das Familienzimmer. Die Buchung für nächste Woche möchte ich aber stornieren.", "Ms Lindner: Then I'll take the family room. But I'd like to cancel the booking for next week."],
+        ["Mehmet: Kein Problem. Die Stornierung ist bis drei Tage vor der Anreise kostenlos.", "Mehmet: No problem. Cancellation is free up to three days before arrival."],
+        ["Frau Lindner: Ist das Frühstück im Preis inbegriffen?", "Ms Lindner: Is breakfast included in the price?"],
+        ["Anna: Ja. Wenn Sie möchten, können Sie auch Halbpension buchen. Dann bekommen Sie zusätzlich ein Abendessen mit drei Gängen für 25 Euro pro Person.", "Anna: Yes. If you like, you can also book half board. Then you also get a three-course dinner for 25 euros per person."],
+        ["Frau Lindner: Gern. Mein Mann verträgt allerdings kein Gluten. Gibt es auch glutenfreies Brot?", "Ms Lindner: Gladly. My husband can't eat gluten, though. Is there gluten-free bread as well?"],
+        ["Anna: Selbstverständlich. Sagen Sie einfach im Frühstücksraum Bescheid. Am Wochenende gibt es Frühstück bis halb elf.", "Anna: Of course. Just let them know in the breakfast room. At the weekend breakfast is served until half past ten."],
+        ["Frau Lindner: Die Buchung für nächste Woche habe ich schon im Voraus bezahlt. Was passiert jetzt mit dem Geld?", "Ms Lindner: I have already paid for next week's booking in advance. What happens to the money now?"],
+        ["Mehmet: Wir rechnen Ihre Vorauszahlung auf das Familienzimmer an. Den Rest bezahlen Sie bei der Abreise, mit Karte oder bar.", "Mehmet: We'll put your advance payment towards the family room. You pay the rest when you leave, by card or in cash."],
+        ["Kurz danach steht Herr Okafor mit seiner Frau und einem Baby an der Rezeption. Er hat nicht reserviert.", "Shortly afterwards Mr Okafor is at the reception with his wife and a baby. He hasn't booked."],
+        ["Herr Okafor: Guten Tag! Hätten Sie noch ein Zimmer für zwei Nächte? Wir bräuchten auch ein Kinderbett.", "Mr Okafor: Hello! Would you still have a room for two nights? We would also need a cot."],
+        ["Anna: Wir haben noch ein Doppelzimmer mit Balkon. Ein Kinderbett stellen wir Ihnen kostenlos ins Zimmer.", "Anna: We still have a double room with a balcony. We'll put a cot in the room for you free of charge."],
+        ["Herr Okafor: Wunderbar. Was bietet das Hotel sonst noch? Wir möchten uns ein bisschen erholen.", "Mr Okafor: Wonderful. What else does the hotel offer? We'd like to relax a little."],
+        ["Anna: In unserem Wellnessbereich gibt es eine Sauna und ein kleines Schwimmbad. Außerdem kann man bei uns Fahrräder ausleihen.", "Anna: In our spa area there is a sauna and a small pool. You can also rent bikes from us."],
+        ["Herr Okafor: Kann ich mit Karte bezahlen? Heute möchte ich nur die erste Nacht bezahlen.", "Mr Okafor: Can I pay by card? Today I'd only like to pay for the first night."],
+        ["Anna: Natürlich … Oh, das Kartenlesegerät funktioniert gerade nicht. Könnten Sie bar bezahlen oder später noch einmal vorbeikommen?", "Anna: Of course … Oh, the card reader isn't working at the moment. Could you pay in cash or come back later?"],
+        ["Herr Okafor: Dann bezahle ich die erste Nacht jetzt bar und den Rest morgen mit Karte.", "Mr Okafor: Then I'll pay for the first night in cash now and the rest by card tomorrow."],
+        ["Am Abend sind die beiden Kollegen müde.", "In the evening the two colleagues are tired."],
+        ["Anna: Was für ein Tag! Ohne dich hätte ich das nicht geschafft.", "Anna: What a day! I wouldn't have managed without you."],
+        ["Mehmet: Vor einem Jahr war ich hier auch noch neu. Du lernst das schnell!", "Mehmet: A year ago I was new here too. You'll learn it quickly!"]
+      ],
+      g: {
+        "los@0": ["viel los sein", "to be busy (es ist viel los)"],
+        "Kollegin": ["die Kollegin", "colleague (woman)"],
+        "Buchungsbestätigung": ["die Buchungsbestätigung", "booking confirmation"],
+        "Buchungsnummer": ["die Buchungsnummer", "booking number"],
+        "Könnten": ["können", "could (polite: Könnten Sie …?)"],
+        "Nachnamen": ["der Nachname", "surname"],
+        "buchstabieren": ["buchstabieren", "to spell"],
+        "erst": ["erst", "only, not until"],
+        "geirrt": ["sich irren", "to be mistaken (sich im Datum irren = to get the date wrong)"],
+        "Datum": ["das Datum", "date"],
+        "Hätten": ["haben", "would have (polite: Hätten Sie …? = would you have …?)"],
+        "trotzdem": ["trotzdem", "still, anyway"],
+        "ausgebucht": ["ausgebucht", "fully booked"],
+        "könnte": ["können", "could"],
+        "anbieten": ["anbieten", "to offer"],
+        "allerdings": ["allerdings", "however, though"],
+        "stornieren": ["stornieren", "to cancel (a booking)"],
+        "Stornierung": ["die Stornierung", "cancellation"],
+        "Anreise": ["die Anreise", "arrival"],
+        "inbegriffen": ["inbegriffen", "included"],
+        "Halbpension": ["die Halbpension", "half board (breakfast and dinner)"],
+        "zusätzlich": ["zusätzlich", "additionally, extra"],
+        "Gängen": ["der Gang", "course (of a meal)"],
+        "verträgt": ["vertragen", "to tolerate (kein Gluten vertragen = can't eat gluten)"],
+        "Gluten": ["das Gluten", "gluten"],
+        "glutenfreies": ["glutenfrei", "gluten-free"],
+        "Selbstverständlich": ["selbstverständlich", "of course"],
+        "Bescheid": ["Bescheid sagen", "to let someone know"],
+        "Voraus": ["im Voraus", "in advance"],
+        "passiert": ["passieren", "to happen"],
+        "rechnen@14": ["anrechnen", "to count towards, to credit (wir rechnen … an)"],
+        "Vorauszahlung": ["die Vorauszahlung", "payment in advance"],
+        "Abreise": ["die Abreise", "departure"],
+        "bar": ["bar", "in cash"],
+        "bräuchten": ["brauchen", "would need (Konjunktiv II)"],
+        "Kinderbett": ["das Kinderbett", "cot, child's bed"],
+        "bietet": ["bieten", "to offer"],
+        "erholen": ["sich erholen", "to relax, to recover"],
+        "Wellnessbereich": ["der Wellnessbereich", "spa area"],
+        "Außerdem": ["außerdem", "also, besides"],
+        "ausleihen": ["ausleihen", "to borrow, to rent"],
+        "Kartenlesegerät": ["das Kartenlesegerät", "card reader"],
+        "funktioniert": ["funktionieren", "to work (machines)"],
+        "vorbeikommen": ["vorbeikommen", "to drop by, to come by"],
+        "geschafft": ["schaffen", "to manage (to do)"],
+        "sagt": ["absagen", "to cancel (sie sagt sie ab = she cancels it)"],
+        "verschiebt": ["verschieben", "to move, to postpone"],
+        "Mahlzeiten": ["die Mahlzeit", "meal"],
+        "Aufpreis": ["der Aufpreis", "extra charge (ohne Aufpreis = at no extra cost)"],
+        "Gerät": ["das Gerät", "device, machine"],
+        "kaputt": ["kaputt", "broken"],
+        "dabei": ["dabei haben", "to have with you"],
+        "weniger": ["weniger", "less"]
+      },
+      q: [
+        [
+          "Warum findet Anna die Buchung zuerst nicht?",
+          ["Frau Lindner hat für einen anderen Tag gebucht.", "Frau Lindner hat in einem anderen Hotel gebucht.", "Der Computer ist kaputt."],
+          0,
+          "“Ihre Buchung ist erst für nächsten Samstag.” – she got the date wrong (sich im Datum irren)."
+        ],
+        ["Was macht Frau Lindner mit der Buchung für nächste Woche?", ["Sie sagt sie ab.", "Sie bezahlt sie noch einmal.", "Sie verschiebt sie auf den Sommer."], 0, "“stornieren” = absagen (to cancel)."],
+        ["Was bekommt man bei Halbpension?", ["Frühstück und Abendessen", "nur Frühstück", "alle drei Mahlzeiten"], 0, "Breakfast is included, and with Halbpension you get “zusätzlich ein Abendessen”."],
+        ["Richtig oder falsch? Frau Lindners Mann kann kein normales Brot essen.", RD_RF, 0, "Richtig: “Mein Mann verträgt kein Gluten” – he needs gluten-free bread."],
+        [
+          "Was passiert mit dem Geld, das Frau Lindner schon bezahlt hat?",
+          ["Sie muss für das Familienzimmer weniger bezahlen.", "Sie bekommt es bar zurück.", "Das Geld ist verloren."],
+          0,
+          "“Wir rechnen Ihre Vorauszahlung auf das Familienzimmer an” – the money she already paid counts towards the new room."
+        ],
+        ["Was bekommt Familie Okafor ohne Aufpreis?", ["ein Bett für das Baby", "einen Balkon", "ein Abendessen"], 0, "“Ein Kinderbett stellen wir Ihnen kostenlos ins Zimmer.” kostenlos = ohne Aufpreis."],
+        [
+          "Warum kann Herr Okafor jetzt nicht mit Karte bezahlen?",
+          ["Das Gerät für Karten ist gerade kaputt.", "Er hat keine Karte dabei.", "Das Hotel nimmt keine Karten."],
+          0,
+          "“Das Kartenlesegerät funktioniert gerade nicht.” = the card reader isn't working right now."
+        ],
+        ["Richtig oder falsch? Herr Okafor bezahlt heute beide Nächte.", RD_RF, 1, "Falsch: “die erste Nacht jetzt bar und den Rest morgen mit Karte”."]
+      ]
+    }
+  );
+
   // web/src/content/exam.ts
   var EXAM = {
     A1: {
@@ -14879,7 +15298,7 @@ v||sich weigern||to refuse|Er weigert sich, das Formular zu unterschreiben.|He r
   var logo_svg_default = '<defs>\n  <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">\n    <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>\n    <stop offset=".33" stop-color="#DD1F26"/><stop offset=".64" stop-color="#DD1F26"/>\n    <stop offset=".64" stop-color="#F7C21B"/><stop offset="1" stop-color="#F2A900"/>\n  </linearGradient>\n  <linearGradient id="dflag" x1="0" y1="0" x2="0" y2="1">\n    <stop offset="0" stop-color="#1A1A1A"/><stop offset=".36" stop-color="#1A1A1A"/>\n    <stop offset=".36" stop-color="#DD1F26"/><stop offset=".68" stop-color="#DD1F26"/>\n    <stop offset=".68" stop-color="#F2B705"/><stop offset="1" stop-color="#F2B705"/>\n  </linearGradient>\n  <linearGradient id="curl" x1="0" y1="0" x2="1" y2="1">\n    <stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#E9A800"/>\n  </linearGradient>\n  <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#000" flood-opacity=".18"/></filter>\n</defs>\n<!-- calendar body + speech tail, white page with flag-coloured frame -->\n<path d="M44 44h112a14 14 0 0 1 14 14v84l-22 22H78l-26 20 4-20h-12a14 14 0 0 1-14-14V58a14 14 0 0 1 14-14z"\n      fill="#FFFFFF" stroke="url(#flag)" stroke-width="9" stroke-linejoin="round"/>\n<!-- black header band -->\n<path d="M44 44h112a14 14 0 0 1 14 14v12H30V58a14 14 0 0 1 14-14z" fill="#1A1A1A"/>\n<!-- page curl -->\n<path d="M147 165.5l24.5-24.5c-9 0-16.5 2.5-20.5 7s-5 10-4 17.5z" fill="url(#curl)" filter="url(#sh)"/><path d="M151 161.5c0-5 1.5-9 4.5-12s7-4.5 12-4.5" fill="none" stroke="#FFF6C8" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>\n<!-- binder rings -->\n<circle cx="74" cy="58" r="6" fill="#FFFFFF"/><circle cx="126" cy="58" r="6" fill="#FFFFFF"/>\n<rect x="70.5" y="30" width="7" height="30" rx="3.5" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="2"/>\n<rect x="122.5" y="30" width="7" height="30" rx="3.5" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="2"/>\n<!-- wordmark -->\n<text x="100" y="117" text-anchor="middle" font-family="J" font-weight="800" font-size="31" letter-spacing="-0.8"><tspan fill="url(#dflag)">D</tspan><tspan fill="#1A1A1A">eutsch</tspan></text>\n<text x="100" y="142" text-anchor="middle" font-family="J" font-weight="700" font-size="20" fill="#1A1A1A">daily</text>\n';
 
   // web/src/core/config.ts
-  var CONTENT_VERSION = 53;
+  var CONTENT_VERSION = 54;
   var CONTENT_DATE = "2026-12-24";
   var LOGO_SVG = logo_svg_default;
   var HOME_CARDS = ["hWotd", "hTip", "hExam"];
@@ -16007,7 +16426,7 @@ v||sich weigern||to refuse|Er weigert sich, das Formular zu unterschreiben.|He r
   var dashTurns = (s, sp) => s.split(/ – /).map((text, i) => ({ text, who: sp ? sp[i % sp.length] : ["f1", "m1"][i % 2] }));
   var sentTurns = (s) => (s.match(/[^.!?]+[.!?]+[“”"]?\s*|[^.!?]+$/g) || [s]).map((text) => ({ text: text.trim(), who: "n" })).filter((t) => t.text);
   var NAMES_F = /^(Frau|Lena|Amira|Sara|Maria|Jana|Leyla|Sophie|Claudia|Elif|Sabine|Leonie|Anna|Julia|Lisa|Laura|Emma|Mia|Nina|Eva|Hanna|Sandra|Petra|Aylin|Fatma)\b|(in|innen)$/;
-  var NAMES_M = /^(Dr\. |(Herr|Murat|Tom|Ali|Jonas|Karim|Kofi|Daniel|Ben|Markus|Jan|Frank|Max|Paul|Lukas|Felix|Peter|Thomas|Stefan|Ahmed|Omar|Kellner|Kunde|Hausmeister|Verkäufer|Lehrer|Arzt|Chef)\b)/;
+  var NAMES_M = /^(Dr\. |(Herr|Mehmet|Murat|Tom|Ali|Jonas|Karim|Kofi|Daniel|Ben|Markus|Jan|Frank|Max|Paul|Lukas|Felix|Peter|Thomas|Stefan|Ahmed|Omar|Kellner|Kunde|Hausmeister|Verkäufer|Lehrer|Arzt|Chef)\b)/;
   var NAMES_N = /^(Durchsage|Thema der Woche|Anzeige|Person|Situation|Tipp|Alle)\b/;
   function nameTurns(lines) {
     const tag = {}, n = { f: 0, m: 0 };
@@ -18693,6 +19112,80 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     "spinat"
   ];
   var EINEN = "\\b(ein|eine) (kaffee|tee|saft|apfelsaft|orangensaft|kakao|cappuccino|espresso|kuchen|keks|muffin|croissant|toast|salat)\\b";
+  var DU = ["\\b(du|dein|deine|deinen|deinem|dir|dich)\\b", "At the reception speak to guests with Sie: Wie ist Ihr Name? Haben Sie …? (not du, dein)."];
+  var GIBT = [
+    "\\bgibt\\b.*\\bein (fernseher|safe|fohn|balkon|schreibtisch|kuhlschrank|wasserkocher|parkplatz|fitnessraum|spielplatz|fahrradverleih|garten|aufzug|pool)\\b",
+    "After es gibt, der-words take einen (Akkusativ): es gibt einen Fernseher, einen Safe, einen Fitnessraum."
+  ];
+  var ROOM_THINGS = [
+    "wlan",
+    "wifi",
+    "internet",
+    "fernseher",
+    "tv",
+    "dusche",
+    "bad",
+    "badewanne",
+    "minibar",
+    "safe",
+    "fohn",
+    "klimaanlage",
+    "balkon",
+    "schreibtisch",
+    "kuhlschrank",
+    "wasserkocher",
+    "kaffeemaschine",
+    "handtucher",
+    "bett",
+    "betten",
+    "telefon",
+    "heizung"
+  ];
+  var HOTEL_THINGS = [
+    "restaurant",
+    "bar",
+    "sauna",
+    "fitnessraum",
+    "fitness",
+    "schwimmbad",
+    "pool",
+    "spa",
+    "wellness",
+    "spielplatz",
+    "fahrrad",
+    "fahrradverleih",
+    "garten",
+    "terrasse",
+    "aufzug",
+    "lobby",
+    "wascheservice",
+    "konferenzraum",
+    "parkplatz",
+    "tiefgarage",
+    "frisor"
+  ];
+  var MEALS = [
+    "suppe",
+    "salat",
+    "fisch",
+    "hahnchen",
+    "schnitzel",
+    "reis",
+    "kartoffeln",
+    "nudeln",
+    "vegetarisch",
+    "vegetarische",
+    "fleisch",
+    "kuchen",
+    "nachtisch",
+    "dessert",
+    "gemuse",
+    "pizza",
+    "steak",
+    "curry",
+    "gibt"
+  ];
+  var rz = (t) => ({ ...t, tip: [...t.tip || [], DU] });
   var TALK = [
     {
       id: "intro",
@@ -18897,6 +19390,435 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
           reEn: "Have a nice day!"
         }
       ]
+    },
+    // ---------- 🏨 at the hotel reception: the learner works there, the guests talk ----------
+    {
+      id: "rez-online",
+      sec: "rez",
+      lvl: "A2",
+      icon: "🛎️",
+      title: "Check-in mit Online-Buchung",
+      en: "Check-in with an online booking",
+      name: "Herr Weber",
+      av: "👨",
+      voice: "m1",
+      sie: true,
+      who: "You work at the reception of Hotel Lindenhof. Herr Weber arrives in the evening. He booked his room online.",
+      goal: "Welcome him, ask for his name and booking number, check the booking and his ID, and tell him the breakfast time, his room and where the lift is.",
+      turns: [
+        rz({
+          bot: "Guten Abend! Ich habe ein Zimmer reserviert.",
+          en: "Good evening! I have reserved a room.",
+          ideas: ["Guten Abend und herzlich willkommen! Auf welchen Namen, bitte?", "Guten Abend! Wie ist Ihr Name, bitte?"],
+          model: "Guten Abend! Auf welchen Namen, bitte?",
+          ok: ["name", "namen", "heissen", "wer", "reservierung", "buchung", "willkommen"],
+          re: "Auf den Namen Weber. Thomas Weber.",
+          reEn: "Under the name Weber. Thomas Weber."
+        }),
+        rz({
+          bot: "Brauchen Sie auch meine Buchungsnummer?",
+          en: "Do you also need my booking number?",
+          ideas: ["Ja, bitte. Wie ist Ihre Buchungsnummer?", "Ja, gern. Dann geht es schneller."],
+          model: "Ja, bitte. Wie ist Ihre Buchungsnummer?",
+          ok: ["ja", "nein", "nummer", "buchungsnummer", "gern", "gerne"],
+          re: "Die Nummer ist vier, sieben, eins, eins, acht.",
+          reEn: "The number is 4-7-1-1-8.",
+          alt: [[["nein", "nicht notig"], "Gut, dann suchen Sie bitte mit meinem Namen.", "Fine, then please search with my name."]]
+        }),
+        rz({
+          bot: "Haben Sie meine Reservierung gefunden?",
+          en: "Have you found my reservation?",
+          ideas: ["Ja, ich habe sie. Ein Doppelzimmer für drei Nächte.", "Einen Moment, bitte. Ja, ein Doppelzimmer bis Freitag."],
+          model: "Ja, ein Doppelzimmer für drei Nächte.",
+          ok: ["ja", "gefunden", "zimmer", "doppelzimmer", "einzelzimmer", "nacht", "nachte", "moment"],
+          re: "Ja, genau.",
+          reEn: "Yes, exactly."
+        }),
+        rz({
+          bot: "Ich habe übrigens schon online bezahlt.",
+          en: "By the way, I have already paid online.",
+          ideas: ["Ja, ich sehe es. Das Zimmer ist schon bezahlt.", "Richtig, alles ist schon bezahlt. Danke!"],
+          model: "Ja, das Zimmer ist schon bezahlt.",
+          ok: ["ja", "bezahlt", "richtig", "stimmt", "genau", "sehe", "alles"],
+          re: "Prima.",
+          reEn: "Great."
+        }),
+        rz({
+          bot: "Brauchen Sie sonst noch etwas von mir?",
+          en: "Do you need anything else from me?",
+          ideas: ["Ja, darf ich bitte Ihren Ausweis sehen?", "Ihren Reisepass oder Personalausweis, bitte."],
+          model: "Darf ich bitte Ihren Ausweis sehen?",
+          ok: ["ausweis", "personalausweis", "pass", "reisepass", "formular", "meldeschein", "unterschrift", "unterschreiben"],
+          re: "Natürlich, hier ist mein Ausweis.",
+          reEn: "Of course, here is my ID card."
+        }),
+        rz({
+          bot: "Ach ja, wann gibt es morgen Frühstück?",
+          en: "Oh yes, when is breakfast tomorrow?",
+          ideas: ["Das Frühstück gibt es von halb sieben bis zehn Uhr.", "Von 6:30 bis 10 Uhr im Restaurant."],
+          model: "Das Frühstück gibt es von … bis … Uhr.",
+          ok: ["#num", "uhr", "von", "bis", "halb"],
+          re: "Super.",
+          reEn: "Great."
+        }),
+        rz({
+          bot: "Und welches Zimmer habe ich?",
+          en: "And which room do I have?",
+          ideas: ["Sie haben Zimmer 214 im zweiten Stock. Hier ist Ihr Schlüssel.", "Zimmer 108 im ersten Stock. Hier ist Ihre Zimmerkarte."],
+          model: "Sie haben Zimmer … im … Stock. Hier ist Ihr Schlüssel.",
+          ok: ["zimmer", "#num", "stock", "etage", "schlussel", "karte", "zimmerkarte"],
+          re: "Vielen Dank.",
+          reEn: "Thank you very much."
+        }),
+        rz({
+          bot: "Und wo ist der Aufzug?",
+          en: "And where is the lift?",
+          ideas: ["Der Aufzug ist dort links. Einen schönen Aufenthalt!", "Gleich hier rechts. Gute Nacht!"],
+          model: "Der Aufzug ist dort links.",
+          ok: ["links", "rechts", "dort", "da", "hier", "geradeaus", "hinten", "neben", "gegenuber", "ecke"],
+          re: "Danke schön. Gute Nacht!",
+          reEn: "Thank you. Good night!"
+        })
+      ]
+    },
+    {
+      id: "rez-ohne",
+      sec: "rez",
+      lvl: "A2",
+      icon: "🧳",
+      title: "Gast ohne Reservierung",
+      en: "A guest without a booking",
+      name: "Frau Schneider",
+      av: "👱‍♀️",
+      voice: "f2",
+      sie: true,
+      who: "Frau Schneider comes to the reception without a booking. She needs a room for tonight.",
+      goal: "Ask about a reservation, how many people and nights, say the price and if breakfast is included, ask for her ID and say when she can pay.",
+      turns: [
+        rz({
+          bot: "Guten Tag! Haben Sie noch ein Zimmer frei?",
+          en: "Hello! Do you still have a room available?",
+          ideas: ["Guten Tag! Haben Sie eine Reservierung?", "Guten Tag! Ja, wir haben noch Zimmer frei."],
+          model: "Haben Sie eine Reservierung?",
+          ok: ["reservierung", "reserviert", "gebucht", "buchung", "ja", "frei", "zimmer", "moment"],
+          re: "Wunderbar! Ich habe nämlich keine Reservierung.",
+          reEn: "Wonderful! You see, I don't have a reservation.",
+          alt: [[["reservierung", "reserviert", "gebucht", "buchung"], "Nein, ich habe leider keine Reservierung.", "No, unfortunately I don't have a reservation."]]
+        }),
+        rz({
+          bot: "Ich brauche ein Zimmer für heute Nacht.",
+          en: "I need a room for tonight.",
+          ideas: ["Gern. Für wie viele Personen?", "Möchten Sie ein Einzelzimmer oder ein Doppelzimmer?"],
+          model: "Für wie viele Personen?",
+          ok: ["personen", "person", "wie viele", "einzelzimmer", "doppelzimmer", "familienzimmer", "nacht", "nachte", "wie lange", "allein"],
+          re: "Nur für mich, also ein Einzelzimmer. Und nur für eine Nacht.",
+          reEn: "Just for me, so a single room. And only for one night."
+        }),
+        rz({
+          bot: "Was kostet ein Einzelzimmer?",
+          en: "How much is a single room?",
+          ideas: ["Ein Einzelzimmer kostet 79 Euro pro Nacht.", "79 Euro pro Nacht."],
+          model: "Ein Einzelzimmer kostet … Euro pro Nacht.",
+          ok: ["euro", "#num", "kostet"],
+          re: "Okay, das ist gut.",
+          reEn: "Okay, that's fine."
+        }),
+        rz({
+          bot: "Ist das Frühstück inklusive?",
+          en: "Is breakfast included?",
+          ideas: ["Ja, das Frühstück ist inklusive.", "Nein, das Frühstück kostet 15 Euro extra."],
+          model: "Ja, das Frühstück ist inklusive. / Nein, es kostet … Euro extra.",
+          ok: ["ja", "nein", "inklusive", "inbegriffen", "extra", "kostet", "euro", "#num", "dabei"],
+          re: "Sehr gut. Dann nehme ich das Zimmer.",
+          reEn: "Very good. Then I'll take the room.",
+          alt: [[["nein", "extra", "kostet"], "Gut, dann nehme ich das Zimmer mit Frühstück.", "Fine, then I'll take the room with breakfast."]]
+        }),
+        rz({
+          bot: "Was brauchen Sie von mir?",
+          en: "What do you need from me?",
+          ideas: ["Ihren Ausweis, bitte. Und bitte füllen Sie dieses Formular aus.", "Darf ich Ihren Reisepass sehen? Und bitte hier unterschreiben."],
+          model: "Ihren Ausweis, bitte. Und bitte füllen Sie das Formular aus.",
+          ok: ["ausweis", "personalausweis", "pass", "reisepass", "formular", "meldeschein", "unterschrift", "unterschreiben", "ausfullen", "adresse"],
+          re: "Hier ist mein Ausweis. Und das Formular ist fertig.",
+          reEn: "Here is my ID card. And the form is done."
+        }),
+        rz({
+          bot: "Muss ich jetzt bezahlen?",
+          en: "Do I have to pay now?",
+          ideas: ["Sie können jetzt oder morgen bei der Abreise bezahlen.", "Ja, bitte. Bar oder mit Karte?"],
+          model: "Sie können jetzt oder bei der Abreise bezahlen.",
+          ok: ["ja", "nein", "jetzt", "morgen", "spater", "abreise", "bar", "karte", "bezahlen", "zahlen"],
+          re: "Dann zahle ich gleich mit Karte.",
+          reEn: "Then I'll pay right away by card.",
+          alt: [[["nein", "spater", "abreise"], "Gut, dann bezahle ich morgen.", "Good, then I'll pay tomorrow."]]
+        }),
+        rz({
+          bot: "Und bis wann muss ich morgen auschecken?",
+          en: "And by when do I have to check out tomorrow?",
+          ideas: ["Der Check-out ist bis 11 Uhr.", "Bis elf Uhr, bitte."],
+          model: "Der Check-out ist bis … Uhr.",
+          ok: ["#num", "uhr", "bis", "mittag"],
+          re: "Perfekt. Vielen Dank!",
+          reEn: "Perfect. Thank you very much!"
+        })
+      ]
+    },
+    {
+      id: "rez-essen",
+      sec: "rez",
+      lvl: "A2",
+      icon: "🍽️",
+      title: "Frühstück und Abendessen",
+      en: "Breakfast and dinner",
+      name: "Herr Yılmaz",
+      av: "🧔",
+      voice: "m2",
+      sie: true,
+      who: "Herr Yılmaz is a guest at your hotel. He comes to the reception with questions about breakfast and dinner.",
+      goal: "Tell him when breakfast and dinner are, what they cost and what there is to eat.",
+      turns: [
+        rz({
+          bot: "Entschuldigung, wann gibt es morgen Frühstück?",
+          en: "Excuse me, when is breakfast tomorrow?",
+          ideas: ["Das Frühstück gibt es von 6:30 bis 10 Uhr.", "Von halb sieben bis zehn Uhr, im Restaurant im Erdgeschoss."],
+          model: "Das Frühstück gibt es von … bis … Uhr.",
+          ok: ["#num", "uhr", "von", "bis", "halb"],
+          re: "Prima, danke.",
+          reEn: "Great, thanks."
+        }),
+        rz({
+          bot: "Ist das Frühstück im Zimmerpreis inklusive?",
+          en: "Is breakfast included in the room price?",
+          ideas: ["Ja, das Frühstück ist inklusive.", "Nein, es kostet 15 Euro pro Person."],
+          model: "Ja, es ist inklusive. / Nein, es kostet … Euro pro Person.",
+          ok: ["ja", "nein", "inklusive", "inbegriffen", "kostet", "euro", "#num", "extra", "dabei"],
+          re: "Alles klar.",
+          reEn: "All right."
+        }),
+        rz({
+          bot: "Und was gibt es zum Frühstück?",
+          en: "And what is there for breakfast?",
+          ideas: ["Es gibt ein Buffet mit Brötchen, Käse, Eiern, Obst und Müsli.", "Brötchen, Wurst, Käse, Joghurt, Kaffee und Tee."],
+          model: "Es gibt ein Buffet mit …",
+          ok: ["buffet", "brotchen", "brot", "kase", "eier", "eiern", "wurst", "obst", "musli", "joghurt", "kaffee", "tee", "saft", "marmelade", "gibt"],
+          re: "Das klingt lecker!",
+          reEn: "That sounds delicious!"
+        }),
+        rz({
+          bot: "Kann man im Hotel auch zu Abend essen?",
+          en: "Can you also have dinner in the hotel?",
+          ideas: ["Ja, unser Restaurant ist von 18 bis 22 Uhr geöffnet.", "Ja, das Abendessen gibt es von 18 bis 22 Uhr."],
+          model: "Ja, das Restaurant ist von … bis … Uhr geöffnet.",
+          ok: ["ja", "nein", "restaurant", "#num", "uhr", "geoffnet", "offen", "abendessen"],
+          re: "Schön.",
+          reEn: "Nice."
+        }),
+        rz({
+          bot: "Was kostet das Abendessen?",
+          en: "How much is dinner?",
+          ideas: ["Das Menü mit drei Gängen kostet 29 Euro.", "Ein Hauptgericht kostet ungefähr 15 bis 25 Euro."],
+          model: "Das Menü kostet … Euro.",
+          ok: ["euro", "#num", "kostet", "menu", "gange", "gang"],
+          re: "Okay, danke.",
+          reEn: "Okay, thanks."
+        }),
+        rz({
+          bot: "Was gibt es heute Abend zu essen?",
+          en: "What is there to eat tonight?",
+          ideas: ["Heute gibt es Tomatensuppe, Hähnchen mit Reis und Schokoladenkuchen.", "Es gibt Fisch, Schnitzel und auch vegetarische Gerichte."],
+          model: "Heute gibt es …",
+          ok: MEALS,
+          re: "Hm, lecker!",
+          reEn: "Mm, delicious!"
+        }),
+        rz({
+          bot: "Gibt es auch Gerichte ohne Schweinefleisch?",
+          en: "Are there also dishes without pork?",
+          ideas: ["Ja, natürlich. Das Hähnchen und der Fisch sind ohne Schweinefleisch.", "Ja, wir haben auch vegetarische Gerichte."],
+          model: "Ja, natürlich. Der Fisch ist ohne Schweinefleisch.",
+          ok: ["ja", "nein", "ohne", "vegetarisch", "vegetarische", "hahnchen", "fisch", "halal", "naturlich"],
+          re: "Sehr gut. Dann komme ich um sieben Uhr zum Essen.",
+          reEn: "Very good. Then I'll come to eat at seven o'clock."
+        }),
+        rz({
+          bot: "Muss ich einen Tisch reservieren?",
+          en: "Do I have to reserve a table?",
+          ideas: ["Nein, das ist nicht nötig.", "Ja, gern. Ich reserviere einen Tisch für 19 Uhr."],
+          model: "Nein, das ist nicht nötig. / Ich reserviere einen Tisch für Sie.",
+          ok: ["ja", "nein", "notig", "reserviere", "reservieren", "tisch", "#num", "uhr", "gern", "gerne"],
+          re: "Vielen Dank! Bis später.",
+          reEn: "Thank you very much! See you later."
+        })
+      ]
+    },
+    {
+      id: "rez-info",
+      sec: "rez",
+      lvl: "A2",
+      icon: "🏨",
+      title: "Zimmer und Hotel",
+      en: "Rooms and the hotel",
+      name: "Frau Becker",
+      av: "👩‍🦰",
+      voice: "f3",
+      sie: true,
+      who: "Frau Becker wants to book a holiday for her family. She asks you about the rooms and the hotel.",
+      goal: "Tell her which rooms you have, the price, what is in the room and in the hotel, and take her booking.",
+      turns: [
+        rz({
+          bot: "Guten Tag! Was für Zimmer haben Sie?",
+          en: "Hello! What kind of rooms do you have?",
+          ideas: ["Wir haben Einzelzimmer, Doppelzimmer und Familienzimmer.", "Einzelzimmer, Doppelzimmer und Familienzimmer für vier Personen."],
+          model: "Wir haben Einzelzimmer, Doppelzimmer und Familienzimmer.",
+          ok: ["einzelzimmer", "doppelzimmer", "familienzimmer", "zimmer", "suite"],
+          re: "Ah, schön. Wir sind zwei Erwachsene und zwei Kinder.",
+          reEn: "Ah, nice. We are two adults and two children."
+        }),
+        rz({
+          bot: "Was kostet ein Familienzimmer?",
+          en: "How much is a family room?",
+          ideas: ["Ein Familienzimmer kostet 149 Euro pro Nacht.", "149 Euro pro Nacht, mit Frühstück für alle."],
+          model: "Ein Familienzimmer kostet … Euro pro Nacht.",
+          ok: ["euro", "#num", "kostet"],
+          re: "Okay, das geht.",
+          reEn: "Okay, that's all right."
+        }),
+        rz({
+          bot: "Was gibt es im Zimmer?",
+          en: "What is there in the room?",
+          ideas: ["Es gibt WLAN, einen Fernseher, eine Dusche und eine Minibar.", "Im Zimmer gibt es ein Bad mit Dusche, WLAN, einen Safe und einen Föhn."],
+          model: "Es gibt WLAN, einen Fernseher und eine Dusche.",
+          ok: ROOM_THINGS,
+          re: "Prima.",
+          reEn: "Great.",
+          tip: [GIBT]
+        }),
+        rz({
+          bot: "Haben Sie auch einen Parkplatz?",
+          en: "Do you also have a car park?",
+          ideas: ["Ja, wir haben eine Tiefgarage. Sie kostet 10 Euro pro Tag.", "Ja, der Parkplatz hinter dem Hotel ist kostenlos."],
+          model: "Ja, der Parkplatz ist kostenlos. / Die Tiefgarage kostet … Euro pro Tag.",
+          ok: ["ja", "nein", "parkplatz", "tiefgarage", "garage", "kostenlos", "gratis", "euro", "#num", "parken"],
+          re: "Super, wir kommen nämlich mit dem Auto.",
+          reEn: "Great, because we're coming by car."
+        }),
+        rz({
+          bot: "Was gibt es sonst noch im Hotel?",
+          en: "What else is there in the hotel?",
+          ideas: ["Wir haben ein Restaurant, eine Bar, eine Sauna und einen Fitnessraum.", "Es gibt ein Schwimmbad, einen Spielplatz für Kinder und einen Fahrradverleih."],
+          model: "Wir haben ein Restaurant, eine Bar und einen Fitnessraum.",
+          ok: HOTEL_THINGS,
+          re: "Das klingt toll!",
+          reEn: "That sounds great!",
+          tip: [GIBT]
+        }),
+        rz({
+          bot: "Ist die Rezeption auch in der Nacht geöffnet?",
+          en: "Is the reception open at night too?",
+          ideas: ["Ja, die Rezeption ist 24 Stunden geöffnet.", "Ja, wir sind rund um die Uhr für Sie da."],
+          model: "Ja, die Rezeption ist 24 Stunden geöffnet.",
+          ok: ["ja", "nein", "#num", "stunden", "geoffnet", "offen", "rund um die uhr", "immer", "nacht"],
+          re: "Sehr gut.",
+          reEn: "Very good."
+        }),
+        rz({
+          bot: "Gut, dann möchte ich das Familienzimmer buchen.",
+          en: "Good, then I'd like to book the family room.",
+          ideas: ["Sehr gern. Für welches Datum?", "Gern. Von wann bis wann möchten Sie bleiben?"],
+          model: "Sehr gern. Für welches Datum?",
+          ok: ["datum", "wann", "welches", "gern", "gerne", "super", "prima", "danke", "wunderbar", "perfekt", "nachte", "wie lange"],
+          re: "Vom zwölften bis zum vierzehnten Juli, bitte.",
+          reEn: "From the 12th to the 14th of July, please."
+        }),
+        rz({
+          bot: "Was brauchen Sie noch von mir?",
+          en: "What else do you need from me?",
+          ideas: ["Ihren Namen und Ihre Telefonnummer, bitte.", "Ihren Namen und Ihre E-Mail-Adresse, bitte."],
+          model: "Ihren Namen und Ihre Telefonnummer, bitte.",
+          ok: ["namen", "name", "telefonnummer", "nummer", "handynummer", "email", "mail", "adresse", "kreditkarte", "karte"],
+          re: "Gern. Ich heiße Petra Becker. Vielen Dank für Ihre Hilfe!",
+          reEn: "Sure. My name is Petra Becker. Thank you very much for your help!"
+        })
+      ]
+    },
+    {
+      id: "rez-zahlen",
+      sec: "rez",
+      lvl: "A2",
+      icon: "💳",
+      title: "Bezahlen an der Rezeption",
+      en: "Paying at the reception",
+      name: "Herr Wagner",
+      av: "👨‍💼",
+      voice: "m3",
+      sie: true,
+      who: "Herr Wagner checks in for one week. He asks you when and how he can pay.",
+      goal: "Explain that he can pay a part now and the rest later, by card or in cash, and give him a receipt.",
+      turns: [
+        rz({
+          bot: "Guten Tag! Mein Name ist Wagner. Ich habe für eine Woche reserviert.",
+          en: "Hello! My name is Wagner. I have a reservation for one week.",
+          ideas: ["Guten Tag, Herr Wagner! Herzlich willkommen.", "Herzlich willkommen! Einen Moment, ich suche Ihre Reservierung."],
+          model: "Guten Tag, Herr Wagner! Herzlich willkommen.",
+          ok: ["willkommen", "wagner", "guten tag", "hallo", "moment", "reservierung", "herr"],
+          re: "Danke schön.",
+          reEn: "Thank you."
+        }),
+        rz({
+          bot: "Muss ich schon jetzt bezahlen?",
+          en: "Do I have to pay now already?",
+          ideas: ["Sie können jetzt oder bei der Abreise bezahlen.", "Nein, Sie bezahlen am Ende bei der Abreise."],
+          model: "Sie können jetzt oder bei der Abreise bezahlen.",
+          ok: ["ja", "nein", "jetzt", "abreise", "spater", "ende", "bezahlen", "zahlen"],
+          re: "Ah, gut zu wissen.",
+          reEn: "Ah, good to know."
+        }),
+        rz({
+          bot: "Kann ich jetzt einen Teil bezahlen und den Rest später?",
+          en: "Can I pay part now and the rest later?",
+          ideas: ["Ja, natürlich. Sie können jetzt eine Anzahlung machen.", "Kein Problem. Den Rest bezahlen Sie dann bei der Abreise."],
+          model: "Ja, natürlich. Den Rest bezahlen Sie bei der Abreise.",
+          ok: ["ja", "naturlich", "kein problem", "anzahlung", "rest", "abreise", "gern", "gerne", "klar", "moglich", "geht"],
+          re: "Gut. Dann bezahle ich jetzt 200 Euro.",
+          reEn: "Good. Then I'll pay 200 euros now."
+        }),
+        rz({
+          bot: "Nehmen Sie Kreditkarten?",
+          en: "Do you take credit cards?",
+          ideas: ["Ja, wir nehmen alle Kreditkarten und die EC-Karte.", "Ja, natürlich. Sie können auch kontaktlos bezahlen."],
+          model: "Ja, wir nehmen Kreditkarten und die EC-Karte.",
+          ok: ["ja", "nein", "karte", "kreditkarte", "kreditkarten", "girokarte", "kontaktlos", "nehmen"],
+          re: "Gut, hier ist meine Karte.",
+          reEn: "Good, here is my card."
+        }),
+        rz({
+          bot: "Muss ich eine PIN eingeben?",
+          en: "Do I have to enter a PIN?",
+          ideas: ["Ja, bitte geben Sie hier Ihre PIN ein.", "Nein, halten Sie die Karte einfach hier an das Gerät."],
+          model: "Ja, bitte geben Sie Ihre PIN ein.",
+          ok: ["ja", "nein", "pin", "geheimzahl", "eingeben", "geben", "halten", "gerat", "unterschreiben"],
+          re: "So, fertig.",
+          reEn: "There, done."
+        }),
+        rz({
+          bot: "Bekomme ich eine Quittung?",
+          en: "Do I get a receipt?",
+          ideas: ["Ja, hier ist Ihre Quittung über 200 Euro.", "Natürlich, bitte schön."],
+          model: "Ja, hier ist Ihre Quittung.",
+          ok: ["ja", "quittung", "beleg", "rechnung", "hier", "naturlich", "bitte schon"],
+          re: "Danke.",
+          reEn: "Thanks."
+        }),
+        rz({
+          bot: "Und den Rest möchte ich am Ende bar bezahlen. Geht das?",
+          en: "And I'd like to pay the rest in cash at the end. Is that possible?",
+          ideas: ["Ja, natürlich. Bar ist kein Problem.", "Ja, gern. Bar oder mit Karte, wie Sie möchten."],
+          model: "Ja, natürlich. Bar ist kein Problem.",
+          ok: ["ja", "nein", "bar", "naturlich", "kein problem", "karte", "gern", "gerne", "klar", "geht"],
+          re: "Perfekt. Vielen Dank für Ihre Hilfe!",
+          reEn: "Perfect. Thank you very much for your help!"
+        })
+      ]
     }
   ];
 
@@ -18964,26 +19886,36 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   }
   var chat = () => cur();
   var fill = (s, c) => s.replace(/\{name\}/g, c.name || "");
+  var voiceOf = (id) => CH[id]?.voice || "f1";
   var say = (text) => {
-    if (canSpeak()) speakAs(text, "f1");
+    if (canSpeak()) speakAs(text, voiceOf(chat().id));
   };
-  var canListen = () => !!(native && native.listen);
+  var MIC = { phase: "", err: "", off: false, timer: 0 };
+  var canListen = () => !!(native && native.listen) && !MIC.off;
   function talkCard() {
     const done = TALK.filter((c) => ST.talk?.[c.id]).length;
     return `<div class="card tkCard" ${act("click", ["go", "talk"])} role="button" style="cursor:pointer"><div class="row"><div class="ico">🗣️</div><div class="grow">
-    <div style="font-weight:800">Sprich mit Lena</div><div class="sub">Speaking practice: answer Lena in German · ${TALK.length} chats${done ? ` · ${done} done` : ""}</div></div><span class="chev">›</span></div></div>`;
+    <div style="font-weight:800">Sprich mit Lena</div><div class="sub">Speaking practice in German · ${TALK.length} chats${done ? ` · ${done} done` : ""}</div></div><span class="chev">›</span></div></div>`;
   }
   function vTalk() {
     return header("🗣️ Sprich mit Lena", "Speaking practice · answer in German") + `<div class="wrap">
-    <div class="tip"><b>How it works</b>Lena asks a question, you answer in German. Write your answer or tap an idea, and say it out loud too: that is the speaking practice. Your own name, city and job are welcome. Small mistakes are fine.</div>
-    ${TALK.map((c) => {
-      const d = ST.talk?.[c.id];
-      return `<div class="card rdItem" ${act("click", ["go", "chat", { id: c.id }])}><div class="row"><div class="ico">${c.icon}</div><div class="grow">
+    <div class="tip"><b>How it works</b>${canListen() ? "Lena asks a question, you answer in German: tap 🎤 and say it, or write it. Your own name, city and job are welcome. Any accent and small mistakes are fine: if your phone understands you, Lena does too." : "Lena asks a question, you answer in German. Write your answer or tap an idea, and say it out loud too: that is the speaking practice. Your own name, city and job are welcome. Small mistakes are fine."}</div>
+    ${SECS.map((sc) => {
+      const list = TALK.filter((c) => (c.sec || "") === sc.id);
+      if (!list.length) return "";
+      return `<div class="sec">${sc.title}</div>${sc.sub ? `<p class="sub tkSecSub">${sc.sub}</p>` : ""}` + list.map((c) => {
+        const d = ST.talk?.[c.id];
+        return `<div class="card rdItem" ${act("click", ["go", "chat", { id: c.id }])}><div class="row"><div class="ico">${c.icon}</div><div class="grow">
         <div class="t">${esc(c.title)}</div><div class="sub">${c.lvl} · ${esc(c.en)} · ${c.turns.length} questions</div></div>
         ${d ? `<span class="rdDone">✓ ${d.ok}/${d.of}</span>` : `<span class="chev">›</span>`}</div></div>`;
+      }).join("");
     }).join("")}
-    <p class="dCredit">More chats (A2 and B1) will follow. Chats written for Deutsch Daily.</p></div>`;
+    <p class="dCredit">More chats will follow. Chats written for Deutsch Daily.</p></div>`;
   }
+  var SECS = [
+    { id: "", title: "Everyday chats with Lena", sub: "" },
+    { id: "rez", title: "🏨 At the hotel reception", sub: "You work at the reception of Hotel Lindenhof. The guests talk to you: answer them with Sie." }
+  ];
   function vChat(s) {
     const c = s, ch = CH[c.id];
     if (!ch) return header("Sprich mit Lena") + `<div class="wrap"><div class="empty">Not found.</div></div>`;
@@ -18991,9 +19923,9 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       Object.assign(c, { i: 0, log: [{ who: "bot", de: ch.turns[0].bot, en: ch.turns[0].en }], tries: 0, res: [], name: "", tips: [], done: false });
       setTimeout(() => say(ch.turns[0].bot), 250);
     }
-    const t = ch.turns[c.i], msgs = c.log.map((m) => `<div class="tkMsg ${m.who}${m.note ? " note" : ""}">${m.who === "bot" ? `<span class="tkAv" aria-hidden="true">👩</span>` : ""}
-    <div class="tkBub"><div>${esc(m.de)}</div>${c.en && m.en ? `<div class="tkEn">${esc(m.en)}</div>` : ""}</div>
-    ${m.who === "bot" && !m.note && canSpeak() ? `<button class="spk tkSpk" ${act("click", ["speakAs", m.de, "f1"])} aria-label="Listen">🔊</button>` : ""}</div>`).join("");
+    const t = ch.turns[c.i], av = ch.av || "👩", msgs = c.log.map((m) => `<div class="tkMsg ${m.who}${m.note ? " note" : ""}">${m.who === "bot" ? `<span class="tkAv" aria-hidden="true">${av}</span>` : ""}
+    <div class="tkBub"><div>${m.mic ? `<span class="tkMicTag" title="Said with the microphone">🎤</span> ` : ""}${esc(m.de)}</div>${c.en && m.en ? `<div class="tkEn">${esc(m.en)}</div>` : ""}</div>
+    ${m.who === "bot" && !m.note && canSpeak() ? `<button class="spk tkSpk" ${act("click", ["speakAs", m.de, voiceOf(c.id)])} aria-label="Listen">🔊</button>` : ""}</div>`).join("");
     return header(`${ch.icon} ${ch.title}`, `${ch.lvl} · ${ch.en}`) + `<div class="wrap tkWrap">
     <div class="card tkGoal"><div class="typ">The situation</div><div>${esc(ch.who)}</div><div class="sub" style="margin-top:4px">🎯 ${esc(ch.goal)}${ch.sie ? " Use Sie (formal)." : ""}</div>
       <button class="btn ${c.en ? "" : "ghost"} small" style="margin-top:10px" ${act("click", ["talkEn"])}>${c.en ? "Hide" : "Show"} English</button></div>
@@ -19002,13 +19934,13 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   }
   function composer(c, t) {
     const hint = c.tries >= 1 ? `<div class="tkHint">💡 Try: <b>${esc(t.model)}</b>${c.en ? `<br><span class="sub">${esc(t.en)}</span>` : ""}</div>` : "";
-    return `<div class="card tkBox">${hint}
-    <div class="sub tkIdeas">Ideas: tap one, or write your own answer</div>
+    const mic = canListen();
+    return `<div class="card tkBox">${hint}${mic ? micBox() : micNote()}
+    <div class="sub tkIdeas">${mic ? "Ideas: say one, tap one, or answer in your own words" : "Ideas: tap one, or write your own answer"}</div>
     <div class="tkChips">${t.ideas.map((x) => `<button class="tkChip" ${act("click", ["talkSend", x])}>${esc(x)}</button>`).join("")}</div>
     <div class="tkRow"><input id="tkIn" type="text" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send" maxlength="160" placeholder="Answer in German…" ${act("keydown", ["talkKey", EVENT, THIS])}>
-      ${canListen() ? `<button class="iconBtn tkMic" ${act("click", ["talkMic"])} aria-label="Answer with your voice">🎤</button>` : ""}
       <button class="btn tkSend" ${act("click", ["talkSendIn"])} aria-label="Send">➤</button></div>
-    <div class="tkMore">${canSpeak() ? `<span class="link" ${act("click", ["talkAgain"])}>🔊 Hear Lena again</span>` : ""}${c.tries >= 2 ? `<span class="link" ${act("click", ["talkSend", t.ideas[0]])}>Use the example answer</span>` : ""}</div></div>`;
+    <div class="tkMore">${canSpeak() ? `<span class="link" ${act("click", ["talkAgain"])}>🔊 Hear ${esc(CH[c.id]?.name || "Lena")} again</span>` : ""}${c.tries >= 2 ? `<span class="link" ${act("click", ["talkSend", t.ideas[0]])}>Use the example answer</span>` : ""}</div></div>`;
   }
   function summary(c, ch) {
     const first = c.res.filter((r) => r.ok).length, d = ST.talk?.[ch.id], next = TALK[TALK.indexOf(ch) + 1];
@@ -19016,19 +19948,20 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     <div class="tkSum">${ch.turns.map((t, i) => `<div class="tkSumRow"><span>${c.res[i]?.ok ? "✓" : "💡"}</span><div class="grow"><div class="sub">${esc(t.bot)}</div><b>${esc(c.res[i]?.said || "")}</b></div></div>`).join("")}</div>
     ${c.tips.length ? `<div class="tkTips"><b>📝 Tips</b>${c.tips.map((x) => `<div>${esc(x)}</div>`).join("")}</div>` : ""}
     ${d && d.gained ? `<div class="xpGain">+${d.gained} points</div>` : ""}
-    <button class="btn full" style="margin-top:14px" ${act("click", ["talkRestart"])}>Practise again</button>
-    ${next ? `<button class="btn gold full" ${act("click", ["talkNext", next.id])}>Next chat: ${esc(next.title)} ›</button>` : ""}
-    <button class="btn ghost full" ${act("click", ["appBack"])}>Back to the chats</button></div>`;
+    <div class="tkEndBtns">${next ? `<button class="btn gold full" ${act("click", ["talkNext", next.id])}>Next chat: ${esc(next.title)} ›</button>` : ""}
+    <button class="btn full${next ? " ghost" : ""}" ${act("click", ["talkRestart"])}>Practise again</button>
+    <button class="btn ghost full" ${act("click", ["appBack"])}>Back to the chats</button></div></div>`;
   }
-  function talkSend(text) {
+  function talkSend(text, mic) {
     const c = chat(), ch = CH[c.id];
     if (!ch || c.done) return;
     const t = ch.turns[c.i];
     if (!t) return;
     text = String(text || "").trim().slice(0, 160);
     if (!text) return;
+    MIC.err = "";
     const r = talkCheck(t, text);
-    c.log.push({ who: "me", de: text });
+    c.log.push(mic ? { who: "me", de: text, mic: true } : { who: "me", de: text });
     if (!r.ok) {
       if (r.why === "repeat") {
         c.log.push({ who: "bot", de: t.bot, en: t.en });
@@ -19120,37 +20053,122 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     window.scrollTo(0, y);
   }
   function talkRestart() {
+    micCancel();
     const c = chat();
     delete c.log;
     c.en = c.en || false;
     render(true);
   }
   function talkNext(id) {
+    micCancel();
     const c = chat();
     c.id = id;
     delete c.log;
     render(true);
   }
+  var MIC_LABEL = { "": "🎤 Speak your answer", wait: "🎤 Starting the microphone…", listen: "● Listening… tap when you're done", think: "… One moment" };
+  var MIC_ERR = {
+    nomatch: "I didn't catch that. Tap 🎤 and speak again, or write your answer.",
+    denied: "Deutsch Daily needs the microphone to hear you. Tap 🎤 and allow it, or write your answer.",
+    blocked: "The microphone is switched off for Deutsch Daily. Allow it in the settings, or write your answer.",
+    network: "Speech needs the internet on this phone. Check your connection, or write your answer.",
+    lang: "German speech isn't available on this phone yet: add German to your phone's voice typing languages, or write your answer.",
+    none: "This phone has no speech service for German. Write your answer instead.",
+    other: "The microphone didn't work this time. Tap 🎤 to try again, or write your answer."
+  };
+  function micBox() {
+    return `<button class="btn full tkMicBtn${MIC.phase ? " on" : ""}" id="tkMic" ${act("click", ["talkMic"])}>${MIC_LABEL[MIC.phase] || MIC_LABEL[""]}</button>
+    ${micNote()}
+    ${!ST.flags.micInfo ? `<div class="sub tkPriv">🔒 Your phone's speech service (usually Google) turns your voice into text. Deutsch Daily doesn't record or keep your voice.</div>` : ""}`;
+  }
+  var micNote = () => MIC.err ? `<div class="tkMicErr" role="status">${esc(MIC_ERR[MIC.err] || MIC_ERR.other)}${MIC.err === "blocked" ? ` <span class="link" ${act("click", ["talkMicSettings"])}>Open settings</span>` : ""}</div>` : "";
+  function micUi() {
+    const b = $("#tkMic");
+    if (!b) return;
+    b.textContent = MIC_LABEL[MIC.phase] || MIC_LABEL[""];
+    b.classList.toggle("on", !!MIC.phase);
+  }
+  function micDone() {
+    MIC.phase = "";
+    clearTimeout(MIC.timer);
+  }
+  function micCancel() {
+    if (MIC.phase) native?.cancelListen?.();
+    micDone();
+  }
   function talkMic() {
     const c = chat(), t = CH[c.id]?.turns[c.i];
-    if (!t || !native?.listen) return;
+    if (!t || c.done || !native?.listen) return;
+    if (MIC.phase === "listen") {
+      native.stopListen?.();
+      MIC.phase = "think";
+      return micUi();
+    }
+    if (MIC.phase) return;
+    stopTurns();
+    MIC.err = "";
+    MIC.phase = "wait";
+    draw();
+    clearTimeout(MIC.timer);
+    MIC.timer = window.setTimeout(() => {
+      if (MIC.phase) {
+        micCancel();
+        MIC.err = "other";
+        draw();
+      }
+    }, 25e3);
     native.listen(JSON.stringify({ lang: "de-DE", hints: t.ideas }));
   }
+  function talkMicSettings() {
+    native?.micSettings?.();
+  }
   window.talkHeard = (json) => {
-    let list = [];
+    let e = {};
     try {
-      list = JSON.parse(json).filter((x) => typeof x === "string").slice(0, 5);
+      e = JSON.parse(json) || {};
     } catch {
-    }
-    const c = chat(), t = CH[c.id]?.turns[c.i];
-    if (cur().s !== "chat" || !t) return;
-    if (!list.length) {
-      toast("Nothing heard. Try again, or write your answer.");
       return;
     }
-    talkSend(list.find((x) => talkCheck(t, x).ok) || list[0]);
+    const c = chat(), t = cur().s === "chat" ? CH[c.id]?.turns[c.i] : void 0;
+    if (!MIC.phase || !t || c.done) {
+      if (e.ev === "start" || e.ev === "partial") native?.cancelListen?.();
+      micDone();
+      return;
+    }
+    if (e.ev === "start") {
+      MIC.phase = "listen";
+      return micUi();
+    }
+    if (e.ev === "end") {
+      MIC.phase = "think";
+      return micUi();
+    }
+    if (e.ev === "partial") {
+      const i = $("#tkIn");
+      if (i && typeof e.text === "string") i.value = e.text.slice(0, 160);
+      return;
+    }
+    micDone();
+    if (e.ev === "result") {
+      const list = (Array.isArray(e.guesses) ? e.guesses : []).filter((x) => typeof x === "string" && !!x.trim()).slice(0, 5);
+      if (!list.length) {
+        MIC.err = "nomatch";
+        return draw();
+      }
+      if (!ST.flags.micInfo) {
+        ST.flags.micInfo = 1;
+        save();
+      }
+      const i = $("#tkIn");
+      if (i) i.value = "";
+      return talkSend(list.find((x) => talkCheck(t, x).ok) || list[0], true);
+    }
+    const code = typeof e.code === "string" ? e.code : "other";
+    if (code === "none") MIC.off = true;
+    if (code !== "stopped") MIC.err = MIC_ERR[code] ? code : "other";
+    draw();
   };
-  expose({ talkSend, talkSendIn, talkKey, talkAgain, talkEn, talkRestart, talkNext, talkMic, talkCheck, tNorm, tName, TALK });
+  expose({ talkSend, talkSendIn, talkKey, talkAgain, talkEn, talkRestart, talkNext, talkMic, talkMicSettings, talkCheck, tNorm, tName, TALK });
 
   // web/src/features/home.ts
   function greeting() {
@@ -21683,7 +22701,7 @@ ${game().g.map((x) => puzzleMarks(x, w).map((m) => BOX[m]).join("")).join("\n")}
     <div class="stat"><b>${learnedCount()}</b><span>Words learned</span></div><div class="stat"><b>${ST.quiz.taken}</b><span>Quizzes taken</span></div>
     <div class="stat"><b>${avg}%</b><span>Average score</span></div><div class="stat" ${act("click", ["streakSheet"])} style="cursor:pointer"><b>🔥 ${streak()}</b><span>Day streak ›</span></div></div>
     <button class="btn ghost full" ${act("click", ["confirmReset"])}>Reset progress</button></div>
-  <div class="sec">Privacy</div><div class="card" style="padding:4px 16px">${sw("stats", "Share anonymous usage stats", "Only counts like “app opened”. No personal data, no cookies.")}</div>
+  <div class="sec">Privacy</div><div class="card" style="padding:4px 16px">${sw("stats", "Share anonymous usage stats", "Only counts like “app opened”. No personal data, no cookies.")}${native?.listen ? `<div class="sub" style="padding:10px 0 12px;border-top:1px solid var(--line)">🎤 <b>Microphone:</b> only used when you tap 🎤 in Sprich mit Lena. Your phone's speech service (usually Google) turns your voice into text; Deutsch Daily doesn't record or keep your voice.</div>` : ""}</div>
   <div class="sec">Feedback</div><div class="card"><p class="sub" style="margin:0 0 12px">Found a mistake or have an idea? I read every message.</p><button class="btn full" ${act("click", ["feedbackSheet"])}>✍️ Write feedback</button></div>
   <div class="sec">About</div><div class="card about" style="padding:4px 16px">
     <div class="set"><div class="l"><b>${APP.name}</b><span>Learn German in simple English</span></div></div>
@@ -22016,7 +23034,7 @@ ${APP.name} · content v${APP.contentVersion}`;
     nav.innerHTML = [["home", "Home"], ["words", "Words"], ["grammar", "Grammar"], ["quiz", "Quiz"], ["settings", "Settings"]].map(([k, l]) => `<button class="${sec === k ? "on" : ""}" ${act("click", ["navTo", String(k === "quiz" ? "quizhub" : k)])}><span class="pill">${ICON[k]}</span>${l}</button>`).join("");
     document.documentElement.style.setProperty("--navH", noNav ? "0px" : nav.offsetHeight + "px");
     if (scrollTop) window.scrollTo(0, 0);
-    if (c.s !== "exset" && c.s !== "story") stopTurns();
+    if (c.s !== "exset" && c.s !== "story" && c.s !== "chat") stopTurns();
     else if (TURNS.key && !TURNS.key.endsWith("-" + c.id) && !TURNS.key.includes("-" + c.id + "-")) stopTurns();
     if (c.s === "quiz") {
       startTimer();
