@@ -42,7 +42,8 @@ async def main():
         check(f"every note with a place has a 'Show me' button ({links})", links >= 10 and await pg.locator(".wnGo").count() == links)
         await pg.locator(".wnVer.new .wnGo").first.click(); await pg.wait_for_timeout(300)
         first = await J("WN_LOG[0].go.find(Boolean)")
-        check(f"'Show me' opens that part ({first})", await J("cur().s") == first)
+        want = ["category", first[4:]] if first.startswith("cat:") else [first, None]
+        check(f"'Show me' opens that part ({first})", await J("[cur().s, cur().s === 'category' ? cur().id : null]") == want)
         await J("appBack()"); await pg.wait_for_timeout(300)
         check("Back returns to What's new", await J("cur().s") == "whatsnew" and await pg.locator(".wnVer.new").count() == 1)
         await J("navTo('home')"); await pg.wait_for_timeout(300)

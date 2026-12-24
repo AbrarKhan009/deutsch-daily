@@ -5,10 +5,23 @@
     "notes": "🎤 Speak with Lena: answer the chats in Sprich mit Lena with your voice. Your phone's speech service turns your German into text, and any accent is fine if your phone understands you. The app asks for the microphone only when you tap 🎤 and never records your voice. Also new: five chats where you work at a hotel reception."
   },
   "content": {
-    "version": 54,
+    "version": 55,
     "date": "2026-12-24",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 55,
+        "notes": [
+          "🏨 New word section: Hotel & Reception. 260 words and phrases for working at a reception, in the order of a shift: staff and shifts, booking, arrival and ID, rooms, meals, the hotel, helping guests, problems, check-out and paying",
+          "💬 14 new reception phrases, like “Wie kann ich Ihnen helfen?”, “Für wie viele Nächte?” and “Ich kümmere mich sofort darum.”",
+          "📚 33 new words (5,348 in total): Nachtportier, Stammgast, Warteliste, Stornogebühr, Hauptsaison, Doppelbett, Haartrockner, Rückerstattung and more. Words you already learned in other sections count here too"
+        ],
+        "go": [
+          "cat:hotel",
+          "cat:hotel",
+          "words"
+        ]
+      },
       {
         "version": 54,
         "notes": [

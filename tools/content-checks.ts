@@ -1,6 +1,6 @@
 // Content rules: every word, lesson and translation must be complete and well-formed.
 import "../web/src/content/index";
-import { WORDS } from "../web/src/content/parse";
+import { BAD_REFS, WORDS } from "../web/src/content/parse";
 import { CATEGORIES } from "../web/src/content/words";
 import { LESSONS } from "../web/src/content/grammar";
 import { LESSON_TR } from "../web/src/content/lessons_tr";
@@ -32,6 +32,18 @@ for (const w of WORDS as (Word & Record<string, string | undefined>)[]) {
   if (w.de !== w.de.trim() || w.en !== w.en.trim()) bad(`${w.id}: extra spaces`);
   // adjectival nouns (der Bekannte / die Bekannte) change with the person: the English must say which one
   if (w.type === "n" && ADJ_NOUNS.test(w.de) && !/\((male|man|female|woman)\)/.test(w.en)) bad(`${w.id}: adjectival noun needs (male) or (female) in English`);
+}
+
+// sections: a word of another section listed with "@section:word" must exist, and no word twice in one section
+for (const r of BAD_REFS) bad(`section ${r} is not a word`);
+// (der/die Angestellte, der/die Deutsche … share one id: known, listed in PROJECT_HANDOFF.md; only other repeats are errors)
+const idCount: Record<string, number> = {};
+for (const w of WORDS) idCount[w.id] = (idCount[w.id] ?? 0) + 1;
+for (const c of CATEGORIES) {
+  const ids = c.words ?? [], n: Record<string, number> = {};
+  if (!ids.length) bad(`section ${c.id}: empty`);
+  for (const id of ids) n[id] = (n[id] ?? 0) + 1;
+  for (const [id, k] of Object.entries(n)) if (k > (idCount[id] ?? 1)) bad(`section ${c.id}: ${id} twice`);
 }
 
 const ens: Record<string, string[]> = {};

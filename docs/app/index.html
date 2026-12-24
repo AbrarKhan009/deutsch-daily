@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <!-- Only these servers can be reached, no frames (keeps the app bridge away from other pages). Scripts: only the app's own script (by its hash), no onclick="…" code, nothing built from text (the Android app's evaluateJavascript is not limited by this rule). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/Y1YeMFmg9zhZhaWK+7O2Y6S07+fCMcaDkmNfe88C6Q=' 'sha256-86XMruECh8G5ecoK0zT78XRQr5KyZo+Lw7XgbIx9H2s=' 'sha256-HwJ1+U+CrSTjVHfZKVjoEwomMWrOR6L2AjlkRJsQ4vk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://deutschdaily.goatcounter.com; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://abrarkhan009.github.io; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y0oSAa7gRAGCdr46Ov7amH6vqq+Cv1U8P2Thbw2cW6M=' 'sha256-86XMruECh8G5ecoK0zT78XRQr5KyZo+Lw7XgbIx9H2s=' 'sha256-HwJ1+U+CrSTjVHfZKVjoEwomMWrOR6L2AjlkRJsQ4vk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://deutschdaily.goatcounter.com; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://abrarkhan009.github.io; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="54">
+<meta name="content-version" content="55">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -730,7 +730,7 @@ body:has(.pz:not(.over)) .toast{bottom:178px}   /* above the keyboard */
 "use strict";
 (() => {
   // <define:__CHANGELOG__>
-  var define_CHANGELOG_default = [{ version: 54, notes: ["🎤 With app 1.5.0: speak your answers to Lena. Tap 🎤 in Sprich mit Lena and answer in German; any accent is fine if your phone understands you", "🏨 New: At the hotel reception. You work at the reception and five guests talk to you: check-in with an online booking, a guest without a booking, breakfast and dinner, rooms and the hotel, and paying", "📖 4 new hotel stories, A1 to B1: Mehmet at the reception with guests who booked online or have no booking, questions about meals, the rooms and the hotel, and paying", "📚 68 new hotel words and phrases: Buchungsnummer, Familienzimmer, Anzahlung, Zimmerkarte, Minibar, Tiefgarage, Haben Sie eine Reservierung? and more", "💬 Lena shows what the phone heard. Not caught? Tap 🎤 again or write your answer: it never counts as a mistake", "🔒 Your phone's speech service turns your voice into text. The app asks for the microphone only when you tap 🎤 and doesn't record your voice"], go: ["talk", "talk", "reading", "words", "talk", "settings"] }, { version: 53, notes: ["🗣️ New: Sprich mit Lena — speaking practice. Lena asks, you answer in German: write your answer or tap an idea, and say it out loud", "👋 Three A1 chats: Stell dich vor (like the Goethe A1 speaking exam), Im Café and Auf dem Markt. Lena understands your own answers, small mistakes are fine", "📝 After each chat: what you said, tips, and the questions you needed help with go to your wrong answers"], go: ["talk", "talk", "wrong"] }, { version: 52, notes: ["🌧️ Artikel-Regen: choose Easy (10 lives), Medium (6 lives) or Hard (3 lives) before you start", "⭐ Harder levels give more points a word: Easy 1, Medium 2, Hard 3", "🏆 Each level keeps its own best score (your old best counts for Hard)", "🎯 Wrong answers show how often you missed each one (✗ 3×). The ones you miss most come first, and they come first when you practise", "📖 Questions you miss in stories and in the exam practice now go to your wrong answers too", `✨ New: after an update, Home shows "Check what's new" — every change, with a button that opens it. Also in Settings → What's new`], go: ["rain", "rain", "rain", "wrong", "wrong", "settings"] }, { version: 51, notes: ["📚 812 new words (now 5,247): words from the stories and from the A1–B1 exam word lists, each with article, plural and an example", '📖 New in every story: "Words in this story" — all the words it uses, sorted by level. Listen, save, or practise them in a quiz', "🎓 Exam: a word list for A1, A2 and B1, sorted by topic, plus a link to the official Goethe word list", "⭐ You can now save words that are only in the dictionary; they appear in your bookmarks", '🛠️ Fixed: "Liebe" at the start of a letter is now explained as "dear"'], go: ["words", "reading", "exam", "dict", "reading"] }, { version: 50, notes: ["🎮 New: three games (Home and Quiz tab), all free and offline", "🌧️ Artikel-Regen: nouns fall from the sky — tap der, die or das before they land. 3 lives, and it gets faster", "🃏 Bilderpaare: turn over cards and find the picture and its German word, read aloud every time", "🔤 Worträtsel: one hidden 5-letter word a day, the same for everyone. 6 tries, hints if you need them, and you can share your result", "📝 Words you miss in a game go to your wrong answers. Games give up to 150 points a day", "🛠️ Fixed: some quiz answers looked different from the others (gold, small or with lines) or could not be seen"], go: ["quizhub", "rain", "pairs", "puzzle", null, null] }, { version: 49, notes: ["🔒 More privacy: when you hide from the leaderboard, your entry is removed completely", "🔒 Safer accounts: your email is saved with your account only after you verify it", "🛡️ Stronger protection: the app now refuses to run any code that isn't part of it", "💬 Feedback now goes straight to the app's own secure database instead of an outside form service"] }];
+  var define_CHANGELOG_default = [{ version: 55, notes: ["🏨 New word section: Hotel & Reception. 260 words and phrases for working at a reception, in the order of a shift: staff and shifts, booking, arrival and ID, rooms, meals, the hotel, helping guests, problems, check-out and paying", "💬 14 new reception phrases, like “Wie kann ich Ihnen helfen?”, “Für wie viele Nächte?” and “Ich kümmere mich sofort darum.”", "📚 33 new words (5,348 in total): Nachtportier, Stammgast, Warteliste, Stornogebühr, Hauptsaison, Doppelbett, Haartrockner, Rückerstattung and more. Words you already learned in other sections count here too"], go: ["cat:hotel", "cat:hotel", "words"] }, { version: 54, notes: ["🎤 With app 1.5.0: speak your answers to Lena. Tap 🎤 in Sprich mit Lena and answer in German; any accent is fine if your phone understands you", "🏨 New: At the hotel reception. You work at the reception and five guests talk to you: check-in with an online booking, a guest without a booking, breakfast and dinner, rooms and the hotel, and paying", "📖 4 new hotel stories, A1 to B1: Mehmet at the reception with guests who booked online or have no booking, questions about meals, the rooms and the hotel, and paying", "📚 68 new hotel words and phrases: Buchungsnummer, Familienzimmer, Anzahlung, Zimmerkarte, Minibar, Tiefgarage, Haben Sie eine Reservierung? and more", "💬 Lena shows what the phone heard. Not caught? Tap 🎤 again or write your answer: it never counts as a mistake", "🔒 Your phone's speech service turns your voice into text. The app asks for the microphone only when you tap 🎤 and doesn't record your voice"], go: ["talk", "talk", "reading", "words", "talk", "settings"] }, { version: 53, notes: ["🗣️ New: Sprich mit Lena — speaking practice. Lena asks, you answer in German: write your answer or tap an idea, and say it out loud", "👋 Three A1 chats: Stell dich vor (like the Goethe A1 speaking exam), Im Café and Auf dem Markt. Lena understands your own answers, small mistakes are fine", "📝 After each chat: what you said, tips, and the questions you needed help with go to your wrong answers"], go: ["talk", "talk", "wrong"] }, { version: 52, notes: ["🌧️ Artikel-Regen: choose Easy (10 lives), Medium (6 lives) or Hard (3 lives) before you start", "⭐ Harder levels give more points a word: Easy 1, Medium 2, Hard 3", "🏆 Each level keeps its own best score (your old best counts for Hard)", "🎯 Wrong answers show how often you missed each one (✗ 3×). The ones you miss most come first, and they come first when you practise", "📖 Questions you miss in stories and in the exam practice now go to your wrong answers too", `✨ New: after an update, Home shows "Check what's new" — every change, with a button that opens it. Also in Settings → What's new`], go: ["rain", "rain", "rain", "wrong", "wrong", "settings"] }, { version: 51, notes: ["📚 812 new words (now 5,247): words from the stories and from the A1–B1 exam word lists, each with article, plural and an example", '📖 New in every story: "Words in this story" — all the words it uses, sorted by level. Listen, save, or practise them in a quiz', "🎓 Exam: a word list for A1, A2 and B1, sorted by topic, plus a link to the official Goethe word list", "⭐ You can now save words that are only in the dictionary; they appear in your bookmarks", '🛠️ Fixed: "Liebe" at the start of a letter is now explained as "dear"'], go: ["words", "reading", "exam", "dict", "reading"] }, { version: 50, notes: ["🎮 New: three games (Home and Quiz tab), all free and offline", "🌧️ Artikel-Regen: nouns fall from the sky — tap der, die or das before they land. 3 lives, and it gets faster", "🃏 Bilderpaare: turn over cards and find the picture and its German word, read aloud every time", "🔤 Worträtsel: one hidden 5-letter word a day, the same for everyone. 6 tries, hints if you need them, and you can share your result", "📝 Words you miss in a game go to your wrong answers. Games give up to 150 points a day", "🛠️ Fixed: some quiz answers looked different from the others (gold, small or with lines) or could not be seen"], go: ["quizhub", "rain", "pairs", "puzzle", null, null] }];
 
   // web/src/core/bridge.ts
   function expose(values) {
@@ -6476,11 +6476,294 @@ p||Darf ich Ihren Ausweis sehen?||May I see your ID?|Für den Check-in: Darf ich
 p||Einen schönen Aufenthalt!||Enjoy your stay!|Hier ist Ihr Schlüssel. Einen schönen Aufenthalt!|Here is your key. Enjoy your stay!|A2|
 `);
 
+  // web/src/content/words_34.ts
+  cat("office", "Bureaucracy", "Behörde", "🏛️", `
+n|der|Nachname|Nachnamen|surname, last name|Wie ist Ihr Nachname, bitte?|What is your surname, please?|A1|`);
+  cat("home", "Home & Family", "Zuhause & Familie", "🏠", `
+n|das|Doppelbett|Doppelbetten|double bed|Das Zimmer hat ein Doppelbett und einen Balkon.|The room has a double bed and a balcony.|A2|
+n|das|Einzelbett|Einzelbetten|single bed|Im Zweibettzimmer stehen zwei Einzelbetten.|In the twin room there are two single beds.|A2|`);
+  cat("kitchen", "Kitchen & Household", "Küche & Haushalt", "🍳", `
+n|der|Haartrockner|Haartrockner|hair dryer|Einen Haartrockner finden Sie im Bad.|You'll find a hair dryer in the bathroom.|A2|`);
+  cat("money", "Money & Bank", "Geld & Bank", "💶", `
+n|die|Rückerstattung|Rückerstattungen|refund|Nach der Stornierung bekommen Sie eine Rückerstattung.|After the cancellation you get a refund.|B1|
+v||erstatten||to refund, to pay back|Wir erstatten Ihnen den vollen Preis.|We'll refund you the full price.|B1|`);
+  cat("transport", "Transport", "Verkehr", "🚆", `
+n|die|Parkgebühr|Parkgebühren|parking fee|Die Parkgebühr für die Tiefgarage zahlen Sie bei der Abreise.|You pay the parking fee for the underground car park when you leave.|B1|`);
+  cat("emergency", "Emergencies & Safety", "Notfall & Sicherheit", "🚨", `
+n|der|Feueralarm|Feueralarme|fire alarm|Bei Feueralarm benutzen Sie bitte nicht den Aufzug.|In case of a fire alarm, please don't use the lift.|B1|`);
+  cat("b1", "Key B1 Words", "Wichtige B1-Wörter", "⭐", `
+n|die|Bewertung|Bewertungen|review, rating|Viele Gäste schreiben im Internet eine Bewertung über das Hotel.|Many guests write a review of the hotel online.|B1|`);
+  cat("hotel", "Hotel & Reception", "Hotel & Rezeption", "🏨", `
+@phrases:Herzlich willkommen!
+p||Wie kann ich Ihnen helfen?||How can I help you?|Guten Morgen! Wie kann ich Ihnen helfen?|Good morning! How can I help you?|A1|
+@phrases:Haben Sie eine Reservierung?
+@travel:Ich habe ein Zimmer reserviert.
+@phrases:Auf welchen Namen, bitte?
+@travel:Haben Sie noch ein Zimmer frei?
+p||Für wie viele Personen?||For how many people?|Ein Zimmer für heute Nacht? Für wie viele Personen?|A room for tonight? For how many people?|A1|
+p||Für wie viele Nächte?||For how many nights?|Wir haben noch ein Doppelzimmer frei. Für wie viele Nächte?|We still have a double room available. For how many nights?|A2|
+p||Leider sind wir ausgebucht.||Unfortunately we are fully booked.|Es tut mir leid, für heute haben wir kein Zimmer mehr. Leider sind wir ausgebucht.|I'm sorry, we have no more rooms for today. Unfortunately we are fully booked.|A2|
+@phrases:Darf ich Ihren Ausweis sehen?
+p||Unterschreiben Sie bitte hier.||Please sign here.|Das ist der Meldeschein. Unterschreiben Sie bitte hier.|This is the registration form. Please sign here.|A2|
+p||Hier ist Ihr Schlüssel.||Here is your key.|Sie haben Zimmer 12. Hier ist Ihr Schlüssel.|You have room 12. Here is your key.|A1|
+@travel:Ist das Frühstück inklusive?
+p||Das Frühstück ist im Preis inbegriffen.||Breakfast is included in the price.|Das Frühstück ist im Preis inbegriffen. Das Abendessen kostet 25 Euro extra.|Breakfast is included in the price. Dinner costs 25 euros extra.|B1|
+@phrases:Einen Moment, bitte.
+@phrases:Einen schönen Aufenthalt!
+p||Ich möchte mich beschweren.||I'd like to make a complaint.|Ich möchte mich beschweren. Im Zimmer nebenan ist es sehr laut.|I'd like to make a complaint. It's very loud in the room next door.|B1|
+@phrases:Es tut mir leid.
+p||Ich kümmere mich sofort darum.||I'll take care of it right away.|Die Heizung funktioniert nicht? Das tut mir leid. Ich kümmere mich sofort darum.|The heating isn't working? I'm sorry. I'll take care of it right away.|B1|
+p||Der Check-out ist bis elf Uhr.||Check-out is until eleven o'clock.|Der Check-out ist bis elf Uhr. Ihr Gepäck können Sie danach gern bei uns lassen.|Check-out is until eleven o'clock. After that you're welcome to leave your luggage with us.|A2|
+p||Hatten Sie einen schönen Aufenthalt?||Did you have a nice stay?|Guten Morgen, Frau Novak! Hatten Sie einen schönen Aufenthalt?|Good morning, Ms Novak! Did you have a nice stay?|A2|
+p||Wie möchten Sie bezahlen?||How would you like to pay?|Das macht 240 Euro. Wie möchten Sie bezahlen?|That's 240 euros. How would you like to pay?|A2|
+p||Brauchen Sie eine Quittung?||Do you need a receipt?|Hier ist Ihre Karte zurück. Brauchen Sie eine Quittung?|Here is your card back. Do you need a receipt?|A2|
+p||Soll ich Ihnen ein Taxi rufen?||Shall I call you a taxi?|Ihr Zug fährt um acht Uhr? Soll ich Ihnen ein Taxi rufen?|Your train leaves at eight o'clock? Shall I call you a taxi?|A2|
+@travel:Gute Reise!
+@phrases:Gute Nacht!
+@travel:Rezeption
+@travel:Rezeptionist
+@travel:Rezeptionistin
+@travel:Hotelfachmann
+@travel:Hotelfachfrau
+n|der|Nachtportier|Nachtportiers|night porter|Der Nachtportier ist die ganze Nacht an der Rezeption.|The night porter is at the reception all night.|B1|
+@work:Schicht
+@work:Frühschicht
+@work:Spätschicht
+@work:Nachtschicht
+@work:Reinigungskraft
+@housing:Hausmeister
+@work:Kollege
+@work:Kollegin
+@work:Chef
+@work:Chefin
+@daily:Gast
+@travel:Hotelgast
+n|der|Stammgast|Stammgäste|regular guest|Herr Weber ist ein Stammgast, er kommt jedes Jahr zu uns.|Mr Weber is a regular guest; he comes to us every year.|B1|
+@travel:willkommen
+@travel:Hotel
+@travel:Pension
+@travel:Jugendherberge
+@travel:Ferienwohnung
+@travel:Unterkunft
+@travel:Reservierung
+@travel:reservieren
+@travel:buchen
+@travel:Buchung
+@travel:Buchungsnummer
+@travel:Buchungsbestätigung
+@travel:Reservierungsnummer
+@travel:Verfügbarkeit
+@travel:belegt
+@travel:ausgebucht
+n|die|Warteliste|Wartelisten|waiting list|Wir sind ausgebucht, aber ich setze Sie gern auf die Warteliste.|We are fully booked, but I'll gladly put you on the waiting list.|B1|
+@travel:stornieren
+@travel:Stornierung
+n|die|Stornogebühr|Stornogebühren|cancellation fee|Bis drei Tage vor der Anreise gibt es keine Stornogebühr.|Up to three days before arrival there is no cancellation fee.|B1|
+@office:verlängern
+@office:Verlängerung
+@travel:Saison
+n|die|Hauptsaison|Hauptsaisons|high season, peak season|In der Hauptsaison sind die Zimmer teurer.|In the high season the rooms are more expensive.|B1|
+n|die|Nebensaison|Nebensaisons|low season, off-season|In der Nebensaison ist das Hotel ruhig und günstig.|In the low season the hotel is quiet and cheap.|B1|
+@travel:Anreise
+@travel:anreisen
+@transport:Ankunft
+@travel:Check-in
+@travel:einchecken
+@office:Ausweis
+@amt:Personalausweis
+@office:Reisepass
+@travel:Pass
+@travel:Meldeschein
+@office:Formular
+@office:ausfüllen
+@office:unterschreiben
+@office:Unterschrift
+@office:Vorname
+@office:Nachname
+@office:Familienname
+@verbs:buchstabieren
+@office:Geburtsdatum
+@office:Staatsangehörigkeit
+@office:Kopie
+n|die|Zimmerkategorie|Zimmerkategorien|room category, room type|Welche Zimmerkategorie möchten Sie, Standard oder Komfort?|Which room category would you like, standard or comfort?|B1|
+@travel:Einzelzimmer
+@travel:Doppelzimmer
+@travel:Zweibettzimmer
+@travel:Familienzimmer
+@travel:Suite
+@travel:Nichtraucherzimmer
+@travel:Hotelzimmer
+@travel:Zimmernummer
+@travel:Zimmerschlüssel
+@travel:Zimmerkarte
+@travel:Zimmerpreis
+@travel:Übernachtung
+@travel:übernachten
+@daily:Nacht
+@travel:Aufenthalt
+@home:Doppelbett
+@home:Einzelbett
+@travel:Zustellbett
+@travel:Kinderbett
+@home:Balkon
+@travel:Aussicht
+@travel:Meerblick
+@housing:Stock
+@housing:Stockwerk
+@housing:Erdgeschoss
+@housing:Aufzug
+@travel:Fahrstuhl
+@home:Treppe
+@housing:barrierefrei
+@home:Bad
+@home:Dusche
+@housing:Badewanne
+@kitchen:Handtuch
+@kitchen:Föhn
+@kitchen:Haartrockner
+@home:Bettwäsche
+@home:Kopfkissen
+@home:Decke
+@housing:Klimaanlage
+@home:Heizung
+@home:Fernseher
+@home:Fernbedienung
+@travel:Minibar
+@travel:Safe
+@travel:Kleiderschrank
+@kitchen:Kleiderbügel
+@housing:Steckdose
+@kitchen:Wasserkocher
+@phone:WLAN
+@phone:Passwort
+@daily:Wecker
+@travel:Raucher
+@people:Nichtraucher
+@animals:Haustier
+@daily:Frühstück
+@food:frühstücken
+@travel:Frühstücksbuffet
+@travel:Frühstücksraum
+@travel:Speisesaal
+@food:Restaurant
+@food:Mittagessen
+@food:Abendessen
+@travel:Halbpension
+@travel:Vollpension
+@travel:inklusive
+@adj:inbegriffen
+@food:Speisekarte
+@food:Menü
+@food:Vorspeise
+@food:Hauptgericht
+@food:Nachtisch
+@food:Getränk
+@food:vegetarisch
+@cooking:vegan
+@travel:glutenfrei
+@travel:laktosefrei
+@health:Allergie
+@travel:Schweinefleisch
+@food:Tischreservierung
+@travel:Lobby
+@travel:Hotelbar
+@city:Sauna
+@city:Schwimmbad
+@travel:Fitnessraum
+@travel:Wellnessbereich
+@travel:Fahrradverleih
+@transport:Parkplatz
+@travel:Tiefgarage
+@transport:Garage
+@transport:Parkgebühr
+@travel:Shuttlebus
+n|der|Tagungsraum|Tagungsräume|conference room, meeting room|Der Tagungsraum ist für morgen von neun bis zwölf Uhr reserviert.|The conference room is reserved for tomorrow from nine to twelve.|B1|
+@travel:Zimmerservice
+@travel:Zimmerreinigung
+@travel:Wäscheservice
+@travel:Weckruf
+@travel:Gepäckaufbewahrung
+@verbs:aufbewahren
+@travel:Gepäck
+@travel:Koffer
+n|der|Gepäckwagen|Gepäckwagen|luggage trolley|Für Ihre Koffer können Sie gern den Gepäckwagen nehmen.|You're welcome to take the luggage trolley for your suitcases.|B1|
+@travel:Sonderwunsch
+@b1:Wunsch
+@time:rund um die Uhr
+@shop:Öffnungszeiten
+@transport:Taxi
+@transport:Haltestelle
+@travel:Stadtplan
+n|die|Wegbeschreibung|Wegbeschreibungen|directions (how to get somewhere)|Hier ist eine Wegbeschreibung zum Bahnhof.|Here are directions to the station.|B1|
+@travel:Sehenswürdigkeit
+@travel:Ausflug
+@shop:Prospekt
+@verbs:empfehlen
+@b1:Empfehlung
+@letters:Beschwerde
+@refl:sich beschweren
+@daily:Problem
+@adj:kaputt
+@work:funktionieren
+@daily:reparieren
+@adj:schmutzig
+@adj:sauber
+@adj:laut
+@daily:Lärm
+@adj:ruhig
+@refl:sich entschuldigen
+@refl:sich kümmern
+@shop:Fundsache
+@emergency:Fundbüro
+@emergency:Notausgang
+@emergency:Feueralarm
+@housing:Rauchmelder
+@health:Notfall
+@health:Notarzt
+@travel:Abreise
+@travel:abreisen
+@travel:Check-out
+@travel:auschecken
+@food:Rechnung
+@shop:Quittung
+@office:Beleg
+@shop:bezahlen
+@money:bar
+@travel:Barzahlung
+@travel:Kartenzahlung
+@money:Kreditkarte
+@travel:EC-Karte
+@money:PIN
+@money:Geheimzahl
+@travel:kontaktlos
+@travel:Kartenlesegerät
+@travel:Anzahlung
+@travel:Vorauszahlung
+@housing:Kaution
+@travel:Aufpreis
+@money:Zuschlag
+@travel:Ermäßigung
+@shop:Rabatt
+@shop:Gutschein
+@shop:kostenlos
+@adj:kostenpflichtig
+@travel:Kurtaxe
+@money:Mehrwertsteuer
+@money:Betrag
+@money:Rückerstattung
+@money:erstatten
+@food:Trinkgeld
+@b1:Bewertung`);
+
   // web/src/content/parse.ts
   var WORDS = [];
   CATEGORIES.forEach((c) => {
     c.words = [];
     c.data.trim().split("\n").filter((l) => l.trim()).forEach((line) => {
+      if (line.startsWith("@")) {
+        c.words.push(line.slice(1).trim());
+        return;
+      }
       const f = line.split("|");
       const w = {
         id: c.id + ":" + f[2],
@@ -6500,7 +6783,12 @@ p||Einen schönen Aufenthalt!||Enjoy your stay!|Hier ist Ihr Schlüssel. Einen s
     });
     delete c.data;
   });
-  var CAT_ORDER = ["phrases", "daily", "home", "food", "shop", "numbers", "time", "celebrate", "colours", "small", "verbs", "adj", "adv", "people", "character", "body", "health", "feelings", "clothes", "weather", "nature", "kitchen", "cooking", "housing", "city", "transport", "travel", "countries", "it", "office", "work", "jobs", "school", "examwords", "phone", "money", "hobbies", "media", "animals", "sep", "refl", "link", "letters", "amt", "emergency", "society", "b1"];
+  var IDS = new Set(WORDS.map((w) => w.id));
+  var BAD_REFS = [];
+  CATEGORIES.forEach((c) => {
+    c.words = c.words.filter((id) => IDS.has(id) || (BAD_REFS.push(`${c.id}: @${id}`), false));
+  });
+  var CAT_ORDER = ["phrases", "daily", "home", "food", "shop", "numbers", "time", "celebrate", "colours", "small", "verbs", "adj", "adv", "people", "character", "body", "health", "feelings", "clothes", "weather", "nature", "kitchen", "cooking", "housing", "city", "transport", "travel", "hotel", "countries", "it", "office", "work", "jobs", "school", "examwords", "phone", "money", "hobbies", "media", "animals", "sep", "refl", "link", "letters", "amt", "emergency", "society", "b1"];
   CATEGORIES.sort((a, b) => (CAT_ORDER.indexOf(a.id) + 1 || 99) - (CAT_ORDER.indexOf(b.id) + 1 || 99));
   expose({ WORDS });
 
@@ -15298,7 +15586,7 @@ p||Einen schönen Aufenthalt!||Enjoy your stay!|Hier ist Ihr Schlüssel. Einen s
   var logo_svg_default = '<defs>\n  <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">\n    <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>\n    <stop offset=".33" stop-color="#DD1F26"/><stop offset=".64" stop-color="#DD1F26"/>\n    <stop offset=".64" stop-color="#F7C21B"/><stop offset="1" stop-color="#F2A900"/>\n  </linearGradient>\n  <linearGradient id="dflag" x1="0" y1="0" x2="0" y2="1">\n    <stop offset="0" stop-color="#1A1A1A"/><stop offset=".36" stop-color="#1A1A1A"/>\n    <stop offset=".36" stop-color="#DD1F26"/><stop offset=".68" stop-color="#DD1F26"/>\n    <stop offset=".68" stop-color="#F2B705"/><stop offset="1" stop-color="#F2B705"/>\n  </linearGradient>\n  <linearGradient id="curl" x1="0" y1="0" x2="1" y2="1">\n    <stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#E9A800"/>\n  </linearGradient>\n  <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#000" flood-opacity=".18"/></filter>\n</defs>\n<!-- calendar body + speech tail, white page with flag-coloured frame -->\n<path d="M44 44h112a14 14 0 0 1 14 14v84l-22 22H78l-26 20 4-20h-12a14 14 0 0 1-14-14V58a14 14 0 0 1 14-14z"\n      fill="#FFFFFF" stroke="url(#flag)" stroke-width="9" stroke-linejoin="round"/>\n<!-- black header band -->\n<path d="M44 44h112a14 14 0 0 1 14 14v12H30V58a14 14 0 0 1 14-14z" fill="#1A1A1A"/>\n<!-- page curl -->\n<path d="M147 165.5l24.5-24.5c-9 0-16.5 2.5-20.5 7s-5 10-4 17.5z" fill="url(#curl)" filter="url(#sh)"/><path d="M151 161.5c0-5 1.5-9 4.5-12s7-4.5 12-4.5" fill="none" stroke="#FFF6C8" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>\n<!-- binder rings -->\n<circle cx="74" cy="58" r="6" fill="#FFFFFF"/><circle cx="126" cy="58" r="6" fill="#FFFFFF"/>\n<rect x="70.5" y="30" width="7" height="30" rx="3.5" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="2"/>\n<rect x="122.5" y="30" width="7" height="30" rx="3.5" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="2"/>\n<!-- wordmark -->\n<text x="100" y="117" text-anchor="middle" font-family="J" font-weight="800" font-size="31" letter-spacing="-0.8"><tspan fill="url(#dflag)">D</tspan><tspan fill="#1A1A1A">eutsch</tspan></text>\n<text x="100" y="142" text-anchor="middle" font-family="J" font-weight="700" font-size="20" fill="#1A1A1A">daily</text>\n';
 
   // web/src/core/config.ts
-  var CONTENT_VERSION = 54;
+  var CONTENT_VERSION = 55;
   var CONTENT_DATE = "2026-12-24";
   var LOGO_SVG = logo_svg_default;
   var HOME_CARDS = ["hWotd", "hTip", "hExam"];
@@ -18952,14 +19240,19 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       save();
     }
     const was = c.was;
-    const row = (n, to) => `<div class="wnRow"><div class="grow">${esc(n)}</div>${to && SCREENS.has(to) ? `<button class="btn ghost small wnGo" ${act("click", ["wnGo", to])}>Show me ›</button>` : ""}</div>`;
+    const row = (n, to) => `<div class="wnRow"><div class="grow">${esc(n)}</div>${to && canGo(to) ? `<button class="btn ghost small wnGo" ${act("click", ["wnGo", to])}>Show me ›</button>` : ""}</div>`;
     return header("✨ What's new", `Version ${APP.contentVersion} · ${APP.contentDate}`) + `<div class="wrap">
     ${LOG.map((ch) => `<div class="card wnVer${ch.version > was ? " new" : ""}"><div class="row"><b class="grow">Version ${ch.version}</b>${ch.version > was ? `<span class="wnNew">New</span>` : ""}</div>
       ${ch.notes.map((n, i) => row(n, ch.go?.[i])).join("")}</div>`).join("")}
     <p class="dCredit">Older changes are on the website.</p></div>`;
   }
+  var canGo = (to) => SCREENS.has(to) || to.startsWith("cat:") && !!CAT[to.slice(4)];
   function wnGo(to) {
-    if (!SCREENS.has(to)) return;
+    if (!canGo(to)) return;
+    if (to.startsWith("cat:")) {
+      go("category", { id: to.slice(4) });
+      return;
+    }
     if (to === "wrong") toWrongList();
     else if (TABS.includes(to)) navTo(to);
     else go(to);

@@ -32,6 +32,7 @@ import "./words_30";
 import "./words_31";
 import "./words_32";
 import "./words_33";
+import "./words_34";
 import { CATEGORIES } from "./words";
 import { expose } from "../core/bridge";
 
@@ -41,6 +42,7 @@ export const WORDS: Word[] = [];
 CATEGORIES.forEach(c => {
   c.words = [];
   c.data!.trim().split("\n").filter(l => l.trim()).forEach((line) => {
+    if (line.startsWith("@")){ c.words.push(line.slice(1).trim()); return; }   // a word of another section, listed here too (same id: shared progress)
     const f = line.split("|");
     const w = {id: c.id + ":" + f[2], cat: c.id, type: f[0], art: f[1], de: f[2], pl: f[3], en: f[4],
       ex: f[5], exEn: f[6], lvl: f[7], rel: (f[8] || "").trim()};
@@ -48,8 +50,12 @@ CATEGORIES.forEach(c => {
   });
   delete c.data;
 });
+// a listed word that doesn't exist would break the section: drop it (tools/content-checks.ts reports it)
+const IDS = new Set(WORDS.map(w => w.id));
+export const BAD_REFS: string[] = [];
+CATEGORIES.forEach(c => { c.words = c.words!.filter(id => IDS.has(id) || (BAD_REFS.push(`${c.id}: @${id}`), false)); });
 // Display order of categories (basics first)
-const CAT_ORDER = ["phrases","daily","home","food","shop","numbers","time","celebrate","colours","small","verbs","adj","adv","people","character","body","health","feelings","clothes","weather","nature","kitchen","cooking","housing","city","transport","travel","countries","it","office","work","jobs","school","examwords","phone","money","hobbies","media","animals","sep","refl","link","letters","amt","emergency","society","b1"];
+const CAT_ORDER = ["phrases","daily","home","food","shop","numbers","time","celebrate","colours","small","verbs","adj","adv","people","character","body","health","feelings","clothes","weather","nature","kitchen","cooking","housing","city","transport","travel","hotel","countries","it","office","work","jobs","school","examwords","phone","money","hobbies","media","animals","sep","refl","link","letters","amt","emergency","society","b1"];
 CATEGORIES.sort((a, b) => (CAT_ORDER.indexOf(a.id) + 1 || 99) - (CAT_ORDER.indexOf(b.id) + 1 || 99));
 
 // Reached by name from buttons (act()), the Android app or the end-to-end tests.

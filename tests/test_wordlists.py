@@ -30,7 +30,7 @@ async def main():
         J = pg.evaluate
 
         # 1. the new words: there, complete, at the right level
-        n = await J("WORDS.length"); check(f"{n} words in the app (was 4,435)", n == 5315)
+        n = await J("WORDS.length"); check(f"{n} words in the app (was 4,435)", n == 5348)
         some = await J("""['Arztpraxis|die', 'Experte|der', 'Wertstoffhof|der', 'Zuzahlung|die', 'Hausmüll|der', 'Mindesthaltbarkeitsdatum|das']
           .map(s => s.split('|')).map(([de, art]) => { const w = WORDS.find(x => x.de === de); return w && w.art === art && w.ex.includes(de) && w.exEn ? '' : de; }).filter(Boolean)""")
         check(f"new story words have their article and an example {some}", not some)
