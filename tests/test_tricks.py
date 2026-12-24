@@ -119,4 +119,7 @@ async def main():
         check("no page errors " + str(errs[:3]), not errs)
         await b.close()
     print("\nFAILED:" if fails else "\nALL PASSED", fails if fails else "")
+    if fails:
+        raise SystemExit(1)
+
 asyncio.run(main())

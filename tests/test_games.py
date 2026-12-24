@@ -17,7 +17,23 @@ async def main():
         b = await p.chromium.launch(channel="chrome", args=["--no-sandbox"])
         async def phone(state=None, clock=None):
             ctx = await b.new_context(viewport={"width": 393, "height": 852}); await ctx.add_init_script(APP)
-            if state is not None: await ctx.add_init_script(f"if(!localStorage.dd_state_v1)localStorage.setItem('dd_state_v1',JSON.stringify({json.dumps(state)}))")
+            if state is not None:
+                # Read before fixture seeding and application startup. Never log the full profile.
+                await ctx.add_init_script("""(() => {
+                  const raw = localStorage.dd_state_v1;
+                  window.__rainAtStart = null;
+                  if (raw) {
+                    const o = JSON.parse(raw);
+                    const sum = values => Object.values(values || {}).reduce((a,b) => a+b, 0);
+                    window.__rainAtStart = {
+                      level: o.settings?.rainLv, best: o.games?.rain, points: o.games?.pts,
+                      xp: Math.max(0, (o.xp?.base || 0) + sum(o.xp?.days) - sum(o.spent)),
+                      mistake: o.wrong?.[0]?.key
+                    };
+                  } else {
+                    localStorage.setItem('dd_state_v1', JSON.stringify(""" + json.dumps(state) + """));
+                  }
+                })()""")
             pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
             if clock: await pg.clock.set_fixed_time(clock)
             await pg.goto(URL); await pg.wait_for_timeout(350); await ctx.set_offline(True); return pg, errs
@@ -87,7 +103,11 @@ async def main():
                 mistake = await J("ST.wrong[0]?.key")
                 await pg.reload()
                 restored = await J("[ST.games.rain,ST.games.pts,xpTotal(),ST.wrong[0]?.key]")
-                check(f"reload keeps score, game points, total XP and mistake at {n}", restored == [n, n * 3, before + n * 3, mistake])
+                expected = [n, n * 3, before + n * 3, mistake]
+                if restored != expected:
+                    start = await J("window.__rainAtStart")
+                    print(f"Rain reload (best, points, XP, mistake): expected={expected}, restored={restored}, storage at page start={start}")
+                check(f"reload keeps score, game points, total XP and mistake at {n}", restored == expected)
             # speed: 5 right = one step faster
             await J("go('rain');rainStart();RAIN.score=0"); await pg.wait_for_timeout(300); s1 = await J("new Promise(r=>{const d=RAIN.drops[0],a=d.t;setTimeout(()=>r(d.t-a),400)})")
             await J("RAIN.score=60;RAIN.drops[0].t=0"); s2 = await J("new Promise(r=>{const d=RAIN.drops[0],a=d.t;setTimeout(()=>r(d.t-a),400)})")

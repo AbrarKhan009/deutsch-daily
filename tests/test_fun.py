@@ -69,7 +69,17 @@ async def main():
         # daily goal
         await J("navTo('home')"); await pg.wait_for_timeout(500)
         xp = await J("xpTotal()")
-        await J("todayWords().forEach(id => ST.learned[id] = Date.now()); render()"); await pg.wait_for_timeout(900)
+        # Keep the word-of-the-day card available for the separate level test below.
+        await J("""() => {
+          const ids = ST.today.ids;
+          const i = ids.indexOf(wotd().id);
+          if (i !== -1) {
+            ids[i] = WORDS.find(w => w.lvl === 'A1' && !ids.includes(w.id) && !isLearned(w.id)).id;
+          }
+          todayWords().forEach(id => ST.learned[id] = Date.now());
+          render();
+        }""")
+        await pg.wait_for_timeout(900)
         check("daily goal: +50 once", await J("xpTotal()") - xp == 50 and await J("ST.flags.goalDay === todayStr()"))
         await J("render()"); await pg.wait_for_timeout(800)
         check("daily goal: not twice", await J("xpTotal()") - xp == 50)
@@ -78,7 +88,7 @@ async def main():
         c = await J("challenge().id")
         await J("""id => { const now = Date.now(), s = wkState();
           if (id === 'quiz') s.quiz = 5; if (id === 'perfect') s.perfect = 2;
-          if (id === 'words') WORDS.slice(100, 140).forEach(w => ST.learned[w.id] = now);
+          if (id === 'words') WORDS.slice(100, 141).filter(w => w.id !== wotd().id).slice(0, 40).forEach(w => ST.learned[w.id] = now);
           if (id === 'stories') READING.slice(0, 3).forEach(r => ST.read[r.id] = {at: now, score: 3, of: 3});
           if (id === 'exam') ['a1-h1','a1-h2'].forEach(k => ST.exam[k] = {at: now});
           if (id === 'days') for (let i = 0; i < 7; i++){ const d = new Date(); d.setDate(d.getDate() - i); const k = dayKey(d); if (k >= weekStart() && !ST.days.includes(k)) ST.days.push(k); } }""", c)

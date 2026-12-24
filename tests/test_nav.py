@@ -72,4 +72,7 @@ async def main():
     srv.shutdown()
     print("ALL PASSED" if not fails else f"FAILED: {fails}")
 
+    if fails:
+        raise SystemExit(1)
+
 asyncio.run(main())

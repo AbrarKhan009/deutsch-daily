@@ -153,4 +153,7 @@ async def main():
         check("no JS errors", not errs); errs and print(errs)
         await b.close()
     print("FAILED:", fails) if fails else print("ALL PASSED")
+    if fails:
+        raise SystemExit(1)
+
 asyncio.run(main())
