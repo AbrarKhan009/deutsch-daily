@@ -13,7 +13,7 @@ export const playing = (): boolean => ["quiz", "rain", "pairs", "puzzle"].includ
 export function go(s: any, p={}){ cur().y = window.scrollY; STACK.push(Object.assign({s}, p)); render(true); }
 export function restoreView(){ const y = cur().y || 0; render(); window.scrollTo(0, y); setTimeout(() => window.scrollTo(0, y), 80); }
 export function back(){ if (STACK.length > 1){ STACK.pop(); restoreView(); return true; } return false; }
-function navTo(root: any){ const from = section(), to = root === "quizhub" ? "quiz" : root;
+export function navTo(root: any){ const from = section(), to = root === "quizhub" ? "quiz" : root;
   cur().y = window.scrollY;
   if (from !== to){ NAV_KEEP[from] = STACK.filter(x => !PLAY.includes(x.s));   // a running quiz or game is not kept
     const saved = NAV_KEEP[to]; if (saved && saved.length){ STACK = saved.slice(); if (section() === to){ restoreView(); return; } } }   // a copy: screens opened later must not change the saved list

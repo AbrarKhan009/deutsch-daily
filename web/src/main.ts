@@ -48,6 +48,7 @@ import { cloudDirty } from "./cloud/sync";
 import { sesLoad } from "./cloud/session";
 import { cloudInit } from "./cloud/sync";
 import { trackStart } from "./core/analytics";
+import { wnInit } from "./features/whatsnew";
 import { render } from "./core/router";
 import { load, migrate } from "./core/state";
 import { markDay } from "./core/streak";
@@ -58,6 +59,8 @@ import { welcomeCheck } from "./features/welcome";
 
 /* ---------- start ---------- */
 setRenderer(renderScreen);
+// After a reload (e.g. "Update now") start at the top: the browser would restore the old scroll position, and a card added above (What's new) would sit under the header
+try{ history.scrollRestoration = "manual"; }catch(e){}
 onSave(cloudDirty);
 onSave(remSync);
 load();
@@ -69,6 +72,7 @@ load();
  markDay();
  srsFill();
  remSync();
+ wnInit();   // before trackStart(), which stores the new version
  trackStart();
 if (matchMedia) try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme); }catch(e){}
 render();

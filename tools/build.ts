@@ -9,7 +9,7 @@ const ROOT = join(import.meta.dirname, "..");
 const WEB = join(ROOT, "web");
 const read = (path: string): string => readFileSync(path, "utf8");
 
-interface Release { content: { version: number; date: string } }
+interface Release { content: { version: number; date: string; changelog: { version: number; notes: string[]; go?: (string | null)[] }[] } }
 const release = JSON.parse(read(join(ROOT, "release.json"))) as Release;
 
 const bundle = await build({
@@ -24,6 +24,7 @@ const bundle = await build({
   define: {
     __CONTENT_VERSION__: String(release.content.version),
     __CONTENT_DATE__: JSON.stringify(release.content.date),
+    __CHANGELOG__: JSON.stringify(release.content.changelog.slice(0, 6)),
   },
   logLevel: "warning",
 });

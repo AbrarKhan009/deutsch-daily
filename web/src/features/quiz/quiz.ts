@@ -49,7 +49,7 @@ function startQuiz(type: any, id: any){ const n = S().qlen; let qs = [], title =
   else if (type === "mixed"){ title = "Mixed quiz"; const g = Object.keys(LESSONS).flatMap(lessonQs);
     const cj = shuffle(REG_VERBS).slice(0, 2).map(v => qConj(v, Math.floor(Math.random()*PERSONS.length)));
     qs = shuffle([...vocabQs(WORDS, Math.ceil(n*.6)), ...shuffle(g).slice(0, Math.floor(n*.3)), ...cj]).slice(0, n); }
-  else if (type === "saved" || type === "wrong"){ title = type === "saved" ? "Saved questions" : "Wrong answers"; qs = shuffle((ST as any)[type]).map(q => Object.assign({}, q, {options:shuffle((q as any).options)})); }
+  else if (type === "saved" || type === "wrong"){ title = type === "saved" ? "Saved questions" : "Wrong answers"; qs = (type === "wrong" ? byMisses(shuffle(ST.wrong) as { key: string }[]) : shuffle(ST.saved)).map(q => Object.assign({}, q, {options:shuffle((q as any).options)})); }
   if (!qs.length){ toast("No questions available yet"); return; }
   QZ = {type, id, title, qs, i:0, score:0, answered:false, secs: quizSecs()};
   go("quiz"); }
@@ -80,7 +80,7 @@ export function answer(i: any){ if (qz().answered) return; qz().answered = true;
   fb.innerHTML = `<div class="ttl">${title}${wid || spk ? `<span class="fbBtns">${wid ? bmBtn(wid) : ""}${spk ? `<button class="spk" ${act("click", ["qzSpeak"])} aria-label="Listen">🔊</button>` : ""}</span>` : ""}</div>
     <div class="ans">${ok ? `Your answer: <b>${esc(optText(q, pick))}</b>` : `Your answer: <b style="color:var(--bad)">${timeout ? "— (no answer)" : esc(optText(q, pick))}</b><br>Correct answer: <b style="color:var(--ok)">${esc(optText(q, q.a))}</b>`}</div>
     ${q.full ? `<div class="sent"><div class="de">${esc(q.full)}</div>${q.tr ? `<div class="en">🇬🇧 ${esc(q.tr)}</div>` : ""}</div>` : ""}
-    <div class="why">${esc(oneStop(q.explain))}</div>${ok ? "" : tenseTip(q, pick)}
+    <div class="why">${esc(oneStop(q.explain))}</div>${ok ? "" : tenseTip(q, pick)}${!ok && missCount(String(q.key)) >= 2 ? `<div class="mxWarn">⚠️ You got this wrong <b>${missCount(String(q.key))} times</b>. It is at the top of your wrong answers.</div>` : ""}
     <button class="btn full" ${act("click", ["nextQ"])}>${qz().i + 1 < qz().qs.length ? "Next" : "See result"}</button>`;
   if (q.kind === "build"){ bDraw(); const ba = $("#bAns"); if (ba) ba.classList.add(ok ? "ok" : "bad"); }
   requestAnimationFrame(() => fb.classList.add("show")); }
@@ -104,9 +104,17 @@ function tickTimer(){ if (!TMR) return; const now = performance.now();
     else if (sec <= softWin() && sec > 0) SFX.tick(); }
   box.classList.toggle("low", sec <= softWin());
   if (left <= 0) answer(-1); }
-const stripQ = (q: any) => ({key:q.key, kind:q.kind, sub:q.sub, q:q.q, hint:q.hint||"", options:q.options.slice(), a:q.a, explain:q.explain, lesson:q.lesson||null, full:q.full||"", tr:q.tr||"", alt:q.alt||[], scene:q.scene||""});
-/** The "Wrong" list: a missed question goes in once, a right answer takes it out (quizzes and games). */
-export const addWrong = (q: any) => { if (!ST.wrong.some(x => (x as { key: string }).key === q.key)) ST.wrong.unshift(stripQ(q)); };
+const stripQ = (q: any) => ({key:q.key, kind:q.kind, sub:q.sub, q:q.q, hint:q.hint||"", options:q.options.slice(), a:q.a, explain:q.explain, lesson:q.lesson||null, full:q.full||"", tr:q.tr||"", alt:q.alt||[], scene:q.scene||"", src:q.src||null});
+const MISS_MAX = 1500;
+/** How often a question was answered wrong (quizzes, games, stories, exam). An old entry from before v52 counts as 1. */
+export const missCount = (key: string): number => Math.max(ST.wrong.some(x => (x as { key: string }).key === key) ? 1 : 0, ST.miss?.[key] || 0);
+/** The "Wrong" list: a missed question goes in once (and its count goes up every time), a right answer takes it out. */
+export const addWrong = (q: any) => { const m = ST.miss = ST.miss || {}; m[q.key] = Math.min(9999, (m[q.key] || 0) + 1);
+  const keys = Object.keys(m); if (keys.length > MISS_MAX){ const inList = new Set(ST.wrong.map(x => (x as { key: string }).key));   // forget the rarest old mistakes first
+    keys.filter(k => !inList.has(k)).sort((a, b) => m[a]! - m[b]!).slice(0, keys.length - MISS_MAX).forEach(k => delete m[k]); }
+  if (!ST.wrong.some(x => (x as { key: string }).key === q.key)) ST.wrong.unshift(stripQ(q)); };
+/** Most often missed first; the same count keeps the order it had (the newest first in the list, random in a quiz). */
+export const byMisses = <T extends { key: string }>(list: T[]): T[] => list.slice().sort((a, b) => missCount(b.key) - missCount(a.key));
 export const dropWrong = (key: unknown) => { const k = ST.wrong.findIndex(x => (x as { key: string }).key === key); if (k >= 0) ST.wrong.splice(k, 1); };
 function nextQ(){ qz().i++; qz().answered = false; if (qz().i < qz().qs.length){ render(true); return; } finishQuiz(); }
 function toggleSave(btn: any){ const q = qz().qs[qz().i]; const k = ST.saved.findIndex(x => (x as any).key === q.key);
@@ -149,8 +157,8 @@ function quizPoints(){ if (!FIXED_QZ.includes(qz().type)) return {xp: quizXP(), 
 
 // Reached by name from buttons (act()), the Android app or the end-to-end tests.
 const qzSpeak = () => { const q = QZ && QZ.qs[QZ.i]; if (q) speakDe(q.kind === "pw" ? q.a : q.q); };
-const toWrongList = () => { setSTACK([{s: "home", tab: "wrong"}]); render(true); };
-expose({ qzSpeak, toWrongList, startQuiz, answer, nextQ, toggleSave, quitQuiz, finishQuiz, retry, lsDone });
+export const toWrongList = () => { setSTACK([{s: "home", tab: "wrong"}]); render(true); };
+expose({ qzSpeak, toWrongList, startQuiz, answer, nextQ, toggleSave, quitQuiz, finishQuiz, retry, lsDone, dropWrong, missCount });
 exposeVar("QZ", () => QZ, (v: any) => { QZ = v; });
 
 /** The running quiz. Call only while a quiz is open. */

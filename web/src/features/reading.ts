@@ -8,6 +8,7 @@ import { back, cur, render } from "../core/router";
 import { SFX } from "../core/sound";
 import { nameTurns, playBtn, sentTurns } from "../core/speech";
 import { ST, save } from "../core/state";
+import { addWrong, dropWrong } from "./quiz/quiz";
 import { markDay } from "../core/streak";
 import { ICON, header, openSheet, toast } from "../core/ui";
 import { bmBtn, bmIds } from "./bookmarks";
@@ -119,8 +120,10 @@ function rdLine(r: any, de: any, i: any){ const m = r.dlg && de.match(RD_SP);
 const i0 = (r: any) => /^(E-Mail|Formelle E-Mail|Aushang|SMS|Postkarte|Speisekarte|Elternbrief|Hausordnung|Leserbrief)$/.test(r.type || "");
 const rdPoints = (score: any) => XP.quiz + score * XP.correct;
 function rdAns(qi: any, oi: any){ const c: any = cur(), r = RD[c.id]; if (c.ans[qi] !== undefined) return;
-  c.ans[qi] = oi; if (oi === r.q[qi][2]) SFX.right(); else SFX.wrong();
-  const y = window.scrollY; render(); window.scrollTo(0, y); }
+  c.ans[qi] = oi; const q = r.q[qi], key = `rd:${r.id}:${qi}`, a = q[1][q[2] ?? 0]!;
+  if (oi === q[2]){ SFX.right(); dropWrong(key); }
+  else { SFX.wrong(); addWrong({key, kind: "mc", sub: `Story · ${r.title}`, q: q[0], options: q[1], a, explain: q[3] || `The answer is in the story: ${a}`, src: {s: "story", id: r.id}}); }
+  save(); const y = window.scrollY; render(); window.scrollTo(0, y); }
 function rdFinish(){ const c: any = cur(), r = RD[c.id];
   const score = r.q.filter((q: any, qi: any) => c.ans[qi] === q[2]).length, prev = ST.read[r.id];
   if (!prev){ ST.read[r.id] = {at: Date.now(), score, of: r.q.length}; addXP(rdPoints(score)); markDay(); save(); SFX.celebrate(); toast(`+${rdPoints(score)} points 🎉`); }

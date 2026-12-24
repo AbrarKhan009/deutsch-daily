@@ -13,6 +13,7 @@ import { S, ST, freshProgress, save } from "../core/state";
 import { markDay, streak } from "../core/streak";
 import { ICON, closeSheet, openSheet, seg, sw, toast } from "../core/ui";
 import { remSection } from "./review";
+import { whatsNewRow } from "./whatsnew";
 import { expose } from "../core/bridge";
 import { act } from "../core/act";
 
@@ -44,6 +45,7 @@ export function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? M
     <div class="set"><div class="l"><b>${APP.name}</b><span>Learn German in simple English</span></div></div>
     <div class="set"><div class="l"><b>App version</b></div><div class="v">${ai ? esc(ai.versionName)+" ("+esc(ai.versionCode)+")" : "Web version"}</div></div>
     <div class="set"><div class="l"><b>Content version</b></div><div class="v">v${APP.contentVersion} · ${APP.contentDate}</div></div>
+    ${whatsNewRow()}
     <div class="set"><div class="l"><b>Content</b></div><div class="v">${WORDS.length} words · ${lessons} lessons</div></div>
     <div class="setBlock"><button class="btn ghost full" ${act("click", ["checkUpdates"])}>Check for updates</button></div>
     <div class="set"><div class="l"><b>Contact</b></div><span class="link" ${act("click", ["openUrl", "mailto:" + String(APP.email)])}>${APP.email}</span></div>

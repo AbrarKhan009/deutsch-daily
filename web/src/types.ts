@@ -71,6 +71,8 @@ interface Settings {
   soundPack: string;
   lbShow: boolean;
   examLv: Level;
+  /** Artikel-Regen level: easy, medium or hard */
+  rainLv: string;
   picSkip: boolean;
   voice: string;
   rate: number;
@@ -103,6 +105,8 @@ export interface State {
   exText: Record<string, string>;
   picOk: Record<string, number>;
   storyWords: Record<string, number>;
+  /** how often each question was answered wrong (key → times); stays when the question leaves the Wrong list */
+  miss: Record<string, number>;
   tricks: Record<string, number>;
   spent: Record<string, number>;
   freezes: Record<string, number>;
@@ -121,7 +125,7 @@ export interface State {
   lbShowAt?: number;
   revDay?: string;
   /** results of the games (features/games/shared.ts) */
-  games: { day: string; pts: number; rain: number; pairs: Record<string, number>; puz: Record<string, number>; cur?: { d: string; g: string[]; h: number } };
+  games: { day: string; pts: number; rain: number; rainBy?: Record<string, number>; pairs: Record<string, number>; puz: Record<string, number>; cur?: { d: string; g: string[]; h: number } };
   /** this week's challenge counters */
   wk?: { w: string; quiz: number; perfect: number; done: string };
 }

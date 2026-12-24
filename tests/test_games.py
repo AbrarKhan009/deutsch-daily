@@ -44,7 +44,12 @@ async def main():
             w = await J("({n:rainWords().length, lv:[...new Set(rainWords().map(w=>w.lvl))], pl:rainWords().filter(w=>w.pl==='PL').length, two:rainWords().filter(w=>['Joghurt','Keks','Cola','Deutsche','Ketchup','Laptop','Liter','Meter','Erwachsene'].includes(w.de)).length})")
             check(f"level A1: only A1 nouns, none that are plural only or have two articles {w}", w["n"] > 300 and w["lv"] == ["A1"] and not w["pl"] and not w["two"])
             check("level B1: all levels", await J("(S().myLv='B1', new Set(rainWords().map(w=>w.lvl)).size===3 && (S().myLv='A1', true))"))
-            await J("go('rain')"); await pg.locator("text=Start").click(); await pg.wait_for_timeout(500)
+            await J("go('rain')"); await pg.wait_for_timeout(150)
+            lv = await J("[...document.querySelectorAll('.rLv')].map(b => [b.querySelector('b').textContent, b.querySelector('.rLvHp').textContent, b.classList.contains('on')])")
+            check(f"start page: Easy 10, Medium 6, Hard 3 lives, Medium chosen first {lv}", lv == [["Easy", "❤️ 10", False], ["Medium", "❤️ 6", True], ["Hard", "❤️ 3", False]])
+            await pg.locator(".rLv", has_text="Hard").click(); await pg.wait_for_timeout(150)
+            check("tapping Hard chooses it and is remembered", await J("RAIN.lv==='hard'&&RAIN.lives===3&&S().rainLv==='hard'") and await pg.locator(".rLv.on", has_text="Hard").count() == 1 and await pg.locator("button:has-text('Start · Hard')").count() == 1)
+            await pg.locator("text=Start").click(); await pg.wait_for_timeout(500)
             t0 = await J("RAIN.drops[0].t"); await pg.wait_for_timeout(400); t1 = await J("RAIN.drops[0].t")
             check(f"words fall ({t0:.2f} → {t1:.2f})", t1 > t0 > 0)
             check("the lowest word is marked", await J("document.querySelector('.rDrop.on').dataset.drop == RAIN.drops[0].id"))
@@ -64,11 +69,11 @@ async def main():
             await pg.locator("text=Keep playing").click(); await pg.wait_for_timeout(300)
             await J("RAIN.score=12"); xp0 = await J("xpTotal()")
             await J(f"rainTap({OTHER})"); await pg.wait_for_timeout(1700); t = await pg.locator("#app").inner_text()
-            check("three mistakes: end page with score, points and words to practise", await J("cur().s") == "gameover" and "12" in t and "+24 points" in t and "WORDS TO PRACTISE" in t.upper() and await pg.locator(".gmList .mini").count() == 3)
-            check("points and best score saved, day counts for the streak", await J("xpTotal()") - xp0 == 24 and await J("ST.games.rain===12&&ST.games.pts===24&&ST.days.includes(todayStr())"))
+            check("three mistakes: end page with score, points and words to practise", await J("cur().s") == "gameover" and "12" in t and "+36 points" in t and "Hard" in t and "WORDS TO PRACTISE" in t.upper() and await pg.locator(".gmList .mini").count() == 3)
+            check("points and best score saved, day counts for the streak", await J("xpTotal()") - xp0 == 36 and await J("ST.games.rain===12&&ST.games.pts===36&&ST.days.includes(todayStr())"))
             await pg.screenshot(path=str(SHOTS / "g1_rain_end.png"))
             await pg.locator("text=Play again").click(); await pg.wait_for_timeout(150)
-            check("Play again starts a new round", await J("cur().s==='rain'&&RAIN.phase==='ready'&&RAIN.lives===3") and "your best: 12" in await pg.locator("#app").inner_text())
+            check("Play again starts a new round", await J("cur().s==='rain'&&RAIN.phase==='ready'&&RAIN.lives===3") and "best 12" in await pg.locator(".rLv.on").inner_text())
             await J("rainStart()"); await pg.wait_for_timeout(200); await J("appBack()"); await pg.wait_for_timeout(300); await pg.locator("text=Leave the game").last.click(); await pg.wait_for_timeout(300)
             check("Leave the game → back where it was opened", await J("cur().s") == "home" and await J("RAIN") is None)
             for n in (0, 2, 5):   # closing the app right after a round loses nothing
@@ -77,15 +82,24 @@ async def main():
                 await J(f"(RAIN.score={n},RAIN.lives=1,rainTap({OTHER}))")
                 await pg.locator(".gmEnd").wait_for()
                 s = await J("(()=>{const o=JSON.parse(localStorage.dd_state_v1);return [cur().s,o.games.rain,o.games.pts,o.wrong.length,o.days.length]})()")
-                check(f"round with {n} right is saved at once {s}", s == ["gameover", n, n * 2, 1, 1 if n >= 5 else 0])
+                check(f"round with {n} right is saved at once {s}", s == ["gameover", n, n * 3, 1, 1 if n >= 5 else 0])
                 mistake = await J("ST.wrong[0]?.key")
                 await pg.reload()
                 restored = await J("[ST.games.rain,ST.games.pts,xpTotal(),ST.wrong[0]?.key]")
-                check(f"reload keeps score, game points, total XP and mistake at {n}", restored == [n, n * 2, before + n * 2, mistake])
+                check(f"reload keeps score, game points, total XP and mistake at {n}", restored == [n, n * 3, before + n * 3, mistake])
             # speed: 5 right = one step faster
             await J("go('rain');rainStart();RAIN.score=0"); await pg.wait_for_timeout(300); s1 = await J("new Promise(r=>{const d=RAIN.drops[0],a=d.t;setTimeout(()=>r(d.t-a),400)})")
             await J("RAIN.score=60;RAIN.drops[0].t=0"); s2 = await J("new Promise(r=>{const d=RAIN.drops[0],a=d.t;setTimeout(()=>r(d.t-a),400)})")
             check(f"it gets faster ({s1:.3f} → {s2:.3f})", s2 > s1 * 1.8)
+            # Easy and Medium: more lives, fewer points a word, their own best score
+            for k, lives, pts in (("easy", 10, 1), ("medium", 6, 2)):
+                await J(f"STACK=[{{s:'quizhub'}}];render(true);ST.games.pts=0;save();go('rain');rainLevel('{k}');rainStart()"); await pg.wait_for_timeout(300)
+                hp = await J("(()=>{const l=document.querySelector('#rLives').getBoundingClientRect();return [RAIN.lives, document.querySelectorAll('#rLives').length && l.height<34 && l.right<=innerWidth]})()")
+                check(f"{k}: {lives} hearts in one line", hp == [lives, True])
+                xp0 = await J("xpTotal()")
+                await J(f"(RAIN.score=8,RAIN.lives=1,rainTap({OTHER}))"); await pg.locator(".gmEnd").wait_for()
+                got = await J(f"[xpTotal()-{xp0}, ST.games.rainBy.{k}, ST.games.rain]")
+                check(f"{k}: {pts} point(s) a word, best score kept apart from Hard {got}", got == [8 * pts, 8, 5])
             check(f"rain: no errors {errs}", not errs and not await J("__csp.length")); await pg.close()
 
         async def pairs():
@@ -185,6 +199,8 @@ async def main():
             evil = await J("""(()=>{const a=JSON.stringify(ST.games);[null,5,'x',[],{pts:1e9,day:todayStr()},{rain:-5},{rain:'99'},{pairs:{'<img>':1,6:0,8:-1}},{puz:{'<b>':1,'2026-12-01':99}},
               {cur:{d:todayStr(),g:['<img src=x>','a','b','c'],h:0}},{cur:{d:todayStr(),g:Array(50).fill('tisch'),h:0}},{cur:{d:todayStr(),g:'tisch'}}].forEach(x=>gamesMerge(x));return a===JSON.stringify(ST.games)})()""")
             check("bad cloud data is refused", evil)
+            check("Easy/Medium bests merge: only real levels and numbers", await J("""(()=>{ST.games.rainBy={easy:4};const ch=gamesMerge({rainBy:{easy:30,medium:'9',hard:99,'<b>':5}});
+              return ch&&ST.games.rainBy.easy===30&&!('medium' in ST.games.rainBy)&&!('hard' in ST.games.rainBy)&&!('<b>' in ST.games.rainBy)&&!gamesMerge({rainBy:{easy:3}})})()"""))
             check("games are part of the online backup and go through the merge", await J("(()=>{const d=mergeCloud({games:{rain:77}});return d&&ST.games.rain===77})()"))
             check(f"points: no errors {errs}", not errs); await pg.close()
         await rain()   # alone: it measures speed

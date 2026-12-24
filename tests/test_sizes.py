@@ -21,7 +21,7 @@ SCREENS = {
 }
 # games: each screen in the state with the most on it
 GAMES = {
- "rain_start": "go('rain')", "rain": "go('rain');rainStart();RAIN.queue.unshift(...rainWords().sort((a,b)=>b.de.length-a.de.length).slice(0,3))",
+ "rain_start": "go('rain')", "rain_easy": "render(true);go('rain');rainLevel('easy');rainStart();RAIN.score=123;RAIN.lives=7;render(true)", "rain": "go('rain');rainStart();RAIN.queue.unshift(...rainWords().sort((a,b)=>b.de.length-a.de.length).slice(0,3))",
  "pairs_6": "pairsStart(6);PAIRS.found=PAIRS.cards.map(c=>c.id);render()", "pairs_10": "pairsStart(10);PAIRS.found=PAIRS.cards.map(c=>c.id);render()", "pairs_closed": "pairsStart(8)",
  "gameover": "pairsStart(6);PAIRS.cards.forEach((c,i)=>{if(!PAIRS.found.includes(c.id)){pairsTap(i);pairsTap(PAIRS.cards.findIndex((x,k)=>k!==i&&x.id===c.id))}})",
  "puzzle": "delete ST.games.puz[todayStr()];ST.games.cur={d:todayStr(),g:['kasse','stein','wwwww'],h:2};go('puzzle')", "puzzle_end": "ST.games.puz[todayStr()]=3;go('puzzle')",

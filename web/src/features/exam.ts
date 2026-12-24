@@ -11,6 +11,7 @@ import { back, cur, render } from "../core/router";
 import { SFX } from "../core/sound";
 import { dashTurns, manVoice, playBtn, sentTurns, speakDe, voicePool } from "../core/speech";
 import { S, ST, save } from "../core/state";
+import { addWrong, dropWrong } from "./quiz/quiz";
 import { markDay } from "../core/streak";
 import { header, toast } from "../core/ui";
 import { rdTokens } from "./reading";
@@ -91,7 +92,10 @@ export function vExSet(c: any){ const [k, x] = exFind(c.lv, c.id); if (!x) retur
 function exKeep(){ const y = window.scrollY; render(); window.scrollTo(0, y); }
 function exAns(key: any, oi: any){ const c = cur(); if ((c.ans as any)[key] !== undefined) return; (c.ans as any)[key] = oi;
   const [ii, qi] = key.split("-").map(Number), [, x] = exFind(c.lv, c.id);
-  if (oi === x.items[ii].q[qi][2]) SFX.right(); else SFX.wrong(); exKeep(); }
+  const q = x.items[ii].q[qi], k = `ex:${c.lv}:${c.id}:${key}`, a = q[1][q[2]];
+  if (oi === q[2]){ SFX.right(); dropWrong(k); }
+  else { SFX.wrong(); addWrong({key: k, kind: "mc", sub: `Exam ${c.lv} · ${x.title}`, q: q[0], options: q[1], a, explain: q[3] || `The right answer: ${a}`, src: {s: "exset", lv: c.lv, id: c.id}}); }
+  save(); exKeep(); }
 // turns of a listening text: dialogues ("A – B") with one voice per person (it.sp), other texts sentence by sentence
 function exTurns(it: any){ if (typeof it === "number"){ const c = cur(); it = exFind(c.lv, c.id)[1].items[it]; }
   return it.audio.includes(" – ") ? dashTurns(it.audio, it.sp) : sentTurns(it.audio); }

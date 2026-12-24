@@ -7,6 +7,7 @@ import { ICON, openSheet } from "../../core/ui";
 import { examCard } from "../exam";
 import { gamesCard } from "../games/shared";
 import { bmCount } from "../reading";
+import { byMisses, missCount } from "./quiz";
 import { srsDue, srsFill } from "../review";
 import { expose } from "../../core/bridge";
 import { type Call, act } from "../../core/act";
@@ -46,10 +47,25 @@ export function qListTab(kind: any){ const L = (ST as any)[kind];
 function savedList(kind: any, L: any){
   if (!L.length) return kind === "saved" ? `<div class="empty"><div class="e">⭐</div>No saved questions yet.<br>Tap the star during a quiz to save one.</div>`
     : `<div class="empty"><div class="e">🎯</div>No wrong answers — great!<br>Questions you miss will appear here.</div>`;
+  if (kind === "wrong") return wrongList(L);
   return `<button class="btn full" style="margin:12px 0" ${act("click", ["startQuiz", String(kind)])}>Practice all (${L.length})</button>
     <div class="card" style="padding:4px 16px">${L.map((q: any, i: any) => `<div class="qitem"><div class="grow"><div class="t">${esc(q.q)}</div><div class="d">✓ ${esc(q.a)}</div><div class="sub" style="font-size:.8rem">${esc(q.sub)}</div></div>
       <button class="iconBtn" style="width:34px;height:34px" ${act("click", ["ST.__P0__.splice", (i), 1], ["save"], ["render"])} aria-label="Remove">${ICON.close}</button></div>`).join("")}</div>
     ${kind==="wrong"?`<p class="sub" style="text-align:center">Answer a question correctly to remove it from this list.</p>`:""}`; }
+/* the mistakes made more than once come first, with how often; story and exam questions can open their text */
+const SRC_LINK: Record<string, string> = {story: "Open the story ›", exset: "Open the task ›"};
+function wrongList(L: { key: string; q: string; a: string; sub: string; src?: { s: string } | null }[]){
+  const all = byMisses(L), top = all.filter(q => missCount(q.key) >= 2), rest = all.filter(q => missCount(q.key) < 2);
+  const row = (q: typeof L[number]) => { const n = missCount(q.key);
+    return `<div class="qitem${n >= 2 ? " mxTop" : ""}"><div class="grow"><div class="t">${esc(q.q)}</div><div class="d">✓ ${esc(q.a)}</div><div class="sub" style="font-size:.8rem">${esc(q.sub)}</div>
+      ${q.src && SRC_LINK[q.src.s] ? `<span class="link" style="font-size:.85rem" ${act("click", ["go", q.src.s, q.src])}>${SRC_LINK[q.src.s]}</span>` : ""}</div>
+      <span class="mxN" title="Wrong ${n} ${n === 1 ? "time" : "times"}">✗ ${n}×</span>
+      <button class="iconBtn" style="width:34px;height:34px" ${act("click", ["dropWrong", q.key], ["save"], ["render"])} aria-label="Remove">${ICON.close}</button></div>`; };
+  return `<button class="btn full" style="margin:12px 0" ${act("click", ["startQuiz", "wrong"])}>Practice all (${L.length})</button>
+    ${top.length ? `<div class="sec">🎯 Focus on these first</div><p class="sub mxSub">You got these wrong more than once, the most often at the top. They also come first when you practise.</p>
+      <div class="card mxList" style="padding:4px 16px">${top.map(row).join("")}</div>` : ""}
+    ${rest.length ? `${top.length ? `<div class="sec">Other mistakes</div>` : ""}<div class="card" style="padding:4px 16px">${rest.map(row).join("")}</div>` : ""}
+    <p class="sub" style="text-align:center">Answer a question correctly to remove it from this list. ✗ 3× = you got it wrong 3 times.</p>`; }
 
 // Reached by name from buttons (act()), the Android app or the end-to-end tests.
 expose({ groupPicker });

@@ -71,7 +71,7 @@ function finish(): void { if (!P || cur().s !== "pairs") return;
   const hard = Object.keys(miss).filter(id => miss[id]! >= 2); hard.forEach(id => addWrong(qDeEn(W[id])));
   const xp = gamePoints(POINTS[size] || 0); gameDone();
   endGame({ ico: "🃏", big: String(tries), unit: "tries for " + size + " pairs", xp, best: best && !!old, again: ["pairsStart", size],
-    words: hard.length ? hard : [...new Set(cards.map(c => c.id))], listTitle: hard.length ? "Words to practise" : "Words in this round",
+    words: hard.length ? hard : [...new Set(cards.map(c => c.id))], listTitle: hard.length ? "Words to practise" : "Words in this round", missKey: "de:",
     title: tries <= size * 1.5 ? "Fantastisch! 🏆" : tries <= size * 2.2 ? "Sehr gut! 🎉" : "Geschafft! 💪",
     text: `All pairs found. Your best: ${ST.games.pairs[size]} tries.` }, tries <= size * 2.2); }
 /** Called after every screen change: a round that was left is over. */

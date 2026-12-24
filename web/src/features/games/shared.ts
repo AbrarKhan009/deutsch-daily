@@ -5,6 +5,7 @@ import { addXP } from "../../core/points";
 import { cur, render, restoreView, setSTACK, STACK } from "../../core/router";
 import { SFX } from "../../core/sound";
 import { ST, save, todayStr } from "../../core/state";
+import { missCount } from "../quiz/quiz";
 import { markDay } from "../../core/streak";
 import { ICON, confetti, openSheet } from "../../core/ui";
 import { bmBtn } from "../bookmarks";
@@ -13,7 +14,7 @@ import { expose } from "../../core/bridge";
 import { type Call, act } from "../../core/act";
 
 /* ---------- GAMES: what all three share ----------
-   State (synced): ST.games = {day, pts: game points of that day, rain: best score, pairs: {size: fewest tries},
+   State (synced): ST.games = {day, pts: game points of that day, rain: best score on Hard, rainBy: {easy, medium}: best scores, pairs: {size: fewest tries},
    puz: {date: tries, 0 = not solved}, cur: today's running word puzzle}.
    Games give fewer points than quizzes and stop at GAME_DAY_MAX a day, so nobody climbs the leaderboard just by playing. */
 const GAME_DAY_MAX = 150;
@@ -37,6 +38,8 @@ export function gamesMerge(raw: unknown): boolean {
   const today = todayStr(), pts = int(c.pts, GAME_DAY_MAX);
   if (c.day === today && pts > ptsToday()) { g.day = today; g.pts = pts; changed = true; }
   const rain = int(c.rain, 100000); if (rain > g.rain) { g.rain = rain; changed = true; }
+  for (const [k, v] of entries(c.rainBy)) { const n = int(v, 100000);
+    if ((k === "easy" || k === "medium") && n > (g.rainBy?.[k] || 0)) { (g.rainBy = g.rainBy || {})[k] = n; changed = true; } }
   for (const [k, v] of entries(c.pairs)) { const n = int(v, 10000);
     if (/^\d{1,2}$/.test(k) && n > 0 && !(g.pairs[k]! <= n)) { g.pairs[k] = n; changed = true; } }
   // word puzzle: for each day the better result counts (solved before not solved, then fewer tries), so both phones end up the same
@@ -74,7 +77,7 @@ export function gamesCard(): string {
 }
 
 /* --- the page at the end of a game --- */
-interface GameEnd { ico: string; big: string; unit: string; title: string; text: string; xp: number; best: boolean; words: string[]; listTitle: string; again: Call }
+interface GameEnd { ico: string; big: string; unit: string; title: string; text: string; xp: number; best: boolean; words: string[]; listTitle: string; again: Call; missKey?: string }
 /** Ends the running game (it replaces the game's screen, so Back doesn't return into it). */
 export function endGame(e: GameEnd, happy: boolean): void {
   setSTACK([...STACK.slice(0, -1), { s: "gameover", e }]); render(true);
@@ -83,16 +86,17 @@ export function endGame(e: GameEnd, happy: boolean): void {
 export const pointsLine = (xp: number): string => xp ? `<div class="xpGain">+${xp} points</div>`
   : ptsToday() >= GAME_DAY_MAX ? `<div class="xpGain rev">You have all ${GAME_DAY_MAX} game points for today</div>` : "";
 /** One word with its article, meaning, sound and bookmark. */
-export const wordRow = (w: Word): string => `<div class="mini row"><div class="grow"><div class="wde">${gw(w)}</div><div class="sub">${esc(w.en)}</div></div>
+export const wordRow = (w: Word, n = 0): string => `<div class="mini row"><div class="grow"><div class="wde">${gw(w)}</div><div class="sub">${esc(w.en)}</div></div>${n >= 2 ? `<span class="mxN" title="Wrong ${n} times">✗ ${n}×</span>` : ""}
   ${canSpeak() ? `<button class="spk" ${act("click", ["speakDe", label(w)])} aria-label="Listen">🔊</button>` : ""}${bmBtn(w.id)}</div>`;
 export function vGameOver(c: Screen): string {
-  const e = c.e as GameEnd, ws = e.words.map(id => W[id]).filter((w): w is Word => !!w);
+  const e = c.e as GameEnd, n = (w: Word): number => e.missKey ? missCount(e.missKey + w.id) : 0;
+  const ws = e.words.map(id => W[id]).filter((w): w is Word => !!w).sort((a, b) => n(b) - n(a));
   return `<div class="result gmEnd"><div class="gmEndIco">${e.ico}</div><div class="gmBig">${esc(e.big)}<small>${esc(e.unit)}</small></div>
     <h2>${esc(e.title)}</h2><p class="sub">${esc(e.text)}</p>${e.best ? `<div class="gmBest">🏅 New best</div><br>` : ""}${pointsLine(e.xp)}
     <button class="btn full" style="margin-top:22px" ${act("click", ["gameAgain"])}>Play again</button>
     ${ST.wrong.length ? `<button class="btn ghost full" ${act("click", ["toWrongList"])}>Review wrong answers (${ST.wrong.length})</button>` : ""}
     <button class="btn ghost full" ${act("click", ["back"])}>Back</button>
-    ${ws.length ? `<div class="sec">${esc(e.listTitle)}</div><div class="card gmList">${ws.map(wordRow).join("")}</div>` : ""}</div>`;
+    ${ws.length ? `<div class="sec">${esc(e.listTitle)}</div><div class="card gmList">${ws.map(w => wordRow(w, n(w))).join("")}</div>` : ""}</div>`;
 }
 function gameAgain(): void { const e = cur().e as GameEnd, [name, ...args] = e.again;
   setSTACK(STACK.slice(0, -1)); const from = cur(), y = from.y || 0;
