@@ -21,6 +21,7 @@ async def main():
                 # Read before fixture seeding and application startup. Never log the full profile.
                 await ctx.add_init_script("""(() => {
                   const raw = localStorage.dd_state_v1;
+                  window.__initialRaw = raw;
                   window.__rainAtStart = null;
                   if (raw) {
                     const o = JSON.parse(raw);
@@ -93,6 +94,7 @@ async def main():
             check("Play again starts a new round", await J("cur().s==='rain'&&RAIN.phase==='ready'&&RAIN.lives===3") and "best 12" in await pg.locator(".rLv.on").inner_text())
             await J("rainStart()"); await pg.wait_for_timeout(200); await J("appBack()"); await pg.wait_for_timeout(300); await pg.locator("text=Leave the game").last.click(); await pg.wait_for_timeout(300)
             check("Leave the game → back where it was opened", await J("cur().s") == "home" and await J("RAIN") is None)
+            previous = None
             for n in (0, 2, 5):   # closing the app right after a round loses nothing
                 await J("ST.games.rain=0;ST.games.pts=0;ST.wrong=[];ST.days=[];save();go('rain');rainStart()"); await pg.wait_for_timeout(200)
                 before = await J("xpTotal()")
@@ -100,10 +102,27 @@ async def main():
                 await pg.locator(".gmEnd").wait_for()
                 s = await J("(()=>{const o=JSON.parse(localStorage.dd_state_v1);return [cur().s,o.games.rain,o.games.pts,o.wrong.length,o.days.length]})()")
                 check(f"round with {n} right is saved at once {s}", s == ["gameover", n, n * 3, 1, 1 if n >= 5 else 0])
-                mistake = await J("ST.wrong[0]?.key")
+                # Compare the exact strings privately. Log only synthetic game fields and equality flags.
+                mistake, saved, in_memory = await J("[ST.wrong[0]?.key, localStorage.dd_state_v1, [ST.games.rain,ST.games.pts,xpTotal(),ST.wrong[0]?.key]]")
                 await pg.reload()
                 restored = await J("[ST.games.rain,ST.games.pts,xpTotal(),ST.wrong[0]?.key]")
                 expected = [n, n * 3, before + n * 3, mistake]
+                initial, start, level = await J("[window.__initialRaw,window.__rainAtStart,S().rainLv]")
+                disk = json.loads(saved)
+                xp = disk["xp"]
+                persisted = [disk["games"]["rain"], disk["games"]["pts"],
+                             (xp.get("base") or 0) + sum(xp["days"].values()) - sum(disk.get("spent", {}).values()),
+                             disk["wrong"][0]["key"] if disk["wrong"] else None]
+                first = [start.get(k) for k in ("best","points","xp","mistake")] if start else None
+                trace = dict(n=n, memory=in_memory == expected, saved=persisted == expected,
+                             initial=first == expected, restored=restored == expected,
+                             exact=initial == saved, older=previous is not None and initial == previous,
+                             beforeLevel=disk["settings"].get("rainLv"), startLevel=start and start.get("level"),
+                             loadedLevel=level)
+                print("TRACE", json.dumps(trace, separators=(",",":")), flush=True)
+                previous = saved
+                if not all(trace[k] for k in ("memory","saved","initial","restored","exact")):
+                    print("SNAPSHOTS", json.dumps([expected,in_memory,persisted,first,restored]))
                 if restored != expected:
                     start = await J("window.__rainAtStart")
                     print(f"Rain reload (best, points, XP, mistake): expected={expected}, restored={restored}, storage at page start={start}")
@@ -225,7 +244,7 @@ async def main():
             check("games are part of the online backup and go through the merge", await J("(()=>{const d=mergeCloud({games:{rain:77}});return d&&ST.games.rain===77})()"))
             check(f"points: no errors {errs}", not errs); await pg.close()
         await rain()   # alone: it measures speed
-        await asyncio.gather(places(), pairs()); await asyncio.gather(puzzle(), points())
+        # This branch isolates the existing Rain case only.
         await b.close()
     print("\n" + ("ALL PASSED" if not fails else "FAILED: " + ", ".join(fails))); raise SystemExit(1 if fails else 0)
 asyncio.run(main())

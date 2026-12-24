@@ -1,0 +1,48 @@
+name: Rain reload investigation
+on:
+  push:
+    branches: [diagnostics/rain-reload-97ffd77]
+permissions:
+  contents: read
+jobs:
+  rain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: [0, 1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803   # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce   # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6.3.0
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - run: npm run build
+      - name: Published app matches the source
+        run: cmp -s build/index.html docs/app/index.html || echo "::warning::docs/app/index.html differs from a fresh build (not published yet?)"
+      - run: pip install --require-hashes -r tests/requirements.txt
+      - name: Ten independent browser trials
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: |
+          google-chrome --version
+          uname -sr
+          failed=0
+          for i in {1..10}; do
+            trial=$((BATCH * 10 + i))
+            echo "BEGIN_TRIAL $trial"
+            status=0
+            timeout 90s python -u tests/test_games.py > "$RUNNER_TEMP/rain.log" 2>&1 || status=$?
+            grep -E '^(TRACE |SNAPSHOTS |Rain reload |FAILED:|ALL PASSED|✗|playwright\.|AssertionError|KeyError)' "$RUNNER_TEMP/rain.log" || true
+            count=$(grep -c '^TRACE ' "$RUNNER_TEMP/rain.log" || true)
+            echo "END_TRIAL $trial status=$status reloads=$count"
+            if [[ $status != 0 || $count != 3 ]]; then failed=1; fi
+          done
+          exit "$failed"
