@@ -29,8 +29,10 @@ async def main():
         check("first start: old badges are given silently", await J("['q1','q10','perfect'].every(k => ST.badges[k])"))
         check("first start: old badges give no points (no sudden jump)", await J("xpTotal()") == 4700)
         check("badge points: every badge has points, harder ones more", await J("BADGES.length === 44 && new Set(BADGES.map(b => b.id)).size === 44 && BADGES.every(b => badgePts(b.id) > 0 && BADGE_GROUPS.some(g => g[0] === b.group)) && BADGES_V40.every(id => BADGE[id]) && badgePts('w1000') < badgePts('w2000') && badgePts('s100') < badgePts('s365') && badgePts('w1') < badgePts('w50') && badgePts('w50') < badgePts('w1000') && badgePts('s3') < badgePts('s100') && badgePts('q1') < badgePts('q50') && badgePts('lvA2') < badgePts('lvB1')"))
-        check("home shows level and weekly challenge", await pg.locator(".funCard").count() == 1 and "A1 Learner" in await pg.locator(".funCard").inner_text())
-        check("home shows the word of the day (A1)", await pg.locator(".wotd").count() == 1 and await J("wotd().lvl") == "A1")
+        await J("navTo('me')")
+        check("Me shows level and weekly challenge", await pg.locator(".funCard").count() == 1 and "A1 Learner" in await pg.locator(".funCard").inner_text())
+        await J("go('extras')")
+        check("Daily extras shows the word of the day (A1)", await pg.locator(".wotd").count() == 1 and await J("wotd().lvl") == "A1")
         await pg.screenshot(path=str(SHOTS / "f1_home.png"))
         # level up
         await J("ST.xp.base = 10500; render()"); await pg.wait_for_timeout(800)
@@ -87,6 +89,7 @@ async def main():
             check(f"weekly challenge '{c}': popup and +300", "Weekly challenge done" in await pg.locator(".sheet").inner_text() and await J("xpTotal()") - xp >= 300)
             await pg.screenshot(path=str(SHOTS / "f4_challenge.png"))
             await J("closeSheet(true); render()"); await pg.wait_for_timeout(800)
+            await J("navTo('me')")
             check("weekly challenge: reward only once, then hidden", await J("challenge().done") and await pg.locator(".funCard .wkCh").count() == 0)
         else: print(f"  (challenge '{c}' can't be finished on this weekday — skipped)")
         # finishing a quiz counts for the week and no popup appears during the quiz
@@ -99,6 +102,7 @@ async def main():
         await J("navTo('home')"); await pg.wait_for_timeout(800)
         check("level popup comes after the quiz", await pg.locator(".sheet").count() == 1)
         await J("closeSheet(true)")
+        await pg.locator(".extras55").click()
         # word of the day level
         await pg.locator(".wotd .link").click(); await pg.wait_for_timeout(300)
         await pg.locator(".sheet .pack", has_text="B1").click(); await pg.wait_for_timeout(400)
@@ -121,7 +125,13 @@ async def main():
         await pg2.screenshot(path=str(SHOTS / "f5_freeze.png"))
         await pg2.locator(".sheet .btn", has_text="Save my streak").click(); await pg2.wait_for_timeout(500)
         check("freeze: streak continues (5 days)", await pg2.evaluate("streak()") == 5)
-        check("freeze: 500 points spent (badges earned meanwhile add their points)", await pg2.evaluate("spentTotal() === 500 && xpTotal() === 1200 + Object.keys(ST.badges).reduce((a, k) => a + badgePts(k), 0) - 500 && xpWeek() === Object.keys(ST.badges).reduce((a, k) => a + badgePts(k), 0)"))
+        # A freeze can also complete the five-day challenge late in the week.
+        check("freeze: exactly 500 spent, badges and weekly reward credited", await pg2.evaluate("""() => {
+          const c = challenge();
+          const bonus = c.id === 'days' && c.val >= 5 ? 300 : 0;
+          const earned = Object.keys(ST.badges).reduce((a,k) => a + badgePts(k), bonus);
+          return spentTotal() === 500 && xpTotal() === 1200 + earned - 500 && xpWeek() === earned;
+        }"""))
         await pg2.evaluate("closeSheet(true); streakSheet()"); await pg2.wait_for_timeout(300)
         check("calendar shows the frozen day ❄️", "❄️" in await pg2.locator(".skCal").inner_text())
         await pg2.screenshot(path=str(SHOTS / "f6_frozen.png"))

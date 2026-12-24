@@ -24,7 +24,8 @@ async def main():
 
         async def places():
             pg, errs = await phone(); J = pg.evaluate
-            check("Home shows the Games card with three games", await pg.locator(".gmCard .gmTile").count() == 3)
+            await pg.locator(".tile55", has_text="Games").click()
+            check("Games opens from Home with three games", await pg.locator(".gmCard .gmTile").count() == 3)
             check("still five buttons in the bottom menu", await pg.locator(".nav button").count() == 5)
             await J("navTo('quizhub')"); await pg.wait_for_timeout(150)
             check("Games are the first thing on the Quiz page", await J("document.querySelector('.wrap').firstElementChild.classList.contains('gmCard')"))
@@ -166,7 +167,7 @@ async def main():
             check("share text: tries and coloured squares, not the word", "3/6" in s and "🟩🟩🟩🟩🟩" in s and "unge" not in s.lower())
             await pg.locator(".shApp", has_text="WhatsApp").click(); u = (await J("__urls"))[-1]; check("WhatsApp gets the result and the app's link", u.startswith("https://wa.me/?text=Deutsch%20Daily") and "deutsch-daily" in u)
             await J("closeSheet(true);shareSheet();shareTo(0)"); check("Share this app still sends the normal text", (await J("__urls"))[-1].startswith("https://wa.me/?text=I'm%20learning"))
-            await J("closeSheet(true);navTo('home')"); check("Home says: done today", "done today" in await pg.locator(".gmCard").inner_text())
+            await J("closeSheet(true);navTo('home');go('games')"); check("Games says: done today", "done today" in await pg.locator(".gmCard").inner_text())
             # next day: not solved
             await pg.clock.set_fixed_time("2026-12-25T10:00:00"); await J("go('puzzle')"); await pg.wait_for_timeout(100)
             check("next day: a new puzzle", await J("puzzleWord().de") == "Pizza" and await pg.locator(".pzTile.no").count() == 0 and await J("puzzleRun()") == 1)
@@ -178,7 +179,7 @@ async def main():
             pg, errs = await phone(clock="2026-12-24T10:00:00"); J = pg.evaluate
             got = await J("[gamePoints(40),gamePoints(100),gamePoints(40),gamePoints(5),ST.games.pts,ST.xp.days[todayStr()]]")
             check(f"at most 150 game points a day {got}", got[:5] == [40, 100, 10, 0, 150])
-            await J("navTo('home')"); check("the card says so", "150 of 150" in await pg.locator(".gmCard").inner_text())
+            await J("navTo('home');go('games')"); check("the card says so", "150 of 150" in await pg.locator(".gmCard").inner_text())
             await pg.clock.set_fixed_time("2026-12-25T00:10:00"); check("new day: points again", await J("gamePoints(40)") == 40 and await J("ST.games.pts") == 40)
             # sync with another phone
             ok = await J("""(()=>{ST.games={day:todayStr(),pts:40,rain:20,pairs:{6:9},puz:{'2026-12-24':3},cur:{d:todayStr(),g:['tisch'],h:0}};

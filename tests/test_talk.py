@@ -65,8 +65,8 @@ async def main():
         check("each chat has 5–8 questions", dup)
 
         # 2. Home card and the list
-        check("Home shows the Sprich mit Lena card", await pg.locator(".tkCard").count() == 1)
-        await pg.locator(".tkCard").click(); await pg.wait_for_timeout(300)
+        check("Home shows the Speak tile", await pg.locator(".tile55[aria-label=Speak]").count() == 1)
+        await pg.locator(".tile55[aria-label=Speak]").click(); await pg.wait_for_timeout(300)
         secs = await pg.locator(".sec").all_inner_texts()
         check(f"the list shows all {await J('TALK.length')} chats in two parts {secs}", await J("cur().s") == "talk" and await pg.locator(".rdItem").count() == await J("TALK.length") == 8
               and len(secs) == 2 and "RECEPTION" in secs[1].upper())

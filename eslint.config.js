@@ -3,7 +3,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["build/", "docs/", "android/", "node_modules/", "design/"] },
+  { ignores: ["build/", "docs/", "android/", "node_modules/", "design/", "codex-concepts/"] },
   js.configs.recommended,
   tseslint.configs.strict,
   tseslint.configs.stylistic,

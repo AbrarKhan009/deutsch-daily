@@ -149,7 +149,7 @@ function wotdLearn(){ const w = wotd(); if (!w || isLearned(w.id)) return; addXP
 function wotdLevel(){ const row = (lv: any, d: any) => `<div class="pack ${S().wotdLv === lv ? "on" : ""}" ${act("click", ["setS", "wotdLv", String(lv)], ["closeSheet"])}><span class="radio"></span><div class="grow"><b>${lv}</b><span>${d}</span></div></div>`;
   openSheet(`<h3>⭐ Word of the day</h3><p class="sub">Which level should your word of the day be?</p><div class="packs">
     ${row("A1", "Beginner — everyday basics")}${row("A2", "Elementary — more everyday topics")}${row("B1", "Intermediate — work, society, opinions")}</div>`); }
-/* --- the motivation card on the home screen --- */
+/* --- the motivation card in Me --- */
 export function funCard(){ const xp = xpTotal(), L = levelInfo(xp), c = challenge(), nb = Object.keys(ST.badges || {}).length;
   return `<div class="card funCard">
     <div class="row" ${act("click", ["go", "badges"])} style="cursor:pointer"><div class="lvBadge">${L.n}</div><div class="grow"><div style="font-weight:800">${L.name}</div>
@@ -158,7 +158,7 @@ export function funCard(){ const xp = xpTotal(), L = levelInfo(xp), c = challeng
       <div class="sub" style="font-size:.78rem">${c.done ? `Done! +${CHALLENGE_BONUS} points` : `${c.val} of ${c.goal} · +${CHALLENGE_BONUS} points · new challenge every Monday`}</div></div></div>
       <div class="bar" style="margin-top:6px"><i style="width:${c.val * 100 / (c.goal as any)}%"></i></div></div>`}</div>`; }
 /* --- check for new levels, badges, goals; one popup at a time --- */
-export const FUN_SCREENS = ["home", "words", "category", "today", "learned", "bookmarks", "grammar", "quizhub", "settings", "badges", "leaderboard", "reading", "exam"];
+export const FUN_SCREENS = ["home", "extras", "practice", "games", "saved", "me", "review", "wrong", "words", "category", "today", "learned", "bookmarks", "grammar", "quizhub", "settings", "badges", "leaderboard", "reading", "exam"];
 export function funCheck(){ if (typeof cur !== "function" || !FUN_SCREENS.includes(cur().s) || sheetOpen || window.__noFun) return;   // __noFun: set by tests of other features
   if (FREEZE_OFFER) return freezeSheet();
   const d = todayStr(), xp = xpTotal(), L = levelInfo(xp);

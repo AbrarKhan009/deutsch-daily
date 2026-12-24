@@ -33,12 +33,14 @@ async def main():
         check("word of the day level appears when switched on", "Word of the day level" in await pg.locator("#app").inner_text())
         await pg.locator("text=Home screen").scroll_into_view_if_needed(); await pg.screenshot(path=str(SHOTS / "h1_settings.png"))
         await J("navTo('home')"); await pg.wait_for_timeout(300)
+        await pg.locator(".extras55").click()
         c = await cards(pg)
-        check(f"after switching on: all three cards on the home screen ({c})", c == {"wotd": True, "tip": True, "exam": True})
+        check(f"after switching on: all three cards in Daily extras ({c})", c == {"wotd": True, "tip": True, "exam": True})
         # word of the day goes away once learned
         await pg.locator(".wotd .btn").click(); await pg.wait_for_timeout(300)
         check("learned word of the day: card gone", await pg.locator(".wotd").count() == 0 and await J("isLearned(wotd().id)"))
         await J("location.reload()"); await pg.wait_for_timeout(700)
+        await pg.locator(".extras55").click()
         check("…and stays gone after reopening the app", await pg.locator(".wotd").count() == 0)
         # sign-up form: choose the cards there
         pg2, errs2 = await phone()
@@ -58,10 +60,12 @@ async def main():
         check("Google sign-up saves the home choice", await pg4.evaluate("window.__g === 1 && [S().hWotd, S().hTip, S().hExam].join()") == "false,true,false")
         # people who already used the app keep the cards
         pg3, errs3 = await phone({"settings": {"theme": "dark"}, "days": [], "xp": {"base": 50, "days": {}}, "flags": {"lvl": 0}, "badges": {}})
+        await pg3.locator(".extras55").click()
         c = await cards(pg3)
         check(f"existing learner: cards stay on ({c})", c == {"wotd": True, "tip": True, "exam": True})
         await pg3.screenshot(path=str(SHOTS / "h3_home_dark.png"))
         # finished weekly challenge is hidden
+        await pg3.evaluate("navTo('me')")
         await pg3.evaluate("(() => { const s = wkState(); s.done = weekStart(); render(); })()"); await pg3.wait_for_timeout(300)
         check("weekly challenge done: hidden, level card stays", await pg3.locator(".funCard .wkCh").count() == 0 and await pg3.locator(".funCard .lvBadge").count() == 1)
         check("no JS errors", not (errs or errs2 or errs3 or errs4)); (errs or errs2 or errs3) and print(errs, errs2, errs3)

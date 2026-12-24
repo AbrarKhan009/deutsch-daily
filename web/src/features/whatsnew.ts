@@ -8,7 +8,7 @@ import { act } from "../core/act";
 import { toWrongList } from "./quiz/quiz";
 import { CAT } from "../core/lexicon";
 
-/* ---------- ✨ What's new: after an update, a card on Home and a page that lists the changes ----------
+/* ---------- ✨ What's new: after an update, a news icon on Home, a card in Me and a page that lists the changes ----------
    The changelog of the last versions comes from release.json at build time (__CHANGELOG__), so it also works offline.
    A note can open the part of the app it is about: "go" in release.json holds one screen per note (or null).
    ST.flags.wnSeen = the newest version whose news this phone has seen (not synced: each phone gets its own card). */
@@ -16,7 +16,7 @@ interface Change { version: number; notes: string[]; go?: (string | null)[] }
 const LOG: Change[] = __CHANGELOG__.filter((c: Change) => c.version <= APP.contentVersion);
 // Screens a note may open. The bottom-bar tabs open with navTo, the others with go; "cat:hotel" opens one word section.
 const TABS = ["words", "grammar", "quizhub", "settings"];
-const SCREENS = new Set([...TABS, "wrong", "talk", "reading", "exam", "dict", "rain", "pairs", "puzzle", "tricks", "bookmarks", "leaderboard", "badges", "today"]);
+const SCREENS = new Set([...TABS, "practice", "me", "saved", "wrong", "talk", "reading", "exam", "dict", "rain", "pairs", "puzzle", "tricks", "bookmarks", "leaderboard", "badges", "today"]);
 const seen = (): number => typeof ST.flags.wnSeen === "number" ? ST.flags.wnSeen : APP.contentVersion;
 
 /** Runs once at start, before trackStart() writes the new version into flags.contentSeen.
@@ -24,7 +24,8 @@ const seen = (): number => typeof ST.flags.wnSeen === "number" ? ST.flags.wnSeen
 export function wnInit(): void { const f = ST.flags;
   if (typeof f.wnSeen !== "number") f.wnSeen = typeof f.contentSeen === "number" && f.contentSeen < APP.contentVersion ? f.contentSeen : APP.contentVersion; }
 
-export function wnCard(): string { if (!LOG.some(c => c.version > seen())) return "";
+export const hasNews = () => LOG.some(c => c.version > seen());
+export function wnCard(): string { if (!hasNews()) return "";
   return `<div class="card wnCard"><div class="row" style="align-items:flex-start"><div class="ico">✨</div><div class="grow"><div style="font-weight:800">The app was updated</div>
     <div class="sub">See what is new in version ${APP.contentVersion} and where to find it.</div></div>
     <button class="iconBtn wnX" ${act("click", ["wnHide"])} aria-label="Hide">✕</button></div>

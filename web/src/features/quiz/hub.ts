@@ -13,7 +13,7 @@ import { expose } from "../../core/bridge";
 import { type Call, act } from "../../core/act";
 
 /* ---------- QUIZ HUB / SAVED / WRONG ---------- */
-export function vQuizHub(){ return `<div class="top"><h1>Quiz</h1><div class="sub">Practise with instant explanations</div></div><div class="wrap">${quizHubBody()}</div>`; }
+export function vQuizHub(){ return `<div class="top"><div class="hdr"><button class="iconBtn" ${act("click", ["appBack"])} aria-label="Back">${ICON.back}</button><h2>Quiz</h2></div><div class="sub">Practise with instant explanations</div></div><div class="wrap">${quizHubBody()}</div>`; }
 function quizHubBody(){
   const row = (ico: any, t: any, d: any, call: Call) => `<div class="item" ${act("click", call)}><div class="ico">${ico}</div><div class="grow"><div class="t">${t}</div><div class="d">${d}</div></div><span class="chev">›</span></div>`;
   return gamesCard() + examCard() + lbCard() + `<div class="sigCard" ${act("click", ["startQuiz", "article"])} style="margin-top:12px"><div class="arts"><span class="c-der">der</span><span class="c-die">die</span><span class="c-das">das</span></div>
@@ -50,7 +50,7 @@ function savedList(kind: any, L: any){
   if (kind === "wrong") return wrongList(L);
   return `<button class="btn full" style="margin:12px 0" ${act("click", ["startQuiz", String(kind)])}>Practice all (${L.length})</button>
     <div class="card" style="padding:4px 16px">${L.map((q: any, i: any) => `<div class="qitem"><div class="grow"><div class="t">${esc(q.q)}</div><div class="d">✓ ${esc(q.a)}</div><div class="sub" style="font-size:.8rem">${esc(q.sub)}</div></div>
-      <button class="iconBtn" style="width:34px;height:34px" ${act("click", ["ST.__P0__.splice", (i), 1], ["save"], ["render"])} aria-label="Remove">${ICON.close}</button></div>`).join("")}</div>
+      <button class="iconBtn" style="width:34px;height:34px" ${act("click", ["ST.saved.splice", i, 1], ["save"], ["render"])} aria-label="Remove">${ICON.close}</button></div>`).join("")}</div>
     ${kind==="wrong"?`<p class="sub" style="text-align:center">Answer a question correctly to remove it from this list.</p>`:""}`; }
 /* the mistakes made more than once come first, with how often; story and exam questions can open their text */
 const SRC_LINK: Record<string, string> = {story: "Open the story ›", exset: "Open the task ›", chat: "Open the chat ›"};

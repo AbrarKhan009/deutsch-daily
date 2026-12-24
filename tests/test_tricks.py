@@ -26,7 +26,8 @@ async def main():
         J = pg.evaluate
         check("6 groups, 30 tricks", await J("[TRICK_GROUPS.length, ALL_TRICKS.length]") == [6, 30])
         check("practice quiz picks 12 of 31", await J("[trickQs(TRICK.prep7).length, TRICK.prep7.quiz.qs.length]") == [12, 31])
-        check("home shows tip of the day", await pg.locator(".tipDay").count() == 1)
+        await pg.locator(".extras55").click()
+        check("daily extras shows tip of the day", await pg.locator(".tipDay").count() == 1)
         await pg.screenshot(path=str(SHOTS / "t0_home.png"))
         # every trick renders every card and makes quiz questions with a correct answer among options
         bad = await J("""(() => { const out = []; for (const t of ALL_TRICKS){ t.cards.forEach((c, i) => { try{ tCard(c); }catch(e){ out.push(t.id+':card'+i+':'+e.message); } });

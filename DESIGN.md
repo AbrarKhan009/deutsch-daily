@@ -11,6 +11,14 @@ How the app looks and how the code is built. Short on purpose: read it before yo
 5. **Same thing, same look.** A button, a list row or a sheet looks the same on every screen.
 6. **Works offline.** Everything except the account and the leaderboard works without internet.
 
+### Home and navigation (B4)
+
+Home has one daily action above the illustrated grid. Keep Words, Grammar, Speak, Read & listen, Games and Exam prep in that order. The star opens bookmarked words directly beside dictionary search. Show the news icon only for unread changes. Keep Smart review and Mistakes below the grid. Daily extras appears when a learner enables at least one of the three Home preferences.
+
+The five tabs are Home, Practice, Saved, Me and Settings. Practice opens quizzes and revision. Saved combines word bookmarks and saved questions. Me contains progress, badges and the optional leaderboard. Settings remains directly accessible. Use the existing screen stack for Back and the existing journey for each activity. Grid illustrations are inline SVG in homeArt.ts.
+
+Run tests/test_grid.py after building to compare a disposable learner profile from the shipped web app with the local build in both themes.
+
 ## 2. Tokens (`web/app.css`)
 
 All colours, sizes and shadows are CSS variables. Never write a hex colour in a component.

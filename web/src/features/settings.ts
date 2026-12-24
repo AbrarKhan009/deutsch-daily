@@ -17,7 +17,14 @@ import { whatsNewRow } from "./whatsnew";
 import { expose } from "../core/bridge";
 import { act } from "../core/act";
 
-export function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum/ST.quiz.taken) : 0;
+export function progressStats(){
+  const avg = ST.quiz.taken ? Math.round(ST.quiz.pctSum/ST.quiz.taken) : 0;
+  return `<div class="stats">
+    <div class="stat"><b>${learnedCount()}</b><span>Words learned</span></div><div class="stat"><b>${ST.quiz.taken}</b><span>Quizzes taken</span></div>
+    <div class="stat"><b>${avg}%</b><span>Average score</span></div><div class="stat" ${act("click", ["streakSheet"])} style="cursor:pointer"><b>🔥 ${streak()}</b><span>Day streak ›</span></div></div>`;
+}
+
+export function vSettings(){ const ai = appInfo();
   const lessons = Object.keys(LESSONS).length;
   return `<div class="top"><h1>Settings</h1></div><div class="wrap">${accountSection()}
   <button class="card shareRow" ${act("click", ["shareSheet"])}><span class="shIco">📤</span><span class="grow"><b>Share this app</b><span>Send Deutsch Daily to friends: WhatsApp, Gmail, Messenger or a QR code</span></span><span class="chev">›</span></button>
@@ -30,14 +37,12 @@ export function vSettings(){ const ai = appInfo(); const avg = ST.quiz.taken ? M
     ${seg("myLv","My level (new words start here)",[["A1","A1"],["A2","A2"],["B1","B1"]])}${seg("daily","Daily new words",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]])}${seg("qlen","Quiz length (all right with the 30 s timer: 5 → 100 points, 10 → 200, 20 → 300)",[[5,"5"],[10,"10"],[20,"20"]])}
     ${sw("timer","Question timer",`${timeLimit()} seconds per question, with ticking sound`)}${S().timer ? seg("timerSecs","Time per question",TIME_OPTIONS.map(n => [n, n + " s"])) : ""}${timePtsNote()}${sw("colors","Show article colours",'<span class="c-der">der</span> · <span class="c-die">die</span> · <span class="c-das">das</span>')}</div>
   ${remSection()}
-  <div class="sec">Home screen</div><div class="card" style="padding:4px 16px">
+  <div class="sec">Home screen</div><p class="sub">Choose what appears in Daily extras. Exam prep is always available in Activities.</p><div class="card" style="padding:4px 16px">
     ${sw("hWotd","⭐ Word of the day","One new word every day")}${S().hWotd ? seg("wotdLv","Word of the day level",[["A1","A1"],["A2","A2"],["B1","B1"]]) : ""}
     ${sw("hTip","💡 Tipp des Tages","A short German tip every day")}${sw("hExam","🎓 Exam preparation","Goethe and telc practice: Lesen, Hören, Schreiben, Sprechen")}</div>
   <div class="sec">Appearance</div><div class="card" style="padding:4px 16px">
     ${seg("theme","Theme",[["system","System"],["light","Light"],["dark","Dark"]])}${seg("text","Text size",[["small","Small"],["medium","Medium"],["large","Large"]])}</div>
-  <div class="sec">My progress</div><div class="card"><div class="stats">
-    <div class="stat"><b>${learnedCount()}</b><span>Words learned</span></div><div class="stat"><b>${ST.quiz.taken}</b><span>Quizzes taken</span></div>
-    <div class="stat"><b>${avg}%</b><span>Average score</span></div><div class="stat" ${act("click", ["streakSheet"])} style="cursor:pointer"><b>🔥 ${streak()}</b><span>Day streak ›</span></div></div>
+  <div class="sec">My progress</div><div class="card">${progressStats()}
     <button class="btn ghost full" ${act("click", ["confirmReset"])}>Reset progress</button></div>
   <div class="sec">Privacy</div><div class="card" style="padding:4px 16px">${sw("stats","Share anonymous usage stats","Only counts like “app opened”. No personal data, no cookies.")}${native?.listen ? `<div class="sub" style="padding:10px 0 12px;border-top:1px solid var(--line)">🎤 <b>Microphone:</b> only used when you tap 🎤 in Sprich mit Lena. Your phone's speech service (usually Google) turns your voice into text; Deutsch Daily doesn't record or keep your voice.</div>` : ""}</div>
   <div class="sec">Feedback</div><div class="card"><p class="sub" style="margin:0 0 12px">Found a mistake or have an idea? I read every message.</p><button class="btn full" ${act("click", ["feedbackSheet"])}>✍️ Write feedback</button></div>

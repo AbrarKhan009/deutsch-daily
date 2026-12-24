@@ -1,14 +1,14 @@
 import { GRAMMAR_GROUPS, LESSONS } from "../content/grammar";
 import { esc } from "../core/dom";
 import { LESSON_TOPICS, artColor, hasLesson } from "../core/lexicon";
-import { header } from "../core/ui";
+import { ICON, header } from "../core/ui";
 import { groupCards } from "./home";
 import { lsDone } from "./quiz/quiz";
 import { prepEntry, tricksEntry } from "./tricks";
 import { act } from "../core/act";
 
 /* ---------- GRAMMAR ---------- */
-export function vGrammar(){ return `<div class="top"><h1>Grammar</h1><div class="sub">Clear rules with examples, then a short quiz</div></div><div class="wrap">${tricksEntry()}${prepEntry()}${groupCards()}</div>`; }
+export function vGrammar(){ return `<div class="top"><div class="hdr"><button class="iconBtn" ${act("click", ["appBack"])} aria-label="Back">${ICON.back}</button><h2>Grammar</h2></div><div class="sub">Clear rules with examples, then a short quiz</div></div><div class="wrap">${tricksEntry()}${prepEntry()}${groupCards()}</div>`; }
 export function vGroup(c: any){ const g = GRAMMAR_GROUPS.find(x => x.id === c.id);
   return header(g!.name, `${g!.topics.length} topics`) + `<div class="wrap"><div class="card list" style="padding:4px 16px">${g!.topics.map(t => hasLesson(t.id)
     ? `<div class="item" ${act("click", ["go", "lesson", {id: String(t.id)}])}>${lsDone(t.id) ? `<div class="tNum ok lsTick">✓</div>` : ""}<div class="grow"><div class="t">${esc(t.title)}</div><div class="gEx">${esc(t.ex)}</div></div><span class="chev">›</span></div>`

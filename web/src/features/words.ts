@@ -1,3 +1,4 @@
+import { dictBar } from "./dictionary";
 import { WORDS } from "../content/parse";
 import { CATEGORIES } from "../content/words";
 import { $, esc } from "../core/dom";
@@ -8,7 +9,7 @@ import { COMBO, SFX } from "../core/sound";
 import { speakDe } from "../core/speech";
 import { ST, save } from "../core/state";
 import { markDay } from "../core/streak";
-import { confetti, header, toast } from "../core/ui";
+import { ICON, confetti, header, toast } from "../core/ui";
 import { bmBtn } from "./bookmarks";
 import { todayCard } from "./home";
 import { canSpeak } from "./pictures";
@@ -21,9 +22,9 @@ import { VALUE, act, THIS } from "../core/act";
 let searchQ = "";
 export function vWords(){
   const n = learnedCount(), t = WORDS.length;
-  return `<div class="top"><h1>Words</h1><div class="sub">${n} of ${t} words learned</div><div class="bar" style="margin-top:10px"><i style="width:${n*100/t}%"></i></div>
+  return `<div class="top"><div class="hdr"><button class="iconBtn" ${act("click", ["appBack"])} aria-label="Back">${ICON.back}</button><h2>Words</h2></div><div class="sub">${n} of ${t} words learned</div><div class="bar" style="margin-top:10px"><i style="width:${n*100/t}%"></i></div>
     <input class="search" style="margin-top:12px" placeholder="Search German or English…" value="${esc(searchQ)}" ${act("input", ["searchSet", VALUE])}></div>
-    <div class="wrap" id="wordsBody">${wordsBody()}</div>`; }
+    <div class="wrap">${dictBar()}<div id="wordsBody">${wordsBody()}</div></div>`; }
 function wordsBody(){
   const q = searchQ.trim().toLowerCase().replace(/^(der|die|das|to)\s+/, "");
   if (q){ const r = WORDS.filter(w => w.de.toLowerCase().includes(q) || w.en.toLowerCase().includes(q) || (w.pl||"").toLowerCase().includes(q)).slice(0, 40);

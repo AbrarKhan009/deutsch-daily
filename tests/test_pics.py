@@ -115,6 +115,7 @@ async def main():
         check("picture → word keeps its old layout", await new.locator(".picScreen").count() == 0 and await new.locator(".picBig").count() == 1)
         # ---- word of the day can be bookmarked
         await new.evaluate("setS('hWotd', true); STACK=[{s:'home',tab:'learn'}]; render()"); await new.wait_for_timeout(300)
+        await new.locator(".extras55").click()
         wid = await new.evaluate("wotd().id"); await new.locator(".wotd .bm").click()
         check("word of the day: star bookmarks it", await new.evaluate("id => isBm(id) && bmIds().includes(id)", wid) and await new.locator(".wotd .bm.on").count() == 1)
         await new.locator(".wotd .bm").click(); check("word of the day: second tap removes it", not await new.evaluate("id => isBm(id)", wid))

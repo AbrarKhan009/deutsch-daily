@@ -5,10 +5,19 @@
     "notes": "🎤 Speak with Lena: answer the chats in Sprich mit Lena with your voice. Your phone's speech service turns your German into text, and any accent is fine if your phone understands you. The app asks for the microphone only when you tap 🎤 and never records your voice. Also new: five chats where you work at a hotel reception."
   },
   "content": {
-    "version": 55,
+    "version": 56,
     "date": "2026-12-24",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 56,
+        "notes": [
+          "Home now has six illustrated shortcuts. Tap Practice for quizzes, games and review.",
+          "Open Saved for questions and words, or tap the star beside Search for bookmarked words.",
+          "Find your level, weekly challenge and badges in Me. Settings has its own tab."
+        ],
+        "go": ["practice", "saved", "me"]
+      },
       {
         "version": 55,
         "notes": [

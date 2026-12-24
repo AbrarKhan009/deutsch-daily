@@ -67,7 +67,7 @@ export function gamesMerge(raw: unknown): boolean {
   return changed;
 }
 
-/* --- the Games card: on Home and at the top of the Quiz page --- */
+/* --- the Games card: in Games and at the top of the Quiz page --- */
 export function gamesCard(): string {
   const p = ptsToday(), done = ST.games.puz[todayStr()] !== undefined;
   const tile = (ico: string, name: string, sub: string, call: Call, on = false) => `<button class="gmTile" ${act("click", call)}><span class="gmIco">${ico}</span><b>${name}</b><span class="gmSub ${on ? "okTxt" : ""}">${sub}</span></button>`;

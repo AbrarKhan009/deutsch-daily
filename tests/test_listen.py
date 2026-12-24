@@ -105,9 +105,9 @@ async def main():
         check("points text explains the word levels", "A2 +15" in await J("(go('leaderboard'), document.body.innerText)"))
         # ---- today's words: the card goes away once all are learned
         await J("navTo('home')"); await pg3.clock.run_for(300)
-        check("today's words card shown while words are left", await pg3.locator(".hero", has_text="Today's words").count() == 1)
+        check("today's words card shown while words are left", await pg3.locator(".minimal55", has_text="Today’s words").count() == 1)
         await J("todayWords().forEach(id => ST.learned[id] = Date.now()); render()"); await pg3.clock.run_for(300)
-        check("today's words card hidden when all are learned", await pg3.locator(".hero", has_text="Today's words").count() == 0)
+        check("today's words card hidden when all are learned", await pg3.locator(".minimal55", has_text="Today’s words").count() == 0)
         # ---- new levels
         lv = await J("[9999, 10000, 20000, 50000, 100000].map(x => levelInfo(x).name)")
         check(f"levels: A1 Pro 10000, A2 Pro 20000, B1 Pro 50000, German Star 100000 ({lv})", lv == ["A1 Learner", "A1 Pro", "A2 Pro", "B1 Pro", "German Star ⭐"])

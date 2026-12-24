@@ -33,7 +33,8 @@ async def main():
         v = await J("APP.contentVersion")
         check("a new install shows no 'What's new' card", await pg.locator(".wnCard").count() == 0 and await J(f"ST.flags.wnSeen === {v}"))
         await fresh(f"{{settings:{{theme:'light'}}, flags:{{contentSeen:{v - 1}, welcomed:1}}}}")   # the phone had the version before
-        check("after an update Home shows the card", await pg.locator(".wnCard").count() == 1 and "Check what's new" in await pg.locator(".wnCard").inner_text())
+        await pg.get_by_role('button', name='Me', exact=True).click()
+        check("after an update Me shows the card", await pg.locator(".wnCard").count() == 1 and "Check what's new" in await pg.locator(".wnCard").inner_text())
         check("…at the top, not under the header (the reload starts at the top)", await J("scrollY === 0 && document.querySelector('.wnCard').getBoundingClientRect().top >= document.querySelector('.top').getBoundingClientRect().bottom - 1"))
         await pg.locator(".wnCard button:has-text('Check what\\'s new')").click(); await pg.wait_for_timeout(300)
         t = await pg.locator("#app").inner_text()
@@ -47,11 +48,12 @@ async def main():
         await J("appBack()"); await pg.wait_for_timeout(300)
         check("Back returns to What's new", await J("cur().s") == "whatsnew" and await pg.locator(".wnVer.new").count() == 1)
         await J("navTo('home')"); await pg.wait_for_timeout(300)
-        check("once seen, the card is gone", await pg.locator(".wnCard").count() == 0)
+        check("once seen, the news icon is gone", await pg.locator(".round55 i").count() == 0)
         await J("navTo('settings')"); await pg.wait_for_timeout(300)
         await pg.locator(".set:has-text(\"What's new\")").click(); await pg.wait_for_timeout(300)
         check("Settings → What's new opens the page again (nothing marked new now)", await J("cur().s") == "whatsnew" and await pg.locator(".wnVer.new").count() == 0 and await pg.locator(".wnVer").count() >= 3)
         await fresh(f"{{settings:{{theme:'light'}}, flags:{{contentSeen:{v - 1}, welcomed:1}}}}")
+        await J("navTo('me')")
         await pg.locator(".wnCard .wnX").click(); await pg.wait_for_timeout(200)
         check("✕ hides the card for good", await pg.locator(".wnCard").count() == 0 and await J(f"ST.flags.wnSeen === {v}"))
 

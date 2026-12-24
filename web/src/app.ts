@@ -3,7 +3,8 @@ import { vLeaderboard } from "./cloud/leaderboard";
 import { $ } from "./core/dom";
 import { back, cur, playing, render, section } from "./core/router";
 import { TURNS, stopTurns } from "./core/speech";
-import { ICON, closeSheet, sheetOpen } from "./core/ui";
+import { ico } from "./features/homeArt";
+import { closeSheet, sheetOpen } from "./core/ui";
 import { vBookmarks } from "./features/bookmarks";
 import { vDict } from "./features/dictionary";
 import { vExSet, vExSpeak, vExWords, vExWrite, vExam } from "./features/exam";
@@ -12,7 +13,7 @@ import { puzzleLeft, vPuzzle } from "./features/games/puzzle";
 import { rainBack, rainLoop, vRain } from "./features/games/rain";
 import { vGameOver } from "./features/games/shared";
 import { vGrammar, vGroup, vLesson } from "./features/grammar";
-import { vHome } from "./features/home";
+import { vHome, vSaved, vMe, vPractice, vExtras, vWrong, vGames, vReview } from "./features/home";
 import { picAutoSay } from "./features/pictures";
 import { FUN_SCREENS, funCheck, vBadges } from "./features/progress";
 import { vQuizHub } from "./features/quiz/hub";
@@ -37,16 +38,17 @@ window.appBack = function(){
   if (cur().s === "home" && cur().tab !== "learn"){ cur().tab = "learn"; render(); return true; }
   return false; };
 export function renderScreen(scrollTop: any){ const c = cur(); const app = $("#app");
-  const R = {welcome:vWelcome, lvtest:vLvTest, badges:vBadges, tricks:vTricks, tgroup:vTGroup, trick:vTrick, admin:vAdmin, leaderboard:vLeaderboard, dict:vDict, reading:vReading, story:vStory, exam:vExam, exset:vExSet, exwrite:vExWrite, exspeak:vExSpeak, exwords:vExWords, home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
+  const R = {welcome:vWelcome, lvtest:vLvTest, badges:vBadges, tricks:vTricks, tgroup:vTGroup, trick:vTrick, admin:vAdmin, leaderboard:vLeaderboard, dict:vDict, reading:vReading, story:vStory, exam:vExam, exset:vExSet, exwrite:vExWrite, exspeak:vExSpeak, exwords:vExWords, home:vHome, practice:vPractice, saved:vSaved, me:vMe, extras:vExtras, wrong:vWrong, games:vGames, review:vReview, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
     lesson:vLesson, quizhub:vQuizHub, settings:vSettings, whatsnew:vWhatsNew, talk:vTalk, chat:vChat, quiz:vQuiz, result:vResult, rain:vRain, pairs:vPairs, puzzle:vPuzzle, gameover:vGameOver}[c.s];
   app.innerHTML = R ? R(c) : "";
   const noNav = playing() || ["result", "gameover", "welcome", "lvtest"].includes(c.s);
   app.classList.toggle("noNav", noNav);
   let nav = $<HTMLElement>(".nav"); if (!nav){ nav = document.createElement("nav"); nav.className = "nav"; document.body.appendChild(nav); }
   nav.classList.toggle("hide", noNav);
-  const sec = section();
-  nav.innerHTML = [["home","Home"],["words","Words"],["grammar","Grammar"],["quiz","Quiz"],["settings","Settings"]].map(([k,l]) =>
-    `<button class="${sec===k?"on":""}" ${act("click", ["navTo", String(k==="quiz"?"quizhub":k)])}><span class="pill">${(ICON as any)[k]}</span>${l}</button>`).join("");
+  const current = section();
+  const sec = current === "quiz" ? "practice" : ["words","grammar"].includes(current) ? "home" : current;
+  nav.innerHTML = [["home","Home"],["practice","Practice"],["saved","Saved"],["me","Me"],["settings","Settings"]].map(([k,l]) =>
+    `<button class="${sec===k?"on":""}" ${act("click", ["navTo", k])}><span class="pill">${ico(k!)}</span>${l}</button>`).join("");
   document.documentElement.style.setProperty("--navH", noNav ? "0px" : nav.offsetHeight + "px");   // bottom buttons (Start quiz) sit above the menu, never on top of it
   if (scrollTop) window.scrollTo(0, 0);
   // a chat with Lena redraws after each answer while she speaks: only leaving the chat stops her

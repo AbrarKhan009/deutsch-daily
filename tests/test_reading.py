@@ -39,17 +39,24 @@ async def main():
         pg = await (await b.new_context(viewport={"width": 393, "height": 852}, device_scale_factor=2)).new_page(); await pg.add_init_script("window.__noWelcome = 1"); await pg.add_init_script("window.__noFun = 1")   # no badge popups here
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto("http://127.0.0.1:8766/index.html")
-        await pg.evaluate("localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'light'}})); location.reload()")
-        await pg.wait_for_timeout(600)
+        await pg.evaluate("localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'light'}}))")
+        await pg.reload()
         cov = await pg.evaluate(COV)
         nmiss = sum(len(v) for v in cov["miss"].values())
         print("words:", cov["total"], "without meaning:", nmiss, json.dumps(cov["miss"], ensure_ascii=False))
         check("every word has a meaning", nmiss == 0)
+        for story, word, meaning in [
+            ("h-abend", "Mehmets", "Mehmet's"),
+            ("h-problem", "L-I-N-D-N-E-R", "the surname Lindner"),
+            ("h-problem", "Lindners", "Ms Lindner's"),
+        ]:
+            note = await pg.evaluate("([id,w]) => RD[id].g[w][1]", [story, word])
+            check(f"hotel story meaning for {word}", meaning in note)
         # structure checks
         bad = await pg.evaluate("READING.filter(r => !r.s.every(x => x.length===2 && x[0] && x[1]) || r.q.length<6 || r.q.length>10 || !r.q.every(q => (q[1].length===3 || (q[1].length===2 && q[1][0]==='Richtig')) && q[2] >= 0 && q[2] < q[1].length)).map(r=>r.id)")
         check("all stories well-formed", not bad)
-        check("home shows reading card", await pg.locator(".rdEntry").count() == 1)
-        await pg.locator(".rdEntry").click(); await pg.wait_for_timeout(300)
+        check("Home shows reading tile", await pg.locator(".tile55[aria-label^=Read]").count() == 1)
+        await pg.locator(".tile55[aria-label^=Read]").click(); await pg.wait_for_timeout(300)
         await pg.screenshot(path=str(SHOTS / "r1_list.png"))
         await pg.locator(".rdItem", has_text="Mein Morgen").click(); await pg.wait_for_timeout(300)
         await pg.screenshot(path=str(SHOTS / "r2_story.png"))

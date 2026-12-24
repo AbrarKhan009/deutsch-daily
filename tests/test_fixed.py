@@ -35,7 +35,7 @@ async def main():
             await pg.wait_for_timeout(step)
 
         # ---- 1. Home button: open a grammar lesson from the Home screen after switching sections
-        nav = lambda i: pg.locator(".nav button").nth(i).click()
+        nav = lambda i: pg.locator(".tile55[aria-label=Grammar]" if i == 2 else ".nav button:first-child").click()
         await nav(2); await pg.wait_for_timeout(200)          # Grammar
         await nav(0); await pg.wait_for_timeout(200)          # Home
         await J("go('lesson',{id: Object.keys(LESSONS)[0]})"); await pg.wait_for_timeout(200)

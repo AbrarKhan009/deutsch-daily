@@ -29,9 +29,9 @@ async def main():
         await pg.goto("http://127.0.0.1:8765/index.html")
         await pg.evaluate("localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'light'}})); location.reload()")
         await pg.wait_for_timeout(600)
-        check("home shows dictionary bar", await pg.locator(".dictBar").count() == 1)
+        check("Home shows dictionary search", await pg.locator(".top55 button[aria-label^=Search]").count() == 1)
         await pg.screenshot(path=str(SHOTS / "d0_home.png"))
-        await pg.locator(".dictBar").click(); await pg.wait_for_timeout(300)
+        await pg.locator(".top55 button[aria-label^=Search]").click(); await pg.wait_for_timeout(300)
         await pg.screenshot(path=str(SHOTS / "d1_empty.png"))
         for q, first, base in CASES:
             r = await pg.evaluate(f"dictSearch({json.dumps(q)}).then(r => r.de.slice(0,3).map(h => [h.r[0], h.how, h.r[1], JSON.stringify(h.r[2])]))")

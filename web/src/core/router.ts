@@ -16,11 +16,15 @@ export function back(){ if (STACK.length > 1){ STACK.pop(); restoreView(); retur
 export function navTo(root: any){ const from = section(), to = root === "quizhub" ? "quiz" : root;
   cur().y = window.scrollY;
   if (from !== to){ NAV_KEEP[from] = STACK.filter(x => !PLAY.includes(x.s));   // a running quiz or game is not kept
-    const saved = NAV_KEEP[to]; if (saved && saved.length){ STACK = saved.slice(); if (section() === to){ restoreView(); return; } } }   // a copy: screens opened later must not change the saved list
+    // Bookmarks and Today's words can be launched directly, outside the Words library.
+    const saved = NAV_KEEP[to];
+    if (to === "words" && saved && !saved.some((x: Screen) => x.s === "words")) delete NAV_KEEP[to];
+    else if (saved && saved.length){ STACK = saved.slice(); if (section() === to){ restoreView(); return; } } }   // a copy: screens opened later must not change the saved list
   STACK = root === "home" ? [{s:"home", tab:"learn"}] : [{s:"home", tab:"learn"}, {s:root}]; render(true); }
 export function section(){ for (let i = STACK.length - 1; i >= 0; i--){ const s = STACK[i].s;
     if (["words","category","today","learned","bookmarks"].includes(s)) return "words";
     if (["grammar","group","lesson","tricks","tgroup","trick"].includes(s)) return "grammar";
+    if (["practice","saved","me"].includes(s)) return s;
     if (s === "quizhub") return "quiz"; if (s === "settings" || s === "admin") return "settings"; }
   return cur().tab === "quiz" ? "quiz" : "home"; }
 export function setSTACK(v: any) { STACK = v; }

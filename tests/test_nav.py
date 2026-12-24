@@ -26,7 +26,10 @@ async def main():
         await pg.wait_for_timeout(600)
         J = pg.evaluate
         async def scroll(y): await J(f"window.scrollTo(0,{y})"); await pg.wait_for_timeout(120)
-        async def nav(i): await pg.locator(".nav button").nth(i).click(); await pg.wait_for_timeout(250)
+        async def nav(i):
+            if i == 0: await pg.locator(".nav button").first.click()
+            else: await J(f"navTo('{['home','words','grammar','quizhub'][i]}')")
+            await pg.wait_for_timeout(250)
         Y = lambda: J("window.scrollY")
         S = lambda: J("cur().s")
 

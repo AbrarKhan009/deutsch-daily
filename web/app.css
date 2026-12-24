@@ -706,3 +706,81 @@ body:has(.pz:not(.over)) .toast{bottom:178px}   /* above the keyboard */
 .tkSumRow:last-child{border-bottom:0}
 .tkTips{text-align:left;background:var(--card2);border-radius:12px;padding:10px 12px;margin-top:10px;line-height:1.5;font-size:.92rem}
 .tkTips div{margin-top:6px}
+
+/* Illustrated home and activity navigation */
+.study55{padding:0 20px 12px}
+.study55,.group55,.row55{--blue55:#dfebff;--green55:#d6f2e7;--pink55:#fee0d6;--purple55:#ede4ff}
+
+.dark :is(.study55,.group55,.row55){--blue55:#20385b;--green55:#133e37;--pink55:#542c28;--purple55:#392c54}
+
+:where(.study55) button,.row55{font-family:inherit;border:0;color:var(--text);background:transparent;cursor:pointer;text-align:left;padding:0;min-height:44px;font-weight:700;font-size:1rem}
+
+.i55{width:22px;height:22px;display:block;flex-shrink:0}
+
+.top55,.round55,.day55,.primary55,.row55,.ic55{display:flex;align-items:center;gap:12px}
+
+.top55{gap:5px;min-height:78px}
+.top55 strong{font-size:1.04rem;letter-spacing:-.7px;flex:1;line-height:1.15}
+.logo55{width:34px;height:37px}
+.round55{width:44px;justify-content:center;position:relative}
+.day55{font-size:.87rem!important;min-width:44px;justify-content:center}
+.round55 i{position:absolute;background:#de5035;top:7px;right:6px;border-radius:50%;width:7px;height:7px}
+
+.study55 .primary55{display:flex;background:#ffcd38;color:#192034;width:100%;border-radius:15px;min-height:52px;padding:0 19px;margin-top:21px;font-weight:800}
+
+.label55{font-size:1.04rem;font-weight:800;letter-spacing:-.45px;margin:22px 0 11px}
+.group55{background:var(--card);border-radius:19px;padding:0 16px}
+.row55{width:100%;padding:13px 0;min-height:69px}
+.row55+.row55{border-top:1px solid var(--line)}
+
+.txt55{flex:1;line-height:1.32;letter-spacing:-.38px;font-weight:800}
+.txt55 small{display:block;color:var(--muted);font-size:.8rem;font-weight:500;letter-spacing:0;margin-top:3px}
+
+.row55>.i55{color:var(--muted);width:18px}
+.ic55{background:var(--blue55);height:42px;width:42px;border-radius:14px;justify-content:center;flex:none;color:#2757a2}
+
+.talk55,.wrong55,.practice55,.quizhub55{background:var(--pink55);color:#ab432b}
+.reading55,.grammar55,.saved55,.badges55{background:var(--purple55);color:#6b3db9}
+.games55,.review55,.extras55{background:var(--green55);color:#137354}
+.dark .ic55{color:var(--text)}
+.row55 b{font-size:.81rem;font-weight:700;color:var(--muted)}
+
+.grid55{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid55 .tile55{background:var(--card);min-height:104px;display:flex;align-items:center;flex-direction:column;justify-content:center;text-align:center;border-radius:18px;gap:9px;font-size:.81rem;font-weight:800;letter-spacing:-.3px}
+.tile55 .ic55{width:46px;height:46px;border-radius:16px}
+.tile55 .i55{width:25px;height:25px}
+
+.study55 .top55{gap:2px}
+.study55 .logo55{margin-right:5px}
+.study55 .top55 strong{font-size:1rem}
+
+.study55 .stars55 em{position:absolute;top:1px;right:0;font:800 10px/17px "Plus Jakarta Sans",sans-serif;font-style:normal;text-align:center;padding:0 4px;min-width:17px;border-radius:20px;background:#ffcd38;color:#141824;box-shadow:0 0 0 2px var(--bg)}
+
+.study55 .stars55 .i55{fill:#ffcd38;stroke-width:1.75}
+
+.study55 .label55{margin:19px 0 11px}
+.group55 .row55{min-height:60px;padding:9px 0}
+
+.minimal55{display:flex;justify-content:space-between;font-size:1.17rem;font-weight:800;letter-spacing:-.6px}
+.segments55{display:flex;gap:4px;margin-top:12px}
+.segments55 i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.segments55 i.full55{background:#f2b705}
+.study55 .primary55{margin-top:16px;background:var(--btn);color:var(--btnText)}
+
+.study55 .grid55{background:var(--card);padding:11px 6px;border-radius:20px;gap:0;margin-bottom:16px}
+.study55 .grid55 .tile55{background:transparent;gap:6px;min-height:96px}
+.study55 .tile55 .ic55{background:none;width:51px;height:51px}
+.study55 .tile55 svg{width:100%;height:100%}
+.study55 .tile55:nth-child(-n+3){border-bottom:1px solid var(--line);border-radius:0}
+
+.primary55{justify-content:space-between}
+.study55 .skChip::after{display:none}
+.study55 button:active,.row55:active{opacity:.72}
+@media(max-width:375px){
+ .study55{padding-inline:13px}
+ .study55 .logo55{width:27px;margin-right:3px}
+ .study55 .top55{gap:0}
+ .study55 .top55 strong{font-size:.91rem}
+ .nav button{padding-inline:2px}
+ .nav button .pill{padding-inline:11px}
+}
