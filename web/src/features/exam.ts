@@ -1,4 +1,9 @@
 import { EXAM } from "../content/exam";
+import { WORDS } from "../content/parse";
+import type { Word } from "../types";
+import { CATEGORIES } from "../content/words";
+import { gw, isLearned } from "../core/lexicon";
+import { bmBtn } from "./bookmarks";
 import { $, esc } from "../core/dom";
 import { native } from "../core/native";
 import { XP, addXP } from "../core/points";
@@ -37,7 +42,27 @@ export function vExam(c: any){
       ${E.extra ? `<div class="sub" style="margin-top:8px">🇩🇪 <b>${esc(E.extra[0])}:</b> ${esc(E.extra[1])} <span class="link" ${act("click", ["openUrl", String(E.extra[2])])}>goethe.de</span></div>` : ""}
       <button class="btn ghost full small" style="margin-top:10px" ${act("click", ["openUrl", String(E.link)])}>Official free practice tests (goethe.de) ↗</button>
       <p class="dCredit" style="margin:8px 0 0">Info from goethe.de. telc and ÖSD exams are similar but not the same. The practice tasks below were written for Deutsch Daily.</p></div>
+    <div class="sec">📚 Word list · ${lv}</div>
+    <div class="card exWords"><div class="sub">All ${lvWords(lv).length.toLocaleString("en-US")} ${lv} words in this app, sorted by topic like the word list at the back of a course book. Each word has its article, plural, meaning and an example.</div>
+      <button class="btn full" style="margin-top:10px" ${act("click", ["go", "exwords", {lv: String(lv)}])}>Open the ${lv} word list</button>
+      <button class="btn ghost full small" style="margin-top:8px" ${act("click", ["openUrl", String(WORDLIST[lv])])}>Official Goethe word list (PDF) ↗</button>
+      <p class="dCredit" style="margin:8px 0 0">The official list belongs to the Goethe-Institut and opens on goethe.de. Almost all of its words are also in this app, with our own examples.</p></div>
     ${sec("lesen")}${sec("hoeren")}${sec("schreiben")}${sec("sprechen")}</div>`; }
+/* word list of one level: our own words, grouped by topic (the official PDF is only linked, it is not part of the app) */
+const WORDLIST: Record<string, string> = {A1: "https://www.goethe.de/pro/relaunch/prf/ca/A1_SD1_Wortliste_02.pdf",
+  A2: "https://www.goethe.de/pro/relaunch/prf/de/Goethe-Zertifikat_A2_Wortliste.pdf", B1: "https://www.goethe.de/pro/relaunch/prf/da/Goethe-Zertifikat_B1_Wortliste.pdf"};
+const lvWords = (lv: string) => WORDS.filter(w => w.lvl === lv);
+export function vExWords(c: {lv?: string}){ const lv = c.lv && EX_LV.includes(c.lv) ? c.lv : "A1", all = lvWords(lv), known = all.filter(w => isLearned(w.id)).length;
+  const say = (w: Word) => w.type === "n" && w.pl !== "PL" ? `${w.art} ${w.de}` : w.de;
+  const row = (w: Word) => `<div class="swRow"><div class="grow"><div class="swDe">${gw(w)}${w.type === "n" && w.pl && !/^(–|PL)$/.test(w.pl) ? ` <span class="swPl">· die ${esc(w.pl)}</span>` : ""}${isLearned(w.id) ? ` <span class="swOk" title="Learned">✓</span>` : ""}</div>
+    <div class="sub">${esc(w.en)}</div><div class="swEx">${esc(w.ex)}</div></div><button class="spk" ${act("click", ["speakDe", say(w)])} aria-label="Listen">🔊</button>${bmBtn(w.id)}</div>`;
+  const groups = [...CATEGORIES].map(cat => [cat, all.filter(w => w.cat === cat.id).sort((a, b) => a.de.localeCompare(b.de, "de"))] as const).filter(([, l]) => l.length);
+  return header(`📚 ${lv} word list`, `${all.length.toLocaleString("en-US")} words · ${known} learned`) + `<div class="wrap">
+    <div class="seg" style="margin:0 0 12px">${EX_LV.map(l => `<button class="${l === lv ? "on" : ""}" ${act("click", ["exWordsLevel", String(l)])}>${l}</button>`).join("")}</div>
+    <div class="tip"><b>How to use it</b>Open a topic, listen to the words and save the ones you want to practise. A–Z inside each topic.</div>
+    <button class="btn gold full" style="margin-bottom:12px" ${act("click", ["startQuiz", "level", String(lv)])}>Quiz the ${lv} words</button>
+    ${groups.map(([cat, l]) => `<details class="card exWl"><summary><span>${cat.icon} ${esc(cat.name)}</span><span class="sub">${l.length}</span></summary>${l.map(row).join("")}</details>`).join("")}</div>`; }
+function exWordsLevel(l: string){ (cur() as {lv?: string}).lv = l; render(); }
 function exLevel(l: any){ S().examLv = l; save(); cur().lv = l; render(); }
 /* Lesen + Hören: questions */
 export function vExSet(c: any){ const [k, x] = exFind(c.lv, c.id); if (!x) return header("Exam") + `<div class="wrap"><div class="empty">Not found.</div></div>`;
@@ -139,4 +164,4 @@ const exCheck = () => { exV().checked = true; exKeep(); };
 const exModel = () => { const c = exV(); c.model = !c.model; exKeep(); };
 const exChk = (i: number, v: boolean) => { exV().chk[i] = v; };
 const exShow = (i: number) => { const c = exV(); c.show[i] = !c.show[i]; exKeep(); };
-expose({ exTr, exVal, exReset, exCheck, exModel, exChk, exShow, EX_LV, exAll, exFind, exLevel, exKeep, exAns, exTurns, exRetry, exFinish, exType, exSpeakModel, exFormFinish, exDoneTask });
+expose({ exTr, exVal, exReset, exCheck, exModel, exChk, exShow, EX_LV, exAll, exFind, exLevel, exWordsLevel, exKeep, exAns, exTurns, exRetry, exFinish, exType, exSpeakModel, exFormFinish, exDoneTask });

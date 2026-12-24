@@ -7,7 +7,7 @@ import { cur } from "../core/router";
 import { SFX } from "../core/sound";
 import { ST, save } from "../core/state";
 import { markDay } from "../core/streak";
-import { header, openSheet, toast } from "../core/ui";
+import { ICON, header, openSheet, toast } from "../core/ui";
 import { bmBtn } from "./bookmarks";
 import { rdApp } from "./reading";
 import { expose } from "../core/bridge";
@@ -83,11 +83,11 @@ async function dictSearch(q: any){
 function dictGenders(r: any){ const g = r[2]; if (!g || !g.length) return "";
   return g.map(([gd, pl]: any) => gd === "pl" ? `<div class="dGen"><span class="g-die"><span class="art">die</span> ${esc(r[0])}</span> <small>plural only</small></div>`
     : `<div class="dGen"><span class="g-${DICT_ART[gd]}"><span class="art">${DICT_ART[gd]}</span> ${esc(r[0])}</span>${pl ? ` <small>· plural: die ${esc(pl)}</small>` : ` <small>· no plural</small>`}</div>`).join(""); }
-export function dictCard({r, how}: any){ const art = r[1] === "n" && r[2] && r[2][0] ? DICT_ART[r[2][0][0]] : "";
+export function dictCard({r, how}: any, saveBtn = false){ const art = r[1] === "n" && r[2] && r[2][0] ? DICT_ART[r[2][0][0]] : "";
   const head = r[1] === "n" && r[2] && r[2].length ? dictGenders(r) : `<div class="dGen"><b>${esc(r[0])}</b></div>`;
   return `<div class="dcard ${art && r[2][0][0] !== "pl" ? "b-" + art : ""}"><div class="row" style="align-items:flex-start"><div class="grow">
       <div class="typ">${DICT_POS[r[1]] || ""}${how ? ` · <i>${esc(DICT_Q)}</i> is a form of <b>${esc(r[0])}</b>` : ""}</div>${head}</div>
-      <button class="spk" ${act("click", ["speakDe", String(r[0])])} aria-label="Listen">🔊</button></div>
+      <button class="spk" ${act("click", ["speakDe", String(r[0])])} aria-label="Listen">🔊</button>${saveBtn ? dictSaveBtn(r, art) : ""}</div>
     ${r[5] ? `<div class="dWarn">⚠️ Offensive word. Don't use it; it is listed so you can understand it.</div>` : ""}
     <ol class="dSenses">${r[3].map((s: any) => `<li>${esc(s)}</li>`).join("")}</ol></div>`; }
 function dictAppCard(w: any){ const learned = isLearned(w.id);
@@ -106,10 +106,21 @@ async function dictRun(q: any){ const seq = ++DICT_SEQ; DICT_Q = q.trim(); cur()
   const res = await dictSearch(q); if (seq !== DICT_SEQ || !$("#dres")) return;
   let h = "";
   if (res!.app.length) h += `<div class="sec">In the app</div>` + res!.app.map(dictAppCard).join("");
-  if (res!.de.length) h += `<div class="sec">Dictionary</div>` + res!.de.slice(0, 15).map(dictCard).join("");
-  if (res!.en.length) h += `<div class="sec">English → German${res!.enTerm ? ` · “${esc(res!.enTerm)}”` : ""}</div>` + res!.en.slice(0, 10).map(dictCard).join("");
+  if (res!.de.length) h += `<div class="sec">Dictionary</div>` + res!.de.slice(0, 15).map((x: unknown) => dictCard(x, true)).join("");
+  if (res!.en.length) h += `<div class="sec">English → German${res!.enTerm ? ` · “${esc(res!.enTerm)}”` : ""}</div>` + res!.en.slice(0, 10).map((x: unknown) => dictCard(x, true)).join("");
   box.innerHTML = h || `<div class="empty"><div class="e">🔍</div>No results for “${esc(DICT_Q)}”.<br>Check the spelling, or try the base form (e.g. <i>gehen</i> instead of <i>ging</i>).</div>`;
   box.insertAdjacentHTML("beforeend", dictCredit()); }
+/* a word that is only in the dictionary gets its own star: it is saved with the story words in the bookmarks (an app word has its own card and star) */
+type DictRec = [string, string, ...unknown[]] & {3: string[]};
+const dictKey = (r: DictRec, art: string) => dictNorm(art && art !== "pl" ? `${art} ${r[0]}` : r[0]);
+function dictSaveBtn(r: DictRec, art: string){ if (rdApp(r[0]).length) return "";
+  const on = !!(ST.storyWords && ST.storyWords[dictKey(r, art)]);
+  return `<button class="bm ${on ? "on" : ""}" data-dw="${esc(r[0])}" data-dart="${esc(art && art !== "pl" ? art : "")}" data-den="${esc(r[3].slice(0, 2).join("; "))}" ${act("click", ["dictSave", THIS])} aria-label="Bookmark word">${ICON.star}</button>`; }
+function dictSave(btn: HTMLElement){ const d = btn.dataset as Record<string, string>, base = d.dart ? `${d.dart} ${d.dw}` : d.dw, k = dictNorm(base);
+  ST.storyWords = ST.storyWords || {};
+  if (ST.storyWords[k]){ delete ST.storyWords[k]; toast("Bookmark removed"); }
+  else { (ST.storyWords as Record<string, unknown>)[k] = {at: Date.now(), w: d.dw, base, en: d.den, de: "", deEn: "", story: null}; toast("Word bookmarked ⭐"); SFX.pop(); }
+  save(); btn.classList.toggle("on", !!ST.storyWords[k]); }
 function dictInput(el: any){ clearTimeout(DICT_TIMER); const v = el.value; $("#dclr").style.display = v ? "" : "none"; DICT_TIMER = setTimeout(() => dictRun(v), 160); }
 function dictClear(){ const i = $("#dq"); i.value = ""; dictInput(i); i.focus(); }
 const dictHint = () => `<div class="tip"><b>Search in German or English</b>Try <span class="link" ${act("click", ["dictTry", "ging"])}>ging</span>, <span class="link" ${act("click", ["dictTry", "Häuser"])}>Häuser</span>, <span class="link" ${act("click", ["dictTry", "strasse"])}>strasse</span> or <span class="link" ${act("click", ["dictTry", "house"])}>house</span>.${native ? " Works without internet." : ""} You can type ä ö ü ß as ae oe ue ss.</div>` + dictCredit();
@@ -135,4 +146,4 @@ export function setDICT_Q(v: any) { DICT_Q = v; }
 
 // Reached by name from buttons (act()), the Android app or the end-to-end tests.
 const blurOnEnter = (ev: KeyboardEvent, el: HTMLElement) => { if (ev.key === "Enter") el.blur(); };
-expose({ blurOnEnter, dictSearch, dictLearn, dictInput, dictClear, dictTry, dictAbout });
+expose({ blurOnEnter, dictSearch, dictLearn, dictInput, dictClear, dictTry, dictAbout, dictSave });

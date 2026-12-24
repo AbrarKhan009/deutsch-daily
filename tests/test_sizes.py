@@ -25,6 +25,9 @@ GAMES = {
  "pairs_6": "pairsStart(6);PAIRS.found=PAIRS.cards.map(c=>c.id);render()", "pairs_10": "pairsStart(10);PAIRS.found=PAIRS.cards.map(c=>c.id);render()", "pairs_closed": "pairsStart(8)",
  "gameover": "pairsStart(6);PAIRS.cards.forEach((c,i)=>{if(!PAIRS.found.includes(c.id)){pairsTap(i);pairsTap(PAIRS.cards.findIndex((x,k)=>k!==i&&x.id===c.id))}})",
  "puzzle": "delete ST.games.puz[todayStr()];ST.games.cur={d:todayStr(),g:['kasse','stein','wwwww'],h:2};go('puzzle')", "puzzle_end": "ST.games.puz[todayStr()]=3;go('puzzle')",
+ # word lists (content v51): a story's word list open, and the longest exam word list with every topic open
+ "story_words": "storyWordList(READING[0]).then(() => { go('story', {id: READING[0].id}); cur().words = true; render(); })",
+ "exwords": "go('exwords', {lv: 'B1'}); document.querySelectorAll('.exWl').forEach(d => d.open = true)",
 }
 QUIZZES = {"quiz_art": "startQuiz('article')", "quiz_mixed": "startQuiz('mixed')", "quiz_pic": "startQuiz('pics')", "quiz_lesson": "startQuiz('lesson', Object.keys(LESSONS)[0])"}
 CHECK = """() => { const W = innerWidth, bad = [];

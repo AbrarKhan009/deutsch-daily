@@ -1,6 +1,7 @@
 import type { Quiz } from "../../types";
 import { GRAMMAR_GROUPS, LESSONS } from "../../content/grammar";
 import { WORDS } from "../../content/parse";
+import { storyTitle, storyWords } from "../reading";
 import { TRICK_GROUPS } from "../../content/tricks";
 import { $, esc, shuffle } from "../../core/dom";
 import { CAT, LESSON_TOPICS, W, hasLesson, todayWords } from "../../core/lexicon";
@@ -40,6 +41,8 @@ function startQuiz(type: any, id: any){ const n = S().qlen; let qs = [], title =
     qs = shuffle(g!.topics.filter(t => hasLesson(t.id)).flatMap(t => lessonQs(t.id))).slice(0, Math.max(n, 5)); }
   else if (type === "cat"){ title = CAT[id].name; qs = vocabQs(CAT[id].words.map(i => W[i]), n); }
   else if (type === "today"){ title = "Today's words"; qs = vocabQs(todayWords().map(i => W[i]), n); }
+  else if (type === "story"){ title = "Words: " + storyTitle(id); qs = vocabQs(storyWords(id), n); }
+  else if (type === "level"){ title = `${id} words`; qs = vocabQs(WORDS.filter(w => w.lvl === id), n); }
   else if (type === "bookmarks"){ const sel = (BM_SEL && BM_SEL.length >= 4 ? BM_SEL : bmIds()).filter((i: any) => W[i]); title = "My bookmarks"; qs = vocabQs(sel.map((i: any) => W[i]), n); }
   else if (type === "review"){ title = "Smart review"; qs = reviewQs(); }
   else if (type === "learned"){ title = "Review"; qs = vocabQs(Object.keys(ST.learned).filter(i => W[i]).map(i => W[i]), n); }

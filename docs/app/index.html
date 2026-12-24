@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <!-- Only these servers can be reached, no frames (keeps the app bridge away from other pages). Scripts: only the app's own script (by its hash), no onclick="…" code, nothing built from text (the Android app's evaluateJavascript is not limited by this rule). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Iejt9s2I5kvxXQO2nILp6L1wtbEh4vIzf+Q9okfKUvE=' 'sha256-86XMruECh8G5ecoK0zT78XRQr5KyZo+Lw7XgbIx9H2s=' 'sha256-HwJ1+U+CrSTjVHfZKVjoEwomMWrOR6L2AjlkRJsQ4vk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://deutschdaily.goatcounter.com; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://abrarkhan009.github.io; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UbbQZl3sEs0z5oMDH8Wvf+mp/5o4xO+wqOwU+TE2/Zg=' 'sha256-86XMruECh8G5ecoK0zT78XRQr5KyZo+Lw7XgbIx9H2s=' 'sha256-HwJ1+U+CrSTjVHfZKVjoEwomMWrOR6L2AjlkRJsQ4vk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://deutschdaily.goatcounter.com; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://abrarkhan009.github.io; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="content-version" content="50">
+<meta name="content-version" content="51">
 <meta name="theme-color" content="#F3F4F7">
 <title>Deutsch Daily</title>
 <style>
@@ -645,6 +645,25 @@ body:has(.pz:not(.over)) .toast{bottom:178px}   /* above the keyboard */
   .pBoard,.pBoard.p6{grid-template-columns:repeat(6,minmax(0,1fr))} .pBoard.p8,.pBoard.p10{grid-template-columns:repeat(8,minmax(0,1fr))}
   .gmStart .gmEndIco{display:none} .rNote{min-height:1.6em;padding-top:4px} .rBtns .opt{padding:10px 0}}
 @media (prefers-reduced-motion:reduce){.pCard.up,.pzRow.fresh .pzTile{animation:none}}
+/* word lists: "Words in this story" and the exam word lists */
+.swOpen{margin-top:14px}
+.swList{padding:12px 14px}
+.swLv{font-size:.72rem;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:14px 0 2px}
+.swRow{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.swRow:last-child{border-bottom:0}
+.swRow .spk{flex:none}
+.swRow .bm{margin-left:0;flex:none}
+.swDe{font-weight:700;overflow-wrap:anywhere}
+.swPl{font-weight:500;color:var(--muted);font-size:.85rem}
+.swOk{color:var(--ok, #1f9d55);font-weight:800}
+.swEx{font-size:.82rem;color:var(--muted);font-style:italic;margin-top:2px}
+.exWl{padding:0;overflow:hidden}
+.exWl summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;font-weight:800;cursor:pointer;list-style:none}
+.exWl summary::-webkit-details-marker{display:none}
+.exWl summary::after{content:"›";color:var(--muted);transition:transform .15s}
+.exWl[open] summary::after{transform:rotate(90deg)}
+.exWl summary .sub{margin:0 0 0 auto}
+.exWl .swRow{padding:8px 16px}
 
 </style>
 </head>
@@ -5429,6 +5448,900 @@ a||verärgert||annoyed, angry|Die Kunden sind verärgert über die Verspätung.|
 a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The mother tenderly strokes her baby.|B1|
 `);
 
+  // web/src/content/words_29.ts
+  cat("people", "People & Relationships", "Menschen & Beziehungen", "👥", `
+n|das|Ehepaar|Ehepaare|married couple|Neben uns wohnt ein älteres Ehepaar.|An older married couple lives next to us.|B1|
+n|der|Ehepartner|Ehepartner|spouse|Bringen Sie bitte auch Ihren Ehepartner mit.|Please bring your spouse too.|A2|
+n|der|Verwandte|Verwandten|relative (male)|Zu Weihnachten besuchen wir unsere Verwandten.|At Christmas we visit our relatives.|A2|
+n|der|Angehörige|Angehörigen|relative, next of kin (male)|Nur Angehörige dürfen den Patienten besuchen.|Only relatives may visit the patient.|B1|
+n|das|Familienmitglied|Familienmitglieder|family member|Jedes Familienmitglied hat eine Aufgabe im Haushalt.|Every family member has a job in the household.|B1|
+n|der|Nachwuchs|–|offspring, new baby|Bei unseren Nachbarn gibt es Nachwuchs: ein kleines Mädchen.|Our neighbours have had a baby: a little girl.|B1|
+n|die|Gastmutter|Gastmütter|host mother|Meine Gastmutter kocht jeden Abend für die ganze Familie.|My host mother cooks for the whole family every evening.|B1|
+n|das|Au-pair|Au-pairs|au pair|Unser Au-pair kommt aus Kolumbien.|Our au pair comes from Colombia.|B1|
+n|der|Europäer|Europäer|European (man)|Viele Europäer machen im Sommer Urlaub am Meer.|Many Europeans go on holiday by the sea in summer.|A1|
+n|der|Grieche|Griechen|Greek (man)|Mein Nachbar ist Grieche.|My neighbour is Greek.|B1|
+n|der|Türke|Türken|Turk (man)|Ihr Mann ist Türke und spricht drei Sprachen.|Her husband is Turkish and speaks three languages.|B1|
+n|der|Schweizer|Schweizer|Swiss man|Der Schweizer spricht Deutsch und Französisch.|The Swiss man speaks German and French.|B1|
+n|der|Österreicher|Österreicher|Austrian (man)|Viele Österreicher fahren gern Ski.|Many Austrians like skiing.|B1|
+n|der|Bayer|Bayern|Bavarian (man)|Ein Bayer hat uns den Weg erklärt.|A Bavarian explained the way to us.|B1|
+n|der|Held|Helden|hero|Für meinen kleinen Bruder bin ich ein Held.|For my little brother I am a hero.|B1|
+n|die|Heldin|Heldinnen|heroine|Die Heldin der Geschichte ist ein junges Mädchen.|The heroine of the story is a young girl.|B1|
+n|der|Senior|Senioren|senior citizen|Für Senioren gibt es einen günstigen Tarif.|There is a cheap rate for senior citizens.|B1|
+n|der|Migrant|Migranten|migrant|Viele Migranten besuchen einen Integrationskurs.|Many migrants attend an integration course.|B1|
+n|der|Anwohner|Anwohner|resident (of a street)|Die Anwohner beschweren sich über den Lärm.|The residents complain about the noise.|B1|
+n|der|Außenseiter|Außenseiter|outsider|In der neuen Klasse fühlt er sich wie ein Außenseiter.|In the new class he feels like an outsider.|B1|
+n|der|Nichtraucher|Nichtraucher|non-smoker|Ich bin Nichtraucher.|I'm a non-smoker.|B1|
+n|die|Nichtraucherin|Nichtraucherinnen|non-smoker (female)|Meine Mitbewohnerin ist Nichtraucherin.|My flatmate is a non-smoker.|B1|
+n|der|Interessent|Interessenten|interested person, potential buyer|Für die Wohnung gibt es viele Interessenten.|There are many people interested in the flat.|B1|
+n|der|Käufer|Käufer|buyer|Für mein altes Fahrrad habe ich schnell einen Käufer gefunden.|I quickly found a buyer for my old bike.|B1|
+n|der|Einbrecher|Einbrecher|burglar|Ein Einbrecher hat in der Nacht unser Fenster kaputt gemacht.|A burglar broke our window during the night.|B1|
+n|der|Verbrecher|Verbrecher|criminal|Die Polizei sucht den Verbrecher.|The police are looking for the criminal.|B1|
+n|die|Zeugin|Zeuginnen|witness (female)|Die Zeugin hat den Unfall gesehen.|The witness saw the accident.|B1|
+n|der|Zuhörer|Zuhörer|listener|Die Zuhörer klatschen am Ende laut.|The listeners clap loudly at the end.|B1|
+n|der|Hörer|Hörer|listener; (phone) receiver|Liebe Hörer, hier sind die Nachrichten.|Dear listeners, here is the news.|B1|
+n|die|Leserin|Leserinnen|reader (female)|Eine Leserin hat der Zeitung einen Brief geschrieben.|A reader wrote a letter to the newspaper.|B1|
+n|der|Lerner|Lerner|learner|Diese App ist für Lerner von A1 bis B1.|This app is for learners from A1 to B1.|B1|
+n|der|König|Könige|king|Der König lebt in einem großen Schloss.|The king lives in a big castle.|B1|
+n|der|Gott|Götter|god|Viele Menschen glauben an Gott.|Many people believe in God.|B1|
+n|der|Profi|Profis|pro, professional|Er spielt Fußball wie ein Profi.|He plays football like a pro.|B1|
+n|der|Sportler|Sportler|athlete, sportsman|Der Sportler trainiert jeden Tag zwei Stunden.|The athlete trains for two hours every day.|B1|
+n|die|Sportlerin|Sportlerinnen|athlete, sportswoman|Die Sportlerin hat eine Goldmedaille gewonnen.|The athlete won a gold medal.|B1|
+n|der|Profisportler|Profisportler|professional athlete|Als Profisportler muss man jeden Tag trainieren.|As a professional athlete you have to train every day.|B1|
+n|die|Radfahrerin|Radfahrerinnen|cyclist (female)|Die Radfahrerin fährt auf dem Radweg.|The cyclist rides on the cycle path.|B1|
+n|der|Passagier|Passagiere|passenger|Alle Passagiere müssen sich anschnallen.|All passengers must fasten their seat belts.|B1|
+n|der|Patient|Patienten|patient (male)|Der Patient wartet im Wartezimmer.|The patient is waiting in the waiting room.|B1|
+n|die|Patientin|Patientinnen|patient (female)|Die Patientin hat seit gestern Fieber.|The patient has had a fever since yesterday.|B1|
+`);
+  cat("work", "Work", "Arbeit", "💼", `
+n|der|Arbeiter|Arbeiter|worker (male)|Die Arbeiter beginnen um sechs Uhr.|The workers start at six o'clock.|B1|
+n|die|Arbeiterin|Arbeiterinnen|worker (female)|Meine Tante ist Arbeiterin in einer Fabrik.|My aunt is a worker in a factory.|B1|
+n|der|Angestellte|Angestellten|employee (male)|Ein Angestellter der Bank hat mir geholfen.|An employee of the bank helped me.|B1|
+n|die|Angestellte|Angestellten|employee (female)|Sie ist Angestellte bei der Post.|She is an employee at the post office.|B1|
+n|der|Auszubildende|Auszubildenden|apprentice, trainee (male)|Der Auszubildende lernt drei Jahre im Betrieb.|The trainee learns at the company for three years.|B1|
+n|die|Auszubildende|Auszubildenden|apprentice, trainee (female)|Die Auszubildende geht zweimal pro Woche in die Berufsschule.|The trainee goes to vocational school twice a week.|B1|
+n|der|Lehrling|Lehrlinge|apprentice|Der Lehrling lernt in der Werkstatt viel Neues.|The apprentice learns a lot of new things in the workshop.|B1|
+n|die|Praktikantin|Praktikantinnen|intern (female)|Die Praktikantin hilft drei Monate in unserem Büro.|The intern is helping in our office for three months.|B1|
+n|die|Aushilfe|Aushilfen|temporary help, temp|Die Bäckerei sucht eine Aushilfe für das Wochenende.|The bakery is looking for temporary help for the weekend.|B1|
+n|der|Abteilungsleiter|Abteilungsleiter|head of department|Der Abteilungsleiter lädt mich zu einem Gespräch ein.|The head of department invites me to a meeting.|B1|
+n|die|Leiterin|Leiterinnen|head, manager (female)|Die Leiterin der Schule begrüßt die Eltern.|The head of the school welcomes the parents.|B1|
+n|der|Manager|Manager|manager|Der Manager hat jeden Tag viele Termine.|The manager has a lot of appointments every day.|B1|
+n|der|Sekretär|Sekretäre|secretary (male)|Der Sekretär nimmt das Telefon ab.|The secretary answers the phone.|B1|
+n|die|Sekretärin|Sekretärinnen|secretary (female)|Die Sekretärin gibt mir einen neuen Termin.|The secretary gives me a new appointment.|B1|
+n|die|Bürokauffrau|Bürokauffrauen|office administrator (female, trained)|Meine Schwester macht eine Ausbildung zur Bürokauffrau.|My sister is training to be an office administrator.|B1|
+n|der|Fachmann|Fachleute|expert, specialist|Fragen Sie lieber einen Fachmann.|Better ask an expert.|B1|
+n|der|Experte|Experten|expert|Ein Experte erklärt im Radio das Wetter.|An expert explains the weather on the radio.|B1|
+n|die|Expertin|Expertinnen|expert (female)|Sie ist Expertin für Steuern.|She is a tax expert.|B1|
+n|der|Spezialist|Spezialisten|specialist|Mein Arzt schickt mich zu einem Spezialisten.|My doctor is sending me to a specialist.|B1|
+n|die|Spezialistin|Spezialistinnen|specialist (female)|Sie ist Spezialistin für Computerprobleme.|She is a specialist in computer problems.|B1|
+n|der|Elektroniker|Elektroniker|electronics technician|Der Elektroniker repariert die Klingel.|The electronics technician repairs the doorbell.|B1|
+n|die|Mechanikerin|Mechanikerinnen|mechanic (female)|Die Mechanikerin repariert unser Auto.|The mechanic is repairing our car.|B1|
+n|der|Metzger|Metzger|butcher|Beim Metzger kaufe ich frisches Fleisch.|I buy fresh meat at the butcher's.|B1|
+n|der|Wirt|Wirte|landlord (of a pub), innkeeper|Der Wirt bringt uns noch zwei Gläser Wasser.|The landlord brings us two more glasses of water.|B1|
+n|die|Wirtin|Wirtinnen|landlady (of a pub)|Die Wirtin kocht das Essen selbst.|The landlady cooks the food herself.|B1|
+n|der|Ober|Ober|waiter (old-fashioned)|Früher hat man im Restaurant „Herr Ober!“ gerufen.|In the past people called "Waiter!" in restaurants.|B1|
+n|die|Kassiererin|Kassiererinnen|cashier (female)|Die Kassiererin gibt mir den Kassenbon.|The cashier gives me the receipt.|A2|
+n|die|Apothekerin|Apothekerinnen|pharmacist (female)|Die Apothekerin erklärt mir, wie ich die Tabletten nehme.|The pharmacist explains how I take the tablets.|A2|
+n|der|Doktor|Doktoren|doctor|Der Doktor sagt, ich soll im Bett bleiben.|The doctor says I should stay in bed.|A1|
+n|die|Doktorin|Doktorinnen|doctor (female)|Die Doktorin hat mir ein Rezept gegeben.|The doctor gave me a prescription.|B1|
+n|die|Kinderärztin|Kinderärztinnen|paediatrician (female)|Mit dem Baby gehen wir zur Kinderärztin.|We take the baby to the paediatrician.|B1|
+n|der|Pfleger|Pfleger|nurse (male), carer|Der Pfleger bringt dem Patienten das Essen.|The nurse brings the patient his food.|B1|
+n|der|Pflegehelfer|Pflegehelfer|care assistant|Der Pflegehelfer unterstützt alte Menschen im Alltag.|The care assistant supports old people in everyday life.|B1|
+n|der|Betreuer|Betreuer|carer, supervisor|Die Kinder fahren mit zwei Betreuern ins Ferienlager.|The children go to the holiday camp with two supervisors.|B1|
+n|der|Sozialarbeiter|Sozialarbeiter|social worker|Der Sozialarbeiter hilft Familien mit Problemen.|The social worker helps families with problems.|B1|
+n|die|Sozialarbeiterin|Sozialarbeiterinnen|social worker (female)|Die Sozialarbeiterin arbeitet in einem Jugendzentrum.|The social worker works in a youth centre.|B1|
+n|der|Erntehelfer|Erntehelfer|harvest worker|Im Sommer arbeitet er als Erntehelfer auf einem Bauernhof.|In summer he works as a harvest worker on a farm.|B1|
+n|der|Fotograf|Fotografen|photographer|Der Fotograf macht Bilder von der Hochzeit.|The photographer takes pictures of the wedding.|B1|
+n|der|Künstler|Künstler|artist|Der Künstler malt Bilder von der Stadt.|The artist paints pictures of the city.|B1|
+n|die|Künstlerin|Künstlerinnen|artist (female)|Die Künstlerin zeigt ihre Bilder in einer Galerie.|The artist is showing her pictures in a gallery.|B1|
+n|der|Musiker|Musiker|musician|Der Musiker spielt jeden Abend in einer Bar.|The musician plays in a bar every evening.|B1|
+n|die|Musikerin|Musikerinnen|musician (female)|Die Musikerin spielt Geige im Orchester.|The musician plays the violin in the orchestra.|B1|
+n|der|Schriftsteller|Schriftsteller|writer, author|Goethe war ein berühmter deutscher Schriftsteller.|Goethe was a famous German writer.|B1|
+n|die|Schriftstellerin|Schriftstellerinnen|writer (female)|Die Schriftstellerin schreibt Romane für Jugendliche.|The writer writes novels for young people.|B1|
+n|die|Autorin|Autorinnen|author (female)|Die Autorin liest heute aus ihrem neuen Buch.|The author is reading from her new book today.|B1|
+n|die|Journalistin|Journalistinnen|journalist (female)|Die Journalistin stellt dem Minister viele Fragen.|The journalist asks the minister many questions.|B1|
+n|der|Reporter|Reporter|reporter|Ein Reporter fragt die Leute auf der Straße.|A reporter asks people in the street.|B1|
+n|die|Reporterin|Reporterinnen|reporter (female)|Die Reporterin berichtet live aus Berlin.|The reporter is reporting live from Berlin.|B1|
+n|der|Moderator|Moderatoren|presenter, host|Der Moderator begrüßt die Gäste in der Sendung.|The presenter welcomes the guests on the show.|B1|
+n|der|Herausgeber|Herausgeber|publisher, editor|Der Herausgeber der Zeitung schreibt jede Woche einen Kommentar.|The newspaper's publisher writes a comment every week.|B1|
+n|der|Übersetzer|Übersetzer|translator|Der Übersetzer übersetzt Bücher aus dem Englischen.|The translator translates books from English.|B1|
+n|der|Wissenschaftler|Wissenschaftler|scientist|Wissenschaftler untersuchen das Klima.|Scientists study the climate.|B1|
+n|die|Wissenschaftlerin|Wissenschaftlerinnen|scientist (female)|Die Wissenschaftlerin arbeitet an einer Universität.|The scientist works at a university.|B1|
+n|der|Sprachwissenschaftler|Sprachwissenschaftler|linguist|Sprachwissenschaftler untersuchen, wie Kinder sprechen lernen.|Linguists study how children learn to speak.|B1|
+n|die|Richterin|Richterinnen|judge (female)|Die Richterin hat ihre Entscheidung erklärt.|The judge explained her decision.|B1|
+n|der|Politiker|Politiker|politician|Viele Politiker sprechen über die hohen Preise.|Many politicians are talking about the high prices.|B1|
+n|der|Kandidat|Kandidaten|candidate|Drei Kandidaten wollen Bürgermeister werden.|Three candidates want to become mayor.|B1|
+n|der|Händler|Händler|dealer, trader|Ich habe das Auto bei einem Händler gekauft.|I bought the car from a dealer.|B1|
+n|der|Hersteller|Hersteller|manufacturer|Der Hersteller gibt zwei Jahre Garantie.|The manufacturer gives a two-year guarantee.|B1|
+n|die|Hausfrau|Hausfrauen|housewife|Meine Mutter war viele Jahre Hausfrau.|My mother was a housewife for many years.|A2|
+n|der|Hausmann|Hausmänner|househusband|Seit der Geburt unserer Tochter ist mein Mann Hausmann.|Since our daughter was born my husband has been a househusband.|A2|
+n|die|Arbeitsstelle|Arbeitsstellen|job, workplace|Meine neue Arbeitsstelle ist nur zehn Minuten von zu Hause entfernt.|My new job is only ten minutes from home.|B1|
+n|der|Arbeitstag|Arbeitstage|working day|Heute war ein langer Arbeitstag.|Today was a long working day.|A2|
+n|die|Mittagspause|Mittagspausen|lunch break|In der Mittagspause gehe ich kurz spazieren.|In my lunch break I go for a short walk.|A2|
+n|die|Beschäftigung|Beschäftigungen|employment; activity|Er sucht eine Beschäftigung in der Gastronomie.|He is looking for employment in the restaurant business.|B1|
+n|die|Tätigkeit|Tätigkeiten|activity, job|Beschreiben Sie bitte Ihre Tätigkeit in der Firma.|Please describe your job in the company.|B1|
+n|das|Personal|–|staff|Das Personal im Hotel war sehr freundlich.|The hotel staff were very friendly.|B1|
+n|die|Einarbeitung|Einarbeitungen|induction, training period|Die Einarbeitung dauert zwei Wochen.|The induction lasts two weeks.|B1|
+n|die|Vertretung|Vertretungen|substitute, stand-in|Frau Klein ist krank, heute kommt eine Vertretung.|Ms Klein is ill; a substitute is coming today.|B1|
+n|das|Fachwissen|–|specialist knowledge|Für diese Stelle braucht man viel Fachwissen.|For this job you need a lot of specialist knowledge.|B1|
+n|die|Lehre|Lehren|apprenticeship|Nach der Schule hat er eine Lehre als Koch gemacht.|After school he did an apprenticeship as a cook.|B1|
+n|der|Ausbildungsberuf|Ausbildungsberufe|trade, occupation you train for|Bäcker ist ein beliebter Ausbildungsberuf.|Baker is a popular trade to train for.|B1|
+n|das|Ausbildungsjahr|Ausbildungsjahre|year of training|Im ersten Ausbildungsjahr verdient man noch wenig.|In the first year of training you still earn little.|B1|
+n|die|Ausbildungsvergütung|Ausbildungsvergütungen|apprentice's pay|Die Ausbildungsvergütung steigt jedes Jahr.|The apprentice's pay goes up every year.|B1|
+n|die|Abschlussprüfung|Abschlussprüfungen|final exam|Nach drei Jahren macht sie die Abschlussprüfung.|After three years she takes the final exam.|B1|
+n|der|Dienstwagen|Dienstwagen|company car|Mit der neuen Stelle bekommt sie auch einen Dienstwagen.|With the new job she also gets a company car.|B1|
+n|die|Visitenkarte|Visitenkarten|business card|Darf ich Ihnen meine Visitenkarte geben?|May I give you my business card?|B1|
+n|der|Terminkalender|Terminkalender|diary (for appointments)|Mein Terminkalender ist diese Woche sehr voll.|My diary is very full this week.|B1|
+n|die|Mappe|Mappen|folder|Die Unterlagen sind in der blauen Mappe.|The documents are in the blue folder.|B1|
+n|der|Stempel|Stempel|(rubber) stamp|Ohne Stempel ist das Formular nicht gültig.|Without a stamp the form is not valid.|B1|
+n|die|Planung|Planungen|planning|Die Planung der Reise hat lange gedauert.|Planning the trip took a long time.|B1|
+n|die|Entlassung|Entlassungen|dismissal; discharge (from hospital)|Nach seiner Entlassung aus dem Krankenhaus muss er sich noch ausruhen.|After his discharge from hospital he still has to rest.|B1|
+n|das|Callcenter|Callcenter|call centre|Er arbeitet abends in einem Callcenter.|He works in a call centre in the evenings.|B1|
+n|der|Kundensupport|–|customer support|Bei Problemen hilft Ihnen unser Kundensupport.|If you have problems, our customer support will help you.|B1|
+n|der|IT-Support|–|IT support|Der IT-Support hat meinen Computer repariert.|IT support repaired my computer.|B1|
+n|die|Softwarefirma|Softwarefirmen|software company|Mein Bruder arbeitet bei einer Softwarefirma in München.|My brother works at a software company in Munich.|B1|
+n|die|Logistikfirma|Logistikfirmen|logistics company|Die Logistikfirma sucht Fahrer mit Führerschein.|The logistics company is looking for drivers with a licence.|B1|
+n|die|Spedition|Speditionen|haulage company|Die Spedition bringt die Möbel nach Hamburg.|The haulage company takes the furniture to Hamburg.|B1|
+n|der|Pflegedienst|Pflegedienste|home care service|Ein Pflegedienst kommt jeden Morgen zu meiner Oma.|A home care service comes to my grandma every morning.|B1|
+n|die|Gärtnerei|Gärtnereien|garden centre, nursery|In der Gärtnerei kaufe ich Blumen für den Balkon.|I buy flowers for the balcony at the garden centre.|B1|
+n|die|Reinigungsfirma|Reinigungsfirmen|cleaning company|Eine Reinigungsfirma putzt jeden Freitag das Büro.|A cleaning company cleans the office every Friday.|A2|
+n|die|Umzugsfirma|Umzugsfirmen|removal company|Eine Umzugsfirma ist uns zu teuer.|A removal company is too expensive for us.|A2|
+n|der|Schlüsseldienst|Schlüsseldienste|locksmith service|Ich habe mich ausgesperrt und muss den Schlüsseldienst rufen.|I've locked myself out and have to call a locksmith.|B1|
+n|die|Berufsfeuerwehr|Berufsfeuerwehren|professional fire brigade|In großen Städten gibt es eine Berufsfeuerwehr.|In big cities there is a professional fire brigade.|B1|
+n|das|Werk|Werke|factory, plant; work|Er arbeitet seit 20 Jahren in diesem Werk.|He has worked in this factory for 20 years.|B1|
+n|der|Einzelhandel|–|retail (trade)|Sie arbeitet seit zehn Jahren im Einzelhandel.|She has worked in retail for ten years.|B1|
+n|der|Handel|–|trade, commerce|Der Handel mit China ist für Deutschland wichtig.|Trade with China is important for Germany.|B1|
+n|die|Industrie|Industrien|industry|In dieser Region gibt es viel Industrie.|There is a lot of industry in this region.|B1|
+n|die|Landwirtschaft|–|agriculture, farming|Mein Onkel arbeitet in der Landwirtschaft.|My uncle works in agriculture.|B1|
+n|der|Export|Exporte|export|Der Export von Autos ist für Deutschland sehr wichtig.|Exporting cars is very important for Germany.|B1|
+n|der|Import|Importe|import|Viele Früchte im Supermarkt sind Importe aus Südamerika.|Many fruits in the supermarket are imports from South America.|B1|
+n|das|Kraftwerk|Kraftwerke|power station|Das Kraftwerk produziert Strom für die ganze Stadt.|The power station produces electricity for the whole city.|B1|
+n|die|Technologie|Technologien|technology|Neue Technologien verändern unsere Arbeit.|New technologies are changing our work.|B1|
+n|der|Kunststoff|Kunststoffe|plastic (material)|Die Flasche ist aus Kunststoff.|The bottle is made of plastic.|B1|
+n|das|Material|Materialien|material|Aus welchem Material ist die Jacke?|What material is the jacket made of?|B1|
+n|der|Transport|Transporte|transport|Der Transport der Möbel kostet 200 Euro.|Transporting the furniture costs 200 euros.|B1|
+n|die|Dienstleistung|Dienstleistungen|service|Die Bank bietet viele Dienstleistungen an.|The bank offers many services.|B1|
+n|der|Service|–|service|Der Service im Restaurant war sehr gut.|The service in the restaurant was very good.|A2|
+`);
+
+  // web/src/content/words_30.ts
+  cat("housing", "Housing", "Wohnen", "🔑", `
+n|das|Apartment|Apartments|apartment, flat|Wir haben ein kleines Apartment in der Stadt gemietet.|We've rented a small apartment in town.|A2|
+n|die|Zweizimmerwohnung|Zweizimmerwohnungen|two-room flat|Wir suchen eine Zweizimmerwohnung mit Balkon.|We're looking for a two-room flat with a balcony.|B1|
+n|das|WG-Zimmer|WG-Zimmer|room in a shared flat|Das WG-Zimmer kostet 400 Euro warm.|The room in the shared flat costs 400 euros including bills.|A2|
+n|das|Immobilienportal|Immobilienportale|property website|Auf Immobilienportalen findet man viele Wohnungsanzeigen.|You can find lots of flat ads on property websites.|B1|
+n|das|Obergeschoss|Obergeschosse|upper floor|Die Schlafzimmer sind im Obergeschoss.|The bedrooms are on the upper floor.|B1|
+n|das|Untergeschoss|Untergeschosse|basement, lower floor|Die Waschmaschine steht im Untergeschoss.|The washing machine is in the basement.|B1|
+n|der|Lift|Lifte|lift, elevator|Der Lift ist leider kaputt.|Unfortunately the lift is broken.|B1|
+n|der|Korridor|Korridore|corridor|Am Ende des Korridors ist die Toilette.|The toilet is at the end of the corridor.|B1|
+n|die|Garderobe|Garderoben|coat rack; cloakroom|Hängen Sie Ihre Jacke bitte an die Garderobe.|Please hang your jacket on the coat rack.|B1|
+n|der|Saal|Säle|hall|Der Saal ist für 200 Personen groß genug.|The hall is big enough for 200 people.|B1|
+n|das|Grundstück|Grundstücke|plot of land|Auf dem Grundstück wollen sie ein Haus bauen.|They want to build a house on the plot.|B1|
+n|die|Hütte|Hütten|hut, cabin|Im Urlaub haben wir in einer Hütte in den Bergen gewohnt.|On holiday we stayed in a cabin in the mountains.|B1|
+n|das|Holzhaus|Holzhäuser|wooden house, wooden hut|Auf dem Weihnachtsmarkt gibt es viele kleine Holzhäuser.|There are lots of little wooden huts at the Christmas market.|A2|
+n|die|Mauer|Mauern|wall (outside)|Hinter dem Haus ist eine hohe Mauer.|Behind the house there is a high wall.|B1|
+n|das|Heim|Heime|home (for people who need care)|Er lebt seit zwei Jahren in einem Heim für alte Menschen.|He has lived in a home for old people for two years.|B1|
+n|das|Altenheim|Altenheime|old people's home|Meine Oma wohnt jetzt in einem Altenheim.|My grandma now lives in an old people's home.|B1|
+n|der|Ersatzschlüssel|Ersatzschlüssel|spare key|Die Nachbarin hat einen Ersatzschlüssel für unsere Wohnung.|The neighbour has a spare key to our flat.|B1|
+n|der|Gemeinschaftsraum|Gemeinschaftsräume|common room|Im Gemeinschaftsraum feiern die Mieter ein Fest.|The tenants are having a party in the common room.|A2|
+n|die|Hausversammlung|Hausversammlungen|residents' meeting|Bei der Hausversammlung sprechen wir über den Garten.|At the residents' meeting we talk about the garden.|A2|
+n|die|Nachtruhe|–|quiet hours (at night)|Ab 22 Uhr ist Nachtruhe.|Quiet hours start at 10 p.m.|B1|
+n|der|Fahrradständer|Fahrradständer|bike rack|Vor dem Haus gibt es einen Fahrradständer.|There's a bike rack in front of the house.|A2|
+n|die|Toilettenspülung|Toilettenspülungen|toilet flush|Die Toilettenspülung funktioniert nicht.|The toilet flush doesn't work.|A2|
+n|die|Wohnungsgeberbestätigung|Wohnungsgeberbestätigungen|landlord's confirmation (for registering your address)|Für die Anmeldung brauchen Sie eine Wohnungsgeberbestätigung.|To register your address you need a confirmation from your landlord.|B1|
+n|die|Schufa-Auskunft|Schufa-Auskünfte|credit report (Schufa)|Viele Vermieter möchten eine Schufa-Auskunft sehen.|Many landlords want to see a credit report.|B1|
+n|der|Container|Container|container; (bottle) bank|Altglas bringen wir zum Container an der Ecke.|We take old glass to the bottle bank on the corner.|B1|
+n|die|Müllabfuhr|–|rubbish collection|Die Müllabfuhr kommt jeden Dienstag.|The rubbish collection comes every Tuesday.|B1|
+n|der|Hausmüll|–|household rubbish|Batterien gehören nicht in den Hausmüll.|Batteries don't belong in the household rubbish.|B1|
+n|der|Wertstoffhof|Wertstoffhöfe|recycling centre|Alte Möbel bringen wir zum Wertstoffhof.|We take old furniture to the recycling centre.|B1|
+n|der|Essensrest|Essensreste|leftover food|Essensreste kommen in die Biotonne.|Leftover food goes in the organic waste bin.|B1|
+n|die|Gartenabfälle|PL|garden waste|Gartenabfälle kann man im Herbst zum Wertstoffhof bringen.|You can take garden waste to the recycling centre in autumn.|B1|
+n|der|Abfalleimer|Abfalleimer|rubbish bin|Wirf das Papier bitte in den Abfalleimer.|Please throw the paper in the bin.|B1|
+n|das|Weißglas|–|clear glass|Weißglas kommt in einen anderen Container als Grünglas.|Clear glass goes into a different container from green glass.|B1|
+n|das|Grünglas|–|green glass|Die Weinflasche ist aus Grünglas.|The wine bottle is made of green glass.|B1|
+n|das|Braunglas|–|brown glass|Bierflaschen sind oft aus Braunglas.|Beer bottles are often made of brown glass.|B1|
+`);
+  cat("home", "Home & Family", "Zuhause & Familie", "🏠", `
+n|das|Gästebett|Gästebetten|guest bed|Du kannst bei uns schlafen, wir haben ein Gästebett.|You can sleep at ours, we have a guest bed.|A2|
+n|die|Couch|Couchs|couch, sofa|Am Abend liege ich gern auf der Couch.|In the evening I like lying on the couch.|B1|
+n|der|Küchentisch|Küchentische|kitchen table|Die Schlüssel liegen auf dem Küchentisch.|The keys are on the kitchen table.|A2|
+n|der|Familienkalender|Familienkalender|family calendar|Alle Termine stehen im Familienkalender in der Küche.|All appointments are in the family calendar in the kitchen.|B1|
+n|das|Loch|Löcher|hole|In meiner Socke ist ein Loch.|There's a hole in my sock.|B1|
+n|der|Fleck|Flecken|stain, spot|Auf meinem Hemd ist ein Fleck.|There's a stain on my shirt.|B1|
+n|der|Dreck|–|dirt|Zieh die Schuhe aus, sie sind voller Dreck!|Take your shoes off, they're covered in dirt!|B1|
+n|der|Schmutz|–|dirt|Mit diesem Mittel geht der Schmutz leicht weg.|With this cleaner the dirt comes off easily.|B1|
+n|das|Elektrogerät|Elektrogeräte|electrical appliance|Alte Elektrogeräte darf man nicht in den Hausmüll werfen.|You mustn't throw old electrical appliances in the household rubbish.|B1|
+n|der|Staubsaugerbeutel|Staubsaugerbeutel|vacuum cleaner bag|Der Staubsaugerbeutel ist voll.|The vacuum cleaner bag is full.|B1|
+`);
+  cat("kitchen", "Kitchen & Household", "Küche & Haushalt", "🍳", `
+n|die|Obstschale|Obstschalen|fruit bowl|In der Obstschale liegen Äpfel und Bananen.|There are apples and bananas in the fruit bowl.|A2|
+n|die|Vase|Vasen|vase|Stell die Blumen bitte in die Vase.|Please put the flowers in the vase.|B1|
+n|die|Kanne|Kannen|pot, jug|Ich mache eine Kanne Tee.|I'll make a pot of tea.|B1|
+n|die|Schachtel|Schachteln|box|In der Schachtel sind alte Fotos.|There are old photos in the box.|B1|
+n|der|Kasten|Kästen|crate, box|Wir kaufen einen Kasten Wasser.|We buy a crate of water.|B1|
+n|die|Büchse|Büchsen|tin, can|Ich öffne eine Büchse Bohnen.|I open a tin of beans.|B1|
+n|die|Folie|Folien|foil, cling film|Den Kuchen decke ich mit Folie ab.|I cover the cake with foil.|B1|
+n|das|Tuch|Tücher|cloth|Wisch den Tisch bitte mit einem feuchten Tuch ab.|Please wipe the table with a damp cloth.|B1|
+n|der|Mixer|Mixer|blender|Mit dem Mixer mache ich einen Smoothie.|I make a smoothie with the blender.|A2|
+n|der|Kaffeefilter|Kaffeefilter|coffee filter|Benutzte Kaffeefilter kommen in den Biomüll.|Used coffee filters go in the organic waste.|B1|
+n|der|Teebeutel|Teebeutel|tea bag|Ich lege den Teebeutel drei Minuten ins heiße Wasser.|I put the tea bag in the hot water for three minutes.|B1|
+n|die|Plastikflasche|Plastikflaschen|plastic bottle|Für die Plastikflasche bekommt man Pfand zurück.|You get a deposit back for the plastic bottle.|B1|
+n|der|Grill|Grills|grill, barbecue|Am Wochenende machen wir den Grill an.|At the weekend we fire up the barbecue.|B1|
+n|der|Elektrogrill|Elektrogrills|electric grill|Auf dem Balkon darf man nur einen Elektrogrill benutzen.|You may only use an electric grill on the balcony.|B1|
+n|das|Mindesthaltbarkeitsdatum|Mindesthaltbarkeitsdaten|best-before date|Der Joghurt ist nach dem Mindesthaltbarkeitsdatum oft noch gut.|The yoghurt is often still good after the best-before date.|B1|
+n|das|Verbrauchsdatum|Verbrauchsdaten|use-by date|Nach dem Verbrauchsdatum soll man frisches Fleisch nicht mehr essen.|You shouldn't eat fresh meat after the use-by date.|B1|
+`);
+  cat("city", "City & Places", "Stadt & Orte", "🏙️", `
+n|die|Einbahnstraße|Einbahnstraßen|one-way street|In diese Straße dürfen Sie nicht fahren, das ist eine Einbahnstraße.|You can't drive into this street, it's a one-way street.|B1|
+n|der|Vorort|Vororte|suburb|Wir wohnen in einem ruhigen Vorort von Köln.|We live in a quiet suburb of Cologne.|B1|
+n|die|Metropole|Metropolen|metropolis|Berlin ist eine Metropole mit vielen Kulturen.|Berlin is a metropolis with many cultures.|B1|
+n|die|City|Citys|city centre|In der City gibt es viele Geschäfte.|There are lots of shops in the city centre.|B1|
+n|die|Zone|Zonen|zone|In dieser Zone darf man nur 30 fahren.|In this zone you may only drive at 30.|B1|
+n|der|Stadtpark|Stadtparks|city park|Am Sonntag gehen wir im Stadtpark spazieren.|On Sunday we go for a walk in the city park.|A2|
+n|der|Grillplatz|Grillplätze|barbecue area|Am See gibt es einen Grillplatz.|There's a barbecue area by the lake.|A2|
+n|das|Gasthaus|Gasthäuser|inn, restaurant|Im Dorf gibt es ein altes Gasthaus.|There's an old inn in the village.|B1|
+n|die|Gaststätte|Gaststätten|restaurant (official word)|Die Gaststätte hat montags geschlossen.|The restaurant is closed on Mondays.|B1|
+n|das|Lokal|Lokale|restaurant, pub|Wir treffen uns in einem kleinen Lokal am Markt.|We're meeting in a small restaurant by the market.|A2|
+n|die|Kneipe|Kneipen|pub, bar|Nach der Arbeit gehen wir in die Kneipe.|After work we go to the pub.|B1|
+n|das|Kaffeehaus|Kaffeehäuser|coffee house|In Wien gibt es viele schöne Kaffeehäuser.|There are many beautiful coffee houses in Vienna.|B1|
+n|die|Cafeteria|Cafeterien|cafeteria|In der Pause essen wir in der Cafeteria.|In the break we eat in the cafeteria.|A2|
+n|die|Disco|Discos|disco, club|Am Samstag gehen wir in die Disco.|On Saturday we're going to the disco.|A2|
+n|das|Schaufenster|Schaufenster|shop window|Im Schaufenster habe ich eine schöne Jacke gesehen.|I saw a nice jacket in the shop window.|B1|
+n|die|Buchhandlung|Buchhandlungen|bookshop|In der Buchhandlung kaufe ich ein Wörterbuch.|I buy a dictionary at the bookshop.|B1|
+n|die|Backstube|Backstuben|bakehouse|Der Bäcker steht schon um drei Uhr in der Backstube.|The baker is already in the bakehouse at three o'clock.|B1|
+n|der|Foodtruck|Foodtrucks|food truck|Mittags kaufe ich mir etwas am Foodtruck.|At lunchtime I buy something from the food truck.|B1|
+n|die|Arztpraxis|Arztpraxen|doctor's surgery|Die Arztpraxis öffnet um acht Uhr.|The doctor's surgery opens at eight o'clock.|A2|
+n|die|Zahnarztpraxis|Zahnarztpraxen|dentist's surgery|Die Zahnarztpraxis ruft mich wegen des Termins an.|The dentist's surgery calls me about the appointment.|A2|
+n|die|Sauna|Saunen|sauna|Nach dem Sport gehe ich in die Sauna.|After sport I go to the sauna.|A2|
+n|der|Swimmingpool|Swimmingpools|swimming pool|Das Hotel hat einen großen Swimmingpool.|The hotel has a big swimming pool.|B1|
+n|die|Freiwilligenagentur|Freiwilligenagenturen|volunteer centre|Die Freiwilligenagentur vermittelt Ehrenämter in der Stadt.|The volunteer centre finds volunteer jobs in the city.|B1|
+n|der|Leuchtturm|Leuchttürme|lighthouse|Vom Leuchtturm hat man einen tollen Blick aufs Meer.|From the lighthouse you have a great view of the sea.|B1|
+n|das|Schmetterlingshaus|Schmetterlingshäuser|butterfly house|Im Schmetterlingshaus fliegen die Schmetterlinge frei herum.|In the butterfly house the butterflies fly around freely.|A2|
+`);
+  cat("transport", "Transport", "Verkehr", "🚆", `
+n|die|Fahrbahn|Fahrbahnen|road, carriageway|Bei Glätte ist die Fahrbahn gefährlich.|The road is dangerous when it's icy.|B1|
+n|die|Kurve|Kurven|bend, curve|Fahr in der Kurve bitte langsam!|Please drive slowly on the bend!|B1|
+n|das|Kennzeichen|Kennzeichen|number plate|Haben Sie das Kennzeichen des Autos gesehen?|Did you see the car's number plate?|B1|
+n|der|Pkw|Pkw|car (official word)|Der Parkplatz ist nur für Pkw.|The car park is only for cars.|B1|
+n|der|Straßenverkehr|–|road traffic|Im Straßenverkehr muss man immer aufpassen.|In road traffic you always have to pay attention.|B1|
+n|der|Verkehrslärm|–|traffic noise|Wegen des Verkehrslärms schlafe ich schlecht.|I sleep badly because of the traffic noise.|B1|
+n|das|Verkehrsmittel|Verkehrsmittel|means of transport|Welches Verkehrsmittel nimmst du am liebsten?|Which means of transport do you like best?|B1|
+n|der|Benzinpreis|Benzinpreise|petrol price|Die Benzinpreise sind wieder gestiegen.|Petrol prices have gone up again.|B1|
+n|das|Rad|Räder|wheel; bike|Mein Rad hat einen Platten.|My bike has a flat tyre.|B1|
+n|das|Vorderrad|Vorderräder|front wheel|Das Vorderrad ist verbogen.|The front wheel is bent.|A2|
+n|das|Mountainbike|Mountainbikes|mountain bike|Mit dem Mountainbike fahre ich gern im Wald.|I like riding my mountain bike in the forest.|B1|
+n|der|Motorroller|Motorroller|scooter|Mit dem Motorroller ist sie in zehn Minuten im Büro.|On her scooter she's at the office in ten minutes.|A2|
+n|das|Damenfahrrad|Damenfahrräder|women's bike|Ich verkaufe ein rotes Damenfahrrad.|I'm selling a red women's bike.|A2|
+n|das|Herrenfahrrad|Herrenfahrräder|men's bike|Das Herrenfahrrad ist fast neu.|The men's bike is almost new.|A2|
+n|das|Kinderfahrrad|Kinderfahrräder|children's bike|Wir suchen ein gebrauchtes Kinderfahrrad.|We're looking for a used children's bike.|A2|
+n|das|Umzugsauto|Umzugsautos|removal van|Für Samstag haben wir ein Umzugsauto gemietet.|We've hired a removal van for Saturday.|A2|
+n|der|Transporter|Transporter|van|Für den Umzug haben wir einen Transporter gemietet.|We hired a van for the move.|B1|
+n|der|Regionalzug|Regionalzüge|regional train|Der Regionalzug hält auch in kleinen Orten.|The regional train also stops in small towns.|B1|
+n|der|Speisewagen|Speisewagen|dining car|Im Speisewagen trinken wir einen Kaffee.|We have a coffee in the dining car.|B1|
+n|die|Eisenbahn|Eisenbahnen|railway|Mein Opa hat bei der Eisenbahn gearbeitet.|My grandpa worked on the railway.|B1|
+n|die|Tram|Trams|tram|Mit der Tram fahre ich zur Uni.|I take the tram to uni.|B1|
+n|der|Sitz|Sitze|seat|Legen Sie Ihre Tasche bitte nicht auf den Sitz.|Please don't put your bag on the seat.|B1|
+n|die|Ablage|Ablagen|rack, shelf|Ich lege meinen Koffer auf die Ablage über dem Sitz.|I put my suitcase on the rack above the seat.|A2|
+n|die|Störung|Störungen|disruption, fault|Wegen einer Störung fährt die U-Bahn heute nicht.|Because of a fault the underground isn't running today.|B1|
+n|der|Sparpreis|Sparpreise|saver fare|Mit dem Sparpreis ist die Fahrt viel billiger.|With the saver fare the journey is much cheaper.|A2|
+n|das|Zugticket|Zugtickets|train ticket|Das Zugticket habe ich online gekauft.|I bought the train ticket online.|A2|
+n|die|Fahrzeit|Fahrzeiten|travel time|Die Fahrzeit nach Berlin beträgt drei Stunden.|The travel time to Berlin is three hours.|B1|
+`);
+  cat("travel", "Travel", "Reisen", "✈️", `
+n|das|Terminal|Terminals|terminal|Unser Flug geht von Terminal 2.|Our flight leaves from terminal 2.|B1|
+n|der|Hinflug|Hinflüge|outbound flight|Der Hinflug dauert vier Stunden.|The outbound flight takes four hours.|B1|
+n|die|Kabine|Kabinen|cabin; changing room|Auf dem Schiff haben wir eine kleine Kabine.|On the ship we have a small cabin.|B1|
+n|das|Hotelzimmer|Hotelzimmer|hotel room|Das Hotelzimmer war klein, aber sauber.|The hotel room was small but clean.|A2|
+n|die|Hotelküche|Hotelküchen|hotel kitchen|Er hat fünf Jahre in einer Hotelküche gearbeitet.|He worked in a hotel kitchen for five years.|B1|
+n|der|Reisepreis|Reisepreise|price of the trip|Im Reisepreis ist das Frühstück inbegriffen.|Breakfast is included in the price of the trip.|B1|
+n|der|Meerblick|–|sea view|Unser Hotelzimmer hat Meerblick.|Our hotel room has a sea view.|B1|
+n|der|Rundgang|Rundgänge|tour, walk round|Nach dem Rundgang durch die Altstadt trinken wir Kaffee.|After the tour of the old town we have coffee.|A2|
+n|die|Tour|Touren|tour, trip|Am Wochenende machen wir eine Tour mit dem Fahrrad.|At the weekend we're going on a bike tour.|A2|
+n|die|Saison|Saisons|season|Im Winter ist in den Bergen Saison.|Winter is the high season in the mountains.|B1|
+n|der|Tourismus|–|tourism|Der Tourismus ist für die Insel sehr wichtig.|Tourism is very important for the island.|B1|
+n|die|Flüssigkeit|Flüssigkeiten|liquid|Im Handgepäck sind nur kleine Mengen Flüssigkeit erlaubt.|Only small amounts of liquid are allowed in hand luggage.|B1|
+n|der|Pass|Pässe|passport|Mein Pass ist noch fünf Jahre gültig.|My passport is valid for another five years.|A1|
+n|die|Papiere|PL|(official) papers, documents|Haben Sie Ihre Papiere dabei?|Do you have your papers with you?|A1|
+`);
+  cat("food", "Food & Drink", "Essen & Trinken", "🥨", `
+n|die|Apfelschorle|Apfelschorlen|apple juice with sparkling water|Ich nehme eine Apfelschorle, bitte.|I'll have an apple spritzer, please.|A1|
+n|der|Orangensaft|Orangensäfte|orange juice|Zum Frühstück trinke ich einen Orangensaft.|I drink an orange juice with breakfast.|A1|
+n|das|Vollkornbrot|Vollkornbrote|wholemeal bread|Vollkornbrot ist gesund.|Wholemeal bread is healthy.|A1|
+n|die|Tomatensoße|Tomatensoßen|tomato sauce|Die Kinder essen gern Nudeln mit Tomatensoße.|The children like pasta with tomato sauce.|A1|
+n|der|Schinken|Schinken|ham|Ich hätte gern 200 Gramm Schinken.|I'd like 200 grams of ham.|A1|
+n|die|Gemüselasagne|Gemüselasagnen|vegetable lasagne|Heute gibt es Gemüselasagne.|Today there's vegetable lasagne.|A2|
+n|die|Mittagskarte|Mittagskarten|lunch menu|Auf der Mittagskarte stehen drei Gerichte.|There are three dishes on the lunch menu.|A2|
+n|der|Ruhetag|Ruhetage|closing day|Das Restaurant hat montags Ruhetag.|The restaurant is closed on Mondays.|A2|
+n|die|Hühnersuppe|Hühnersuppen|chicken soup|Wenn ich krank bin, kocht meine Mutter Hühnersuppe.|When I'm ill my mother makes chicken soup.|A2|
+n|der|Kartoffelsalat|Kartoffelsalate|potato salad|Zur Grillparty bringe ich Kartoffelsalat mit.|I'm bringing potato salad to the barbecue.|A2|
+n|der|Nudelsalat|Nudelsalate|pasta salad|Mein Nudelsalat ist immer schnell weg.|My pasta salad always disappears quickly.|A2|
+n|der|Kartoffelpuffer|Kartoffelpuffer|potato pancake|Kartoffelpuffer isst man oft mit Apfelmus.|Potato pancakes are often eaten with apple sauce.|A2|
+n|das|Apfelmus|–|apple sauce|Zu den Pfannkuchen gibt es Apfelmus.|There's apple sauce with the pancakes.|A2|
+n|der|Schokoladenkuchen|Schokoladenkuchen|chocolate cake|Zum Geburtstag backe ich einen Schokoladenkuchen.|I bake a chocolate cake for the birthday.|A2|
+n|der|Glühwein|Glühweine|mulled wine|Auf dem Weihnachtsmarkt trinken viele Leute Glühwein.|Lots of people drink mulled wine at the Christmas market.|A2|
+n|der|Kinderpunsch|–|children's punch (no alcohol)|Für die Kinder gibt es Kinderpunsch.|There's punch without alcohol for the children.|A2|
+n|das|Pausenbrot|Pausenbrote|packed sandwich (for break)|Mama macht mir jeden Morgen ein Pausenbrot.|Mum makes me a sandwich for break every morning.|A2|
+n|der|Hamburger|Hamburger|hamburger|Die Kinder möchten einen Hamburger mit Pommes.|The children want a hamburger with chips.|B1|
+n|das|Steak|Steaks|steak|Wie möchten Sie Ihr Steak?|How would you like your steak?|B1|
+n|der|Semmelknödel|Semmelknödel|bread dumpling|Zum Braten gibt es Semmelknödel.|There are bread dumplings with the roast.|B1|
+n|der|Kloß|Klöße|dumpling|In Thüringen isst man gern Klöße.|In Thuringia people like eating dumplings.|B1|
+n|die|Margarine|–|margarine|Statt Butter nehme ich Margarine.|I use margarine instead of butter.|B1|
+n|die|Konfitüre|Konfitüren|jam|Zum Frühstück esse ich Brötchen mit Konfitüre.|For breakfast I eat rolls with jam.|B1|
+n|das|Gebäck|–|biscuits, pastries|Zum Kaffee gibt es Gebäck.|There are pastries with the coffee.|B1|
+n|die|Möhre|Möhren|carrot|Kaninchen fressen gern Möhren.|Rabbits like eating carrots.|B1|
+n|die|Frucht|Früchte|fruit|Die Frucht ist noch nicht reif.|The fruit isn't ripe yet.|B1|
+n|das|Nahrungsmittel|Nahrungsmittel|food(stuff)|Brot ist ein wichtiges Nahrungsmittel.|Bread is an important food.|B1|
+n|das|Koffein|–|caffeine|Kaffee enthält viel Koffein.|Coffee contains a lot of caffeine.|B1|
+n|das|Menü|Menüs|set menu|Das Menü besteht aus Suppe, Hauptgericht und Dessert.|The set menu consists of soup, main course and dessert.|B1|
+n|das|Buffet|Buffets|buffet|Das Buffet ist eröffnet!|The buffet is open!|B1|
+`);
+  cat("cooking", "Cooking", "Kochen", "🍳", `
+n|die|Gemüsebrühe|Gemüsebrühen|vegetable stock|Für die Suppe brauche ich einen Liter Gemüsebrühe.|I need a litre of vegetable stock for the soup.|A2|
+n|der|Milliliter|Milliliter|millilitre|Geben Sie 200 Milliliter Milch dazu.|Add 200 millilitres of milk.|A2|
+n|der|Würfel|Würfel|cube; dice|Schneiden Sie die Kartoffeln in kleine Würfel.|Cut the potatoes into small cubes.|A2|
+n|der|Sauerteig|Sauerteige|sourdough|Dieses Brot ist mit Sauerteig gebacken.|This bread is made with sourdough.|B1|
+n|die|Fertigmischung|Fertigmischungen|ready-made mix|Für den Kuchen nehme ich keine Fertigmischung.|I don't use a ready-made mix for the cake.|B1|
+`);
+  cat("health", "Health & Doctor", "Gesundheit & Arzt", "🩺", `
+n|das|Antibiotikum|Antibiotika|antibiotic|Der Arzt verschreibt mir ein Antibiotikum.|The doctor prescribes me an antibiotic.|B1|
+n|die|Bronchitis|–|bronchitis|Mein Husten ist eine Bronchitis.|My cough is bronchitis.|B1|
+n|der|Hustensaft|Hustensäfte|cough syrup|Nehmen Sie dreimal am Tag den Hustensaft.|Take the cough syrup three times a day.|B1|
+n|das|Paracetamol|–|paracetamol|Gegen das Fieber nehme ich Paracetamol.|I take paracetamol for the fever.|B1|
+n|das|Schmerzmittel|Schmerzmittel|painkiller|Ich nehme ein Schmerzmittel gegen die Kopfschmerzen.|I take a painkiller for the headache.|B1|
+n|das|Hilfsmittel|Hilfsmittel|aid, tool|Eine Brille ist ein wichtiges Hilfsmittel.|Glasses are an important aid.|B1|
+n|die|Einnahme|Einnahmen|taking (of medicine); income|Lesen Sie vor der Einnahme die Packungsbeilage.|Read the leaflet before taking the medicine.|B1|
+n|die|Zuzahlung|Zuzahlungen|co-payment|Für das Medikament zahle ich fünf Euro Zuzahlung.|I pay a five-euro co-payment for the medicine.|B1|
+n|das|Schlafproblem|Schlafprobleme|sleep problem|Viele Menschen haben Schlafprobleme.|Many people have sleep problems.|B1|
+n|die|Besserung|–|recovery, improvement|Ich wünsche dir gute Besserung!|I hope you get well soon!|B1|
+n|die|Fitness|–|fitness|Für meine Fitness gehe ich dreimal pro Woche schwimmen.|For my fitness I go swimming three times a week.|B1|
+n|die|Gymnastik|–|exercises, gymnastics|Jeden Morgen mache ich zehn Minuten Gymnastik.|Every morning I do ten minutes of exercises.|B1|
+n|das|Rückentraining|–|back exercises|Rückentraining hilft gegen Rückenschmerzen.|Back exercises help against back pain.|A2|
+n|das|Trainingsgerät|Trainingsgeräte|exercise machine|Im Studio gibt es moderne Trainingsgeräte.|The gym has modern exercise machines.|A2|
+n|das|Probetraining|Probetrainings|trial workout|Das erste Probetraining ist kostenlos.|The first trial workout is free.|A2|
+n|der|Trainingsplan|Trainingspläne|training plan|Der Trainer macht mir einen Trainingsplan.|The trainer makes me a training plan.|A2|
+n|die|Anmeldegebühr|Anmeldegebühren|registration fee|Im März zahlen neue Mitglieder keine Anmeldegebühr.|In March new members pay no registration fee.|A2|
+n|der|Monatsvertrag|Monatsverträge|monthly contract|Der Monatsvertrag ist jeden Monat kündbar.|The monthly contract can be cancelled every month.|B1|
+`);
+  cat("clothes", "Clothes", "Kleidung", "👕", `
+n|der|Strumpf|Strümpfe|stocking, sock|Im Winter trage ich warme Strümpfe.|In winter I wear warm socks.|B1|
+n|das|Kostüm|Kostüme|costume; (women's) suit|Zum Karneval trägt sie ein Kostüm.|She wears a costume for carnival.|B1|
+n|die|Uniform|Uniformen|uniform|Polizisten tragen eine Uniform.|Police officers wear a uniform.|B1|
+n|die|Frisur|Frisuren|hairstyle|Deine neue Frisur gefällt mir!|I like your new hairstyle!|B1|
+n|der|Wintermantel|Wintermäntel|winter coat|Ich brauche einen neuen Wintermantel.|I need a new winter coat.|A2|
+n|das|Kleidungsstück|Kleidungsstücke|item of clothing|Welches Kleidungsstück trägst du am liebsten?|Which item of clothing do you like wearing most?|B1|
+n|der|Schirm|Schirme|umbrella|Nimm einen Schirm mit, es regnet!|Take an umbrella, it's raining!|A2|
+n|die|Kleidertauschparty|Kleidertauschpartys|clothes swap party|Bei der Kleidertauschparty bringt jeder alte Kleidung mit.|At the clothes swap party everyone brings old clothes.|B1|
+n|der|Second-Hand-Laden|Second-Hand-Läden|second-hand shop|Diese Jacke habe ich im Second-Hand-Laden gekauft.|I bought this jacket in a second-hand shop.|B1|
+n|die|Modeindustrie|Modeindustrien|fashion industry|Die Modeindustrie produziert sehr viel Kleidung.|The fashion industry produces a huge amount of clothing.|B1|
+`);
+  cat("shop", "Shopping", "Einkaufen", "🛒", `
+n|der|Katalog|Kataloge|catalogue|Im Katalog stehen alle Preise.|All the prices are in the catalogue.|B1|
+n|der|Prospekt|Prospekte|brochure, leaflet|Der Supermarkt hat einen neuen Prospekt mit Angeboten.|The supermarket has a new leaflet with offers.|A2|
+n|die|Broschüre|Broschüren|brochure|In der Broschüre finden Sie alle Informationen.|You'll find all the information in the brochure.|B1|
+n|die|Annonce|Annoncen|advert (in a paper)|Ich habe die Wohnung über eine Annonce gefunden.|I found the flat through an advert.|B1|
+n|das|Inserat|Inserate|advertisement|Er hat ein Inserat in die Zeitung gesetzt.|He put an advertisement in the paper.|B1|
+n|die|Reklame|Reklamen|advertising|Im Fernsehen gibt es zu viel Reklame.|There's too much advertising on TV.|B1|
+n|die|Aktion|Aktionen|special offer; campaign|Im Supermarkt gibt es diese Woche eine Aktion: zwei für eins.|This week the supermarket has a special offer: two for one.|B1|
+n|der|Online-Kauf|Online-Käufe|online purchase|Beim Online-Kauf kann man die Kleidung nicht anprobieren.|When you buy online you can't try the clothes on.|B1|
+n|die|Online-Plattform|Online-Plattformen|online platform|Gebrauchte Möbel verkaufe ich über eine Online-Plattform.|I sell used furniture on an online platform.|B1|
+n|die|Bedienungsanleitung|Bedienungsanleitungen|instructions (for use)|Lies zuerst die Bedienungsanleitung!|Read the instructions first!|B1|
+n|die|Gewährleistung|–|statutory warranty|Auf neue Geräte gibt es zwei Jahre Gewährleistung.|New devices come with a two-year statutory warranty.|B1|
+n|die|Fundsache|Fundsachen|lost property item|Fundsachen kann man im Fundbüro abholen.|You can collect lost property at the lost property office.|B1|
+n|die|Kosmetik|–|cosmetics|In der Drogerie kaufe ich Kosmetik und Shampoo.|I buy cosmetics and shampoo at the chemist's.|A2|
+n|das|Modell|Modelle|model|Dieses Modell ist leider ausverkauft.|Unfortunately this model is sold out.|B1|
+n|die|Differenz|Differenzen|difference (amount)|Die Differenz zahle ich Ihnen bar zurück.|I'll pay you back the difference in cash.|B1|
+`);
+  cat("daily", "Daily Life", "Alltag", "☀️", `
+n|der|Raum|Räume|room, space|Der Kurs findet in Raum 12 statt.|The course takes place in room 12.|A1|
+n|der|Tipp|Tipps|tip|Kannst du mir einen Tipp geben?|Can you give me a tip?|A2|
+n|die|Briefmarke|Briefmarken|(postage) stamp|Eine Briefmarke für einen Brief nach Spanien, bitte.|A stamp for a letter to Spain, please.|A1|
+n|der|Briefumschlag|Briefumschläge|envelope|Ich brauche einen Briefumschlag und eine Briefmarke.|I need an envelope and a stamp.|B1|
+n|der|Briefträger|Briefträger|postman|Der Briefträger bringt die Post um zehn Uhr.|The postman brings the post at ten o'clock.|A2|
+`);
+  cat("money", "Money & Bank", "Geld & Bank", "💶", `
+n|das|Bankkonto|Bankkonten|bank account|Für das Gehalt brauchen Sie ein Bankkonto.|You need a bank account for your salary.|A1|
+n|die|Brieftasche|Brieftaschen|wallet|Meine Brieftasche ist weg!|My wallet has gone!|B1|
+n|die|Chipkarte|Chipkarten|chip card|Die Versicherung schickt Ihnen eine neue Chipkarte.|The insurance company will send you a new chip card.|B1|
+n|die|Zahlung|Zahlungen|payment|Die Zahlung ist bis Ende des Monats fällig.|The payment is due by the end of the month.|B1|
+n|die|Einzahlung|Einzahlungen|deposit (of money)|Für eine Einzahlung müssen Sie an den Schalter gehen.|For a deposit you have to go to the counter.|B1|
+n|der|Zuschlag|Zuschläge|surcharge, extra pay|Für Nachtarbeit bekommt er einen Zuschlag.|He gets extra pay for night work.|B1|
+n|die|Mehrwertsteuer|–|VAT|Im Preis ist die Mehrwertsteuer schon enthalten.|VAT is already included in the price.|B1|
+`);
+
+  // web/src/content/words_31.ts
+  cat("school", "School & University", "Schule & Uni", "🎓", `
+n|der|Buchstabe|Buchstaben|letter (of the alphabet)|Das Wort hat fünf Buchstaben.|The word has five letters.|A1|
+n|das|Alphabet|Alphabete|alphabet|Das deutsche Alphabet hat 26 Buchstaben und dazu ä, ö, ü und ß.|The German alphabet has 26 letters, plus ä, ö, ü and ß.|A2|
+n|das|Nomen|Nomen|noun|Lerne jedes Nomen mit seinem Artikel!|Learn every noun with its article!|A2|
+n|das|Verb|Verben|verb|„Gehen“ ist ein unregelmäßiges Verb.|"Gehen" is an irregular verb.|A2|
+n|die|Präposition|Präpositionen|preposition|„Mit“ ist eine Präposition mit Dativ.|"Mit" is a preposition that takes the dative.|A2|
+n|die|Abkürzung|Abkürzungen|abbreviation; shortcut|„Usw.“ ist die Abkürzung für „und so weiter“.|"Usw." is the abbreviation for "und so weiter".|B1|
+n|die|Schrift|Schriften|writing, handwriting|Ich kann deine Schrift nicht lesen.|I can't read your handwriting.|B1|
+n|der|Bogen|Bögen|sheet (of paper)|Schreiben Sie Ihre Antworten auf diesen Bogen.|Write your answers on this sheet.|A2|
+n|die|Zeile|Zeilen|line|Schreiben Sie Ihren Namen in die erste Zeile.|Write your name in the first line.|B1|
+n|der|Abschnitt|Abschnitte|section, paragraph|Lesen Sie bitte den zweiten Abschnitt.|Please read the second section.|B1|
+n|das|Kapitel|Kapitel|chapter|Ich habe gestern das erste Kapitel gelesen.|I read the first chapter yesterday.|B1|
+n|die|Einleitung|Einleitungen|introduction (of a text)|In der Einleitung stellen Sie das Thema vor.|In the introduction you present the topic.|B1|
+n|die|Einführung|Einführungen|introduction|Am ersten Tag gibt es eine Einführung für alle neuen Mitarbeiter.|On the first day there's an introduction for all new employees.|B1|
+n|der|Dialog|Dialoge|dialogue|Hören Sie den Dialog und beantworten Sie die Fragen.|Listen to the dialogue and answer the questions.|B1|
+n|die|Wiederholung|Wiederholungen|revision, repetition|Vor dem Test machen wir eine Wiederholung.|Before the test we do some revision.|B1|
+n|die|Nachhilfe|–|private tutoring|Mein Sohn bekommt Nachhilfe in Mathe.|My son gets private tutoring in maths.|B1|
+n|die|Mathe|–|maths|Mathe ist mein Lieblingsfach.|Maths is my favourite subject.|A2|
+n|die|Geografie|–|geography|In Geografie lernen wir etwas über Flüsse und Berge.|In geography we learn about rivers and mountains.|A2|
+n|die|Sozialkunde|–|social studies|In Sozialkunde sprechen wir über Politik.|In social studies we talk about politics.|A2|
+n|die|Philosophie|Philosophien|philosophy|Sie studiert Philosophie in Heidelberg.|She studies philosophy in Heidelberg.|B1|
+n|die|Literatur|–|literature|Sie studiert deutsche Literatur.|She studies German literature.|A2|
+n|das|Schulkind|Schulkinder|schoolchild|Morgens sind viele Schulkinder im Bus.|In the morning there are lots of schoolchildren on the bus.|B1|
+n|die|Klassenlehrerin|Klassenlehrerinnen|class teacher (female)|Die Klassenlehrerin lädt die Eltern zum Elternabend ein.|The class teacher invites the parents to the parents' evening.|A2|
+n|der|Schulabschluss|Schulabschlüsse|school-leaving qualification|Ohne Schulabschluss ist es schwer, eine Arbeit zu finden.|Without a school-leaving qualification it's hard to find work.|B1|
+n|der|Hauptschulabschluss|Hauptschulabschlüsse|lower secondary school certificate|Für diese Ausbildung reicht ein Hauptschulabschluss.|A lower secondary school certificate is enough for this apprenticeship.|B1|
+n|der|Realschulabschluss|Realschulabschlüsse|intermediate school certificate|Nach dem Realschulabschluss beginnt sie eine Ausbildung.|After the intermediate school certificate she starts an apprenticeship.|B1|
+n|die|Uni|Unis|uni|Nach der Uni treffe ich mich mit Freunden.|After uni I meet friends.|A2|
+n|das|Institut|Institute|institute|Sie arbeitet an einem Institut für Medizin.|She works at an institute of medicine.|B1|
+n|das|Diplom|Diplome|diploma, degree|Sie hat ihr Diplom in Biologie gemacht.|She did her degree in biology.|B1|
+n|die|Urkunde|Urkunden|certificate|Nach dem Kurs bekommen alle eine Urkunde.|After the course everyone gets a certificate.|B1|
+n|das|Modul|Module|module|Der Kurs hat vier Module.|The course has four modules.|B1|
+n|der|Kursraum|Kursräume|classroom (for courses)|Der Kursraum ist im zweiten Stock.|The classroom is on the second floor.|A2|
+n|der|Computerraum|Computerräume|computer room|Im Computerraum dürfen wir die Hausaufgaben machen.|We're allowed to do our homework in the computer room.|A2|
+n|der|Computerkurs|Computerkurse|computer course|Die Volkshochschule bietet einen Computerkurs an.|The adult education centre offers a computer course.|A2|
+n|der|Intensivkurs|Intensivkurse|intensive course|Im Sommer mache ich einen Intensivkurs Deutsch.|In summer I'm doing an intensive German course.|B1|
+n|der|Workshop|Workshops|workshop|Am Samstag gibt es einen Workshop zum Thema Bewerbung.|On Saturday there's a workshop on job applications.|A2|
+n|der|Vortrag|Vorträge|talk, lecture|Der Vortrag dauert eine Stunde.|The talk lasts an hour.|B1|
+n|das|Sprachniveau|Sprachniveaus|language level|Für die Stelle brauchen Sie das Sprachniveau B1.|You need language level B1 for the job.|A2|
+n|die|Deutschkenntnisse|PL|knowledge of German|Gute Deutschkenntnisse sind für die Arbeit wichtig.|Good German skills are important for work.|B1|
+n|die|Englischkenntnisse|PL|English skills|Für die Stelle braucht man gute Englischkenntnisse.|You need good English skills for the job.|B1|
+n|die|Recherche|Recherchen|research|Für meinen Vortrag mache ich eine Recherche im Internet.|For my talk I'm doing some research on the internet.|B1|
+n|die|Struktur|Strukturen|structure|Der Text hat eine klare Struktur.|The text has a clear structure.|B1|
+n|das|System|Systeme|system|Das System funktioniert gut.|The system works well.|B1|
+n|die|Grafik|Grafiken|chart, graphic|Die Grafik zeigt, wie viele Menschen mit dem Fahrrad fahren.|The chart shows how many people cycle.|B1|
+n|die|Abbildung|Abbildungen|picture, illustration|Sehen Sie sich die Abbildung auf Seite 12 an.|Look at the illustration on page 12.|B1|
+n|das|Lexikon|Lexika|encyclopaedia|Früher hat man im Lexikon nachgeschaut, heute im Internet.|In the past people looked things up in an encyclopaedia, today on the internet.|B1|
+`);
+  cat("media", "Media & Entertainment", "Medien und Unterhaltung", "📺", `
+n|das|Magazin|Magazine|magazine|Im Wartezimmer liegen viele Magazine.|There are lots of magazines in the waiting room.|B1|
+n|die|Ausgabe|Ausgaben|edition, issue; expense|Die neue Ausgabe der Zeitschrift kommt am Montag.|The new issue of the magazine comes out on Monday.|B1|
+n|der|Leserbrief|Leserbriefe|letter to the editor|Sie hat einen Leserbrief an die Zeitung geschrieben.|She wrote a letter to the editor of the newspaper.|B1|
+n|die|Reportage|Reportagen|report, documentary|Im Fernsehen läuft eine Reportage über Afrika.|There's a documentary about Africa on TV.|B1|
+n|die|Meldung|Meldungen|news item, report|In den Nachrichten gab es eine Meldung über einen Unfall.|There was a report about an accident on the news.|B1|
+n|der|Wetterbericht|Wetterberichte|weather report|Laut Wetterbericht regnet es morgen.|According to the weather report it will rain tomorrow.|B1|
+n|der|Verlag|Verlage|publisher|Der Verlag hat das Buch in zehn Sprachen übersetzen lassen.|The publisher had the book translated into ten languages.|B1|
+n|das|Vorwort|Vorworte|foreword|Im Vorwort erklärt der Autor, warum er das Buch geschrieben hat.|In the foreword the author explains why he wrote the book.|B1|
+n|die|Erzählung|Erzählungen|story, tale|Das Buch enthält zehn kurze Erzählungen.|The book contains ten short stories.|B1|
+n|das|Märchen|Märchen|fairy tale|Meine Oma hat mir jeden Abend ein Märchen erzählt.|My grandma told me a fairy tale every evening.|B1|
+n|das|Gedicht|Gedichte|poem|Die Kinder lernen ein Gedicht auswendig.|The children are learning a poem by heart.|B1|
+n|das|Kinderbuch|Kinderbücher|children's book|Ich lese meinem Sohn ein Kinderbuch vor.|I read a children's book to my son.|A2|
+n|der|Comic|Comics|comic|Mein Sohn liest gern Comics.|My son likes reading comics.|A2|
+n|die|Show|Shows|show|Am Samstagabend sehen wir eine Show im Fernsehen.|On Saturday evening we watch a show on TV.|B1|
+n|die|Szene|Szenen|scene|Die letzte Szene des Films war sehr traurig.|The last scene of the film was very sad.|B1|
+n|die|Darstellung|Darstellungen|portrayal, presentation|Die Darstellung im Film ist sehr realistisch.|The way it's shown in the film is very realistic.|B1|
+n|das|Symbol|Symbole|symbol|Das Herz ist ein Symbol für die Liebe.|The heart is a symbol of love.|B1|
+n|das|Plakat|Plakate|poster (advert)|An der Wand hängt ein Plakat für das Konzert.|There's a poster for the concert on the wall.|A2|
+n|das|Poster|Poster|poster|In seinem Zimmer hängt ein Poster von seiner Lieblingsband.|There's a poster of his favourite band in his room.|A2|
+n|der|Song|Songs|song|Dieser Song läuft gerade überall im Radio.|This song is on the radio everywhere at the moment.|B1|
+n|der|Hit|Hits|hit|Das Lied war in den Achtzigern ein großer Hit.|The song was a big hit in the eighties.|B1|
+n|der|Jazz|–|jazz|Mein Vater hört gern Jazz.|My father likes listening to jazz.|B1|
+n|die|Band|Bands|band (music)|Am Samstag spielt eine Band im Park.|A band is playing in the park on Saturday.|A2|
+n|das|Schlagzeug|Schlagzeuge|drums|Mein Nachbar spielt abends Schlagzeug.|My neighbour plays the drums in the evening.|B1|
+n|der|Bass|Bässe|bass|Die Musik ist so laut, dass man nur den Bass hört.|The music is so loud you can only hear the bass.|B1|
+n|das|Ballett|Ballette|ballet|Meine Tochter tanzt Ballett.|My daughter does ballet.|B1|
+n|das|Studio|Studios|studio|Die Band nimmt im Studio ein neues Lied auf.|The band is recording a new song in the studio.|B1|
+n|das|Programmheft|Programmhefte|programme (booklet)|Im Programmheft stehen alle Kurse.|All the courses are listed in the programme.|A2|
+`);
+  cat("hobbies", "Hobbies & Free Time", "Hobbys & Freizeit", "⚽", `
+n|das|Quiz|Quiz|quiz|Am Freitag gibt es in der Kneipe ein Quiz.|There's a quiz at the pub on Friday.|A2|
+n|das|Rätsel|Rätsel|puzzle, riddle|Jeden Morgen löse ich ein Rätsel in der Zeitung.|Every morning I solve a puzzle in the newspaper.|A2|
+n|das|Fotoalbum|Fotoalben|photo album|Im Fotoalbum sind Bilder von unserer Hochzeit.|There are pictures of our wedding in the photo album.|A2|
+n|der|Fotoapparat|Fotoapparate|camera|Mein alter Fotoapparat funktioniert noch.|My old camera still works.|A2|
+n|der|Fotokurs|Fotokurse|photography course|Im Frühling mache ich einen Fotokurs.|In spring I'm doing a photography course.|A2|
+n|der|Tanzkurs|Tanzkurse|dance class|Wir haben uns im Tanzkurs kennengelernt.|We met at a dance class.|A2|
+n|das|Fußballtraining|–|football practice|Heute kann ich nicht zum Fußballtraining kommen.|I can't come to football practice today.|A2|
+n|der|Ski|Skier|ski|Im Urlaub leihe ich mir Ski aus.|On holiday I hire skis.|A2|
+n|der|Luftballon|Luftballons|balloon|Für die Party kaufen wir bunte Luftballons.|We're buying colourful balloons for the party.|A2|
+n|der|Rekord|Rekorde|record|Sie ist einen neuen Rekord gelaufen.|She ran a new record.|B1|
+n|das|Lieblingsessen|Lieblingsessen|favourite food|Mein Lieblingsessen ist Pizza.|My favourite food is pizza.|A2|
+n|das|Privatleben|–|private life|Über sein Privatleben spricht er nicht gern.|He doesn't like talking about his private life.|B1|
+`);
+  cat("it", "Computer & Internet", "Computer und Internet", "💻", `
+n|der|PC|PCs|PC|Ich arbeite jeden Tag acht Stunden am PC.|I work at the PC for eight hours every day.|B1|
+n|der|Monitor|Monitore|monitor|Der Monitor ist zu klein für meine Arbeit.|The monitor is too small for my work.|B1|
+n|das|Computerprogramm|Computerprogramme|computer program|Das neue Computerprogramm ist einfach zu benutzen.|The new computer program is easy to use.|A2|
+n|die|Homepage|Homepages|homepage, website|Alle Informationen finden Sie auf unserer Homepage.|You'll find all the information on our homepage.|A2|
+n|das|Forum|Foren|forum|In einem Forum habe ich Tipps für meine Reise gefunden.|I found tips for my trip in a forum.|B1|
+n|der|Chatroom|Chatrooms|chat room|Im Chatroom schreiben die Schüler über die Hausaufgaben.|In the chat room the pupils write about their homework.|B1|
+n|der|Klick|Klicks|click|Mit einem Klick können Sie das Ticket kaufen.|You can buy the ticket with one click.|B1|
+n|die|Plattform|Plattformen|platform|Die Plattform hat viele Nutzer.|The platform has many users.|B1|
+n|die|CD|CDs|CD|Früher habe ich viele CDs gekauft.|I used to buy lots of CDs.|A2|
+n|die|DVD|DVDs|DVD|Wir sehen heute Abend eine DVD.|We're watching a DVD this evening.|A2|
+`);
+  cat("phone", "Phone & Internet", "Telefon & Internet", "📱", `
+n|das|Mobiltelefon|Mobiltelefone|mobile phone|Bitte schalten Sie Ihr Mobiltelefon aus.|Please switch off your mobile phone.|B1|
+n|die|Rufnummer|Rufnummern|phone number|Bitte rufen Sie diese Rufnummer an.|Please call this number.|B1|
+n|der|Apparat|Apparate|telephone; device|Bleiben Sie bitte am Apparat.|Please hold the line.|A2|
+n|das|Fax|Faxe|fax|Bitte schicken Sie uns das Formular per Fax oder E-Mail.|Please send us the form by fax or email.|A2|
+`);
+  cat("amt", "Offices & Insurance", "Ämter und Versicherungen", "🏛️", `
+n|die|Angabe|Angaben|information, detail (given)|Bitte prüfen Sie Ihre Angaben im Formular.|Please check the details in the form.|B1|
+n|die|Aufforderung|Aufforderungen|request, demand|Er hat eine schriftliche Aufforderung zur Zahlung bekommen.|He got a written request for payment.|B1|
+n|die|Forderung|Forderungen|demand, claim|Die Mitarbeiter haben eine klare Forderung: mehr Geld.|The employees have a clear demand: more money.|B1|
+n|die|Vorschrift|Vorschriften|rule, regulation|Nach der Vorschrift darf man hier nicht rauchen.|According to the rules you may not smoke here.|B1|
+n|die|Stadtverwaltung|Stadtverwaltungen|city council, town hall|Die Stadtverwaltung plant einen neuen Park.|The city council is planning a new park.|B1|
+n|die|Gemeinde|Gemeinden|municipality, community|Unsere Gemeinde hat nur 3000 Einwohner.|Our municipality has only 3,000 inhabitants.|B1|
+n|die|Bürgerversammlung|Bürgerversammlungen|public meeting|Bei der Bürgerversammlung diskutieren die Leute über den neuen Park.|At the public meeting people discuss the new park.|B1|
+n|die|Versammlung|Versammlungen|meeting, assembly|Die Versammlung beginnt um 19 Uhr.|The meeting starts at 7 p.m.|B1|
+n|die|Förderung|Förderungen|funding, support|Für den Deutschkurs gibt es eine Förderung vom Staat.|There is state funding for the German course.|B1|
+n|die|Vermittlung|Vermittlungen|placement, agency|Die Agentur für Arbeit hilft bei der Vermittlung einer neuen Stelle.|The job centre helps with finding a new job.|B1|
+n|das|Geburtsjahr|Geburtsjahre|year of birth|Schreiben Sie bitte Ihr Geburtsjahr in das Formular.|Please write your year of birth on the form.|A1|
+`);
+  cat("society", "Society & Politics", "Gesellschaft & Politik", "🏛", `
+n|das|Parlament|Parlamente|parliament|Das Parlament stimmt über das neue Gesetz ab.|Parliament votes on the new law.|B1|
+n|die|Reform|Reformen|reform|Die Regierung plant eine Reform der Rente.|The government is planning a pension reform.|B1|
+n|der|Bund|–|federal government, federation|Bund und Länder teilen sich die Kosten.|The federal government and the states share the costs.|B1|
+n|der|Nationalfeiertag|Nationalfeiertage|national holiday|Der 3. Oktober ist der Nationalfeiertag in Deutschland.|3 October is the national holiday in Germany.|B1|
+n|die|Gewalt|–|violence|Gewalt ist nie eine Lösung.|Violence is never a solution.|B1|
+n|der|Kampf|Kämpfe|fight, struggle|Der Kampf gegen den Klimawandel ist wichtig.|The fight against climate change is important.|B1|
+n|die|Flucht|–|escape, flight|Nach der Flucht aus ihrem Land lebt die Familie jetzt in Deutschland.|After fleeing their country the family now lives in Germany.|B1|
+n|die|Tat|Taten|deed, crime|Die Polizei sucht Zeugen für die Tat.|The police are looking for witnesses to the crime.|B1|
+n|der|Verdacht|–|suspicion|Die Polizei hat einen Verdacht.|The police have a suspicion.|B1|
+n|die|Kriminalpolizei|–|criminal investigation department|Die Kriminalpolizei sucht den Täter.|The criminal investigation department is looking for the culprit.|B1|
+n|der|Vorwurf|Vorwürfe|accusation, reproach|Mach mir keine Vorwürfe!|Don't blame me!|B1|
+n|die|Droge|Drogen|drug|Drogen sind gefährlich für die Gesundheit.|Drugs are dangerous for your health.|B1|
+n|die|Sucht|Süchte|addiction|Rauchen kann zur Sucht werden.|Smoking can become an addiction.|B1|
+n|die|Realität|Realitäten|reality|In der Realität ist alles ein bisschen schwieriger.|In reality everything is a bit more difficult.|B1|
+n|die|Mobilität|–|mobility|Für viele Menschen auf dem Land ist Mobilität ein Problem.|For many people in the countryside mobility is a problem.|B1|
+n|die|Kommunikation|–|communication|Gute Kommunikation ist im Team sehr wichtig.|Good communication is very important in a team.|B1|
+n|die|Mehrsprachigkeit|–|multilingualism|Mehrsprachigkeit ist für Kinder ein Vorteil.|Being multilingual is an advantage for children.|B1|
+n|die|Pünktlichkeit|–|punctuality|In Deutschland ist Pünktlichkeit sehr wichtig.|Punctuality is very important in Germany.|B1|
+n|die|Verschwendung|–|waste|Das ist eine Verschwendung von Lebensmitteln.|That's a waste of food.|B1|
+n|die|Alternative|Alternativen|alternative|Das Fahrrad ist eine gute Alternative zum Auto.|The bike is a good alternative to the car.|B1|
+n|die|Aktivität|Aktivitäten|activity|Das Hotel bietet viele Aktivitäten für Kinder an.|The hotel offers lots of activities for children.|B1|
+n|der|Bedarf|–|need, demand|Bei Bedarf rufen Sie uns bitte an.|If necessary, please call us.|B1|
+n|der|Faktor|Faktoren|factor|Der Preis ist ein wichtiger Faktor.|The price is an important factor.|B1|
+n|der|Fall|Fälle|case|Auf jeden Fall rufe ich dich morgen an.|I'll call you tomorrow in any case.|B1|
+n|der|Gegensatz|Gegensätze|opposite, contrast|Im Gegensatz zu mir steht mein Bruder gern früh auf.|Unlike me, my brother likes getting up early.|B1|
+n|die|Zustimmung|Zustimmungen|agreement, approval|Für die Reise brauchen wir die Zustimmung der Eltern.|We need the parents' approval for the trip.|B1|
+n|die|Änderung|Änderungen|change|Gibt es eine Änderung im Plan?|Is there a change in the plan?|A2|
+n|die|Eröffnung|Eröffnungen|opening|Zur Eröffnung des Geschäfts gibt es Kaffee und Kuchen.|There's coffee and cake for the shop opening.|B1|
+`);
+  cat("feelings", "Feelings", "Gefühle", "😊", `
+n|die|Ungeduld|–|impatience|Meine größte Schwäche ist meine Ungeduld.|My biggest weakness is my impatience.|B1|
+n|die|Genauigkeit|–|accuracy, precision|Bei dieser Arbeit ist Genauigkeit wichtig.|Accuracy is important in this work.|B1|
+n|die|Intelligenz|–|intelligence|Intelligenz allein reicht nicht, man muss auch fleißig sein.|Intelligence alone isn't enough; you also have to work hard.|B1|
+n|das|Gewissen|–|conscience|Ich habe ein schlechtes Gewissen, weil ich nicht angerufen habe.|I have a guilty conscience because I didn't call.|B1|
+n|der|Schrecken|Schrecken|fright, scare|Das war ein großer Schrecken!|That was a big scare!|B1|
+n|die|Träne|Tränen|tear|Sie hatte Tränen in den Augen.|She had tears in her eyes.|B1|
+n|der|Abschied|Abschiede|farewell, goodbye|Der Abschied von meiner Familie war sehr schwer.|Saying goodbye to my family was very hard.|B1|
+n|das|Wiedersehen|Wiedersehen|reunion, seeing again|Wir freuen uns auf ein Wiedersehen im Sommer.|We look forward to seeing you again in summer.|B1|
+n|die|Gratulation|Gratulationen|congratulations|Herzliche Gratulation zum Geburtstag!|Many congratulations on your birthday!|B1|
+n|die|Verzeihung|–|forgiveness; excuse me|Verzeihung, ist dieser Platz noch frei?|Excuse me, is this seat free?|B1|
+n|der|Einfall|Einfälle|idea|Das ist ein guter Einfall!|That's a good idea!|B1|
+`);
+  cat("nature", "Nature & Environment", "Natur und Umwelt", "🌿", `
+n|der|Ozean|Ozeane|ocean|Der Pazifik ist der größte Ozean der Welt.|The Pacific is the largest ocean in the world.|B1|
+n|das|Insekt|Insekten|insect|Im Sommer gibt es viele Insekten im Garten.|In summer there are lots of insects in the garden.|B1|
+n|der|Pinguin|Pinguine|penguin|Im Zoo haben wir Pinguine gesehen.|We saw penguins at the zoo.|B1|
+n|das|Rind|Rinder|cow, cattle|Auf der Wiese stehen viele Rinder.|There are many cattle in the meadow.|A2|
+n|die|Muschel|Muscheln|shell; mussel|Die Kinder sammeln Muscheln am Strand.|The children collect shells on the beach.|B1|
+n|das|Holz|Hölzer|wood|Der Tisch ist aus Holz.|The table is made of wood.|B1|
+n|das|Gift|Gifte|poison|Dieser Pilz enthält ein starkes Gift.|This mushroom contains a strong poison.|B1|
+n|die|Katastrophe|Katastrophen|disaster|Das Hochwasser war eine Katastrophe für die Region.|The flood was a disaster for the region.|B1|
+n|die|Region|Regionen|region|Diese Region ist bekannt für ihren Wein.|This region is known for its wine.|B1|
+n|die|Himmelsrichtung|Himmelsrichtungen|point of the compass|Die vier Himmelsrichtungen sind Norden, Süden, Osten und Westen.|The four points of the compass are north, south, east and west.|B1|
+n|die|Fläche|Flächen|area, surface|Die Wohnung hat eine Fläche von 60 Quadratmetern.|The flat has an area of 60 square metres.|B1|
+n|die|Spur|Spuren|track, trace; lane|Der Hund folgt der Spur im Schnee.|The dog follows the track in the snow.|B1|
+`);
+  cat("numbers", "Numbers & Quantities", "Zahlen & Mengen", "🔢", `
+q||vierzehn||fourteen|Meine Tochter ist vierzehn Jahre alt.|My daughter is fourteen.|A1|
+q||fünfzehn||fifteen|Der Bus kommt in fünfzehn Minuten.|The bus comes in fifteen minutes.|A1|
+q||achtzehn||eighteen|Mit achtzehn hat sie den Führerschein gemacht.|She got her driving licence at eighteen.|A1|
+q||neunzehn||nineteen|Sie ist neunzehn und studiert Medizin.|She is nineteen and studies medicine.|A1|
+q||fünfundzwanzig||twenty-five|Ich warte schon fünfundzwanzig Minuten.|I've been waiting for twenty-five minutes.|A1|
+q||dreieinhalb||three and a half|Die Ausbildung dauert dreieinhalb Jahre.|The training lasts three and a half years.|B1|
+q||viermal||four times|Nehmen Sie die Tabletten viermal am Tag.|Take the tablets four times a day.|A2|
+a||vierte||fourth|Wir wohnen im vierten Stock.|We live on the fourth floor.|A1|
+a||fünfte||fifth|Heute ist der fünfte Mai.|Today is the fifth of May.|A1|
+n|die|Breite|Breiten|width|Der Schrank hat eine Breite von zwei Metern.|The wardrobe is two metres wide.|B1|
+n|die|Länge|Längen|length|Der Tisch hat eine Länge von 1,80 Metern.|The table is 1.80 metres long.|B1|
+n|die|Höhe|Höhen|height|Das Flugzeug fliegt in einer Höhe von 10 000 Metern.|The plane flies at a height of 10,000 metres.|B1|
+n|die|Distanz|Distanzen|distance|Die Distanz zwischen den beiden Städten ist nicht groß.|The distance between the two cities isn't big.|B1|
+`);
+  cat("time", "Time & Calendar", "Zeit & Kalender", "📅", `
+n|der|Beginn|–|start, beginning|Bitte kommen Sie zehn Minuten vor Beginn.|Please arrive ten minutes before the start.|B1|
+n|der|Schluss|Schlüsse|end|Zum Schluss wünscht uns der Lehrer ein schönes Wochenende.|At the end the teacher wishes us a nice weekend.|A2|
+n|die|Tageszeit|Tageszeiten|time of day|Zu jeder Tageszeit ist der Bahnhof voll.|The station is full at every time of day.|B1|
+n|der|Tagesablauf|Tagesabläufe|daily routine|Beschreiben Sie Ihren Tagesablauf.|Describe your daily routine.|B1|
+n|das|Jahrtausend|Jahrtausende|millennium|Wir leben im dritten Jahrtausend.|We live in the third millennium.|B1|
+n|das|Lebensjahr|Lebensjahre|year of (one's) life|Das Angebot gilt ab dem 18. Lebensjahr.|The offer applies from the age of 18.|B1|
+n|der|Montagmorgen|Montagmorgen|Monday morning|Am Montagmorgen ist immer viel Verkehr.|There's always a lot of traffic on Monday morning.|A2|
+n|der|Dienstagmorgen|Dienstagmorgen|Tuesday morning|Am Dienstagmorgen habe ich einen Arzttermin.|I have a doctor's appointment on Tuesday morning.|A2|
+n|der|Samstagmorgen|Samstagmorgen|Saturday morning|Am Samstagmorgen gehe ich auf den Markt.|On Saturday morning I go to the market.|A2|
+n|der|Samstagabend|Samstagabende|Saturday evening|Am Samstagabend gehen wir ins Kino.|On Saturday evening we're going to the cinema.|A2|
+n|der|Freitagnachmittag|Freitagnachmittage|Friday afternoon|Am Freitagnachmittag ist das Büro geschlossen.|The office is closed on Friday afternoon.|A2|
+`);
+  cat("celebrate", "Holidays & Celebrations", "Feste und Feiertage", "🎉", `
+n|die|Adventszeit|–|Advent (period before Christmas)|In der Adventszeit backen wir viele Plätzchen.|During Advent we bake lots of biscuits.|A2|
+n|das|Pfingsten|Pfingsten|Pentecost, Whitsun|An Pfingsten fahren wir zu meinen Großeltern.|At Whitsun we go to my grandparents'.|B1|
+`);
+  cat("emergency", "Emergencies & Safety", "Notfall & Sicherheit", "🚨", `
+n|die|Achtung|–|attention; caution|Achtung! Frisch gestrichen!|Caution! Wet paint!|A1|
+`);
+  cat("countries", "Countries & Languages", "Länder und Sprachen", "🌍", `
+n|das|Griechisch|–|Greek (language)|Sie spricht fließend Griechisch.|She speaks fluent Greek.|B1|
+a||griechisch||Greek|Ich esse gern griechischen Salat.|I like eating Greek salad.|B1|
+a||österreichisch||Austrian|Die österreichische Küche ist sehr bekannt.|Austrian cuisine is very well known.|A2|
+a||polnisch||Polish|Mein Kollege hat einen polnischen Pass.|My colleague has a Polish passport.|A2|
+a||ukrainisch||Ukrainian|In unserem Kurs sind drei ukrainische Frauen.|There are three Ukrainian women in our course.|B1|
+a||westafrikanisch||West African|Er kocht westafrikanisches Essen.|He cooks West African food.|B1|
+`);
+
+  // web/src/content/words_32.ts
+  cat("adj", "Adjectives", "Adjektive", "🎨", `
+a||absolut||absolute(ly)|Das ist absolut richtig.|That's absolutely right.|B1|
+a||abwechselnd||alternating, in turns|Wir putzen abwechselnd das Bad.|We take turns cleaning the bathroom.|B1|
+a||abwechslungsreich||varied|Die Arbeit ist sehr abwechslungsreich.|The work is very varied.|B1|
+a||abwesend||absent|Herr Meier ist heute abwesend.|Mr Meier is absent today.|B1|
+a||anwesend||present|Alle Schüler sind heute anwesend.|All the pupils are present today.|B1|
+a||alphabetisch||alphabetical|Die Namen stehen in alphabetischer Reihenfolge.|The names are in alphabetical order.|B1|
+a||alternativ||alternative|Gibt es eine alternative Lösung?|Is there an alternative solution?|B1|
+a||angeblich||supposedly, allegedly|Das Hotel war angeblich ausgebucht.|The hotel was supposedly fully booked.|B1|
+a||angemessen||appropriate, reasonable|Der Preis ist angemessen.|The price is reasonable.|B1|
+a||ausschließlich||exclusively, only|Der Parkplatz ist ausschließlich für Kunden.|The car park is exclusively for customers.|B1|
+a||automatisch||automatic(ally)|Die Tür öffnet sich automatisch.|The door opens automatically.|A2|
+a||befriedigend||satisfactory (school grade 3)|In Mathe hat er die Note „befriedigend“ bekommen.|In maths he got the grade "satisfactory".|B1|
+a||behindert||disabled|Der Eingang ist auch für behinderte Menschen geeignet.|The entrance is also suitable for disabled people.|B1|
+a||besondere||special|Heute ist ein besonderer Tag.|Today is a special day.|A2|
+a||bisherig||previous, up to now|Erzählen Sie von Ihren bisherigen Erfahrungen.|Tell us about your experience so far.|B1|
+a||cool||cool|Deine neue Jacke ist echt cool!|Your new jacket is really cool!|A2|
+a||dauerhaft||permanent, lasting|Wir suchen eine dauerhafte Lösung.|We're looking for a lasting solution.|B1|
+a||dauernd||constant(ly)|Das Telefon klingelt dauernd.|The phone keeps ringing.|B1|
+a||defekt||broken, faulty|Die Heizung ist defekt.|The heating is broken.|B1|
+a||dual||dual|In Deutschland gibt es die duale Ausbildung: Betrieb und Berufsschule.|In Germany there is dual training: company and vocational school.|B1|
+a||durcheinander||in a mess; confused|In meinem Zimmer ist alles durcheinander.|Everything's in a mess in my room.|B1|
+a||einheitlich||uniform, the same|Alle Mitarbeiter tragen einheitliche Kleidung.|All employees wear the same clothes.|B1|
+a||einig||agreed, in agreement|Wir sind uns einig.|We agree.|B1|
+a||einzeln||single, individual(ly)|Die Tomaten kann man auch einzeln kaufen.|You can also buy the tomatoes individually.|B1|
+a||elektronisch||electronic(ally)|Schicken Sie die Bewerbung bitte elektronisch.|Please send the application electronically.|B1|
+a||entschieden||decided, firm(ly)|Ich bin entschieden dagegen.|I'm firmly against it.|B1|
+a||entschlossen||determined|Sie ist fest entschlossen, die Prüfung zu bestehen.|She is determined to pass the exam.|B1|
+a||ernsthaft||serious(ly)|Denkst du ernsthaft darüber nach?|Are you seriously thinking about it?|B1|
+a||erwünscht||desired, welcome|Gute Englischkenntnisse sind erwünscht.|Good English skills are desirable.|B1|
+a||eventuell||possibly|Ich komme eventuell etwas später.|I might come a bit later.|B1|
+a||farbig||coloured, colourful|Die Kinder malen farbige Bilder.|The children paint colourful pictures.|B1|
+a||fett||fatty|Das Essen ist mir zu fett.|The food is too fatty for me.|A2|
+a||fällig||due|Die Miete ist am Ersten des Monats fällig.|The rent is due on the first of the month.|B1|
+a||gespannt||curious, excited (to see)|Ich bin gespannt, wie der Film endet.|I'm curious how the film ends.|B1|
+a||gewohnt||used to; usual|Ich bin es gewohnt, früh aufzustehen.|I'm used to getting up early.|B1|
+a||global||global|Der Klimawandel ist ein globales Problem.|Climate change is a global problem.|B1|
+a||goldgelb||golden yellow|Braten Sie die Zwiebeln, bis sie goldgelb sind.|Fry the onions until they are golden yellow.|B1|
+a||haltbar||long-lasting, keeps|Die Milch ist bis Freitag haltbar.|The milk keeps until Friday.|B1|
+a||illegal||illegal|Hier zu parken ist illegal.|Parking here is illegal.|B1|
+a||inbegriffen||included|Das Frühstück ist im Preis inbegriffen.|Breakfast is included in the price.|B1|
+a||individuell||individual(ly)|Der Trainer macht für jeden einen individuellen Plan.|The trainer makes an individual plan for everyone.|B1|
+a||intensiv||intensive(ly)|Ich lerne für die Prüfung sehr intensiv.|I'm studying very intensively for the exam.|B1|
+a||jetzig||current|Meine jetzige Wohnung ist zu klein.|My current flat is too small.|B1|
+a||konservativ||conservative|Mein Opa ist sehr konservativ.|My grandpa is very conservative.|B1|
+a||korrekt||correct|Ihre Antwort ist korrekt.|Your answer is correct.|B1|
+a||kritisch||critical|Sie sieht das Projekt sehr kritisch.|She is very critical of the project.|B1|
+a||kulturell||cultural(ly)|Die Stadt hat ein großes kulturelles Angebot.|The city has a lot to offer culturally.|A2|
+a||körperlich||physical(ly)|Die Arbeit ist körperlich anstrengend.|The work is physically demanding.|B1|
+a||liberal||liberal|Meine Eltern sind sehr liberal.|My parents are very liberal.|B1|
+a||mager||lean, low-fat|Ich esse am liebsten mageres Fleisch.|I prefer eating lean meat.|B1|
+a||maximal||maximum|Der Aufzug ist für maximal sechs Personen.|The lift is for a maximum of six people.|B1|
+a||minimal||minimal|Der Unterschied ist minimal.|The difference is minimal.|B1|
+a||nüchtern||on an empty stomach; sober|Zur Blutabnahme müssen Sie nüchtern kommen.|You have to come on an empty stomach for the blood test.|B1|
+a||offenbar||apparently|Er hat offenbar keine Zeit.|He apparently has no time.|B1|
+a||parallel||parallel|Die beiden Straßen laufen parallel.|The two streets run parallel.|B1|
+a||passiv||passive|Sie ist im Unterricht oft sehr passiv.|She is often very passive in class.|B1|
+a||populär||popular|Das Spiel ist bei Kindern sehr populär.|The game is very popular with children.|B1|
+a||prima||great|Das ist eine prima Idee!|That's a great idea!|A2|
+a||quer||across, crosswise|Das Auto steht quer auf der Straße.|The car is standing across the road.|B1|
+a||regional||regional|Wir kaufen gern regionale Produkte.|We like buying regional products.|B1|
+a||reif||ripe; mature|Die Bananen sind noch nicht reif.|The bananas aren't ripe yet.|B1|
+a||rein||pure|Der Pullover ist aus reiner Wolle.|The jumper is made of pure wool.|B1|
+a||relativ||relative(ly)|Die Wohnung ist relativ günstig.|The flat is relatively cheap.|B1|
+a||schief||crooked, not straight|Das Bild hängt schief.|The picture is hanging crooked.|B1|
+a||schuldig||guilty; owing|Ich bin dir noch zehn Euro schuldig.|I still owe you ten euros.|B1|
+a||senkrecht||vertical|Schreiben Sie die Wörter senkrecht untereinander.|Write the words vertically one below the other.|B1|
+a||waagerecht||horizontal|Die Linie muss waagerecht sein.|The line must be horizontal.|B1|
+a||sichtbar||visible|Der Fehler ist kaum sichtbar.|The mistake is barely visible.|B1|
+a||spitz||pointed, sharp|Pass auf, das Messer ist sehr spitz!|Careful, the knife has a very sharp point!|B1|
+a||statistisch||statistical(ly)|Statistisch gesehen leben Frauen länger als Männer.|Statistically, women live longer than men.|B1|
+a||stumm||silent, mute|Er saß stumm am Tisch.|He sat silently at the table.|B1|
+a||stundenlang||for hours|Sie telefoniert stundenlang mit ihrer Freundin.|She talks on the phone with her friend for hours.|B1|
+a||stündlich||hourly|Der Bus fährt stündlich.|The bus runs hourly.|B1|
+a||sämtlich||all|Sämtliche Unterlagen sind in der Mappe.|All the documents are in the folder.|B1|
+a||taub||deaf; numb|Mein Opa ist auf einem Ohr taub.|My grandpa is deaf in one ear.|B1|
+a||theoretisch||theoretical(ly)|Theoretisch ist das möglich.|Theoretically that's possible.|B1|
+a||tödlich||deadly, fatal|Der Unfall war leider tödlich.|Unfortunately the accident was fatal.|B1|
+a||umgekehrt||reverse; the other way round|Es ist genau umgekehrt.|It's exactly the other way round.|B1|
+a||ungewöhnlich||unusual|Für Dezember ist das Wetter ungewöhnlich warm.|The weather is unusually warm for December.|B1|
+a||unheimlich||creepy; incredibly|Der Wald ist nachts unheimlich.|The forest is creepy at night.|B1|
+a||ursprünglich||original(ly)|Ursprünglich wollten wir nach Italien fahren.|Originally we wanted to go to Italy.|B1|
+a||verfügbar||available|Der Artikel ist leider nicht mehr verfügbar.|Unfortunately the item is no longer available.|B1|
+a||vergeblich||in vain|Ich habe vergeblich auf den Bus gewartet.|I waited for the bus in vain.|B1|
+a||vergnügt||cheerful(ly)|Die Kinder spielen vergnügt im Garten.|The children are playing happily in the garden.|B1|
+a||verpflichtet||obliged|Sie sind verpflichtet, den Unfall zu melden.|You are obliged to report the accident.|B1|
+a||violett||violet, purple|Sie trägt ein violettes Kleid.|She is wearing a purple dress.|B1|
+a||virtuell||virtual|Wir machen einen virtuellen Rundgang durch das Museum.|We take a virtual tour of the museum.|B1|
+a||voraussichtlich||expected(ly)|Der Zug kommt voraussichtlich zehn Minuten später.|The train is expected to arrive ten minutes late.|B1|
+a||vorläufig||temporary, for now|Das ist nur eine vorläufige Lösung.|That's only a temporary solution.|B1|
+a||wahnsinnig||insane; incredibly|Ich habe mich wahnsinnig gefreut.|I was incredibly happy.|B1|
+a||wertlos||worthless|Der alte Ring ist leider wertlos.|Unfortunately the old ring is worthless.|B1|
+a||zahlreich||numerous|Zahlreiche Gäste kamen zur Eröffnung.|Numerous guests came to the opening.|B1|
+a||zusätzlich||additional(ly)|Für das Gepäck zahlen Sie zusätzlich 20 Euro.|You pay an additional 20 euros for the luggage.|B1|
+a||äußerlich||external(ly)|Die Creme ist nur zur äußerlichen Anwendung.|The cream is for external use only.|B1|
+a||überglücklich||overjoyed|Sie ist überglücklich über die Zusage.|She is overjoyed about the acceptance.|B1|
+`);
+  cat("adv", "Adverbs", "Adverbien", "⏱️", `
+d||abwärts||downwards, downhill|Der Weg geht jetzt abwärts.|The path goes downhill now.|B1|
+d||aufwärts||upwards, uphill|Ab morgen geht es mit dem Wetter wieder aufwärts.|From tomorrow the weather will improve again.|B1|
+d||auseinander||apart|Die beiden Häuser liegen weit auseinander.|The two houses are far apart.|B1|
+d||außen||outside|Von außen sieht das Haus klein aus.|From outside the house looks small.|B1|
+d||innen||inside|Innen ist das Haus sehr modern.|Inside, the house is very modern.|B1|
+d||beinahe||almost|Ich habe beinahe den Zug verpasst.|I almost missed the train.|B1|
+d||dagegen||against it|Ich habe nichts dagegen.|I don't mind.|B1|
+d||daneben||next to it|Das ist die Post, und daneben ist die Bank.|That's the post office, and next to it is the bank.|A1|
+d||darin||in it|Hier ist die Kiste. Darin sind alte Bücher.|Here's the box. There are old books in it.|B1|
+d||drin||inside (in it)|Ist noch Milch drin?|Is there still milk in it?|B1|
+d||drittens||thirdly|Drittens ist die Wohnung zu teuer.|Thirdly, the flat is too expensive.|B1|
+d||viertens||fourthly|Viertens: Trinken Sie abends keinen Kaffee.|Fourthly: don't drink coffee in the evening.|B1|
+d||fünftens||fifthly|Fünftens: Bewegen Sie sich am Tag genug.|Fifthly: get enough exercise during the day.|B1|
+d||ebenso||just as, likewise|Mein Bruder ist ebenso groß wie ich.|My brother is just as tall as me.|B1|
+d||eher||rather; earlier|Ich trinke eher Tee als Kaffee.|I'd rather drink tea than coffee.|B1|
+d||heim||home(wards)|Nach der Party gehen wir heim.|After the party we go home.|B1|
+d||hinein||in, into (away from the speaker)|Die Tür ist offen, geh einfach hinein.|The door's open, just go in.|B1|
+d||hinterher||afterwards; behind|Erst arbeiten wir, hinterher gehen wir essen.|First we work, afterwards we go out to eat.|B1|
+d||insgesamt||in total|Das kostet insgesamt 45 Euro.|That costs 45 euros in total.|B1|
+d||je||each, per; ever|Die Karten kosten je zehn Euro.|The tickets cost ten euros each.|B1|
+d||jeweils||each time, in each case|Der Kurs findet jeweils montags statt.|The course takes place on Mondays each week.|B1|
+d||kürzlich||recently|Ich habe kürzlich einen alten Freund getroffen.|I recently met an old friend.|B1|
+d||meinetwegen||as far as I'm concerned, fine by me|Meinetwegen können wir auch später gehen.|We can go later too, as far as I'm concerned.|B1|
+d||minus||minus|Draußen sind es minus fünf Grad.|It's minus five degrees outside.|B1|
+d||plus||plus|Zwei plus drei ist fünf.|Two plus three is five.|B1|
+d||miteinander||with each other|Die Kinder spielen gern miteinander.|The children like playing with each other.|B1|
+d||voneinander||from each other|Wir haben lange nichts voneinander gehört.|We haven't heard from each other for a long time.|B1|
+d||untereinander||among themselves|Die Eltern sprechen untereinander Deutsch.|The parents speak German among themselves.|B1|
+d||mitten||in the middle|Das Hotel liegt mitten in der Stadt.|The hotel is right in the middle of the city.|B1|
+d||nebenbei||on the side|Sie studiert und arbeitet nebenbei in einem Café.|She studies and works in a café on the side.|B1|
+d||nochmals||once again|Vielen Dank nochmals für Ihre Hilfe!|Thanks again for your help!|B1|
+d||nun||now|Was machen wir nun?|What do we do now?|B1|
+d||rückwärts||backwards|Er fährt rückwärts in die Garage.|He reverses into the garage.|B1|
+d||vorwärts||forwards|Bitte gehen Sie ein Stück vorwärts.|Please move forward a little.|A2|
+d||spätestens||at the latest|Ich bin spätestens um acht zu Hause.|I'll be home by eight at the latest.|B1|
+d||voraus||ahead|Geht schon mal voraus, ich komme gleich!|Go on ahead, I'll be right there!|B1|
+d||vorn||at the front|Im Bus sitze ich gern vorn.|I like sitting at the front on the bus.|B1|
+d||weiter||further, on|Wir müssen noch zwei Kilometer weiter.|We have to go another two kilometres.|A1|
+d||werktags||on weekdays|Die Apotheke ist werktags bis 19 Uhr geöffnet.|The pharmacy is open until 7 p.m. on weekdays.|B1|
+d||vorbei||over, past|Der Sommer ist vorbei.|Summer is over.|A2|
+d||bloß||only, just|Ich habe bloß zehn Euro dabei.|I've only got ten euros on me.|B1|
+d||eben||just (now); simply|Ich bin eben nach Hause gekommen.|I've just come home.|B1|
+d||gar||at all (gar nicht)|Das ist gar nicht schwer.|That's not difficult at all.|B1|
+d||zumindest||at least|Zumindest regnet es nicht.|At least it isn't raining.|B1|
+d||zunächst||first (of all)|Zunächst müssen Sie das Formular ausfüllen.|First you have to fill in the form.|B1|
+d||wohl||probably|Er ist wohl krank.|He's probably ill.|B1|
+`);
+  cat("small", "Small Words", "Kleine Wörter", "🧷", `
+w||weshalb||why|Weshalb bist du so spät?|Why are you so late?|B1|
+w||wieso||why|Wieso hast du nicht angerufen?|Why didn't you call?|B1|
+w||worum||what … about|Worum geht es in dem Film?|What is the film about?|B1|
+w||worüber||what … about|Worüber sprecht ihr?|What are you talking about?|B1|
+w||außerhalb||outside (of)|Wir wohnen außerhalb der Stadt.|We live outside the city.|A2|
+w||innerhalb||within|Bitte antworten Sie innerhalb einer Woche.|Please reply within a week.|A2|
+w||einschließlich||including|Der Preis ist einschließlich Frühstück.|The price includes breakfast.|B1|
+w||derselbe||the same|Wir haben denselben Lehrer.|We have the same teacher.|B1|
+w||irgendein||some, any|Hast du irgendeine Idee?|Do you have any idea?|B1|
+w||solche||such, like that|Solche Schuhe trage ich nicht.|I don't wear shoes like that.|B1|
+w||halt||just (that's how it is)|Das ist halt so.|That's just how it is.|B1|
+`);
+  cat("link", "Linking Words", "Konnektoren", "🔗", `
+c||desto||the (more) … the|Je früher wir losfahren, desto besser.|The earlier we leave, the better.|B1|
+c||umso||all the (more)|Je länger ich warte, umso nervöser werde ich.|The longer I wait, the more nervous I get.|B1|
+c||statt||instead of|Statt Kaffee trinke ich heute Tee.|Instead of coffee I'm drinking tea today.|B1|
+c||soviel||as far as|Soviel ich weiß, ist er im Urlaub.|As far as I know, he's on holiday.|B1|
+`);
+  cat("phrases", "Everyday Phrases", "Redewendungen", "💬", `
+p||Prost!||Cheers!|Prost! Auf deine Gesundheit!|Cheers! To your health!|A2|
+p||vor allem||above all, especially|Ich mag Obst, vor allem Äpfel.|I like fruit, especially apples.|B1|
+p||Bescheid geben||to let someone know|Gib mir bitte Bescheid, wenn du ankommst.|Please let me know when you arrive.|B1|
+`);
+  cat("verbs", "Common Verbs", "Wichtige Verben", "🏃", `
+v||tun||to do|Was kann ich für Sie tun?|What can I do for you?|A1|
+v||klingen||to sound|Das klingt gut!|That sounds good!|A2|
+v||spazieren||to stroll (spazieren gehen = to go for a walk)|Wir gehen im Park spazieren.|We go for a walk in the park.|A2|
+v||achten||to pay attention (auf = to)|Achten Sie bitte auf Ihr Gepäck.|Please keep an eye on your luggage.|B1|
+v||analysieren||to analyse|Im Labor wird das Blut analysiert.|The blood is analysed in the lab.|B1|
+v||befragen||to question, to survey|Die Stadt hat 1000 Bürger befragt.|The city surveyed 1,000 citizens.|B1|
+v||behindern||to obstruct, to hinder|Das falsch geparkte Auto behindert den Verkehr.|The badly parked car is obstructing the traffic.|B1|
+v||beschränken||to limit|Die Teilnehmerzahl ist auf zwölf beschränkt.|The number of participants is limited to twelve.|B1|
+v||beschäftigen||to employ; to keep busy|Die Firma beschäftigt 200 Mitarbeiter.|The company employs 200 people.|B1|
+v||bloggen||to blog|Sie bloggt über ihre Reisen.|She blogs about her travels.|B1|
+v||campen||to camp|Im Sommer campen wir am See.|In summer we go camping by the lake.|B1|
+v||checken||to check|Ich checke kurz meine E-Mails.|I'll quickly check my emails.|B1|
+v||dienen||to serve (as)|Der Raum dient als Büro.|The room serves as an office.|B1|
+v||donnern||to thunder|Es blitzt und donnert.|There's lightning and thunder.|B1|
+v||ehren||to honour|Die Stadt ehrt den Sportler mit einem Preis.|The city honours the athlete with a prize.|B1|
+v||erfordern||to require|Die Arbeit erfordert viel Geduld.|The work requires a lot of patience.|B1|
+v||faxen||to fax|Können Sie mir das Dokument faxen?|Can you fax me the document?|B1|
+v||flüchten||to flee|Viele Menschen flüchten vor dem Krieg.|Many people are fleeing from the war.|B1|
+v||gebären||to give birth|Sie hat ein gesundes Kind geboren.|She gave birth to a healthy child.|B1|
+v||genügen||to be enough|Zwei Stunden genügen.|Two hours are enough.|B1|
+v||gleichen||to resemble|Die Zwillinge gleichen sich sehr.|The twins look very alike.|B1|
+v||hageln||to hail|Gestern hat es stark gehagelt.|It hailed heavily yesterday.|B1|
+v||hinterlassen||to leave (behind)|Bitte hinterlassen Sie eine Nachricht.|Please leave a message.|B1|
+v||jobben||to work (a casual job)|In den Ferien jobbt er im Supermarkt.|In the holidays he works in the supermarket.|B1|
+v||klagen||to complain|Mein Nachbar klagt immer über das Wetter.|My neighbour always complains about the weather.|B1|
+v||konsumieren||to consume|Wir konsumieren zu viel Zucker.|We consume too much sugar.|B1|
+v||langen||to be enough (informal)|Das Geld langt nicht für eine neue Waschmaschine.|The money isn't enough for a new washing machine.|B1|
+v||mailen||to email|Ich maile dir die Fotos heute Abend.|I'll email you the photos this evening.|B1|
+v||nützen||to be of use|Das nützt mir nichts.|That's no use to me.|B1|
+v||realisieren||to carry out, to make happen|Wir wollen das Projekt nächstes Jahr realisieren.|We want to carry out the project next year.|B1|
+v||reizen||to irritate; to tempt|Der Rauch reizt meine Augen.|The smoke irritates my eyes.|B1|
+v||schalten||to switch; to change (gear)|Die Ampel schaltet auf Rot.|The traffic light changes to red.|B1|
+v||siegen||to win|Unsere Mannschaft hat 3:1 gesiegt.|Our team won 3-1.|B1|
+v||stinken||to stink|Der Müll stinkt.|The rubbish stinks.|B1|
+v||stoppen||to stop|Die Polizei stoppt das Auto.|The police stop the car.|B1|
+v||streuen||to sprinkle; to grit|Im Winter streuen wir Salz auf den Weg.|In winter we put salt on the path.|B1|
+v||tauchen||to dive|Im Urlaub sind wir im Meer getaucht.|On holiday we went diving in the sea.|B1|
+v||testen||to test|Ich teste das neue Handy.|I'm testing the new phone.|B1|
+v||transportieren||to transport|Der Lkw transportiert Obst nach Hamburg.|The lorry transports fruit to Hamburg.|B1|
+v||treiben||to do (sport); to drive|Treibst du Sport?|Do you do any sport?|B1|
+v||täuschen||to deceive|Der Schein kann täuschen.|Appearances can be deceptive.|B1|
+v||unterlassen||to refrain from|Bitte unterlassen Sie das Rauchen.|Please refrain from smoking.|B1|
+v||untersagen||to forbid|Das Fotografieren ist im Museum untersagt.|Taking photos is forbidden in the museum.|B1|
+v||unterstreichen||to underline|Unterstreichen Sie die wichtigen Wörter.|Underline the important words.|B1|
+v||verbiegen||to bend|Bei dem Unfall hat sich das Vorderrad verbogen.|The front wheel got bent in the accident.|B1|
+v||vergehen||to pass (time)|Die Zeit vergeht so schnell!|Time passes so quickly!|B1|
+v||verpflegen||to feed, to cater for|Die Gäste werden im Hotel gut verpflegt.|The guests are well fed at the hotel.|B1|
+v||vertreten||to stand in for|Während des Urlaubs vertritt mich meine Kollegin.|My colleague stands in for me during my holiday.|B1|
+v||verurteilen||to sentence, to condemn|Das Gericht hat den Mann zu zwei Jahren verurteilt.|The court sentenced the man to two years.|B1|
+v||verzichten||to do without (auf)|Ich verzichte auf Zucker im Kaffee.|I do without sugar in my coffee.|B1|
+v||wenden||to turn (over)|Wenden Sie das Fleisch nach fünf Minuten.|Turn the meat after five minutes.|B1|
+v||wetten||to bet|Ich wette, er kommt wieder zu spät.|I bet he'll be late again.|B1|
+v||überfahren||to run over|Fast hätte das Auto eine Katze überfahren.|The car almost ran over a cat.|B1|
+v||übertreiben||to exaggerate|Du übertreibst!|You're exaggerating!|B1|
+`);
+  cat("sep", "Separable Verbs", "Trennbare Verben", "✂️", `
+v||abfliegen||to take off, to depart (plane)|Unser Flugzeug fliegt um 7 Uhr ab.|Our plane departs at 7 o'clock.|A2|
+v||abhängen||to depend (von = on)|Das hängt vom Wetter ab.|That depends on the weather.|B1|
+v||abhören||to listen to (with a stethoscope)|Die Ärztin hört meine Lunge ab.|The doctor listens to my lungs.|B1|
+v||abmachen||to agree, to arrange|Wir haben abgemacht, dass wir uns um acht treffen.|We agreed to meet at eight.|B1|
+v||abstellen||to put down; to turn off|Am Dienstag wird das Wasser abgestellt.|On Tuesday the water will be turned off.|A2|
+v||anschaffen||to buy, to get (something big)|Wir wollen uns einen Hund anschaffen.|We want to get a dog.|B1|
+v||anschneiden||to cut (the first slice of)|Wer schneidet den Kuchen an?|Who's going to cut the cake?|B1|
+v||anwenden||to use, to apply|Wenden Sie die Creme zweimal am Tag an.|Apply the cream twice a day.|B1|
+v||aufführen||to perform|Die Schüler führen ein Theaterstück auf.|The pupils are performing a play.|B1|
+v||aufhalten||to hold up, to keep|Ich will Sie nicht lange aufhalten.|I don't want to keep you long.|B1|
+v||auflösen||to dissolve|Lösen Sie die Tablette in einem Glas Wasser auf.|Dissolve the tablet in a glass of water.|B1|
+v||ausbilden||to train|Die Firma bildet jedes Jahr fünf junge Leute aus.|The company trains five young people every year.|B1|
+v||ausladen||to unload|Wir laden die Kartons aus dem Auto aus.|We unload the boxes from the car.|A2|
+v||ausstellen||to issue; to exhibit|Das Bürgeramt stellt den neuen Ausweis aus.|The citizens' office issues the new ID card.|B1|
+v||einatmen||to breathe in|Atmen Sie bitte tief ein.|Please breathe in deeply.|B1|
+v||entgegenkommen||to come towards; to meet halfway|Der Vermieter ist uns beim Preis entgegengekommen.|The landlord met us halfway on the price.|B1|
+v||festsetzen||to set, to fix|Die Stadt setzt die Gebühren fest.|The city sets the fees.|B1|
+v||feststehen||to be certain, to be fixed|Der Termin steht schon fest.|The date is already fixed.|B1|
+v||fortsetzen||to continue|Nach der Pause setzen wir den Unterricht fort.|After the break we continue the lesson.|B1|
+v||herstellen||to produce, to make|Die Firma stellt Möbel her.|The company makes furniture.|B1|
+v||hinfahren||to drive there, to go there|Das Konzert ist in Leipzig. Wir fahren zusammen hin.|The concert is in Leipzig. We'll go there together.|A2|
+v||hinkommen||to get there|Ich weiß nicht, wie ich da hinkomme.|I don't know how to get there.|B1|
+v||krankschreiben||to sign off sick|Die Ärztin schreibt mich bis Freitag krank.|The doctor signs me off sick until Friday.|B1|
+v||nachschauen||to look, to check|Ich schaue mal im Kalender nach.|I'll have a look in my calendar.|B1|
+v||umgehen||to deal with (mit), to handle|Sie kann gut mit Kindern umgehen.|She's good with children.|B1|
+v||wegrutschen||to slip (away)|Auf dem Eis ist mir der Fuß weggerutscht.|My foot slipped on the ice.|B1|
+v||weitergehen||to go on, to continue|Nach der Pause geht es weiter.|We continue after the break.|A2|
+v||wiederkommen||to come back|Kommen Sie bitte morgen wieder.|Please come back tomorrow.|A2|
+v||zugehen||to close; to go towards|Die Tür geht nicht richtig zu.|The door doesn't close properly.|B1|
+v||zurückbringen||to bring back|Ich bringe die Bücher morgen zurück.|I'll bring the books back tomorrow.|A2|
+v||zurückerstatten||to refund|Wir erstatten Ihnen den Betrag zurück.|We'll refund you the amount.|B1|
+v||zustellen||to deliver (post)|Das Paket wurde gestern zugestellt.|The parcel was delivered yesterday.|B1|
+v||zuwinken||to wave at|Sie winkt mir vom Fenster aus zu.|She waves to me from the window.|A2|
+`);
+  cat("refl", "Reflexive Verbs", "Reflexive Verben", "🪞", `
+v||sich amüsieren||to have fun|Auf der Party haben wir uns gut amüsiert.|We had a great time at the party.|B1|
+v||sich anschnallen||to fasten one's seat belt|Bitte schnallen Sie sich an.|Please fasten your seat belt.|B1|
+v||sich beteiligen||to take part (an = in)|Alle Nachbarn beteiligen sich am Straßenfest.|All the neighbours take part in the street party.|B1|
+v||sich hineinversetzen||to put oneself in someone's shoes|Versuch dich mal in meine Lage hineinzuversetzen.|Try to put yourself in my position.|B1|
+v||sich nähern||to approach|Ein Gewitter nähert sich.|A thunderstorm is approaching.|B1|
+v||sich weigern||to refuse|Er weigert sich, das Formular zu unterschreiben.|He refuses to sign the form.|B1|
+`);
+
   // web/src/content/parse.ts
   var WORDS = [];
   CATEGORIES.forEach((c) => {
@@ -7585,6 +8498,7 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
         ["Ihr Team vom Frischmarkt", "Your Frischmarkt team"]
       ],
       g: {
+        "Liebe@0": ["lieb", "Dear (in letters: Liebe … to women or a group, Lieber … to a man)"],
         "Kundinnen": ["die Kundin", "customer (woman) · Kundinnen und Kunden = customers"],
         "Kunden": ["der Kunde", "customer"],
         "Öffnungszeiten": ["die Öffnungszeit", "opening hours"],
@@ -7875,6 +8789,7 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
         ["Katrin Vogel, Klassenlehrerin", "Katrin Vogel, class teacher"]
       ],
       g: {
+        "Liebe@0": ["lieb", "Dear (in letters: Liebe … to women or a group, Lieber … to a man)"],
         "Eltern": ["die Eltern", "parents"],
         "3b": ["3b", "the name of the class (year 3, class b)"],
         "Ausflug": ["der Ausflug", "trip, outing"],
@@ -8608,6 +9523,7 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
         ["Liebe Grüße, deine Jana", "Love, Jana"]
       ],
       g: {
+        "Liebe@13": ["lieb", "kind (Liebe Grüße = best wishes)"],
         "Liebe@0": ["lieb", "Dear (to a woman)"],
         "Entschuldige": ["entschuldigen", "sorry (to a friend)"],
         "erst@1": ["erst", "only (erst heute = only today)"],
@@ -9082,6 +9998,8 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
         ["Bis bald und liebe Grüße, Sofia", "See you soon, love, Sofia"]
       ],
       g: {
+        "Liebe@0": ["lieb", "Dear (in letters: Liebe … to women or a group, Lieber … to a man)"],
+        "Liebe@8": ["lieb", "dear (to a woman)"],
         "heiraten": ["heiraten", "to get married"],
         "Trauung": ["die Trauung", "wedding ceremony"],
         "Standesamt": ["das Standesamt", "registry office"],
@@ -13911,8 +14829,8 @@ a||zärtlich||tender, affectionate|Die Mutter streichelt zärtlich ihr Baby.|The
   var logo_svg_default = '<defs>\n  <linearGradient id="flag" x1="0" y1="0" x2="0" y2="1">\n    <stop offset="0" stop-color="#1A1A1A"/><stop offset=".33" stop-color="#1A1A1A"/>\n    <stop offset=".33" stop-color="#DD1F26"/><stop offset=".64" stop-color="#DD1F26"/>\n    <stop offset=".64" stop-color="#F7C21B"/><stop offset="1" stop-color="#F2A900"/>\n  </linearGradient>\n  <linearGradient id="dflag" x1="0" y1="0" x2="0" y2="1">\n    <stop offset="0" stop-color="#1A1A1A"/><stop offset=".36" stop-color="#1A1A1A"/>\n    <stop offset=".36" stop-color="#DD1F26"/><stop offset=".68" stop-color="#DD1F26"/>\n    <stop offset=".68" stop-color="#F2B705"/><stop offset="1" stop-color="#F2B705"/>\n  </linearGradient>\n  <linearGradient id="curl" x1="0" y1="0" x2="1" y2="1">\n    <stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#E9A800"/>\n  </linearGradient>\n  <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#000" flood-opacity=".18"/></filter>\n</defs>\n<!-- calendar body + speech tail, white page with flag-coloured frame -->\n<path d="M44 44h112a14 14 0 0 1 14 14v84l-22 22H78l-26 20 4-20h-12a14 14 0 0 1-14-14V58a14 14 0 0 1 14-14z"\n      fill="#FFFFFF" stroke="url(#flag)" stroke-width="9" stroke-linejoin="round"/>\n<!-- black header band -->\n<path d="M44 44h112a14 14 0 0 1 14 14v12H30V58a14 14 0 0 1 14-14z" fill="#1A1A1A"/>\n<!-- page curl -->\n<path d="M147 165.5l24.5-24.5c-9 0-16.5 2.5-20.5 7s-5 10-4 17.5z" fill="url(#curl)" filter="url(#sh)"/><path d="M151 161.5c0-5 1.5-9 4.5-12s7-4.5 12-4.5" fill="none" stroke="#FFF6C8" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>\n<!-- binder rings -->\n<circle cx="74" cy="58" r="6" fill="#FFFFFF"/><circle cx="126" cy="58" r="6" fill="#FFFFFF"/>\n<rect x="70.5" y="30" width="7" height="30" rx="3.5" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="2"/>\n<rect x="122.5" y="30" width="7" height="30" rx="3.5" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="2"/>\n<!-- wordmark -->\n<text x="100" y="117" text-anchor="middle" font-family="J" font-weight="800" font-size="31" letter-spacing="-0.8"><tspan fill="url(#dflag)">D</tspan><tspan fill="#1A1A1A">eutsch</tspan></text>\n<text x="100" y="142" text-anchor="middle" font-family="J" font-weight="700" font-size="20" fill="#1A1A1A">daily</text>\n';
 
   // web/src/core/config.ts
-  var CONTENT_VERSION = 50;
-  var CONTENT_DATE = "2026-12-21";
+  var CONTENT_VERSION = 51;
+  var CONTENT_DATE = "2026-12-24";
   var LOGO_SVG = logo_svg_default;
   var HOME_CARDS = ["hWotd", "hTip", "hExam"];
   var APP = {
@@ -15537,12 +16455,12 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     if (!g || !g.length) return "";
     return g.map(([gd, pl]) => gd === "pl" ? `<div class="dGen"><span class="g-die"><span class="art">die</span> ${esc(r[0])}</span> <small>plural only</small></div>` : `<div class="dGen"><span class="g-${DICT_ART[gd]}"><span class="art">${DICT_ART[gd]}</span> ${esc(r[0])}</span>${pl ? ` <small>· plural: die ${esc(pl)}</small>` : ` <small>· no plural</small>`}</div>`).join("");
   }
-  function dictCard({ r, how }) {
+  function dictCard({ r, how }, saveBtn = false) {
     const art = r[1] === "n" && r[2] && r[2][0] ? DICT_ART[r[2][0][0]] : "";
     const head = r[1] === "n" && r[2] && r[2].length ? dictGenders(r) : `<div class="dGen"><b>${esc(r[0])}</b></div>`;
     return `<div class="dcard ${art && r[2][0][0] !== "pl" ? "b-" + art : ""}"><div class="row" style="align-items:flex-start"><div class="grow">
       <div class="typ">${DICT_POS[r[1]] || ""}${how ? ` · <i>${esc(DICT_Q)}</i> is a form of <b>${esc(r[0])}</b>` : ""}</div>${head}</div>
-      <button class="spk" ${act("click", ["speakDe", String(r[0])])} aria-label="Listen">🔊</button></div>
+      <button class="spk" ${act("click", ["speakDe", String(r[0])])} aria-label="Listen">🔊</button>${saveBtn ? dictSaveBtn(r, art) : ""}</div>
     ${r[5] ? `<div class="dWarn">⚠️ Offensive word. Don't use it; it is listed so you can understand it.</div>` : ""}
     <ol class="dSenses">${r[3].map((s) => `<li>${esc(s)}</li>`).join("")}</ol></div>`;
   }
@@ -15587,10 +16505,30 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     if (seq !== DICT_SEQ || !$("#dres")) return;
     let h = "";
     if (res.app.length) h += `<div class="sec">In the app</div>` + res.app.map(dictAppCard).join("");
-    if (res.de.length) h += `<div class="sec">Dictionary</div>` + res.de.slice(0, 15).map(dictCard).join("");
-    if (res.en.length) h += `<div class="sec">English → German${res.enTerm ? ` · “${esc(res.enTerm)}”` : ""}</div>` + res.en.slice(0, 10).map(dictCard).join("");
+    if (res.de.length) h += `<div class="sec">Dictionary</div>` + res.de.slice(0, 15).map((x) => dictCard(x, true)).join("");
+    if (res.en.length) h += `<div class="sec">English → German${res.enTerm ? ` · “${esc(res.enTerm)}”` : ""}</div>` + res.en.slice(0, 10).map((x) => dictCard(x, true)).join("");
     box.innerHTML = h || `<div class="empty"><div class="e">🔍</div>No results for “${esc(DICT_Q)}”.<br>Check the spelling, or try the base form (e.g. <i>gehen</i> instead of <i>ging</i>).</div>`;
     box.insertAdjacentHTML("beforeend", dictCredit());
+  }
+  var dictKey = (r, art) => dictNorm(art && art !== "pl" ? `${art} ${r[0]}` : r[0]);
+  function dictSaveBtn(r, art) {
+    if (rdApp(r[0]).length) return "";
+    const on = !!(ST.storyWords && ST.storyWords[dictKey(r, art)]);
+    return `<button class="bm ${on ? "on" : ""}" data-dw="${esc(r[0])}" data-dart="${esc(art && art !== "pl" ? art : "")}" data-den="${esc(r[3].slice(0, 2).join("; "))}" ${act("click", ["dictSave", THIS])} aria-label="Bookmark word">${ICON.star}</button>`;
+  }
+  function dictSave(btn) {
+    const d = btn.dataset, base = d.dart ? `${d.dart} ${d.dw}` : d.dw, k = dictNorm(base);
+    ST.storyWords = ST.storyWords || {};
+    if (ST.storyWords[k]) {
+      delete ST.storyWords[k];
+      toast("Bookmark removed");
+    } else {
+      ST.storyWords[k] = { at: Date.now(), w: d.dw, base, en: d.den, de: "", deEn: "", story: null };
+      toast("Word bookmarked ⭐");
+      SFX.pop();
+    }
+    save();
+    btn.classList.toggle("on", !!ST.storyWords[k]);
   }
   function dictInput(el) {
     clearTimeout(DICT_TIMER);
@@ -15643,7 +16581,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
   var blurOnEnter = (ev, el) => {
     if (ev.key === "Enter") el.blur();
   };
-  expose({ blurOnEnter, dictSearch, dictLearn, dictInput, dictClear, dictTry, dictAbout });
+  expose({ blurOnEnter, dictSearch, dictLearn, dictInput, dictClear, dictTry, dictAbout, dictSave });
 
   // web/src/features/reading.ts
   var RD_LV = ["A1", "A2", "B1"];
@@ -15720,7 +16658,72 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     ${answered ? `<div class="card rdEnd"><div class="rdScore">${score} / ${r.q.length} correct</div>
       ${prev && (prev.of || (r.hard ? 6 : 3)) < r.q.length ? `<div class="sub">New questions in this story: you earn <b>+${(r.q.length - (prev.of || (r.hard ? 6 : 3))) * XP.correct} points</b>.</div>` : prev ? `<div class="sub">You read this story before. Points are only given the first time.</div>` : `<div class="sub">Well done! You earn <b>+${rdPoints(score)} points</b>.</div>`}
       <button class="btn gold full" style="margin-top:12px" ${act("click", ["rdFinish"])}>${prev ? "Back to stories" : "Finish story"}</button></div>` : ""}
+    ${storyWordsBox(c, r)}
     <p class="dCredit">Stories written for Deutsch Daily.</p></div>`;
+  }
+  var NOTES = READING_COMMON;
+  var NAMES = READING_NAMES;
+  async function storyWordList(r) {
+    if (r._w) return r._w;
+    const seen = /* @__PURE__ */ new Set(), out = [];
+    const pick = (l, noun) => l.filter((x) => x.type === "n" === noun)[0];
+    const find = async (q, noun) => {
+      let w = pick(rdApp(q), noun);
+      if (!w) for (const h of (await rdDict(q)).slice(0, 2)) {
+        w = pick(rdApp(h.r[0]), noun);
+        if (w) break;
+      }
+      return w;
+    };
+    for (let si = 0; si < r.s.length; si++) for (const t of r.s[si][0].matchAll(RD_TOKEN)) {
+      const m = t[0];
+      if (/^\d+$/.test(m) || NAMES[m]) continue;
+      const note2 = r.g?.[`${m}@${si}`] || r.g?.[m] || r.g?.[m.toLowerCase()] || NOTES[m] || NOTES[m.toLowerCase()];
+      const nb = note2 ? note2[0].replace(/^(der|die|das|sich) /, "") : "";
+      const cap = /^[A-ZÄÖÜ]/.test(m), start = cap && /(^|[.!?:„“"–]\s*)$/.test(r.s[si][0].slice(0, t.index));
+      let w;
+      if (nb && !/\s/.test(nb)) {
+        const l = rdApp(nb);
+        w = pick(l, /^(der|die|das) /.test(note2[0])) || l[0];
+      }
+      if (!w && (!cap || start)) w = await find(m.toLowerCase(), false);
+      if (!w && cap) w = await find(m, true);
+      if (!w || seen.has(w.id) || w.type === "w" || w.type === "q" || w.type === "c" && w.lvl === "A1") continue;
+      seen.add(w.id);
+      out.push(w);
+    }
+    return r._w = out;
+  }
+  var storyWords = (id) => RD[id]?._w || [];
+  var storyTitle = (id) => RD[id]?.title || "story";
+  function storyWordsBox(c, r) {
+    if (!c.words) return `<button class="btn ghost full swOpen" ${act("click", ["rdWords"])}>📚 Words in this story</button>`;
+    const list = r._w;
+    if (!list) return `<div class="sec">📚 Words in this story</div><div class="card swList"><div class="sub">Finding the words…</div></div>`;
+    const known = list.filter((w) => isLearned(w.id)).length;
+    const say2 = (w) => w.type === "n" && w.pl !== "PL" ? `${w.art} ${w.de}` : w.de;
+    return `<div class="sec">📚 Words in this story</div><div class="card swList">
+    <div class="sub">${list.length} words from the app · ${known} learned. Tap ☆ to save a word.</div>
+    ${RD_LV.map((lv) => {
+      const l = list.filter((w) => w.lvl === lv);
+      return l.length ? `<div class="swLv">${lv} · ${l.length}</div>` + l.map((w) => `<div class="swRow" data-id="${esc(w.id)}">
+      <div class="grow"><div class="swDe">${gw(w)}${isLearned(w.id) ? ` <span class="swOk" title="Learned">✓</span>` : ""}</div><div class="sub">${esc(w.en)}</div></div>
+      <button class="spk" ${act("click", ["speakDe", say2(w)])} aria-label="Listen">🔊</button>${bmBtn(w.id)}</div>`).join("") : "";
+    }).join("")}
+    ${list.length >= 4 ? `<button class="btn full" style="margin-top:12px" ${act("click", ["startQuiz", "story", String(r.id)])}>Practise these words</button>` : ""}</div>`;
+  }
+  async function rdWords() {
+    const c = cur(), r = RD[c.id];
+    if (!r) return;
+    const y = window.scrollY;
+    c.words = true;
+    render();
+    window.scrollTo(0, y);
+    await storyWordList(r);
+    if (cur() === c) {
+      render();
+      window.scrollTo(0, y);
+    }
   }
   var RD_SP = /^((?:Dr\. )?[A-ZÄÖÜ][a-zäöüß]+(?: [A-ZÄÖÜ][a-zäöüß]+)?): /;
   function rdSpeakers(r) {
@@ -15865,8 +16868,8 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     render();
   }
   function swCard([k, x]) {
-    const st = RD[x.story];
-    return `<div class="wcard swCard"><div class="wtop"><span class="typ">From the story${st ? ` · ${esc(st.title)}` : ""}</span>
+    const st = x.story ? RD[x.story] : null;
+    return `<div class="wcard swCard"><div class="wtop"><span class="typ">${x.story ? `From the story${st ? ` · ${esc(st.title)}` : ""}` : "From the dictionary"}</span>
       <button class="bm on" ${act("click", ["swRemove", String(k)])} aria-label="Remove bookmark">${ICON.star}</button></div>
     <div class="row"><div class="wde grow">${esc(x.base)}</div><button class="spk" ${act("click", ["speakDe", String(x.base)])} aria-label="Listen">🔊</button></div>
     ${x.w && x.w.toLowerCase() !== x.base.toLowerCase().replace(/^(der|die|das|sich) /, "") ? `<div class="wpl">In the story: <b>${esc(x.w)}</b></div>` : ""}
@@ -15878,7 +16881,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     cur().en = !cur().en;
     render();
   };
-  expose({ rdEn, RD, RD_TOKEN, rdAns, rdFinish, rdApp, rdDict, rdTap, bmCount, swToggle, swRemove });
+  expose({ rdEn, RD, RD_TOKEN, rdAns, rdFinish, rdApp, rdDict, rdTap, bmCount, swToggle, swRemove, rdWords, storyWordList });
 
   // web/src/features/exam.ts
   var EX_LV = ["A1", "A2", "B1"];
@@ -15914,7 +16917,34 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
       ${E.extra ? `<div class="sub" style="margin-top:8px">🇩🇪 <b>${esc(E.extra[0])}:</b> ${esc(E.extra[1])} <span class="link" ${act("click", ["openUrl", String(E.extra[2])])}>goethe.de</span></div>` : ""}
       <button class="btn ghost full small" style="margin-top:10px" ${act("click", ["openUrl", String(E.link)])}>Official free practice tests (goethe.de) ↗</button>
       <p class="dCredit" style="margin:8px 0 0">Info from goethe.de. telc and ÖSD exams are similar but not the same. The practice tasks below were written for Deutsch Daily.</p></div>
+    <div class="sec">📚 Word list · ${lv}</div>
+    <div class="card exWords"><div class="sub">All ${lvWords(lv).length.toLocaleString("en-US")} ${lv} words in this app, sorted by topic like the word list at the back of a course book. Each word has its article, plural, meaning and an example.</div>
+      <button class="btn full" style="margin-top:10px" ${act("click", ["go", "exwords", { lv: String(lv) }])}>Open the ${lv} word list</button>
+      <button class="btn ghost full small" style="margin-top:8px" ${act("click", ["openUrl", String(WORDLIST[lv])])}>Official Goethe word list (PDF) ↗</button>
+      <p class="dCredit" style="margin:8px 0 0">The official list belongs to the Goethe-Institut and opens on goethe.de. Almost all of its words are also in this app, with our own examples.</p></div>
     ${sec("lesen")}${sec("hoeren")}${sec("schreiben")}${sec("sprechen")}</div>`;
+  }
+  var WORDLIST = {
+    A1: "https://www.goethe.de/pro/relaunch/prf/ca/A1_SD1_Wortliste_02.pdf",
+    A2: "https://www.goethe.de/pro/relaunch/prf/de/Goethe-Zertifikat_A2_Wortliste.pdf",
+    B1: "https://www.goethe.de/pro/relaunch/prf/da/Goethe-Zertifikat_B1_Wortliste.pdf"
+  };
+  var lvWords = (lv) => WORDS.filter((w) => w.lvl === lv);
+  function vExWords(c) {
+    const lv = c.lv && EX_LV.includes(c.lv) ? c.lv : "A1", all = lvWords(lv), known = all.filter((w) => isLearned(w.id)).length;
+    const say2 = (w) => w.type === "n" && w.pl !== "PL" ? `${w.art} ${w.de}` : w.de;
+    const row = (w) => `<div class="swRow"><div class="grow"><div class="swDe">${gw(w)}${w.type === "n" && w.pl && !/^(–|PL)$/.test(w.pl) ? ` <span class="swPl">· die ${esc(w.pl)}</span>` : ""}${isLearned(w.id) ? ` <span class="swOk" title="Learned">✓</span>` : ""}</div>
+    <div class="sub">${esc(w.en)}</div><div class="swEx">${esc(w.ex)}</div></div><button class="spk" ${act("click", ["speakDe", say2(w)])} aria-label="Listen">🔊</button>${bmBtn(w.id)}</div>`;
+    const groups = [...CATEGORIES].map((cat2) => [cat2, all.filter((w) => w.cat === cat2.id).sort((a, b) => a.de.localeCompare(b.de, "de"))]).filter(([, l]) => l.length);
+    return header(`📚 ${lv} word list`, `${all.length.toLocaleString("en-US")} words · ${known} learned`) + `<div class="wrap">
+    <div class="seg" style="margin:0 0 12px">${EX_LV.map((l) => `<button class="${l === lv ? "on" : ""}" ${act("click", ["exWordsLevel", String(l)])}>${l}</button>`).join("")}</div>
+    <div class="tip"><b>How to use it</b>Open a topic, listen to the words and save the ones you want to practise. A–Z inside each topic.</div>
+    <button class="btn gold full" style="margin-bottom:12px" ${act("click", ["startQuiz", "level", String(lv)])}>Quiz the ${lv} words</button>
+    ${groups.map(([cat2, l]) => `<details class="card exWl"><summary><span>${cat2.icon} ${esc(cat2.name)}</span><span class="sub">${l.length}</span></summary>${l.map(row).join("")}</details>`).join("")}</div>`;
+  }
+  function exWordsLevel(l) {
+    cur().lv = l;
+    render();
   }
   function exLevel(l) {
     S().examLv = l;
@@ -16113,7 +17143,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     c.show[i] = !c.show[i];
     exKeep();
   };
-  expose({ exTr, exVal, exReset, exCheck, exModel, exChk, exShow, EX_LV, exAll, exFind, exLevel, exKeep, exAns, exTurns, exRetry, exFinish, exType, exSpeakModel, exFormFinish, exDoneTask });
+  expose({ exTr, exVal, exReset, exCheck, exModel, exChk, exShow, EX_LV, exAll, exFind, exLevel, exWordsLevel, exKeep, exAns, exTurns, exRetry, exFinish, exType, exSpeakModel, exFormFinish, exDoneTask });
 
   // web/src/features/quiz/questions.ts
   var SUFFIX = [
@@ -16817,6 +17847,12 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     } else if (type === "today") {
       title = "Today's words";
       qs = vocabQs(todayWords().map((i) => W[i]), n);
+    } else if (type === "story") {
+      title = "Words: " + storyTitle(id);
+      qs = vocabQs(storyWords(id), n);
+    } else if (type === "level") {
+      title = `${id} words`;
+      qs = vocabQs(WORDS.filter((w) => w.lvl === id), n);
     } else if (type === "bookmarks") {
       const sel = (BM_SEL && BM_SEL.length >= 4 ? BM_SEL : bmIds()).filter((i) => W[i]);
       title = "My bookmarks";
@@ -17619,7 +18655,7 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     return { i, n: i + 1, name: LEVELS[i][1], next: to, need: to ? to - xp : 0, p: to ? Math.round((xp - from) * 100 / (to - from)) : 100 };
   }
   var wkStartMs = () => (/* @__PURE__ */ new Date(weekStart() + "T00:00:00")).getTime();
-  var lvWords = (lv) => Object.keys(ST.learned).filter((id) => W[id] && W[id].lvl === lv).length;
+  var lvWords2 = (lv) => Object.keys(ST.learned).filter((id) => W[id] && W[id].lvl === lv).length;
   var lvAll = (lv) => WORDS.filter((w) => w.lvl === lv).length;
   var BADGE_GROUPS = [["words", "📚 Words"], ["streak", "🔥 Streaks"], ["quiz", "🎯 Quizzes"], ["more", "🖼️ Pictures, stories & exam"], ["level", "⬆️ Levels"], ["fun", "🌙 Fun"]];
   var BG = (id, ico, name, how, group, val, goal, pts) => {
@@ -17644,9 +18680,9 @@ bringen,,brachte,gebracht,h;denken,,dachte,gedacht,h;kennen,,kannte,gekannt,h;ne
     BG("w1000", "🏛️", "1000 words", "Learn 1000 words", "words", wordN, 1e3, 2e3),
     BG("w2000", "🏅", "2000 words", "Learn 2000 words", "words", wordN, 2e3, 3e3),
     BG("w3000", "🎖️", "3000 words", "Learn 3000 words", "words", wordN, 3e3, 4e3),
-    BG("allA1", "🥉", "All A1 words", "Learn every A1 word", "words", () => lvWords("A1"), () => lvAll("A1"), 1500),
-    BG("allA2", "🥈", "All A2 words", "Learn every A2 word", "words", () => lvWords("A2"), () => lvAll("A2"), 2500),
-    BG("allB1", "🥇", "All B1 words", "Learn every B1 word", "words", () => lvWords("B1"), () => lvAll("B1"), 4e3),
+    BG("allA1", "🥉", "All A1 words", "Learn every A1 word", "words", () => lvWords2("A1"), () => lvAll("A1"), 1500),
+    BG("allA2", "🥈", "All A2 words", "Learn every A2 word", "words", () => lvWords2("A2"), () => lvAll("A2"), 2500),
+    BG("allB1", "🥇", "All B1 words", "Learn every B1 word", "words", () => lvWords2("B1"), () => lvAll("B1"), 4e3),
     BG("s3", "🔥", "3-day streak", "Learn 3 days in a row", "streak", streakN, 3, 100),
     BG("s7", "🔥", "7-day streak", "Learn 7 days in a row", "streak", streakN, 7, 300),
     BG("s14", "⚡", "14-day streak", "Learn 14 days in a row", "streak", streakN, 14, 500),
@@ -20147,6 +21183,7 @@ ${APP.name} · content v${APP.contentVersion}`;
       exset: vExSet,
       exwrite: vExWrite,
       exspeak: vExSpeak,
+      exwords: vExWords,
       home: vHome,
       words: vWords,
       bookmarks: vBookmarks,

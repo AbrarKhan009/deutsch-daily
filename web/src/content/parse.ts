@@ -27,6 +27,10 @@ import "./words_25";
 import "./words_26";
 import "./words_27";
 import "./words_28";
+import "./words_29";
+import "./words_30";
+import "./words_31";
+import "./words_32";
 import { CATEGORIES } from "./words";
 import { expose } from "../core/bridge";
 

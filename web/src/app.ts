@@ -6,7 +6,7 @@ import { TURNS, stopTurns } from "./core/speech";
 import { ICON, closeSheet, sheetOpen } from "./core/ui";
 import { vBookmarks } from "./features/bookmarks";
 import { vDict } from "./features/dictionary";
-import { vExSet, vExSpeak, vExWrite, vExam } from "./features/exam";
+import { vExSet, vExSpeak, vExWords, vExWrite, vExam } from "./features/exam";
 import { pairsBack, pairsLeft, vPairs } from "./features/games/pairs";
 import { puzzleLeft, vPuzzle } from "./features/games/puzzle";
 import { rainBack, rainLoop, vRain } from "./features/games/rain";
@@ -35,7 +35,7 @@ window.appBack = function(){
   if (cur().s === "home" && cur().tab !== "learn"){ cur().tab = "learn"; render(); return true; }
   return false; };
 export function renderScreen(scrollTop: any){ const c = cur(); const app = $("#app");
-  const R = {welcome:vWelcome, lvtest:vLvTest, badges:vBadges, tricks:vTricks, tgroup:vTGroup, trick:vTrick, admin:vAdmin, leaderboard:vLeaderboard, dict:vDict, reading:vReading, story:vStory, exam:vExam, exset:vExSet, exwrite:vExWrite, exspeak:vExSpeak, home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
+  const R = {welcome:vWelcome, lvtest:vLvTest, badges:vBadges, tricks:vTricks, tgroup:vTGroup, trick:vTrick, admin:vAdmin, leaderboard:vLeaderboard, dict:vDict, reading:vReading, story:vStory, exam:vExam, exset:vExSet, exwrite:vExWrite, exspeak:vExSpeak, exwords:vExWords, home:vHome, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
     lesson:vLesson, quizhub:vQuizHub, settings:vSettings, quiz:vQuiz, result:vResult, rain:vRain, pairs:vPairs, puzzle:vPuzzle, gameover:vGameOver}[c.s];
   app.innerHTML = R ? R(c) : "";
   const noNav = playing() || ["result", "gameover", "welcome", "lvtest"].includes(c.s);

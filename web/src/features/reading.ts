@@ -1,4 +1,5 @@
 import { WORDS } from "../content/parse";
+import type { Story, Word } from "../types";
 import { READING, READING_COMMON, READING_NAMES } from "../content/reading";
 import { esc, shuffle } from "../core/dom";
 import { TYPE, gw, isLearned } from "../core/lexicon";
@@ -68,7 +69,47 @@ export function vStory(c: any){ const r = RD[c.id]; if (!r) return header("Readi
     ${answered ? `<div class="card rdEnd"><div class="rdScore">${score} / ${r.q.length} correct</div>
       ${prev && (prev.of || (r.hard ? 6 : 3)) < r.q.length ? `<div class="sub">New questions in this story: you earn <b>+${(r.q.length - (prev.of || (r.hard ? 6 : 3))) * XP.correct} points</b>.</div>` : prev ? `<div class="sub">You read this story before. Points are only given the first time.</div>` : `<div class="sub">Well done! You earn <b>+${rdPoints(score)} points</b>.</div>`}
       <button class="btn gold full" style="margin-top:12px" ${act("click", ["rdFinish"])}>${prev ? "Back to stories" : "Finish story"}</button></div>` : ""}
+    ${storyWordsBox(c, r)}
     <p class="dCredit">Stories written for Deutsch Daily.</p></div>`; }
+/* ---------- Words in this story: the app words a story uses, in the order they appear ---------- */
+type Listed = Story & {_w?: Word[]};
+const NOTES: Record<string, string[] | undefined> = READING_COMMON, NAMES: Record<string, string | undefined> = READING_NAMES;
+async function storyWordList(r: Listed): Promise<Word[]>{ if (r._w) return r._w;
+  const seen = new Set<string>(), out: Word[] = [];
+  const pick = (l: Word[], noun: boolean) => l.filter(x => (x.type === "n") === noun)[0];
+  const find = async (q: string, noun: boolean) => { let w = pick(rdApp(q), noun);
+    if (!w) for (const h of (await rdDict(q)).slice(0, 2)){ w = pick(rdApp(h.r[0]), noun); if (w) break; }
+    return w; };
+  for (let si = 0; si < r.s.length; si++) for (const t of r.s[si][0].matchAll(RD_TOKEN)){ const m = t[0];
+    if (/^\d+$/.test(m) || NAMES[m]) continue;
+    const note = r.g?.[`${m}@${si}`] || r.g?.[m] || r.g?.[m.toLowerCase()] || NOTES[m] || NOTES[m.toLowerCase()];
+    const nb = note ? note[0].replace(/^(der|die|das|sich) /, "") : "";
+    const cap = /^[A-ZÄÖÜ]/.test(m), start = cap && /(^|[.!?:„“"–]\s*)$/.test(r.s[si][0].slice(0, t.index));
+    let w: Word | undefined;
+    if (nb && !/\s/.test(nb)){ const l = rdApp(nb); w = pick(l, /^(der|die|das) /.test(note![0])) || l[0]; }
+    if (!w && (!cap || start)) w = await find(m.toLowerCase(), false);
+    if (!w && cap) w = await find(m, true);
+    // small words, numbers and the most basic linking words (und, aber …) are not listed
+    if (!w || seen.has(w.id) || w.type === "w" || w.type === "q" || (w.type === "c" && w.lvl === "A1")) continue;
+    seen.add(w.id); out.push(w); }
+  return (r._w = out); }
+export const storyWords = (id: string): Word[] => (RD[id] as Listed | undefined)?._w || [];
+export const storyTitle = (id: string): string => RD[id]?.title || "story";
+function storyWordsBox(c: {words?: boolean}, r: Listed){
+  if (!c.words) return `<button class="btn ghost full swOpen" ${act("click", ["rdWords"])}>📚 Words in this story</button>`;
+  const list: Word[] | undefined = r._w;
+  if (!list) return `<div class="sec">📚 Words in this story</div><div class="card swList"><div class="sub">Finding the words…</div></div>`;
+  const known = list.filter(w => isLearned(w.id)).length;
+  const say = (w: Word) => w.type === "n" && w.pl !== "PL" ? `${w.art} ${w.de}` : w.de;
+  return `<div class="sec">📚 Words in this story</div><div class="card swList">
+    <div class="sub">${list.length} words from the app · ${known} learned. Tap ☆ to save a word.</div>
+    ${RD_LV.map(lv => { const l = list.filter(w => w.lvl === lv); return l.length ? `<div class="swLv">${lv} · ${l.length}</div>` + l.map(w => `<div class="swRow" data-id="${esc(w.id)}">
+      <div class="grow"><div class="swDe">${gw(w)}${isLearned(w.id) ? ` <span class="swOk" title="Learned">✓</span>` : ""}</div><div class="sub">${esc(w.en)}</div></div>
+      <button class="spk" ${act("click", ["speakDe", say(w)])} aria-label="Listen">🔊</button>${bmBtn(w.id)}</div>`).join("") : ""; }).join("")}
+    ${list.length >= 4 ? `<button class="btn full" style="margin-top:12px" ${act("click", ["startQuiz", "story", String(r.id)])}>Practise these words</button>` : ""}</div>`; }
+async function rdWords(){ const c = cur() as {id: string, words?: boolean}, r = RD[c.id]; if (!r) return;
+  const y = window.scrollY; c.words = true; render(); window.scrollTo(0, y);
+  await storyWordList(r); if (cur() === c){ render(); window.scrollTo(0, y); } }
 // in conversations the speaker's name is shown in bold
 const RD_SP = /^((?:Dr\. )?[A-ZÄÖÜ][a-zäöüß]+(?: [A-ZÄÖÜ][a-zäöüß]+)?): /;
 function rdSpeakers(r: any){ if (!r._sp){ r._sp = {}; let n = 0; r.s.forEach(([de]: any) => { const m = r.dlg && de.match(RD_SP); if (m && !(m[1] in r._sp)) r._sp[m[1]] = n++ % 5; }); } return r._sp; }
@@ -150,8 +191,8 @@ function swToggle(btn: any){ const x: any = RD_TAP; if (!x) return; ST.storyWord
   save(); const on = !!ST.storyWords[k];
   btn.classList.toggle("on", on); btn.textContent = on ? "⭐ Saved in your bookmarks" : "☆ Save to my bookmarks"; }
 function swRemove(k: any){ delete ST.storyWords[k]; save(); toast("Bookmark removed"); render(); }
-export function swCard([k, x]: any){ const st = RD[x.story];
-  return `<div class="wcard swCard"><div class="wtop"><span class="typ">From the story${st ? ` · ${esc(st.title)}` : ""}</span>
+export function swCard([k, x]: any){ const st = x.story ? RD[x.story] : null;
+  return `<div class="wcard swCard"><div class="wtop"><span class="typ">${x.story ? `From the story${st ? ` · ${esc(st.title)}` : ""}` : "From the dictionary"}</span>
       <button class="bm on" ${act("click", ["swRemove", String(k)])} aria-label="Remove bookmark">${ICON.star}</button></div>
     <div class="row"><div class="wde grow">${esc(x.base)}</div><button class="spk" ${act("click", ["speakDe", String(x.base)])} aria-label="Listen">🔊</button></div>
     ${x.w && x.w.toLowerCase() !== x.base.toLowerCase().replace(/^(der|die|das|sich) /, "") ? `<div class="wpl">In the story: <b>${esc(x.w)}</b></div>` : ""}
@@ -161,4 +202,4 @@ export function swCard([k, x]: any){ const st = RD[x.story];
 
 // Reached by name from buttons (act()), the Android app or the end-to-end tests.
 const rdEn = () => { cur().en = !cur().en; render(); };
-expose({ rdEn, RD, RD_TOKEN, rdAns, rdFinish, rdApp, rdDict, rdTap, bmCount, swToggle, swRemove });
+expose({ rdEn, RD, RD_TOKEN, rdAns, rdFinish, rdApp, rdDict, rdTap, bmCount, swToggle, swRemove, rdWords, storyWordList });

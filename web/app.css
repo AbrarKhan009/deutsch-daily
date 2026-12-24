@@ -630,3 +630,22 @@ body:has(.pz:not(.over)) .toast{bottom:178px}   /* above the keyboard */
   .pBoard,.pBoard.p6{grid-template-columns:repeat(6,minmax(0,1fr))} .pBoard.p8,.pBoard.p10{grid-template-columns:repeat(8,minmax(0,1fr))}
   .gmStart .gmEndIco{display:none} .rNote{min-height:1.6em;padding-top:4px} .rBtns .opt{padding:10px 0}}
 @media (prefers-reduced-motion:reduce){.pCard.up,.pzRow.fresh .pzTile{animation:none}}
+/* word lists: "Words in this story" and the exam word lists */
+.swOpen{margin-top:14px}
+.swList{padding:12px 14px}
+.swLv{font-size:.72rem;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:14px 0 2px}
+.swRow{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.swRow:last-child{border-bottom:0}
+.swRow .spk{flex:none}
+.swRow .bm{margin-left:0;flex:none}
+.swDe{font-weight:700;overflow-wrap:anywhere}
+.swPl{font-weight:500;color:var(--muted);font-size:.85rem}
+.swOk{color:var(--ok, #1f9d55);font-weight:800}
+.swEx{font-size:.82rem;color:var(--muted);font-style:italic;margin-top:2px}
+.exWl{padding:0;overflow:hidden}
+.exWl summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;font-weight:800;cursor:pointer;list-style:none}
+.exWl summary::-webkit-details-marker{display:none}
+.exWl summary::after{content:"›";color:var(--muted);transition:transform .15s}
+.exWl[open] summary::after{transform:rotate(90deg)}
+.exWl summary .sub{margin:0 0 0 auto}
+.exWl .swRow{padding:8px 16px}
