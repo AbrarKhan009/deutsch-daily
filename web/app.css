@@ -693,6 +693,9 @@ body:has(.pz:not(.over)) .toast{bottom:178px}   /* above the keyboard */
 .tkRow .tkSend{flex:none;width:52px;min-height:46px;padding:0;border-radius:14px}
 .tkEndBtns{display:flex;flex-direction:column;gap:10px;margin-top:14px} .tkEndBtns .btn.full+.btn.full{margin-top:0}
 .tkSecSub{margin:-4px 2px 10px}
+.tkLv{margin:0 0 10px} .tkLvSub{margin:0 2px 14px;line-height:1.5}
+.tkHelp{margin:0 0 10px}
+.tkBest{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:.88rem;color:var(--muted);line-height:1.4}
 .tkMicBtn{min-height:52px;margin-bottom:10px;font-size:1.02rem}
 .tkMicBtn.on{background:var(--die);color:#fff;animation:micRing 1.4s ease-in-out infinite}
 @keyframes micRing{50%{box-shadow:0 0 0 6px var(--dieSoft)}}
@@ -708,6 +711,19 @@ body:has(.pz:not(.over)) .toast{bottom:178px}   /* above the keyboard */
 .tkTips div{margin-top:6px}
 
 /* Illustrated home and activity navigation */
+/* hotel job: hub, listening trainer, writing help */
+.hoFirst{margin-top:0} .hoHard{margin:-4px 0 10px} .hoNext{border:1.5px solid var(--gold)} .hoBar{margin-top:8px;height:6px} .hoN{font-size:.85rem;font-weight:800;color:var(--muted);flex:none}
+.hoPhr{display:block;width:100%;min-height:44px;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 0;font:inherit;color:var(--text);cursor:pointer;line-height:1.4}
+.hoPhr:first-of-type{border-top:0} .hoPhr b{display:block} .hoPhr span{font-size:.88rem;color:var(--muted)}
+.hoRow{display:flex;gap:10px;padding:7px 0;line-height:1.4} .hoRow>b{flex:none;width:18px} .hoRow.ok>b{color:#14955A} .hoRow.bad>b{color:var(--die)} .hoRow small{display:block;color:var(--muted);font-size:.88rem;margin-top:2px}
+.hrPlay{display:flex;align-items:center;gap:14px} .hrGuest{font-size:2.9rem;line-height:1;flex:none} .hrBtns{display:flex;gap:8px} .hrBtns+.hrBtns{margin-top:8px} .hrBtns .btn{flex:1;min-height:46px;margin:0} .hrBtns .btn+.btn{flex:none;width:52px;padding:0}
+.hrPick{margin-top:2px} .hrPick button{min-height:44px} .hrPick button:disabled{opacity:.7}
+.hrWhy{font-size:.88rem;line-height:1.45;margin-top:6px} .hrHelp{display:flex;gap:10px;margin-top:10px} .hrHelp .btn{flex:1;min-height:46px;margin:0;padding:0 10px} .hrHint{margin-top:8px;font-size:.92rem;color:var(--muted)} .hrMask{letter-spacing:.2em;color:var(--text);font-size:1.05rem} .hrAns{color:var(--text)} .hrRead{margin:10px 0 0}
+.hrAgain,.hrSpell{margin-bottom:12px} .tip .hrL{display:inline} .exField input:disabled{opacity:1;color:var(--text);-webkit-text-fill-color:var(--text)}
+.spName{border-bottom:0} .spList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.spList button{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;text-align:left;background:var(--card2);border:0;border-radius:12px;padding:8px 10px;min-height:52px;font:inherit;color:var(--text);cursor:pointer}
+.spList b{grid-row:span 2;font-size:1.15rem} .spList span{font-weight:700} .spList small{color:var(--muted);font-size:.78rem}
+
 .study55{padding:0 20px 12px}
 .study55,.group55,.row55{--blue55:#dfebff;--green55:#d6f2e7;--pink55:#fee0d6;--purple55:#ede4ff}
 

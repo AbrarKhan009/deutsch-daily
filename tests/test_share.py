@@ -22,7 +22,7 @@ async def main():
         for dark in (False, True):
             ctx = await b.new_context(viewport={"width": 393, "height": 852}, device_scale_factor=2)
             await ctx.add_init_script(MOCK); pg = await ctx.new_page(); await pg.add_init_script("window.__noWelcome = 1"); errs = []; pg.on("pageerror", lambda e, errs=errs: errs.append(str(e)))
-            await pg.goto(URL); await pg.evaluate(f"localStorage.setItem('dd_state_v1', JSON.stringify({{settings: {{theme: '{'dark' if dark else 'light'}'}}}})); location.reload()")
+            await pg.goto(URL); await pg.evaluate(f"localStorage.setItem('dd_state_v1', JSON.stringify({{settings: {{theme: '{'dark' if dark else 'light'}'}}}}))"); await pg.reload()
             await pg.wait_for_timeout(700); await pg.evaluate("navTo('settings')"); await pg.wait_for_timeout(300)
             row = pg.locator(".shareRow")
             check("settings: Share this app button near the top", await row.count() == 1 and await row.is_visible())

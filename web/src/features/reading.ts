@@ -1,12 +1,14 @@
 import { WORDS } from "../content/parse";
 import type { Story, Word } from "../types";
+import { chatOfStory } from "../content/hotel_pairs";
 import { READING, READING_COMMON, READING_NAMES } from "../content/reading";
+import { STORY_VOICES } from "../content/story_voices";
 import { esc, shuffle } from "../core/dom";
 import { TYPE, gw, isLearned } from "../core/lexicon";
 import { XP, addXP } from "../core/points";
-import { back, cur, render } from "../core/router";
+import { back, cur, go, render } from "../core/router";
 import { SFX } from "../core/sound";
-import { nameTurns, playBtn, sentTurns } from "../core/speech";
+import { playBtn, storyTurns } from "../core/speech";
 import { ST, save } from "../core/state";
 import { addWrong, dropWrong } from "./quiz/quiz";
 import { markDay } from "../core/streak";
@@ -22,7 +24,9 @@ import { act, THIS } from "../core/act";
 const RD_LV = ["A1", "A2", "B1"];
 const RD = Object.fromEntries(READING.map(r => [r.id, r]));
 const RD_TOKEN = /[A-Za-zÄÖÜäöüßéè0-9]+(?:-[A-Za-zÄÖÜäöüßéè0-9]+)*/g;
-const rdDone = (id: any) => !!(ST.read && ST.read[id]);
+// who reads: a story about or by a woman gets a woman's voice, a man's a man's voice, quotes and conversations the voice of the speaker
+function rdTurns(r: Story){ const lines = r.s.map(x => x[0]); return storyTurns(lines, STORY_VOICES[r.id] || (r.dlg ? "names" : "n")); }
+export const rdDone = (id: any) => !!(ST.read && ST.read[id]);
 export function readingCard(){ const done = READING.filter(r => rdDone(r.id)).length;
   return `<div class="sec">Reading</div><div class="card rdEntry" ${act("click", ["go", "reading"])} style="cursor:pointer"><div class="row"><div class="ico">📰</div><div class="grow">
     <div style="font-weight:800">Short stories</div><div class="sub">${READING.length} stories · A1–B1 · tap any word to see its meaning${done ? ` · ${done} read` : ""}</div></div><span class="chev">›</span></div></div>`; }
@@ -62,14 +66,15 @@ export function vStory(c: any){ const r = RD[c.id]; if (!r) return header("Readi
   const answered = Object.keys(c.ans).length === r.q.length, score = r.q.filter((q, qi) => c.ans[qi] === q[2]).length;
   const prev = ST.read[r.id];
   return header(r.title, `${r.lvl} · ${esc(r.en)}`) + `<div class="wrap">
-    <div class="row" style="gap:8px;margin-bottom:12px">${playBtn(`rd-${r.id}`, "🔊 Read aloud", r.dlg ? () => nameTurns(r.s.map(x => x[0])) : () => sentTurns(r.s.map(x => x[0]).join(" ")), "ghost small grow")}
+    <div class="row" style="gap:8px;margin-bottom:12px">${playBtn(`rd-${r.id}`, "🔊 Read aloud", () => rdTurns(r), "ghost small grow")}
       <button class="btn ${showEn ? "" : "ghost"} small grow" ${act("click", ["rdEn"])}>${showEn ? "Hide" : "Show"} English</button></div>
     ${r.tip && !r.hard ? `<div class="tip rdTip"><b>${r.hard ? "🎯 Exam training" : "📝 Exam practice"} · ${esc(r.type)}</b>${esc(r.tip)}</div>` : ""}
     <div class="card rdText">${sents}</div>
     <div class="sec">${r.hard ? "Fragen zum Text · tap a word for its meaning" : "Check your understanding"}</div>${quiz}
     ${answered ? `<div class="card rdEnd"><div class="rdScore">${score} / ${r.q.length} correct</div>
       ${prev && (prev.of || (r.hard ? 6 : 3)) < r.q.length ? `<div class="sub">New questions in this story: you earn <b>+${(r.q.length - (prev.of || (r.hard ? 6 : 3))) * XP.correct} points</b>.</div>` : prev ? `<div class="sub">You read this story before. Points are only given the first time.</div>` : `<div class="sub">Well done! You earn <b>+${rdPoints(score)} points</b>.</div>`}
-      <button class="btn gold full" style="margin-top:12px" ${act("click", ["rdFinish"])}>${prev ? "Back to stories" : "Finish story"}</button></div>` : ""}
+      <button class="btn gold full" style="margin-top:12px" ${act("click", ["rdFinish"])}>${prev ? "Back to stories" : "Finish story"}</button>
+      ${chatOfStory(r.id) ? `<button class="btn ghost full" style="margin-top:8px" ${act("click", ["rdTalk"])}>🗣️ Now you: act it out</button>` : ""}</div>` : ""}
     ${storyWordsBox(c, r)}
     <p class="dCredit">Stories written for Deutsch Daily.</p></div>`; }
 /* ---------- Words in this story: the app words a story uses, in the order they appear ---------- */
@@ -117,7 +122,7 @@ function rdSpeakers(r: any){ if (!r._sp){ r._sp = {}; let n = 0; r.s.forEach(([d
 function rdLine(r: any, de: any, i: any){ const m = r.dlg && de.match(RD_SP);
   return m ? `<b class="rdSp sp${rdSpeakers(r)[m[1]]}">${rdTokens(m[1], i)}:</b> ${rdTokens(de.slice(m[0].length), i)}` : rdTokens(de, i); }
 // emails, notices and letters keep their line breaks (greeting and closing on their own lines)
-const i0 = (r: any) => /^(E-Mail|Formelle E-Mail|Aushang|SMS|Postkarte|Speisekarte|Elternbrief|Hausordnung|Leserbrief)$/.test(r.type || "");
+const i0 = (r: any) => /^(E-Mail|Formelle E-Mail|Aushang|SMS|Postkarte|Speisekarte|Elternbrief|Hausordnung|Leserbrief|Übergabe)$/.test(r.type || "");
 const rdPoints = (score: any) => XP.quiz + score * XP.correct;
 function rdAns(qi: any, oi: any){ const c: any = cur(), r = RD[c.id]; if (c.ans[qi] !== undefined) return;
   c.ans[qi] = oi; const q = r.q[qi], key = `rd:${r.id}:${qi}`, a = q[1][q[2] ?? 0]!;
@@ -130,11 +135,16 @@ function rdFinish(){ const c: any = cur(), r = RD[c.id];
   else if ((prev.of || (r.hard ? 6 : 3)) < r.q.length){ const extra = r.q.length - (prev.of || (r.hard ? 6 : 3)); ST.read[r.id] = {at: Date.now(), score, of: r.q.length};
     addXP(extra * XP.correct); markDay(); save(); SFX.celebrate(); toast(`+${extra * XP.correct} points for the new questions 🎉`); }
   back(); }
+/** The same situation as a chat: the story is finished first (points), then the chat opens. */
+function rdTalk(){ const chat = chatOfStory(String(cur().id)); rdFinish(); if (chat) go("chat", {id: chat}); }
 /* tap a word */
-export function rdApp(word: any){ const n = dictNorm(word), out = [];
-  for (const w of WORDS){ const de = dictNorm(w.de).replace(/^(sich) /, ""), pl = w.type === "n" && w.pl && !/^(–|PL)$/.test(w.pl) ? dictNorm(w.pl) : "";
-    if (de === n || pl === n) out.push(w); }
-  return out; }
+let byForm: Map<string, Word[]> | undefined;
+/** The app's words with this basic form or plural. The table is made once: comparing with all 5,000 words each time took seconds for one story. */
+export function rdApp(word: any): Word[] {
+  if (!byForm){ byForm = new Map();
+    for (const w of WORDS) for (const form of new Set([dictNorm(w.de).replace(/^(sich) /, ""), w.type === "n" && w.pl && !/^(–|PL)$/.test(w.pl) ? dictNorm(w.pl) : ""])){
+      if (!form) continue; const l = byForm.get(form); if (l) l.push(w); else byForm.set(form, [w]); } }
+  return [...(byForm.get(dictNorm(word)) || [])]; }
 async function rdDict(word: any){   // exact dictionary entries, or the base word for an inflected form
   if (!dictAvailable()) return [];
   const n = dictNorm(word), d = await dictDe(dictLetter(n));
@@ -205,4 +215,4 @@ export function swCard([k, x]: any){ const st = x.story ? RD[x.story] : null;
 
 // Reached by name from buttons (act()), the Android app or the end-to-end tests.
 const rdEn = () => { cur().en = !cur().en; render(); };
-expose({ rdEn, RD, RD_TOKEN, rdAns, rdFinish, rdApp, rdDict, rdTap, bmCount, swToggle, swRemove, rdWords, storyWordList });
+expose({ rdEn, RD, rdTurns, STORY_VOICES, RD_TOKEN, rdAns, rdFinish, rdTalk, rdApp, rdDict, rdTap, bmCount, swToggle, swRemove, rdWords, storyWordList });

@@ -54,19 +54,19 @@ A1: {
         q:[["Wo ist die Toilette?", ["Die zweite Tür links","Die erste Tür rechts","Oben im ersten Stock"], 0, "“die zweite Tür links”"]]}]},
   { id:"a1-h2", title:"Nachrichten am Telefon", en:"Phone messages", instr:"Hören Sie die Nachrichten und lösen Sie die Aufgaben.", instrEn:"Listen to the messages and answer.",
     items:[
-      { audio:"Hallo Tim, hier ist Sara. Wir treffen uns morgen nicht um sieben, sondern um acht Uhr. Und nicht im Café, sondern vor dem Kino. Bis morgen!",
+      { sp:["f1"], audio:"Hallo Tim, hier ist Sara. Wir treffen uns morgen nicht um sieben, sondern um acht Uhr. Und nicht im Café, sondern vor dem Kino. Bis morgen!",
         q:[["Sara und Tim treffen sich um sieben Uhr.", ["Richtig","Falsch"], 1, "Not at seven, but at eight: “nicht um sieben, sondern um acht Uhr”."],
            ["Wo treffen sie sich?", ["Im Café","Vor dem Kino","Am Bahnhof"], 1, "“nicht im Café, sondern vor dem Kino”"]]},
-      { audio:"Guten Tag, hier ist das Autohaus Becker. Ihr Auto ist fertig. Sie können es heute bis achtzehn Uhr abholen. Die Reparatur kostet zweihundertvierzig Euro.",
+      { sp:["m1"], audio:"Guten Tag, hier ist das Autohaus Becker. Ihr Auto ist fertig. Sie können es heute bis achtzehn Uhr abholen. Die Reparatur kostet zweihundertvierzig Euro.",
         q:[["Bis wann kann man das Auto heute abholen?", ["Bis 18 Uhr","Bis 16 Uhr","Bis 8 Uhr"], 0, "“bis achtzehn Uhr”"],
            ["Was kostet die Reparatur?", ["214 €","420 €","240 €"], 2, "“zweihundertvierzig” = 240."]]}]},
   { id:"a1-h3", title:"Durchsagen", en:"Announcements", instr:"Hören Sie die Durchsagen und lösen Sie die Aufgaben.", instrEn:"Listen to the announcements and answer.",
     items:[
-      { audio:"Achtung am Gleis zwei: Der Regionalexpress nach Dresden hat heute circa zehn Minuten Verspätung.",
+      { sp:["f1"], audio:"Achtung am Gleis zwei: Der Regionalexpress nach Dresden hat heute circa zehn Minuten Verspätung.",
         q:[["Der Zug nach Dresden kommt pünktlich.", ["Richtig","Falsch"], 1, "It is about ten minutes late (Verspätung)."]]},
       { audio:"Liebe Kundinnen und Kunden, heute im Angebot: Äpfel aus der Region, ein Kilo nur ein Euro neunundneunzig.",
         q:[["Was kostet ein Kilo Äpfel?", ["1,90 €","1,99 €","9,99 €"], 1, "“ein Euro neunundneunzig” = 1.99 €."]]},
-      { audio:"Sehr geehrte Fahrgäste, wegen Bauarbeiten fährt die Straßenbahnlinie vier heute nicht. Bitte nehmen Sie den Bus Nummer zehn.",
+      { sp:["m1"], audio:"Sehr geehrte Fahrgäste, wegen Bauarbeiten fährt die Straßenbahnlinie vier heute nicht. Bitte nehmen Sie den Bus Nummer zehn.",
         q:[["Was sollen die Fahrgäste machen?", ["Die Linie 4 nehmen","Zu Fuß gehen","Den Bus Nummer 10 nehmen"], 2, "“Bitte nehmen Sie den Bus Nummer zehn.”"]]}]}],
   schreiben: [
   { id:"a1-s1", type:"form", title:"Ein Formular ausfüllen", en:"Fill in a form",
@@ -152,9 +152,9 @@ A2: {
            ["Wann treffen sie sich?", ["Um 17 Uhr","Um 16:30 Uhr","Um 17:30 Uhr"], 1, "“um halb fünf” = 16:30, half an hour before the film."]]}]},
   { id:"a2-h3", title:"Ansagen", en:"Announcements", instr:"Hören Sie die Ansagen. Wählen Sie die richtige Lösung.", instrEn:"Listen to the announcements and choose.",
     items:[
-      { audio:"Information für die Fluggäste des Fluges LH eins eins zwei vier nach Wien: Ihr Flug startet heute nicht von Gate B zwölf, sondern von Gate C vier.",
+      { sp:["m1"], audio:"Information für die Fluggäste des Fluges LH eins eins zwei vier nach Wien: Ihr Flug startet heute nicht von Gate B zwölf, sondern von Gate C vier.",
         q:[["Von welchem Gate startet der Flug nach Wien?", ["B12","C12","C4"], 2, "“nicht von Gate B zwölf, sondern von Gate C vier”"]]},
-      { audio:"Sie sind verbunden mit der Praxis Dr. Wagner. Unsere Sprechzeiten sind Montag bis Freitag von acht bis zwölf Uhr, Dienstag und Donnerstag zusätzlich von fünfzehn bis achtzehn Uhr. In dringenden Fällen außerhalb der Sprechzeiten rufen Sie bitte den ärztlichen Bereitschaftsdienst an: eins eins sechs, eins eins sieben.",
+      { sp:["f1"], audio:"Sie sind verbunden mit der Praxis Dr. Wagner. Unsere Sprechzeiten sind Montag bis Freitag von acht bis zwölf Uhr, Dienstag und Donnerstag zusätzlich von fünfzehn bis achtzehn Uhr. In dringenden Fällen außerhalb der Sprechzeiten rufen Sie bitte den ärztlichen Bereitschaftsdienst an: eins eins sechs, eins eins sieben.",
         q:[["Wann ist die Praxis am Donnerstagnachmittag geöffnet?", ["Gar nicht","Von 15 bis 18 Uhr","Von 14 bis 17 Uhr"], 1, "“Dienstag und Donnerstag zusätzlich von fünfzehn bis achtzehn Uhr”"],
            ["Welche Nummer hat der ärztliche Bereitschaftsdienst?", ["116 117","112","110"], 0, "116 117 is the out-of-hours doctor service in Germany. 112 is the emergency number."]]}]}],
   schreiben: [
@@ -231,14 +231,14 @@ B1: {
   hoeren: [
   { id:"b1-h1", title:"Ansagen und Nachrichten", en:"Announcements and messages", instr:"Hören Sie die Texte. Wählen Sie die richtige Lösung.", instrEn:"Listen to the texts and choose.",
     items:[
-      { audio:"Hallo Frau Ahmadi, hier ist Klaus Berger von der Firma Weiss Logistik. Vielen Dank für Ihre Bewerbung. Wir möchten Sie gern zu einem Vorstellungsgespräch einladen, und zwar am Dienstag, den vierzehnten, um zehn Uhr. Bitte bringen Sie Ihre Zeugnisse mit. Wenn der Termin nicht passt, rufen Sie mich bitte bis Freitag zurück.",
+      { sp:["m1"], audio:"Hallo Frau Ahmadi, hier ist Klaus Berger von der Firma Weiss Logistik. Vielen Dank für Ihre Bewerbung. Wir möchten Sie gern zu einem Vorstellungsgespräch einladen, und zwar am Dienstag, den vierzehnten, um zehn Uhr. Bitte bringen Sie Ihre Zeugnisse mit. Wenn der Termin nicht passt, rufen Sie mich bitte bis Freitag zurück.",
         q:[["Warum ruft Herr Berger an?", ["Er lädt Frau Ahmadi zu einem Vorstellungsgespräch ein.","Er sagt einen Termin ab.","Er möchte eine Bewerbung schicken."], 0, "“Wir möchten Sie gern zu einem Vorstellungsgespräch einladen”"],
            ["Was soll Frau Ahmadi mitbringen?", ["Ihren Pass","Ihre Zeugnisse","Ein Foto"], 1, "“Bitte bringen Sie Ihre Zeugnisse mit.”"]]},
       { audio:"Liebe Besucherinnen und Besucher, das Schwimmbad schließt heute wegen einer Veranstaltung bereits um achtzehn Uhr. Die Sauna bleibt bis zweiundzwanzig Uhr geöffnet. Morgen gelten wieder die normalen Öffnungszeiten.",
         q:[["Was ist heute anders?", ["Die Sauna ist geschlossen.","Das Schwimmbad schließt früher.","Das Schwimmbad öffnet später."], 1, "The pool closes already at 6 pm today; the sauna stays open."]]}]},
   { id:"b1-h2", title:"Eine Führung", en:"A guided tour", instr:"Sie hören eine Führung durch eine Firma. Wählen Sie die richtige Lösung.", instrEn:"You hear a guided tour of a company. Choose the right answer.",
     items:[
-      { audio:"Herzlich willkommen bei Bäckerei Krause! Mein Name ist Julia Krause, ich leite den Betrieb in der dritten Generation. Mein Großvater hat die Bäckerei neunzehnhundertdreiundsechzig gegründet, damals mit nur zwei Mitarbeitern. Heute arbeiten bei uns fünfundvierzig Menschen in drei Filialen. Unsere Bäcker beginnen schon um zwei Uhr nachts, damit die Brötchen um sechs Uhr frisch im Laden liegen. Gleich sehen Sie unsere Backstube. Bitte waschen Sie sich vorher die Hände und ziehen Sie die Schutzkleidung an, die dort an der Tür hängt. Fotografieren ist leider nicht erlaubt. Am Ende der Führung dürfen Sie natürlich unser Brot probieren.",
+      { sp:["f1"], audio:"Herzlich willkommen bei Bäckerei Krause! Mein Name ist Julia Krause, ich leite den Betrieb in der dritten Generation. Mein Großvater hat die Bäckerei neunzehnhundertdreiundsechzig gegründet, damals mit nur zwei Mitarbeitern. Heute arbeiten bei uns fünfundvierzig Menschen in drei Filialen. Unsere Bäcker beginnen schon um zwei Uhr nachts, damit die Brötchen um sechs Uhr frisch im Laden liegen. Gleich sehen Sie unsere Backstube. Bitte waschen Sie sich vorher die Hände und ziehen Sie die Schutzkleidung an, die dort an der Tür hängt. Fotografieren ist leider nicht erlaubt. Am Ende der Führung dürfen Sie natürlich unser Brot probieren.",
         q:[["Wer hat die Bäckerei gegründet?", ["Julia Krause","Ihr Vater","Ihr Großvater"], 2, "“Mein Großvater hat die Bäckerei … gegründet”"],
            ["Wann beginnen die Bäcker mit der Arbeit?", ["Um 2 Uhr nachts","Um 6 Uhr morgens","Um 3 Uhr nachts"], 0, "“schon um zwei Uhr nachts”"],
            ["Was dürfen die Besucher in der Backstube nicht machen?", ["Brot probieren","Fotos machen","Schutzkleidung tragen"], 1, "“Fotografieren ist leider nicht erlaubt.”"]]}]},

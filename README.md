@@ -37,7 +37,8 @@
 | 💡 **Tricks & Tipps** | 23 short tricks (der/die/das endings, verb position, im/ins, verb families, easy-to-mix-up words) with swipe cards, a daily tip and quizzes incl. a sentence builder |
 | ✅ **Quizzes that teach** | Article quiz, meanings DE↔EN, opposites, fill-the-gap, conjugation, grammar — each answer shows *your answer / correct answer / why* |
 | 🎮 **Games** | *Artikel-Regen* (tap der, die or das before the noun lands), *Bilderpaare* (find picture + word) and *Worträtsel* (one hidden word a day, the same for everyone) — missed words go to the wrong answers. Artikel-Regen has Easy (10 lives), Medium (6) and Hard (3) |
-| 🗣️ **Speaking** | *Sprich mit Lena*: talk-back chats (Stell dich vor, Im Café, Auf dem Markt). Lena asks with a woman's voice, the learner answers in German (typed or tapped, and said aloud); simple rules understand the learner's own answers; a summary with tips at the end. With app 1.5.0 the learner can also answer by voice (Android's speech recognizer, German): the app asks for the microphone on the first tap and keeps no recordings |
+| 🗣️ **Speaking** | *Sprich mit Lena*: 44 talk-back chats in three levels. A1: about yourself, the day, appointments, shopping, asking the way. A2: past tense, plans, reasons with weil. B1: opinions, a job interview, complaints, a presentation. Each level also has chats at a hotel reception. The learner answers in German (spoken, typed or tapped); short answers get a follow-up question, ideas stay hidden until asked for, and simple rules understand the learner's own answers; a summary with sample answers and tips at the end. Speaking needs app 1.5.0 (Android's speech recognizer, German): the app asks for the microphone on the first tap and keeps no recordings. Content: `web/src/content/talk*.ts`, format in `talk_base.ts` |
+| 🛎️ **Hotel job** | Everything for work at a hotel reception on one page: 260 words, a listening trainer (a guest says a name, date, room number, price, phone number or a whole booking, the learner writes it down; new numbers every round), 21 reception scenarios, 23 stories, 10 writing tasks with a text check, and the German spelling table. Difficult situations (overbooked hotel, theft, emergency call, rude guest …) come as a pair: read the story, then act it out |
 | ✨ **What's new** | After an update a card on Home opens the list of changes, each with a "Show me" button to that part of the app (also in Settings) |
 | ⭐ **Saved & Wrong lists** | Star any question; wrong answers from quizzes, games, stories, the exam and the chats are counted (✗ 3×), the most frequent first, and collected for practice and removed once you get them right |
 | 🌙 **Comfortable design** | Light and soft dark mode, three text sizes, sounds made with Web Audio (no audio files) |
@@ -113,6 +114,26 @@ release.json    version numbers and changelog
 
 How screens, colours and code layers fit together: **[DESIGN.md](DESIGN.md)**.
 
+## Optional offline German speech on Android
+
+With the voice pack, Settings → Voice offers only Kerstin and Thorsten. The chosen voice reads words, examples and neutral texts. Stories, quotes, conversations, exam listening texts and chats pick the voice by themselves: women speak with Kerstin, men with Thorsten. A new story needs its speakers in `web/src/content/story_voices.ts` (`tests/test_auto_voices.py` checks this). A phone voice saved earlier is kept but not used. Apps without the pack keep the phone's voices. The pack requires an APK update.
+
+The voices read by letter rules, so they get some words wrong (Chemnitz, Hotel, Handtuch) and don't know that *am 13. März* is *am dreizehnten März*. `web/src/core/spoken.ts` writes a text the way it sounds before the voice gets it; the screen always shows the normal text. If a word sounds wrong, try spellings with `tools/voice_sounds.py` and add the best one to `web/src/content/spoken_words.ts`.
+
+For a local unsigned build, use the Android SDK with D8 and leave DD_KEYSTORE unset. In a separate Python environment run (once for the voices):
+
+```sh
+python -m pip install onnx==1.24.0 piper-tts==1.9.2
+python tools/prepare_voices.py
+bash android/build.sh
+```
+
+`prepare_voices.py` downloads the two Piper voices, the engine (sherpa-onnx) and the Kotlin library once, checks them against fixed checksums and stores the voices in 8-bit steps: 8 MB per voice in the APK instead of 60. The same input always gives the same files. The result is `build/offline/pack-small`. The APK (`android/build/aligned.apk`) contains both voices; on first use a voice is copied to private storage without backup (17 MB each). Nothing is downloaded at runtime. `DD_VOICES=0` builds an app without the voices.
+
+The engine is only included for 64-bit ARM phones. On 32-bit phones and other processors the app installs too (`android/voices/pack_libs.py` adds an empty library) and speaks with the phone's own German voice.
+
+Sources and licences of every part: [android/voices/NOTICE.txt](android/voices/NOTICE.txt). The engine contains eSpeak NG (GPL-3.0-or-later).
+
 ## ✅ Checks
 
 ```bash
@@ -150,6 +171,20 @@ cp android/build/DeutschDaily.apk docs/download/
 ```
 
 > The APK keystore and the content-signing key (`~/.deutschdaily/content-sign-key.pem`, or `DD_CONTENT_KEY`) are **never** stored in this repository. Keep an offline backup of both.
+
+## ⚖️ Licence
+
+Copyright © 2026 Muhammad Abrar Khan. Deutsch Daily is free software under the **[GNU General Public License, version 3](LICENSE)** (GPL-3.0): you may use, study, change and share it, also changed versions, as long as they stay under the same licence and come with their source code. There is no warranty.
+
+These parts belong to other people and keep their own licences:
+
+| Part | Licence |
+|---|---|
+| Dictionary data (`docs/app/dict`), from Wiktionary | [CC BY-SA 4.0](docs/app/dict/LICENSE.txt) |
+| Font Plus Jakarta Sans (`web/assets/fonts`, `docs/fonts`) | [SIL Open Font License 1.1](web/assets/fonts/OFL.txt) |
+| Offline voices and voice engine in the Android app | [NOTICE](android/voices/NOTICE.txt) |
+
+The logos of GitHub and LinkedIn are trademarks of their owners.
 
 ## 👤 Author
 

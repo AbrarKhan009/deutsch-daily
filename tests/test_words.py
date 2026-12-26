@@ -21,7 +21,7 @@ async def main():
         pg = await (await b.new_context(viewport={"width": 393, "height": 852}, device_scale_factor=2)).new_page(); await pg.add_init_script("window.__noWelcome = 1")
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto("http://127.0.0.1:8773/index.html")
-        await pg.evaluate("localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'light'}})); location.reload()")
+        await pg.evaluate("localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'light'}}))"); await pg.reload()
         await pg.wait_for_timeout(600)
         J = pg.evaluate
         check("5348 words in 48 categories", await J("[WORDS.length, CATEGORIES.length]") == [5348, 48])

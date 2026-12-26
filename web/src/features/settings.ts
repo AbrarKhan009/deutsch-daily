@@ -8,7 +8,7 @@ import { appInfo, native } from "../core/native";
 import { TIME_OPTIONS, timeLimit, timePtsNote } from "../core/points";
 import { render } from "../core/router";
 import { curPack } from "../core/sound";
-import { voiceLabel } from "../core/speech";
+import { voiceCredit, voiceLabel } from "../core/speech";
 import { S, ST, freshProgress, save } from "../core/state";
 import { markDay, streak } from "../core/streak";
 import { ICON, closeSheet, openSheet, seg, sw, toast } from "../core/ui";
@@ -37,9 +37,9 @@ export function vSettings(){ const ai = appInfo();
     ${seg("myLv","My level (new words start here)",[["A1","A1"],["A2","A2"],["B1","B1"]])}${seg("daily","Daily new words",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]])}${seg("qlen","Quiz length (all right with the 30 s timer: 5 → 100 points, 10 → 200, 20 → 300)",[[5,"5"],[10,"10"],[20,"20"]])}
     ${sw("timer","Question timer",`${timeLimit()} seconds per question, with ticking sound`)}${S().timer ? seg("timerSecs","Time per question",TIME_OPTIONS.map(n => [n, n + " s"])) : ""}${timePtsNote()}${sw("colors","Show article colours",'<span class="c-der">der</span> · <span class="c-die">die</span> · <span class="c-das">das</span>')}</div>
   ${remSection()}
-  <div class="sec">Home screen</div><p class="sub">Choose what appears in Daily extras. Exam prep is always available in Activities.</p><div class="card" style="padding:4px 16px">
+  <div class="sec">Home screen</div><p class="sub">Choose what you see on Home. Exam prep is always available in Activities.</p><div class="card" style="padding:4px 16px">
     ${sw("hWotd","⭐ Word of the day","One new word every day")}${S().hWotd ? seg("wotdLv","Word of the day level",[["A1","A1"],["A2","A2"],["B1","B1"]]) : ""}
-    ${sw("hTip","💡 Tipp des Tages","A short German tip every day")}${sw("hExam","🎓 Exam preparation","Goethe and telc practice: Lesen, Hören, Schreiben, Sprechen")}</div>
+    ${sw("hTip","💡 Tipp des Tages","A short German tip every day")}${sw("hExam","🎓 Exam preparation","Goethe and telc practice: Lesen, Hören, Schreiben, Sprechen")}${sw("hHotel","🛎️ Hotel job","Words, listening, speaking, reading and writing for a hotel reception. Always available in Practice too.")}</div>
   <div class="sec">Appearance</div><div class="card" style="padding:4px 16px">
     ${seg("theme","Theme",[["system","System"],["light","Light"],["dark","Dark"]])}${seg("text","Text size",[["small","Small"],["medium","Medium"],["large","Large"]])}</div>
   <div class="sec">My progress</div><div class="card">${progressStats()}
@@ -56,8 +56,10 @@ export function vSettings(){ const ai = appInfo();
     <div class="set"><div class="l"><b>Contact</b></div><span class="link" ${act("click", ["openUrl", "mailto:" + String(APP.email)])}>${APP.email}</span></div>
     <div class="set"><div class="l"><b>Developer</b><span>${APP.dev}</span></div><span class="link" ${act("click", ["openUrl", String(APP.linkedin)])}>${ICON.linkedin} LinkedIn</span></div>
     <div class="set"><div class="l"><b>Dictionary data</b><span>Wiktionary · CC BY-SA 4.0</span></div><span class="link" ${act("click", ["dictAbout"])}>Details</span></div>
+    ${voiceCredit()}
     <div class="set"><div class="l"><b>Font</b><span>Plus Jakarta Sans · © 2020 The Plus Jakarta Sans Project Authors · SIL Open Font License 1.1</span></div><span class="link" ${act("click", ["openUrl", "https://openfontlicense.org"])}>Licence</span></div>
     <div class="set"><div class="l"><b>Source code</b><span>Open source on GitHub</span></div><span class="link" ${act("click", ["openUrl", String(APP.github)])}>${ICON.github} GitHub</span></div>
+    <div class="set"><div class="l"><b>Licence</b><span>© 2026 ${APP.dev} · GPL-3.0: free software, without any warranty</span></div><span class="link" ${act("click", ["openUrl", String(APP.github) + "/blob/main/LICENSE"])}>Licence</span></div>
   </div><p class="sub" style="text-align:center;margin:18px 0 6px">Made with ❤️ in Chemnitz</p></div>`; }
 function confirmReset(){ openSheet(`<h3>Reset all progress?</h3><p class="sub">Learned words, points, badges, streak, leaderboard name, quiz stats, saved questions and wrong answers will be deleted (also online). Your settings stay. This cannot be undone.</p>
   <label class="rsBm"><input type="checkbox" id="rsBm"> Also delete my bookmarked words (words and story words)</label>

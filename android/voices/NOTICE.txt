@@ -1,0 +1,35 @@
+Deutsch Daily: the offline voices Kerstin and Thorsten
+======================================================
+
+These parts are in the app since version 1.6.0. The licence texts are in the folder "licences" next to this
+file and in the file LICENSE of the project (in the app file: assets/licences).
+
+Voices
+------
+Kerstin (medium) and Thorsten (medium) from the Piper project. Changed for this app: the numbers of the models are stored
+in 8-bit steps, so the files are smaller (tools/prepare_voices.py).
+  https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/kerstin/medium
+  https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/medium
+Recordings: Kerstin, https://github.com/OHF-Voice/voice-datasets (CC0 1.0)
+            Thorsten-Voice by Thorsten Müller, https://github.com/thorstenMueller/Thorsten-Voice (CC0 1.0)
+Kerstin was trained on top of a model made from the Hi-Fi TTS dataset, https://www.openslr.org/109/ (CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/). Thorsten was trained on top of the Flemish voice rdh (CC0).
+
+Software
+--------
+eSpeak NG, GPL-3.0-or-later: turns text into sounds (code inside libsherpa-onnx-jni.so, and the files in assets/speech/espeak-ng-data)
+  source: https://github.com/csukuangfj/espeak-ng/archive/ed530aa113046142eb5115cf2fc9157854d0ffe1.zip
+sherpa-onnx 1.13.8, Apache-2.0: runs the voices
+  source: https://github.com/k2-fsa/sherpa-onnx/tree/v1.13.8
+  used unchanged: sherpa-onnx-static-link-onnxruntime-1.13.8.aar from its release page
+piper-phonemize, MIT
+  source: https://github.com/csukuangfj/piper-phonemize/archive/f3ff95afc03640bc1399e113e83361192a2fafb4.zip
+ONNX Runtime, MIT: https://github.com/microsoft/onnxruntime
+Kotlin standard library 2.1.20, Apache-2.0: https://github.com/JetBrains/kotlin
+
+Deutsch Daily itself
+--------------------
+Copyright (C) 2026 Muhammad Abrar Khan. Licence: GNU General Public License version 3 (GPL-3.0), without any warranty.
+The full text is in the file LICENSE (in the app file: assets/licences/GPL-3.0.txt).
+Source code: https://github.com/AbrarKhan009/deutsch-daily
+tools/prepare_voices.py makes the voice files and takes the engine out of the package named above; android/build.sh builds the app.

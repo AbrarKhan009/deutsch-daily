@@ -22,7 +22,7 @@ async def main():
         pg = await (await b.new_context(viewport={"width": 393, "height": 852}, device_scale_factor=1)).new_page(); await pg.add_init_script("window.__noWelcome = 1")
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto("http://127.0.0.1:8771/index.html")
-        await pg.evaluate("localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'light'}})); location.reload()")
+        await pg.evaluate("localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'light'}}))"); await pg.reload()
         await pg.wait_for_timeout(600)
         J = pg.evaluate
         async def scroll(y): await J(f"window.scrollTo(0,{y})"); await pg.wait_for_timeout(120)

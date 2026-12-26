@@ -16,7 +16,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Q, directory=str(DIR)))
 PORT = srv.server_address[1]; threading.Thread(target=srv.serve_forever, daemon=True).start()
-FRESH = "localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'light', timer:false, sound:false}})); location.reload()"
+FRESH = "localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'light', timer:false, sound:false}}))"
 
 async def main():
     fails = []
@@ -26,7 +26,7 @@ async def main():
         pg = await (await b.new_context(viewport={"width": 393, "height": 852})).new_page()
         await pg.add_init_script("window.__noWelcome = 1; window.__noFun = 1")
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
-        await pg.goto(f"http://127.0.0.1:{PORT}/index.html"); await pg.evaluate(FRESH); await pg.wait_for_timeout(700)
+        await pg.goto(f"http://127.0.0.1:{PORT}/index.html"); await pg.evaluate(FRESH); await pg.reload(); await pg.wait_for_timeout(700)
         J = pg.evaluate
 
         # 1. the new words: there, complete, at the right level
@@ -53,7 +53,7 @@ async def main():
         # every story: how many of its words are app words now
         cov = await J("""(async () => { const out = []; for (const r of READING) { const l = await storyWordList(r); out.push([r.id, l.length]); } return out; })()""")
         few = [x for x in cov if x[1] < 8]
-        check(f"all {len(cov)} stories have a word list (fewest: {min(x[1] for x in cov)}, most: {max(x[1] for x in cov)})", len(cov) == 76 and not few)
+        check(f"all {len(cov)} stories have a word list (fewest: {min(x[1] for x in cov)}, most: {max(x[1] for x in cov)})", len(cov) == 95 and not few)
 
         # 3. dictionary-only words can be saved, and show up in the bookmarks
         hit = await J("""(async () => { for (const q of ['Kirchturm', 'Gänseblümchen', 'Regenwurm', 'Zahnfleisch', 'Ameise']) {

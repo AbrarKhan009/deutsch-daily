@@ -26,7 +26,7 @@ async def main():
         await pg.add_init_script("window.__noWelcome = 1; window.__noFun = 1")
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto("http://127.0.0.1:8779/index.html")
-        await pg.evaluate("localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'dark', timer:false}})); location.reload()")
+        await pg.evaluate("localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'dark', timer:false}}))"); await pg.reload()
         await pg.wait_for_timeout(700)
         J = pg.evaluate
         async def run(expr_list, step):

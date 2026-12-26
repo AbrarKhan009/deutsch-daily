@@ -1,4 +1,5 @@
 import { EXAM } from "../content/exam";
+import { HOTEL_WRITE } from "../content/hotel_write";
 import { WORDS } from "../content/parse";
 import type { Word } from "../types";
 import { CATEGORIES } from "../content/words";
@@ -9,11 +10,12 @@ import { native } from "../core/native";
 import { XP, addXP } from "../core/points";
 import { back, cur, render } from "../core/router";
 import { SFX } from "../core/sound";
-import { dashTurns, manVoice, playBtn, sentTurns, speakDe, voicePool } from "../core/speech";
+import { dashTurns, manVoice, playBtn, sentTurns, speakAs, speakDe, voiceNote, voicePool } from "../core/speech";
 import { S, ST, save } from "../core/state";
 import { addWrong, dropWrong } from "./quiz/quiz";
 import { markDay } from "../core/streak";
 import { header, toast } from "../core/ui";
+import { hotelPhrases, hotelResult } from "./hotel";
 import { rdTokens } from "./reading";
 import { expose } from "../core/bridge";
 import { CHECKED, VALUE, act, THIS } from "../core/act";
@@ -24,7 +26,8 @@ const EX_LV = ["A1", "A2", "B1"];
 const EX_KIND: any = {lesen:["📖","Lesen","Reading"], hoeren:["🎧","Hören","Listening"], schreiben:["✍️","Schreiben","Writing"], sprechen:["🗣️","Sprechen","Speaking"]};
 const exAll = (lv: any) => ["lesen","hoeren","schreiben","sprechen"].flatMap(k => (EXAM as any)[lv][k].map((x: any) => x.id));
 const exDone = (id: any) => !!(ST.exam && ST.exam[id]);
-function exFind(lv: any, id: any){ for (const k of ["lesen","hoeren","schreiben","sprechen"]){ const x = (EXAM as any)[lv][k].find((s: any) => s.id === id); if (x) return [k, x]; } return [null, null]; }
+function exFind(lv: any, id: any){ if (lv === "hotel") return ["schreiben", HOTEL_WRITE.find(x => x.id === id)];
+  for (const k of ["lesen","hoeren","schreiben","sprechen"]){ const x = (EXAM as any)[lv][k].find((s: any) => s.id === id); if (x) return [k, x]; } return [null, null]; }
 const exLines = (text: any, si = 0) => text.split("\n").map((l: any) => rdTokens(l, si)).join("<br>");
 export function examCard(){ const n = EX_LV.reduce((a, lv) => a + exAll(lv).filter(exDone).length, 0), t = EX_LV.reduce((a, lv) => a + exAll(lv).length, 0);
   return `<div class="card exEntry" ${act("click", ["go", "exam"])} style="cursor:pointer;margin-top:12px"><div class="row"><div class="ico">🎓</div><div class="grow">
@@ -76,8 +79,8 @@ export function vExSet(c: any){ const [k, x] = exFind(c.lv, c.id); if (!x) retur
         return `<button class="rqO ${cls}" ${a !== undefined ? "disabled" : ""} ${act("click", ["exAns", String(key), (oi)])}>${esc(o)}</button>`; }).join("")}
         ${a !== undefined ? `<div class="rqWhy ${a === q[2] ? "ok" : "bad"}"><b>${a === q[2] ? "Richtig!" : "Leider falsch."}</b> ${esc(q[3])}</div>` : ""}</div>`; }).join("");
     const allDone = it.q.every((_q: any, qi: any) => c.ans[ii + "-" + qi] !== undefined);
-    const men = it.audio && it.audio.includes(" – ") && exTurns(it).some((t: any) => t.who[0] === "m");
-    const audio = it.audio ? `<div class="exAudio">${playBtn(`ex-${c.id}-${ii}`, "▶ Abspielen", () => exTurns(ii))}<span class="sub">Text ${ii + 1} · read by your phone's German voice</span></div>
+    const men = it.audio && exTurns(it).some((t: any) => t.who[0] === "m");
+    const audio = it.audio ? `<div class="exAudio">${playBtn(`ex-${c.id}-${ii}`, "▶ Abspielen", () => exTurns(ii))}<span class="sub">Text ${ii + 1} · ${voiceNote()}</span></div>
       ${men && native && native.ttsVoices && !manVoice(voicePool()) && voicePool().length > 1 ? `<button class="manHint" ${act("click", ["manVoiceSheet"])}>🗣️ Men sound like women? Choose a man's voice ›</button>` : ""}
       ${c.tr[ii] || allDone ? "" : `<button class="link exTr" ${act("click", ["exTr", ii])}>Show transcript</button>`}
       ${c.tr[ii] || allDone ? `<div class="exScript">${exLines(it.audio)}</div>` : ""}` : "";
@@ -98,7 +101,7 @@ function exAns(key: any, oi: any){ const c = cur(); if ((c.ans as any)[key] !== 
   save(); exKeep(); }
 // turns of a listening text: dialogues ("A – B") with one voice per person (it.sp), other texts sentence by sentence
 function exTurns(it: any){ if (typeof it === "number"){ const c = cur(); it = exFind(c.lv, c.id)[1].items[it]; }
-  return it.audio.includes(" – ") ? dashTurns(it.audio, it.sp) : sentTurns(it.audio); }
+  return it.audio.includes(" – ") ? dashTurns(it.audio, it.sp) : sentTurns(it.audio, it.sp?.[0]); }
 function exRetry(){ const c = cur(); c.ans = {}; c.tr = {}; render(); window.scrollTo(0, 0); }
 function exFinish(score: any, total: any){ const c: any = cur();
   if (!ST.exam[c.id]){ ST.exam[c.id] = {score, total, at: Date.now()}; const p = XP.quiz + score * XP.correct; addXP(p); markDay(); save(); SFX.celebrate(); toast(`+${p} points 🎉`); }
@@ -106,7 +109,7 @@ function exFinish(score: any, total: any){ const c: any = cur();
 /* Schreiben */
 export function vExWrite(c: any){ const [, x] = exFind(c.lv, c.id); if (!x) return header("Exam") + `<div class="wrap"><div class="empty">Not found.</div></div>`;
   const prev = ST.exam[x.id], txt = (ST.exText && ST.exText[x.id]) || "";
-  const head = header(x.title, `${c.lv} · Schreiben · ${esc(x.en)}`) + `<div class="wrap">
+  const head = header(x.title, `${x.lvl || c.lv} · Schreiben · ${esc(x.en)}`) + `<div class="wrap">
     <div class="card exItem"><div class="typ">Aufgabe</div><div class="exText">${exLines(x.task)}</div><div class="sub" style="margin-top:6px">${esc(x.taskEn)}</div>
     ${x.points ? `<ul class="exPoints">${x.points.map((p: any) => `<li>${rdTokens(p, 0)}</li>`).join("")}</ul>` : ""}</div>`;
   if (x.fields){ c.vals = c.vals || {};
@@ -123,22 +126,23 @@ export function vExWrite(c: any){ const [, x] = exFind(c.lv, c.id); if (!x) retu
       <p class="dCredit">Tip: write words exactly as in the text. Small/capital letters don't matter here.</p></div>`; }
   c.chk = c.chk || {};
   const wc = (txt.trim().match(/\S+/g) || []).length;
-  return head + `<div class="card"><div class="typ">Your text</div>
+  return head + hotelPhrases(x.id) + `<div class="card"><div class="typ">Your text</div>
       <textarea class="exArea" placeholder="Schreiben Sie hier …" ${act("input", ["exType", String(x.id), THIS])} autocapitalize="sentences">${esc(txt)}</textarea>
       <div class="sub" id="exWc">${wc} words · aim: about ${x.words}</div></div>
+    ${x.auto ? (c.auto ? hotelResult(x.id, txt) : "") + `<button class="btn full" style="margin-bottom:10px" ${act("click", ["exAuto"])}>Check my text</button>` : ""}
     <button class="btn ${c.model ? "" : "ghost"} full" ${act("click", ["exModel"])}>${c.model ? "Hide" : "Show"} model answer</button>
     ${c.model ? `<div class="card exItem" style="margin-top:10px"><div class="row"><div class="typ grow">Model answer</div><button class="spk" ${act("click", ["exSpeakModel"])} aria-label="Listen">🔊</button></div>
       <div class="exText">${exLines(x.model)}</div><div class="exScript" style="margin-top:8px">${esc(x.modelEn)}</div></div>` : ""}
     <div class="card" style="margin-top:10px"><div class="typ">Check your text</div>${x.check.map((t: any, i: any) => `<label class="exChk"><input type="checkbox" ${c.chk[i] ? "checked" : ""} ${act("change", ["exChk", i, CHECKED])}> ${esc(t)}</label>`).join("")}</div>
     <button class="btn gold full" ${act("click", ["exDoneTask", 30])}>${prev ? "Back" : "I've finished — +30 points"}</button>
-    <p class="dCredit">Your text is saved on this phone. In the exam, examiners check that you answered every point, the text type (greeting, closing) and your German.</p></div>`; }
+    <p class="dCredit">Your text is saved on this phone. ${x.auto ? "" : "In the exam, examiners check that you answered every point, the text type (greeting, closing) and your German."}</p></div>`; }
 const exNorm = (s: any) => String(s || "").toLowerCase().replace(/[.,!?;:]/g, "").replace(/\s+/g, " ").trim();
 const exOk = (v: any, ans: any) => ans.split("|").some((a: any) => exNorm(a) === exNorm(v));
 let EX_T = 0;
 function exType(id: any, el: any){ ST.exText = ST.exText || {}; ST.exText[id] = el.value;
   const wc = (el.value.trim().match(/\S+/g) || []).length, w = $("#exWc"); if (w) w.textContent = w.textContent.replace(/^\d+/, wc);
   clearTimeout(EX_T); EX_T = setTimeout(save, 800); }
-function exSpeakModel(){ const c = cur(), [, x] = exFind(c.lv, c.id); speakDe(x.model.replace(/\n/g, ". ")); }
+function exSpeakModel(){ const c = cur(), [, x] = exFind(c.lv, c.id); const t = x.model.replace(/,\n/g, ", ").replace(/([.!?])\n/g, "$1 ").replace(/\n/g, ". "); if (x.auto) speakAs(t, /\nMehmet/.test(x.model) ? "m1" : "f1"); else speakDe(t); }
 function exFormFinish(score: any, total: any){ const c: any = cur();
   if (!ST.exam[c.id]){ ST.exam[c.id] = {score, total, at: Date.now()}; const p = XP.quiz + score * 5; addXP(p); markDay(); save(); SFX.celebrate(); toast(`+${p} points 🎉`); }
   back(); }
@@ -159,13 +163,14 @@ export function vExSpeak(c: any){ const [, x] = exFind(c.lv, c.id); if (!x) retu
 
 // Reached by name from buttons (act()), the Android app or the end-to-end tests.
 // small changes from the exam buttons
-interface ExView { tr: boolean[]; vals: Record<number, string>; checked: boolean; model: boolean; chk: boolean[]; show: boolean[] }
+interface ExView { id: string; auto?: boolean; tr: boolean[]; vals: Record<number, string>; checked: boolean; model: boolean; chk: boolean[]; show: boolean[] }
 const exV = () => cur() as unknown as ExView;
 const exTr = (i: number) => { exV().tr[i] = true; exKeep(); };
 const exVal = (i: number, v: string) => { exV().vals[i] = v; };
 const exReset = () => { const c = exV(); c.checked = false; c.vals = {}; render(); };
 const exCheck = () => { exV().checked = true; exKeep(); };
+const exAuto = () => { const c = exV(); if (!((ST.exText && ST.exText[c.id]) || "").trim()) return toast("Write your text first"); c.auto = true; exKeep(); };
 const exModel = () => { const c = exV(); c.model = !c.model; exKeep(); };
 const exChk = (i: number, v: boolean) => { exV().chk[i] = v; };
 const exShow = (i: number) => { const c = exV(); c.show[i] = !c.show[i]; exKeep(); };
-expose({ exTr, exVal, exReset, exCheck, exModel, exChk, exShow, EX_LV, exAll, exFind, exLevel, exWordsLevel, exKeep, exAns, exTurns, exRetry, exFinish, exType, exSpeakModel, exFormFinish, exDoneTask });
+expose({ exTr, exVal, exReset, exCheck, exModel, exAuto, exChk, exShow, EX_LV, exAll, exFind, exLevel, exWordsLevel, exKeep, exAns, exTurns, exRetry, exFinish, exType, exSpeakModel, exFormFinish, exDoneTask });

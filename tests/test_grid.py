@@ -63,6 +63,7 @@ with sync_playwright() as pw:
             assert page.evaluate("cur().s")==key
         page.reload()
         after = page.evaluate(STATE)
+        before["settings"].setdefault("hHotel", True)   # switch added in v57: an older published version gets it switched on; everything else stays as it was
         assert before == after, [k for k in before if before[k]!=after[k]]
         page.locator(".nav button").nth(2).click()
         page.locator(".qitem button").first.click()

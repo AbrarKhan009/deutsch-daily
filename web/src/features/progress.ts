@@ -158,7 +158,7 @@ export function funCard(){ const xp = xpTotal(), L = levelInfo(xp), c = challeng
       <div class="sub" style="font-size:.78rem">${c.done ? `Done! +${CHALLENGE_BONUS} points` : `${c.val} of ${c.goal} · +${CHALLENGE_BONUS} points · new challenge every Monday`}</div></div></div>
       <div class="bar" style="margin-top:6px"><i style="width:${c.val * 100 / (c.goal as any)}%"></i></div></div>`}</div>`; }
 /* --- check for new levels, badges, goals; one popup at a time --- */
-export const FUN_SCREENS = ["home", "extras", "practice", "games", "saved", "me", "review", "wrong", "words", "category", "today", "learned", "bookmarks", "grammar", "quizhub", "settings", "badges", "leaderboard", "reading", "exam"];
+export const FUN_SCREENS = ["home", "extras", "practice", "games", "saved", "me", "review", "wrong", "words", "category", "today", "learned", "bookmarks", "grammar", "quizhub", "settings", "badges", "leaderboard", "reading", "exam", "hotel", "hotelpart", "hearlist"];
 export function funCheck(){ if (typeof cur !== "function" || !FUN_SCREENS.includes(cur().s) || sheetOpen || window.__noFun) return;   // __noFun: set by tests of other features
   if (FREEZE_OFFER) return freezeSheet();
   const d = todayStr(), xp = xpTotal(), L = levelInfo(xp);

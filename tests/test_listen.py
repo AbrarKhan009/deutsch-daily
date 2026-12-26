@@ -23,7 +23,7 @@ async def main():
             await ctx.add_init_script(mock(voices)); await ctx.add_init_script("window.__noFun = 1")
             pg = await ctx.new_page(); await pg.add_init_script("window.__noWelcome = 1"); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
             await pg.clock.install(); await pg.goto(URL)
-            if state: await pg.evaluate(f"localStorage.setItem('dd_state_v1', JSON.stringify({json.dumps(state)})); location.reload()")
+            if state: await pg.evaluate(f"localStorage.setItem('dd_state_v1', JSON.stringify({json.dumps(state)}))"); await pg.reload()
             await pg.clock.run_for(1500); return pg, errs
         pg, errs = await phone(FOUR); J = pg.evaluate
         said = lambda: J("__said.filter(x => x[0] !== '\\u200b')")

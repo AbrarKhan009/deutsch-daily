@@ -19,7 +19,7 @@ async def main():
         async def phone(state, dark=False):
             ctx = await b.new_context(viewport={"width": 393, "height": 852}, device_scale_factor=2); await ctx.add_init_script(MOCK)
             pg = await ctx.new_page(); await pg.add_init_script("window.__noWelcome = 1; Date.prototype.getHours = function(){ return 12; }"); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
-            await pg.goto(URL); await pg.evaluate(f"localStorage.setItem('dd_state_v1', JSON.stringify({json.dumps(state)})); location.reload()")
+            await pg.goto(URL); await pg.evaluate(f"localStorage.setItem('dd_state_v1', JSON.stringify({json.dumps(state)}))"); await pg.reload()
             await pg.wait_for_timeout(900); return pg, errs
         J = None
         # ---- existing user with progress: no popup flood on the first start

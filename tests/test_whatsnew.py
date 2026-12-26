@@ -24,7 +24,7 @@ async def main():
         await pg.add_init_script("window.__noWelcome = 1; window.__noFun = 1")
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         async def fresh(state="{settings:{theme:'light', timer:false, sound:false}}"):
-            await pg.goto(f"http://127.0.0.1:{PORT}/index.html"); await pg.evaluate(f"localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({state})); location.reload()")
+            await pg.goto(f"http://127.0.0.1:{PORT}/index.html"); await pg.evaluate(f"localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({state}))"); await pg.reload()
             await pg.wait_for_timeout(700)
         J = pg.evaluate
 

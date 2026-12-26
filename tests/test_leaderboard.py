@@ -66,7 +66,7 @@ async def main():
         words = await pg.evaluate("WORDS.slice(0,21).map(w=>w.id)")
         for w in words: st["learned"][w] = 1
         ses = {"uid": "me", "idToken": "id-me", "refreshToken": "rf", "exp": int(time.time() * 1000) + 3600e3, "email": "engrabrar1990@gmail.com", "name": "ABRAR KHAN", "provider": "google", "verified": True}
-        await pg.evaluate(f"localStorage.setItem('dd_state_v1', JSON.stringify({json.dumps(st)})); localStorage.setItem('dd_session_v1', JSON.stringify({json.dumps(ses)})); location.reload()")
+        await pg.evaluate(f"localStorage.setItem('dd_state_v1', JSON.stringify({json.dumps(st)})); localStorage.setItem('dd_session_v1', JSON.stringify({json.dumps(ses)}))"); await pg.reload()
         await pg.wait_for_timeout(1500)
         check("existing progress turned into points (21×10 + 3×40 = 330)", await pg.evaluate("xpTotal()") == 330)
         await pg.evaluate("navTo('me')")

@@ -28,7 +28,7 @@ async def main():
         await ctx.add_init_script(MOCK)
         pg = await ctx.new_page(); await pg.add_init_script("window.__noWelcome = 1"); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto("http://127.0.0.1:8774/index.html")
-        await pg.evaluate("localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'light'}})); location.reload()"); await pg.wait_for_timeout(600)
+        await pg.evaluate("localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'light'}}))"); await pg.reload(); await pg.wait_for_timeout(600)
         J = pg.evaluate
         await J("go('category',{id:'transport'})"); await pg.wait_for_timeout(300)
         check("word cards have 🔊 for the word and the example", await pg.locator(".wcard .wdeRow .spk").count() >= 5 and await pg.locator(".wcard .wex .spkS").count() >= 5)

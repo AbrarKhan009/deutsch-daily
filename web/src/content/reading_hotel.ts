@@ -5,7 +5,7 @@ import { RD_HARD_TIP, RD_RF } from "./reading_train";
    Together they cover the reception chats: a booking or none, booking number, ID, room types, breakfast and dinner (time,
    price, food), the room and the hotel, and paying (already paid, part now and the rest later, card or cash). */
 Object.assign(READING_NAMES, {Mehmet:"a man's name", Novak:"a family name", Costa:"a family name", Weber:"a family name", Demir:"a family name",
-  Wagner:"a family name", Lindner:"a family name", Okafor:"a family name", Anna:"a woman's name", Lindenhof:"the hotel's name"});
+  Wagner:"a family name", Lindner:"a family name", Okafor:"a family name", Anna:"a woman's name", Lindenhof:"the hotel's name", Ludwig:"a man's name (L wie Ludwig = L as in Ludwig)", Ida:"a woman's name (I wie Ida = I as in Ida)", Dora:"a woman's name (D wie Dora = D as in Dora)"});
 READING.push(
 { id:"h-checkin", lvl:"A1", icon:"🛎️", type:"Gespräch", dlg:true, title:"Ein Gast mit Reservierung", en:"A guest with a reservation",
   s:[["Mehmet arbeitet an der Rezeption im Hotel Lindenhof. Es ist sieben Uhr abends.", "Mehmet works at the reception of Hotel Lindenhof. It is seven o'clock in the evening."],
@@ -121,7 +121,7 @@ READING.push(
   s:[["Samstags ist im Hotel Lindenhof immer viel los. Heute arbeitet Mehmet zusammen mit seiner neuen Kollegin Anna an der Rezeption.", "On Saturdays Hotel Lindenhof is always busy. Today Mehmet is working at the reception with his new colleague Anna."],
     ["Frau Lindner: Guten Tag! Ich habe vor einem Monat ein Doppelzimmer gebucht. Hier ist meine Buchungsbestätigung.", "Ms Lindner: Hello! I booked a double room a month ago. Here is my booking confirmation."],
     ["Anna: Einen Moment, bitte … Unter dieser Buchungsnummer finde ich für heute leider nichts. Könnten Sie mir Ihren Nachnamen buchstabieren?", "Anna: One moment, please … Unfortunately I can't find anything for today under this booking number. Could you spell your surname for me?"],
-    ["Frau Lindner: L-I-N-D-N-E-R.", "Ms Lindner: L-I-N-D-N-E-R."],
+    ["Frau Lindner: L wie Ludwig, I wie Ida, N wie Nordpol, D wie Dora, N wie Nordpol, E wie Emil, R wie Richard.", "Ms Lindner: L as in Ludwig, I as in Ida, N as in Nordpol, D as in Dora, N as in Nordpol, E as in Emil, R as in Richard."],
     ["Mehmet: Ah, jetzt sehe ich das Problem. Ihre Buchung ist erst für nächsten Samstag.", "Mehmet: Ah, now I see the problem. Your booking is only for next Saturday."],
     ["Frau Lindner: Oh nein, da habe ich mich wohl im Datum geirrt! Hätten Sie trotzdem für heute noch ein Zimmer?", "Ms Lindner: Oh no, I must have got the date wrong! Would you still have a room for today?"],
     ["Mehmet: Heute sind wir fast ausgebucht. Ich könnte Ihnen nur noch ein Familienzimmer anbieten. Das kostet allerdings 40 Euro mehr pro Nacht.", "Mehmet: Today we are almost fully booked. I could only offer you a family room. But it costs 40 euros more per night."],
@@ -144,7 +144,7 @@ READING.push(
     ["Am Abend sind die beiden Kollegen müde.", "In the evening the two colleagues are tired."],
     ["Anna: Was für ein Tag! Ohne dich hätte ich das nicht geschafft.", "Anna: What a day! I wouldn't have managed without you."],
     ["Mehmet: Vor einem Jahr war ich hier auch noch neu. Du lernst das schnell!", "Mehmet: A year ago I was new here too. You'll learn it quickly!"]],
-  g:{"L-I-N-D-N-E-R":["Lindner","the surname Lindner, spelled out"], "Lindners":["Frau Lindner","Ms Lindner's (belonging to Ms Lindner)"],
+  g:{"L":["L","the letter L"], "I":["I","the letter I"], "N":["N","the letter N"], "D":["D","the letter D"], "E":["E","the letter E"], "R":["R","the letter R"], "wie@3":["wie","as in (L wie Ludwig = L as in Ludwig)"], "Nordpol":["der Nordpol","North Pole (N wie Nordpol = N)"], "Lindners":["Frau Lindner","Ms Lindner's (belonging to Ms Lindner)"],
      "los@0":["viel los sein","to be busy (es ist viel los)"], "Kollegin":["die Kollegin","colleague (woman)"], "Buchungsbestätigung":["die Buchungsbestätigung","booking confirmation"],
      "Buchungsnummer":["die Buchungsnummer","booking number"], "Könnten":["können","could (polite: Könnten Sie …?)"], "Nachnamen":["der Nachname","surname"],
      "buchstabieren":["buchstabieren","to spell"], "erst":["erst","only, not until"], "geirrt":["sich irren","to be mistaken (sich im Datum irren = to get the date wrong)"],

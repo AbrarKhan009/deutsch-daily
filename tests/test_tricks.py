@@ -21,7 +21,7 @@ async def main():
         pg = await (await b.new_context(viewport={"width": 393, "height": 852}, device_scale_factor=2, has_touch=True)).new_page(); await pg.add_init_script("window.__noWelcome = 1")
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto("http://127.0.0.1:8779/index.html")
-        await pg.evaluate("localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'light', timer:false}})); location.reload()")
+        await pg.evaluate("localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'light', timer:false}}))"); await pg.reload()
         await pg.wait_for_timeout(700)
         J = pg.evaluate
         check("6 groups, 30 tricks", await J("[TRICK_GROUPS.length, ALL_TRICKS.length]") == [6, 30])

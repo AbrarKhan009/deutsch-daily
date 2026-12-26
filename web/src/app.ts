@@ -21,6 +21,8 @@ import { qz, quitQuiz, startTimer, stopTimer, vQuiz, vResult } from "./features/
 import { vReading, vStory } from "./features/reading";
 import { vSettings } from "./features/settings";
 import { vWhatsNew } from "./features/whatsnew";
+import { vHear, vHearList } from "./features/hear";
+import { vHotel, vHotelPart } from "./features/hotel";
 import { vChat, vTalk } from "./features/talk";
 import { bDraw, tSwipe, vTGroup, vTrick, vTricks } from "./features/tricks";
 import { flushUpdates } from "./features/updates";
@@ -39,7 +41,7 @@ window.appBack = function(){
   return false; };
 export function renderScreen(scrollTop: any){ const c = cur(); const app = $("#app");
   const R = {welcome:vWelcome, lvtest:vLvTest, badges:vBadges, tricks:vTricks, tgroup:vTGroup, trick:vTrick, admin:vAdmin, leaderboard:vLeaderboard, dict:vDict, reading:vReading, story:vStory, exam:vExam, exset:vExSet, exwrite:vExWrite, exspeak:vExSpeak, exwords:vExWords, home:vHome, practice:vPractice, saved:vSaved, me:vMe, extras:vExtras, wrong:vWrong, games:vGames, review:vReview, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
-    lesson:vLesson, quizhub:vQuizHub, settings:vSettings, whatsnew:vWhatsNew, talk:vTalk, chat:vChat, quiz:vQuiz, result:vResult, rain:vRain, pairs:vPairs, puzzle:vPuzzle, gameover:vGameOver}[c.s];
+    lesson:vLesson, quizhub:vQuizHub, settings:vSettings, whatsnew:vWhatsNew, talk:vTalk, chat:vChat, hotel:vHotel, hotelpart:vHotelPart, hearlist:vHearList, hear:vHear, quiz:vQuiz, result:vResult, rain:vRain, pairs:vPairs, puzzle:vPuzzle, gameover:vGameOver}[c.s];
   app.innerHTML = R ? R(c) : "";
   const noNav = playing() || ["result", "gameover", "welcome", "lvtest"].includes(c.s);
   app.classList.toggle("noNav", noNav);
@@ -52,7 +54,7 @@ export function renderScreen(scrollTop: any){ const c = cur(); const app = $("#a
   document.documentElement.style.setProperty("--navH", noNav ? "0px" : nav.offsetHeight + "px");   // bottom buttons (Start quiz) sit above the menu, never on top of it
   if (scrollTop) window.scrollTo(0, 0);
   // a chat with Lena redraws after each answer while she speaks: only leaving the chat stops her
-  if (c.s !== "exset" && c.s !== "story" && c.s !== "chat") stopTurns(); else if (TURNS.key && !TURNS.key.endsWith("-" + c.id) && !TURNS.key.includes("-" + c.id + "-")) stopTurns();   // left the text: stop the voice (before a quiz question speaks its word)
+  if (c.s !== "exset" && c.s !== "story" && c.s !== "chat" && c.s !== "hear") stopTurns(); else if (TURNS.key && !TURNS.key.endsWith("-" + c.id) && !TURNS.key.includes("-" + c.id + "-")) stopTurns();   // left the text: stop the voice (before a quiz question speaks its word)
   if (c.s === "quiz"){ startTimer(); picAutoSay(); if (qz().qs[qz().i].kind === "build") bDraw(); } else { stopTimer(); if (!playing()) flushUpdates(); }
   rainLoop(); pairsLeft(); puzzleLeft();   // a game runs only while its screen is open
   if (FUN_SCREENS.includes(c.s)) setTimeout(funCheck, 350);   // levels, badges, goals: only on calm screens, never mid-task   // leaving the screen stops a conversation

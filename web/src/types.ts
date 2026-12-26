@@ -75,11 +75,14 @@ interface Settings {
   rainLv: string;
   picSkip: boolean;
   voice: string;
+  voiceM?: string;
   rate: number;
   wotdLv: Level;
   myLv: Level;
   hWotd: boolean;
   hTip: boolean;
+  hHotel: boolean;   // the "Hotel job" row on the home screen
+  hearLv?: string;   // level of the listening trainer (empty = the learner's level)
   hExam: boolean;
   remOn: boolean;
   remH: number;
@@ -167,6 +170,9 @@ export interface NativeApp {
   openUrl?(url: string): void;
   speak?(text: string): void;
   speakWith?(text: string, voice: string, rate: number): void;
+  hasOfflineVoices?(): boolean;
+  speakOffline?(text: string, voice: string, rate: number, token: number): void;
+  stopOfflineVoice?(): void;
   stopSpeak?(): void;
   voices?(): string;
   shareText?(subject: string, text: string): void;
@@ -203,6 +209,7 @@ declare global {
     onGoogleToken?: (idToken: string) => Promise<void>;
     onGoogleCode?: (query: string) => Promise<void>;   // app 1.4.1+
     onGoogleError?: (msg?: string) => void;
+    onOfflineEnd?: (token: number, ok: boolean) => void;
     onTtsError?: (msg?: string) => void;
     onNotifPerm?: (granted: boolean) => void;
   }

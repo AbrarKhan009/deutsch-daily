@@ -18,6 +18,7 @@ import { readingCard, bmCount } from "./reading";
 import { remCard, reviewCard, srsDue, srsFill } from "./review";
 import { tipCard } from "./tricks";
 import { wnCard, hasNews } from "./whatsnew";
+import { hotelCount } from "./hotel";
 import { talkCard } from "./talk";
 import { expose } from "../core/bridge";
 import { act } from "../core/act";
@@ -67,7 +68,7 @@ function gridHome(due:number,more:string){
  const grid = tiles.map(([key,name],i) =>
    button(key,`<span class="ic55">${objects(i)}</span><span>${name}</span>`,"tile55",name)
  ).join("");
- const review = group(row("review","Smart review",due+" due")+row("wrong","Mistakes",String(ST.wrong.length))+more);
+ const review = group(row("review","Smart review",due+" due")+row("wrong","Mistakes",String(ST.wrong.length))+(S().hHotel ? row("hotel","Hotel job",hotelCount()) : "")+more);
  return `<div class="minimal55"><span>${title}</span><strong>${x} / ${ids.length}</strong></div>
    <div class="segments55" aria-hidden="true">${ids.map((_,i)=>`<i class="${i<x?"full55":""}"></i>`).join("")}</div>
    ${button(dest,action+ico("arrow"),"primary55",action)}${label("Activities")}
@@ -85,7 +86,7 @@ export function vReview(){
   return page("Smart review",(reviewCard() || '<p>No words due today. Learn a word to start its review schedule.</p>') + row("today","Today’s words") + row("learned","Learned words"));
 }
 export function vPractice(){
-  return page("Practice",group(row("quizhub","Quizzes")+row("wrong","Mistakes",String(ST.wrong.length))+row("games","Games")+row("exam","Exam prep")) + (reviewCard() || row("review","Smart review")) + talkCard() + readingCard());
+  return page("Practice",group(row("quizhub","Quizzes")+row("wrong","Mistakes",String(ST.wrong.length))+row("games","Games")+row("exam","Exam prep")+row("hotel","Hotel job",hotelCount())) + (reviewCard() || row("review","Smart review")) + talkCard() + readingCard());
 }
 export function vMe(){
   const links = row("learned","Learned words",learnedCount()+" / "+WORDS.length)+row("badges","Badges")+row("saved","Saved")+row("whatsnew","What’s new");

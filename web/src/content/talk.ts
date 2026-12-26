@@ -1,30 +1,18 @@
-/* ---------- 🗣️ Sprich mit Lena: talk-back chats (features/talk.ts) ----------
-   Lena asks, the learner answers in German (typed, tapped or, with a later app version, spoken).
-   A turn: bot = Lena's line, ideas = answers to tap (the first one is the model answer), ok = what counts as an answer
-   (words or phrases, written without umlauts: ä → a, ö → o, ü → u, ß → ss), re = Lena's reply ({name} = the learner's name).
-   Special entries in ok: "#name" a name, "#num" a number, "#free3" any short answer of 1–3 words.
-   alt = other replies for some answers ([words, reply, English]); tip = notes for the summary ([pattern, note]). */
-export interface TalkTurn { bot: string; en: string; ideas: string[]; model: string; ok: string[]; re: string; reEn: string;
-  alt?: [string[], string, string][]; tip?: [string, string][] }
-/** sec: the part of the list ("rez" = at the hotel reception, the learner is the receptionist); name, av, voice: the partner (default Lena, 👩, "f1") */
-export interface TalkChat { id: string; lvl: string; icon: string; title: string; en: string; who: string; goal: string; sie?: boolean; turns: TalkTurn[];
-  sec?: string; name?: string; av?: string; voice?: string }
+/* ---------- 🗣️ Sprich mit Lena: all talk-back chats (features/talk.ts) ----------
+   The format is explained in content/talk_base.ts. New chats go to talk_a1.ts, talk_a2.ts, talk_b1.ts and talk_hotel.ts;
+   here are the first chats and the older ones at the hotel reception. Chat ids stay the same: progress and wrong answers use them. */
+import { COUNTRIES, DRINKS, EINEN, JOBS, MEALS, full, more, rz, type TalkChat } from "./talk_base";
+import { TALK_A1 } from "./talk_a1";
+import { TALK_A2 } from "./talk_a2";
+import { TALK_B1 } from "./talk_b1";
+import { TALK_HOTEL } from "./talk_hotel";
 
-const COUNTRIES = ["pakistan", "indien", "bangladesch", "afghanistan", "iran", "nepal", "sri lanka", "deutschland", "osterreich", "schweiz", "england", "grossbritannien",
-  "amerika", "usa", "kanada", "turkei", "syrien", "irak", "agypten", "marokko", "nigeria", "china", "japan", "italien", "spanien", "frankreich", "polen", "russland", "ukraine", "dubai", "saudi arabien"];
 const LANGS = ["urdu", "hindi", "punjabi", "pandschabi", "englisch", "deutsch", "arabisch", "persisch", "paschtu", "bengalisch", "tamil", "turkisch", "franzosisch", "spanisch", "italienisch", "russisch", "chinesisch", "sindhi", "gujarati", "marathi", "telugu"];
-const JOBS = ["student", "studentin", "schuler", "schulerin", "lehrer", "lehrerin", "ingenieur", "ingenieurin", "arzt", "arztin", "krankenpfleger", "krankenschwester", "pflegekraft",
-  "verkaufer", "verkauferin", "koch", "kochin", "fahrer", "fahrerin", "programmierer", "programmiererin", "informatiker", "informatikerin", "hausfrau", "hausmann", "arbeitslos", "rentner", "rentnerin", "kaufmann", "kauffrau", "mechaniker", "elektriker", "friseur", "friseurin", "buchhalter", "buchhalterin", "polizist", "polizistin", "ich bin", "arbeite", "studiere", "schule", "beruf", "firma", "job"];
 const HOBBIES = ["gern", "gerne", "hobby", "hobbys", "spiele", "lese", "koche", "schwimme", "reise", "tanze", "male", "singe", "laufe", "jogge", "wandere", "fotografiere",
   "fussball", "cricket", "basketball", "tennis", "badminton", "musik", "filme", "lesen", "kochen", "schwimmen", "reisen", "sport", "fitness", "gitarre", "zeichnen"];
-const DRINKS = ["kaffee", "tee", "wasser", "cola", "saft", "apfelsaft", "orangensaft", "milch", "kakao", "cappuccino", "espresso", "latte", "limonade", "eistee", "chai"];
 const FOOD = ["kuchen", "stuck", "croissant", "brotchen", "sandwich", "muffin", "keks", "kekse", "toast", "brezel", "salat", "suppe", "pizza", "torte", "apfelkuchen"];
 const PRODUCE = ["apfel", "bananen", "banane", "tomaten", "tomate", "kartoffeln", "zwiebeln", "gurke", "gurken", "orangen", "erdbeeren", "trauben", "birnen", "karotten",
   "mohren", "paprika", "salat", "eier", "kirschen", "zitronen", "mangos", "mango", "pfirsiche", "knoblauch", "spinat"];
-// der-words after "möchte" / "hätte gern" take "einen" (Akkusativ): a gentle note for the summary
-const EINEN = "\\b(ein|eine) (kaffee|tee|saft|apfelsaft|orangensaft|kakao|cappuccino|espresso|kuchen|keks|muffin|croissant|toast|salat)\\b";
-// at the reception the learner speaks to guests with Sie
-const DU: [string, string] = ["\\b(du|dein|deine|deinen|deinem|dir|dich)\\b", "At the reception speak to guests with Sie: Wie ist Ihr Name? Haben Sie …? (not du, dein)."];
 // es gibt + Akkusativ: der-words take einen
 const GIBT: [string, string] = ["\\bgibt\\b.*\\bein (fernseher|safe|fohn|balkon|schreibtisch|kuhlschrank|wasserkocher|parkplatz|fitnessraum|spielplatz|fahrradverleih|garten|aufzug|pool)\\b",
   "After es gibt, der-words take einen (Akkusativ): es gibt einen Fernseher, einen Safe, einen Fitnessraum."];
@@ -32,33 +20,35 @@ const ROOM_THINGS = ["wlan", "wifi", "internet", "fernseher", "tv", "dusche", "b
   "kuhlschrank", "wasserkocher", "kaffeemaschine", "handtucher", "bett", "betten", "telefon", "heizung"];
 const HOTEL_THINGS = ["restaurant", "bar", "sauna", "fitnessraum", "fitness", "schwimmbad", "pool", "spa", "wellness", "spielplatz", "fahrrad", "fahrradverleih", "garten",
   "terrasse", "aufzug", "lobby", "wascheservice", "konferenzraum", "parkplatz", "tiefgarage", "frisor"];
-const MEALS = ["suppe", "salat", "fisch", "hahnchen", "schnitzel", "reis", "kartoffeln", "nudeln", "vegetarisch", "vegetarische", "fleisch", "kuchen", "nachtisch", "dessert",
-  "gemuse", "pizza", "steak", "curry", "gibt"];
-/** a reception turn: always with the Sie note */
-const rz = (t: TalkTurn): TalkTurn => ({ ...t, tip: [...(t.tip || []), DU] });
-
-export const TALK: TalkChat[] = [
-  { id: "intro", lvl: "A1", icon: "👋", title: "Stell dich vor", en: "Introduce yourself", who: "Lena, a German student, wants to get to know you.",
-    goal: "Answer Lena's questions about you: name, country, city, age, languages, job and hobbies. This is part 1 of the Goethe A1 speaking exam.",
+const FIRST: TalkChat[] = [
+  { id: "intro", easy: true, lvl: "A1", icon: "👋", title: "Stell dich vor", en: "Introduce yourself", who: "Lena, a German student, wants to get to know you.",
+    goal: "Answer Lena's questions about you in full sentences, spell your name and ask her something. This is part 1 of the Goethe A1 speaking exam.",
     turns: [
       { bot: "Hallo! Ich bin Lena. Wie heißt du?", en: "Hello! I'm Lena. What's your name?", ideas: ["Ich heiße Ali.", "Mein Name ist Sara."], model: "Ich heiße … / Mein Name ist …",
         ok: ["#name"], re: "Hallo, {name}! Schön, dich kennenzulernen.", reEn: "Hello, {name}! Nice to meet you." },
       { bot: "Woher kommst du?", en: "Where are you from?", ideas: ["Ich komme aus Pakistan.", "Ich komme aus Indien."], model: "Ich komme aus …",
-        ok: ["aus", ...COUNTRIES, "#free3"], re: "Interessant! Ich komme aus Hamburg.", reEn: "Interesting! I'm from Hamburg." },
+        ok: ["aus", ...COUNTRIES, "#free3"], ...full(4), re: "Interessant! Ich komme aus Hamburg.", reEn: "Interesting! I'm from Hamburg." },
       { bot: "Und wo wohnst du jetzt?", en: "And where do you live now?", ideas: ["Ich wohne in Lahore.", "Ich wohne in Berlin."], model: "Ich wohne in …",
-        ok: ["wohne", "in", "#free3"], re: "Schön! Ich wohne jetzt in Berlin.", reEn: "Nice! I live in Berlin now." },
-      { bot: "Wie alt bist du?", en: "How old are you?", ideas: ["Ich bin 25 Jahre alt.", "Ich bin 19."], model: "Ich bin … Jahre alt.",
-        ok: ["#num", "jahre"], re: "Ah, okay. Ich bin 23.", reEn: "Ah, okay. I'm 23.",
+        ok: ["wohne", "in", "#free3"], ...full(4), re: "Schön! Ich wohne jetzt in Berlin.", reEn: "Nice! I live in Berlin now." },
+      { bot: "Wie alt bist du?", en: "How old are you?", ideas: ["Ich bin 25 Jahre alt.", "Ich bin neunzehn Jahre alt."], model: "Ich bin … Jahre alt.",
+        ok: ["#num", "jahre"], ...full(4), re: "Ah, okay. Ich bin 23.", reEn: "Ah, okay. I'm 23.",
         tip: [["\\bich habe \\w+ jahre", "Age goes with sein in German: Ich bin 25 Jahre alt (not Ich habe 25 Jahre)."]] },
       { bot: "Welche Sprachen sprichst du?", en: "Which languages do you speak?", ideas: ["Ich spreche Urdu und Englisch.", "Ich spreche Hindi, Englisch und ein bisschen Deutsch."],
-        model: "Ich spreche … und …", ok: ["spreche", ...LANGS], re: "Toll! Und jetzt lernst du Deutsch.", reEn: "Great! And now you're learning German." },
+        model: "Ich spreche … und …", ok: ["spreche", ...LANGS], ...full(4), re: "Toll! Und jetzt lernst du Deutsch.", reEn: "Great! And now you're learning German." },
       { bot: "Was machst du beruflich?", en: "What do you do for a living?", ideas: ["Ich bin Student.", "Ich bin Lehrerin.", "Ich arbeite als Ingenieur."],
-        model: "Ich bin … / Ich arbeite als …", ok: [...JOBS, "#free3"], re: "Interessant! Ich bin Studentin.", reEn: "Interesting! I'm a student.",
+        model: "Ich bin … / Ich arbeite als …", ok: [...JOBS, "#free3"], ...full(3), re: "Interessant! Ich bin Studentin.", reEn: "Interesting! I'm a student.",
         tip: [["\\bich bin (ein|eine) (student|studentin|lehrer|lehrerin|ingenieur|ingenieurin|arzt|arztin|koch|kochin|fahrer|fahrerin)\\b", "For jobs, German uses no article: Ich bin Lehrer (not Ich bin ein Lehrer)."]] },
       { bot: "Und was machst du gern in deiner Freizeit?", en: "And what do you like to do in your free time?", ideas: ["Ich spiele gern Cricket.", "Ich lese gern.", "Mein Hobby ist Kochen."],
-        model: "Ich … gern. / Mein Hobby ist …", ok: HOBBIES.concat("#free3"), re: "Super! Vielen Dank, {name}. Bis bald!", reEn: "Great! Thank you very much, {name}. See you soon!" },
+        model: "Ich … gern. / Mein Hobby ist …", ok: HOBBIES.concat("#free3"), ...full(3), re: "Super, das klingt gut!", reEn: "Great, that sounds good!" },
+      { bot: "Kannst du bitte deinen Namen buchstabieren?", en: "Can you spell your name, please?", ideas: ["A – L – I.", "S – A – R – A."], model: "Say the letters one by one: A – L – I",
+        ok: ["#any"], re: "Danke, {name}!", reEn: "Thank you, {name}!" },
+      { bot: "Und jetzt du: Was möchtest du mich fragen?", en: "And now you: what would you like to ask me?", ideas: ["Was machst du am Wochenende?", "Hast du Geschwister?"], model: "Was machst du …? / Hast du …?",
+        ok: ["was", "wo", "wie", "wer", "wann", "hast du", "bist du", "magst du", "spielst", "sprichst", "kommst", "wohnst", "arbeitest"], ...more(3, "Frag bitte im ganzen Satz: Hast du …? Was machst du …?", "Please ask in a full sentence."),
+        alt: [[["geschwister", "bruder", "schwester"], "Ja, ich habe einen Bruder. Vielen Dank, {name}. Bis bald!", "Yes, I have a brother. Thank you very much, {name}. See you soon!"],
+          [["wochenende", "gern", "hobby", "freizeit"], "Ich tanze gern und treffe Freunde. Vielen Dank, {name}. Bis bald!", "I like dancing and meeting friends. Thank you very much, {name}. See you soon!"]],
+        re: "Gute Frage! Das erzähle ich dir beim nächsten Mal. Vielen Dank, {name}. Bis bald!", reEn: "Good question! I'll tell you next time. Thank you very much, {name}. See you soon!" },
     ] },
-  { id: "cafe", lvl: "A1", icon: "☕", title: "Im Café", en: "At the café", who: "Lena works as a waitress in Café Sonne. You are her guest.", sie: true,
+  { id: "cafe", easy: true, lvl: "A1", icon: "☕", title: "Im Café", en: "At the café", who: "Lena works as a waitress in Café Sonne. You are her guest.", sie: true,
     goal: "Order a drink and something to eat, say if it is for here or to take away, and pay.",
     turns: [
       { bot: "Guten Tag! Was möchten Sie trinken?", en: "Hello! What would you like to drink?", ideas: ["Einen Kaffee, bitte.", "Ich möchte einen Tee.", "Ein Wasser, bitte."],
@@ -74,7 +64,7 @@ export const TALK: TalkChat[] = [
       { bot: "Zahlen Sie bar oder mit Karte?", en: "Are you paying in cash or by card?", ideas: ["Mit Karte, bitte.", "Bar, bitte."], model: "Bar. / Mit Karte.",
         ok: ["bar", "karte", "kreditkarte", "handy"], re: "Vielen Dank! Einen schönen Tag noch!", reEn: "Thank you very much! Have a nice day!" },
     ] },
-  { id: "markt", lvl: "A1", icon: "🍎", title: "Auf dem Markt", en: "At the market", who: "Lena sells fruit and vegetables at the market. You want to buy something.", sie: true,
+  { id: "markt", easy: true, lvl: "A1", icon: "🍎", title: "Auf dem Markt", en: "At the market", who: "Lena sells fruit and vegetables at the market. You want to buy something.", sie: true,
     goal: "Say what you want and how much, pay, answer about the bag and say goodbye.",
     turns: [
       { bot: "Guten Morgen! Was darf es sein?", en: "Good morning! What would you like?", ideas: ["Ich möchte Äpfel, bitte.", "Ich hätte gern Tomaten."], model: "Ich möchte … / Ich hätte gern …",
@@ -240,3 +230,5 @@ export const TALK: TalkChat[] = [
         ok: ["ja", "nein", "bar", "naturlich", "kein problem", "karte", "gern", "gerne", "klar", "geht"], re: "Perfekt. Vielen Dank für Ihre Hilfe!", reEn: "Perfect. Thank you very much for your help!" }),
     ] },
 ];
+
+export const TALK: TalkChat[] = [...FIRST, ...TALK_A1, ...TALK_A2, ...TALK_B1, ...TALK_HOTEL];

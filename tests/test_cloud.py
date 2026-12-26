@@ -140,7 +140,7 @@ async def main():
         check("no JS errors on Google phone", not errs4)
         # ---- browser version: no sign-in at all
         pg5, errs5 = await phone(web=True)
-        await pg5.evaluate("localStorage.setItem('dd_session_v1', JSON.stringify({uid:'u1'})); location.reload()"); await pg5.wait_for_timeout(800)
+        await pg5.evaluate("localStorage.setItem('dd_session_v1', JSON.stringify({uid:'u1'}))"); await pg5.reload(); await pg5.wait_for_timeout(800)
         check("browser: old session removed", await pg5.evaluate("SES === null && localStorage.getItem('dd_session_v1') === null"))
         await pg5.evaluate("navTo('settings'); authSheet('in')"); await pg5.wait_for_timeout(300)
         check("browser: no password field or sign-in button", await pg5.locator("input[type=password]").count() == 0 and await pg5.get_by_role("button", name="Sign in", exact=True).count() == 0)

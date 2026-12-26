@@ -45,6 +45,8 @@ import "./reading_more";
 import "./reading_de";
 import "./reading_talk";
 import "./reading_hotel";
+import "./reading_hotel2";
+import "./reading_hotel3";
 import "./exam";
 import "./pics";
 import "./tricks";

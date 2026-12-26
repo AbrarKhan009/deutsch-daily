@@ -27,8 +27,9 @@ async def main():
         pg = await (await b.new_context(viewport={"width": 393, "height": 852}, device_scale_factor=2)).new_page(); await pg.add_init_script("window.__noWelcome = 1")
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto("http://127.0.0.1:8765/index.html")
-        await pg.evaluate("localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'light'}})); location.reload()")
-        await pg.wait_for_timeout(600)
+        await pg.evaluate("localStorage.clear(); localStorage.setItem('dd_state_v1', JSON.stringify({settings:{theme:'light'}}))")
+        await pg.reload()
+        await pg.locator(".top55").wait_for(timeout=15000)   # five browsers starting at once can need 3 seconds
         check("Home shows dictionary search", await pg.locator(".top55 button[aria-label^=Search]").count() == 1)
         await pg.screenshot(path=str(SHOTS / "d0_home.png"))
         await pg.locator(".top55 button[aria-label^=Search]").click(); await pg.wait_for_timeout(300)

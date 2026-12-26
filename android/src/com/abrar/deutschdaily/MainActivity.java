@@ -43,6 +43,42 @@ public class MainActivity extends Activity {
     static final String GOOGLE_CLIENT_ID = "43833341277-ci3tt0e7nsri8fg661nb5qukjckued4m.apps.googleusercontent.com";
     static final String AUTH_REDIRECT = "https://deutsch-daily-525aa.web.app/auth/";
     WebView web;
+    interface OfflineVoice {
+        interface Callback { void done(boolean ok); }
+        void speak(String text, int voice, float rate, Callback callback);
+        void stop();
+        void close();
+    }
+    private OfflineVoice offline;
+    private boolean paused;
+    private int speechRequest;
+    private void stopOffline() {
+        speechRequest++;
+        if (offline != null) offline.stop();
+    }
+    private void offlineLine(final String text, final String name, final float rate, final int token) {
+        stopOffline();
+        final int request = speechRequest;
+        final OfflineVoice.Callback cb = new OfflineVoice.Callback() {
+            public void done(boolean ok) {
+                if (request == speechRequest && !paused)
+                    js("window.onOfflineEnd && window.onOfflineEnd(" + token + "," + ok + ")");
+            }
+        };
+        if (paused || sr != null) return;
+        if (offline == null || text == null || text.length() > 4000 ||
+            !("dd-kerstin".equals(name) || "dd-thorsten".equals(name))) { cb.done(false); return; }
+        ttsPending = null;
+        if (tts != null) tts.stop();
+        long wait = Math.max(0, micEndAt + 600 - android.os.SystemClock.uptimeMillis());
+        web.postDelayed(new Runnable() {
+            public void run() {
+                if (request == speechRequest && !paused && sr == null)
+                    offline.speak(text, "dd-kerstin".equals(name) ? 0 : 1,
+                        rate >= 0.5f && rate <= 1.5f ? rate : 0.9f, cb);
+            }
+        }, wait);
+    }
     int loadedContentVersion = 0;
     SharedPreferences prefs;
     TextToSpeech tts; boolean ttsReady = false; String ttsPending = null;
@@ -52,6 +88,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        try {
+            // Voice-free builds and older APKs keep using their installed TTS engine.
+            offline = (OfflineVoice)Class.forName("com.abrar.deutschdaily.PiperSpeech")
+                .getConstructor(android.content.Context.class).newInstance(this);
+        } catch (ReflectiveOperationException | LinkageError unavailable) { offline = null; }
         prefs = getSharedPreferences("app", MODE_PRIVATE);
         web = new WebView(this);
         setContentView(web);
@@ -149,7 +190,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onResume() {
-        super.onResume();
+        super.onResume(); paused = false;
         long now = System.currentTimeMillis();
         if (now - lastCheck > 60 * 1000) { lastCheck = now; checkForUpdates(false); }
     }
@@ -351,7 +392,13 @@ public class MainActivity extends Activity {
         if (text == null || text.trim().isEmpty()) return;
         // right after listening the phone still holds the speaker for a moment and drops the speech: Lena waits
         long wait = micEndAt + 600 - android.os.SystemClock.uptimeMillis();
-        if (wait > 0 && web != null) { web.postDelayed(new Runnable() { public void run() { speakGerman(text); } }, wait); return; }
+        if (wait > 0 && web != null) {
+            final int request = speechRequest;
+            web.postDelayed(new Runnable() { public void run() {
+                if (speechRequest == request && !paused && sr == null) speakGerman(text);
+            } }, wait);
+            return;
+        }
         if (tts == null) { initTts(text); return; }
         if (ttsReady) say(text); else ttsPending = text;
     }
@@ -402,7 +449,7 @@ public class MainActivity extends Activity {
         else tts.speak(text, TextToSpeech.QUEUE_FLUSH, null);
     }
     void ttsError(String msg) {
-        js("window.onTtsError && window.onTtsError(" + JSONObject.quote(msg) + ")");
+        if (offline == null || ttsPending != null) js("window.onTtsError && window.onTtsError(" + JSONObject.quote(msg) + ")");
         if (tts != null) { tts.shutdown(); tts = null; ttsReady = false; }
     }
     /* ---------- daily reminder: notification permission (Android 13+) ---------- */
@@ -453,6 +500,7 @@ public class MainActivity extends Activity {
               js("window.talkHeard && talkHeard(" + JSONObject.quote(o.toString()) + ")"); } catch (Exception e) { }
     }
     void startListening(String json) {
+        stopOffline();
         if (!micAllowed()) { listenPending = json; requestPermissions(new String[]{ MIC_PERM }, 78); return; }
         if (!SpeechRecognizer.isRecognitionAvailable(this)) { heardEv("error", "code", "none"); return; }
         if (tts != null) tts.stop();   // never listen to Lena's own voice
@@ -515,11 +563,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {   // the app goes to the background: stop listening
         if (sr != null) { stopRecognizer(); heardEv("error", "code", "stopped"); }
+        paused = true; stopOffline();
         super.onPause();
     }
 
     @Override
-    protected void onDestroy() { stopRecognizer(); if (tts != null) tts.shutdown(); super.onDestroy(); }
+    protected void onDestroy() { if (offline != null) offline.close(); stopRecognizer(); if (tts != null) tts.shutdown(); super.onDestroy(); }
 
     /* ---------- JavaScript bridge: window.AndroidApp ---------- */
     class Bridge {
@@ -540,12 +589,19 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void openUrl(String url) { openExternal(url); }
         @JavascriptInterface public String dictLoad(String name) { return readDict(name); }
+        @JavascriptInterface public boolean hasOfflineVoices() { return offline != null; }
+        @JavascriptInterface public void stopOfflineVoice() {
+            runOnUiThread(new Runnable() { public void run() { stopOffline(); } });
+        }
+        @JavascriptInterface public void speakOffline(final String text, final String voice, final float rate, final int token) {
+            runOnUiThread(new Runnable() { public void run() { offlineLine(text, voice, rate, token); } });
+        }
         @JavascriptInterface public void speak(final String text) {
-            runOnUiThread(new Runnable() { public void run() { speakGerman(text); } });
+            runOnUiThread(new Runnable() { public void run() { stopOffline(); speakGerman(text); } });
         }
         @JavascriptInterface public void speakWith(final String text, final String voice, final float rate) {
             runOnUiThread(new Runnable() { public void run() {
-                ttsVoice = voice == null ? "" : voice; ttsRate = (rate >= 0.5f && rate <= 1.5f) ? rate : 0.9f; speakGerman(text); } });
+                stopOffline(); ttsVoice = voice == null ? "" : voice; ttsRate = (rate >= 0.5f && rate <= 1.5f) ? rate : 0.9f; speakGerman(text); } });
         }
         @JavascriptInterface public String ttsVoices() { return germanVoices(); }
         @JavascriptInterface public void listen(final String json) {   // app 1.5.0: speaking to Lena
