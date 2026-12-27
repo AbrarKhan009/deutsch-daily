@@ -13,9 +13,10 @@ import { canSpeak } from "../pictures";
 import { expose } from "../../core/bridge";
 import { type Call, act } from "../../core/act";
 
-/* ---------- GAMES: what all three share ----------
+/* ---------- GAMES: what all of them share ----------
    State (synced): ST.games = {day, pts: game points of that day, rain: best score on Hard, rainBy: {easy, medium}: best scores, pairs: {size: fewest tries},
-   puz: {date: tries, 0 = not solved}, cur: today's running word puzzle}.
+   puz: {date: tries, 0 = not solved}, cur: today's running word puzzle,
+   best: {"lobby-<level>", "zug-<line>", "fabrik", "uhr-<level>", "katze-<level>", "fall-<station>": most right answers in a round}}.
    Games give fewer points than quizzes and stop at GAME_DAY_MAX a day, so nobody climbs the leaderboard just by playing. */
 const GAME_DAY_MAX = 150;
 export const PUZ_TRIES = 6;
@@ -28,6 +29,11 @@ export function gamePoints(n: number): number {
   if (got) addXP(got);
   return got;
 }
+
+/** Best result of a game whose rounds all have the same length (all except Artikel-Regen, Bilderpaare and Worträtsel). */
+export const bestOf = (key: string): number => ST.games.best?.[key] || 0;
+export function newBest(key: string, n: number): boolean { if (n <= bestOf(key)) return false; (ST.games.best = ST.games.best || {})[key] = n; return true; }
+const BEST_KEY = /^((lobby|uhr|katze)-(easy|medium|hard)|zug-[a-z0-9]{1,8}|fall-[a-z]{2,4}|fabrik)$/;
 
 /** Two phones, one account: keep the best results of both. The cloud copy is not trusted, so every value is checked. */
 export function gamesMerge(raw: unknown): boolean {
@@ -42,6 +48,7 @@ export function gamesMerge(raw: unknown): boolean {
     if ((k === "easy" || k === "medium") && n > (g.rainBy?.[k] || 0)) { (g.rainBy = g.rainBy || {})[k] = n; changed = true; } }
   for (const [k, v] of entries(c.pairs)) { const n = int(v, 10000);
     if (/^\d{1,2}$/.test(k) && n > 0 && !(g.pairs[k]! <= n)) { g.pairs[k] = n; changed = true; } }
+  for (const [k, v] of entries(c.best)) { const n = int(v, 15); if (BEST_KEY.test(k) && newBest(k, n)) changed = true; }
   // word puzzle: for each day the better result counts (solved before not solved, then fewer tries), so both phones end up the same
   const better = (n: number, m: number | undefined): boolean => m === undefined || n > 0 && (m === 0 || n < m);
   const mine = g.puz[today]; let theirs: number | undefined;
@@ -67,17 +74,21 @@ export function gamesMerge(raw: unknown): boolean {
   return changed;
 }
 
-/* --- the Games card: in Games and at the top of the Quiz page --- */
+/* --- the Games card: in Games and at the top of the Quiz page (Volle Lobby is only on the Hotel job page) --- */
 export function gamesCard(): string {
   const p = ptsToday(), done = ST.games.puz[todayStr()] !== undefined;
   const tile = (ico: string, name: string, sub: string, call: Call, on = false) => `<button class="gmTile" ${act("click", call)}><span class="gmIco">${ico}</span><b>${name}</b><span class="gmSub ${on ? "okTxt" : ""}">${sub}</span></button>`;
   return `<div class="card gmCard"><div class="row"><div class="grow gmHead">🎮 Games</div><span class="sub gmPts">${p >= GAME_DAY_MAX ? "✓ " : ""}${p} of ${GAME_DAY_MAX} points today</span></div>
     <div class="gmTiles">${tile("🌧️", "Artikel-Regen", "der, die or das?", ["go", "rain"])}${tile("🃏", "Bilderpaare", "picture + word", ["pairsPicker"])}
-      ${tile("🔤", "Worträtsel", done ? "✓ done today" : "new word today", ["go", "puzzle"], done)}</div></div>`;
+      ${tile("🔤", "Worträtsel", done ? "✓ done today" : "new word today", ["go", "puzzle"], done)}${tile("🕢", "Halb acht?", "tell the time", ["go", "uhr"])}
+      ${tile("🚂", "Satz-Zug", "word order", ["go", "zuglist"])}${tile("🧱", "Wortfabrik", "long words", ["go", "fabrik"])}${tile("🐈", "Wo ist die Katze?", "auf, unter, neben", ["go", "katze"])}
+      ${tile("⚖️", "Den oder dem?", "Dativ + Akkusativ", ["go", "faelle"])}</div></div>`;
 }
 
 /* --- the page at the end of a game --- */
-interface GameEnd { ico: string; big: string; unit: string; title: string; text: string; xp: number; best: boolean; words: string[]; listTitle: string; again: Call; missKey?: string }
+interface GameEnd { ico: string; big: string; unit: string; title: string; text: string; xp: number; best: boolean; words: string[]; listTitle: string; again: Call; missKey?: string;
+  /** sentences instead of words; say = what the guest said */
+  lines?: { say?: string; de: string; en: string }[] }
 /** Ends the running game (it replaces the game's screen, so Back doesn't return into it). */
 export function endGame(e: GameEnd, happy: boolean): void {
   setSTACK([...STACK.slice(0, -1), { s: "gameover", e }]); render(true);
@@ -88,6 +99,7 @@ export const pointsLine = (xp: number): string => xp ? `<div class="xpGain">+${x
 /** One word with its article, meaning, sound and bookmark. */
 export const wordRow = (w: Word, n = 0): string => `<div class="mini row"><div class="grow"><div class="wde">${gw(w)}</div><div class="sub">${esc(w.en)}</div></div>${n >= 2 ? `<span class="mxN" title="Wrong ${n} times">✗ ${n}×</span>` : ""}
   ${canSpeak() ? `<button class="spk" ${act("click", ["speakDe", label(w)])} aria-label="Listen">🔊</button>` : ""}${bmBtn(w.id)}</div>`;
+const lineRow = (l: { say?: string; de: string; en: string }): string => `<div class="mini row"><div class="grow">${l.say ? `<div class="sub" lang="de">„${esc(l.say)}“</div>` : ""}<div class="wde" lang="de">${esc(l.de)}</div><div class="sub">${esc(l.en)}</div></div>${canSpeak() ? `<button class="spk" ${act("click", ["speakDe", l.de])} aria-label="Listen">🔊</button>` : ""}</div>`;
 export function vGameOver(c: Screen): string {
   const e = c.e as GameEnd, n = (w: Word): number => e.missKey ? missCount(e.missKey + w.id) : 0;
   const ws = e.words.map(id => W[id]).filter((w): w is Word => !!w).sort((a, b) => n(b) - n(a));
@@ -96,7 +108,8 @@ export function vGameOver(c: Screen): string {
     <button class="btn full" style="margin-top:22px" ${act("click", ["gameAgain"])}>Play again</button>
     ${ST.wrong.length ? `<button class="btn ghost full" ${act("click", ["toWrongList"])}>Review wrong answers (${ST.wrong.length})</button>` : ""}
     <button class="btn ghost full" ${act("click", ["back"])}>Back</button>
-    ${ws.length ? `<div class="sec">${esc(e.listTitle)}</div><div class="card gmList">${ws.map(w => wordRow(w, n(w))).join("")}</div>` : ""}</div>`;
+    ${ws.length ? `<div class="sec">${esc(e.listTitle)}</div><div class="card gmList">${ws.map(w => wordRow(w, n(w))).join("")}</div>` : ""}
+    ${e.lines?.length ? `<div class="sec">${esc(e.listTitle)}</div><div class="card gmList">${e.lines.map(lineRow).join("")}</div>` : ""}</div>`;
 }
 function gameAgain(): void { const e = cur().e as GameEnd, [name, ...args] = e.again;
   setSTACK(STACK.slice(0, -1)); const from = cur(), y = from.y || 0;

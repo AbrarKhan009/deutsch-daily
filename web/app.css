@@ -4,6 +4,7 @@
   --gold:#F2B705; --gold2:#C99400; --goldSoft:#FFF4CF; --goldText:#8A6500;
   --der:#2563EB; --die:#DC2F45; --das:#0E7C4A;
   --derSoft:#E6EEFF; --dieSoft:#FDE8EB; --dasSoft:#E2F5EB;
+  --dat:#6D3FD1; --datSoft:#EFE7FF; --akk:#A85800; --akkSoft:#FFEFD8;
   --ok:#0E7C4A; --okSoft:#E2F5EB; --bad:#DC2F45; --badSoft:#FDE8EB;
   --btn:#1C2132; --btnText:#FFFFFF;
   --shadow:0 1px 2px rgba(20,23,34,.05),0 4px 14px rgba(20,23,34,.06);
@@ -15,6 +16,7 @@ html.dark{
   --gold:#F3C64A; --gold2:#F3C64A; --goldSoft:#3A3424; --goldText:#F3C64A;
   --der:#79A5F2; --die:#EE8394; --das:#5CC48F;
   --derSoft:#24304A; --dieSoft:#3D2830; --dasSoft:#213A30;
+  --dat:#B79CF5; --datSoft:#332B4D; --akk:#F0A95B; --akkSoft:#413020;
   --ok:#5CC48F; --okSoft:#213A30; --bad:#EE8394; --badSoft:#3D2830;
   --btn:#F3C64A; --btnText:#161B26;
   --shadow:0 1px 2px rgba(0,0,0,.25);
@@ -800,3 +802,63 @@ body:has(.pz:not(.over)) .toast{bottom:178px}   /* above the keyboard */
  .nav button{padding-inline:2px}
  .nav button .pill{padding-inline:11px}
 }
+/* the last row of the Games card is always full: one tile takes the whole width, two take half each */
+.gmTiles{grid-template-columns:repeat(6,minmax(0,1fr))} .gmTile{grid-column:span 2} .gmTile:nth-last-child(2):nth-child(3n+1),.gmTile:nth-last-child(2):nth-child(3n+1)+.gmTile{grid-column:span 3}
+.gmTile:last-child:nth-child(3n+1){grid-column:1/-1;display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;column-gap:12px;min-height:64px;text-align:left} .gmTile:last-child:nth-child(3n+1) .gmIco{grid-row:1/3;font-size:2rem;align-self:center}
+/* Wortfabrik, Satz-Zug, Volle Lobby, Halb acht?, Wo ist die Katze? (games of content v58) */
+.gfBody,.gzBody{flex:1;display:flex;flex-direction:column}
+.gfDemo{margin:10px 0;padding:10px 14px;border-radius:14px;background:var(--card);box-shadow:var(--shadow);font-weight:700;line-height:1.6}
+.gfAsk{text-align:center;padding:10px 20px 4px} .gfEn{font-size:1.5rem;font-weight:800;line-height:1.25;margin-top:4px} .gzEn{font-size:1.1rem;margin:0}
+.gfMachine{display:flex;align-items:center;justify-content:center;gap:8px;min-height:92px;margin:10px 14px 0;padding:12px 10px;border:2px dashed var(--line);border-radius:18px;background:var(--card)}
+.gfMachine>i{font-style:normal;font-weight:800;font-size:1.4rem;color:var(--muted)}
+.gfSlot{flex:1;min-width:0;max-width:190px;min-height:56px;display:grid;place-items:center;border-radius:12px;background:var(--card2);color:var(--muted);font-weight:800;padding:4px 6px;overflow-wrap:anywhere;text-align:center}
+.gfSlot.full{background:var(--goldSoft);color:var(--text);font-size:1.1rem}
+.gfWord{font-size:clamp(1.2rem,6.4vw,2rem);font-weight:800;text-align:center;line-height:1.25;overflow-wrap:anywhere} .gfWord u{text-decoration-thickness:3px;text-underline-offset:5px;text-decoration-color:var(--gold)} .gfQ{color:var(--muted)}
+.gfNote{min-height:3.4em;padding:8px 18px;text-align:center;font-weight:600;font-size:.95rem;line-height:1.45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px} .gfNote small{font-weight:400;color:var(--muted);font-size:.86rem} .gfNote .badTxt,.gfNote .okTxt{font-weight:800}
+.gfTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 16px;margin-top:auto;padding-bottom:max(14px,env(safe-area-inset-bottom))} .gfTiles .tile{min-height:54px;padding:8px 6px;hyphens:auto;color:var(--text);overflow-wrap:anywhere;font-family:inherit} .gfTiles .tile.used{color:transparent}
+.gfArts{margin-top:auto;padding-bottom:max(14px,env(safe-area-inset-bottom))} .gfNext{margin-top:auto;padding:6px 16px max(14px,env(safe-area-inset-bottom))}
+.gzRule{margin:2px 14px 0;padding:10px 14px;border-radius:14px;background:var(--goldSoft);font-size:.86rem;line-height:1.45} .gzRule b{display:block;font-size:.95rem} .gzRule span{display:block}
+.gzTrack{display:flex;flex-wrap:wrap;align-items:center;gap:14px 5px;margin:8px 14px 0;padding:14px 10px 18px;min-height:96px;border-radius:18px;background:linear-gradient(var(--card),var(--card2));border-bottom:4px solid var(--muted);overflow:hidden}
+.gzLoco{font-size:2.1rem;line-height:1}
+.gzWagon{position:relative;padding:8px 11px;border-radius:9px;background:var(--btn);color:var(--btnText);font-weight:700;font-size:1.02rem;line-height:1.25} .gzWagon.fresh{animation:gzIn .18s ease-out}
+html.dark .gzWagon{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1.5px var(--line)}
+.gzWagon::before,.gzWagon::after{content:"";position:absolute;bottom:-6px;width:9px;height:9px;border-radius:50%;background:var(--muted);border:2px solid var(--card)} .gzWagon::before{left:7px} .gzWagon::after{right:7px}
+.gzWagon.verb,html.dark .gzWagon.verb{background:var(--gold);color:#1b1b1b;box-shadow:none}
+.gzFree{width:46px;height:36px;border:2px dashed var(--muted);border-radius:9px;opacity:.6} .gzEnd{font-size:1.5rem;font-weight:800}
+.gzTrack.done .gzLoco{animation:gzGo .7s ease-in-out}
+@keyframes gzIn{from{transform:translateX(26px);opacity:.2}to{transform:none;opacity:1}} @keyframes gzGo{30%{transform:translateX(5px)}60%{transform:translateX(-7px)}to{transform:none}}
+.gzPool .tile.tipOn{border-color:var(--gold);background:var(--goldSoft)} .gzPool .tile.shake{animation:shake .35s}
+.glQueue{display:flex;align-items:center;gap:6px;padding:0 18px;min-height:32px;font-size:.85rem} .glQueue i{font-style:normal;font-size:1.35rem;margin-right:2px}
+.glGuest{display:flex;align-items:flex-start;gap:10px;margin:6px 14px 0} .glFace{position:relative;flex:none;font-size:3.1rem;line-height:1.1;width:62px;text-align:center} .glFace em{position:absolute;right:-4px;bottom:-6px;font-style:normal;font-size:1.35rem}
+.glSay{flex:1;min-width:0;background:var(--card);border-radius:4px 18px 18px 18px;box-shadow:var(--shadow);padding:12px 14px} .glText{font-size:1.12rem;font-weight:700;line-height:1.35} .glEn{color:var(--muted);font-size:.9rem;margin-top:4px;line-height:1.4}
+.glHelp{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px} .glHelp .chip{border:0;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;min-height:44px;padding:0 13px}
+.glBar{height:10px;border-radius:99px;background:var(--card2);margin:14px 18px 0;overflow:hidden} .glBar i{display:block;height:100%;border-radius:99px;background:var(--gold)} .glBar.low i{background:var(--bad)}
+.glOpts{margin-top:14px} .glOpts .opt{font-size:1rem;padding:13px 14px;line-height:1.35;color:var(--text);font-family:inherit}
+.glWhy{padding:10px 14px max(14px,env(safe-area-inset-bottom))} .glCard{margin:0} .glCard p{margin:6px 0;line-height:1.45} .glCard .sub{display:block} .glCard .btn{margin-top:8px} .glOk{padding:4px 6px;color:var(--ok);font-weight:600;line-height:1.4}
+.rqAsk{padding:2px 14px 0;text-align:center} .rqAsk h2{margin:2px 0 8px;font-size:1.25rem;font-weight:800}
+.rqHear{display:flex;align-items:center;gap:10px;margin:0 14px 4px;padding:10px 14px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);font-size:1.15rem;font-weight:800;line-height:1.3;min-height:66px} .rqHear .spk{flex:none} .rqHear .chip{border:0;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;min-height:44px;padding:0 13px}
+.rqGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 14px;margin-top:12px} .rqGrid .opt{padding:12px;min-height:56px;font-size:1rem;line-height:1.3;color:var(--text);font-family:inherit;overflow-wrap:anywhere}
+.rqPic{position:relative;border:3px solid var(--line);border-radius:18px;background:var(--card);padding:0;overflow:hidden;cursor:pointer;font:inherit;color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0} .rqPic svg{display:block;width:100%} .rqPic:active{transform:scale(.98)}
+.rqPic .uhr{width:min(82%,17vh);padding:8px 0 2px} .uhrT{font-size:1.05rem;padding-bottom:6px;visibility:hidden} .ok .uhrT,.bad .uhrT,.dim .uhrT{visibility:visible} .uhrDig{font-size:clamp(1.6rem,9vw,2.6rem);font-weight:800;font-variant-numeric:tabular-nums;padding:26px 4px;letter-spacing:.02em}
+.rqPic.ok{border-color:var(--ok);background:var(--okSoft)} .rqPic.bad{border-color:var(--bad);background:var(--badSoft)} .rqPic.dim{opacity:.5} .rqPic.ok::after,.rqPic.bad::after{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.9rem;font-weight:800;color:var(--card)} .rqPic.ok::after{content:"✓";background:var(--ok)} .rqPic.bad::after{content:"✗";background:var(--bad)}
+.rqWhy{margin-top:auto;padding:12px 14px max(14px,env(safe-area-inset-bottom))} .rqMore{margin-top:10px!important}
+.uhrBig .uhr,.uhrBig .uhrDig{display:block;margin:0 auto} .uhrBig .uhr{width:min(56vw,28vh)} .uhrBig .uhrDig{display:inline-block;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:22px 30px;font-size:2.8rem}
+.uhrDemo{display:flex;align-items:center;gap:14px;text-align:left} .uhrDemo .uhr{width:74px;flex:none} .uhrDemo small{display:block;font-weight:400;color:var(--muted);font-size:.86rem}
+.ktPic svg,.ktDemo svg{display:block;width:100%;border-radius:18px} .ktPic{max-width:min(100%,57vh);margin:0 auto}
+.ktDemo{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:420px;margin:8px 0} .ktDemo svg{border-radius:14px;margin-bottom:6px} .ktDemo b{display:block;font-size:.95rem} .ktDemo span{font-size:.92rem} .ktDemo u{text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:var(--gold);font-weight:800}
+.ktTwo{display:grid;gap:6px;margin:8px 0} .ktTwo div{border-radius:12px;background:var(--card2);padding:8px 12px;line-height:1.35} .ktTwo .on{background:var(--okSoft)} .ktTwo small{display:block;color:var(--muted);font-size:.8rem;font-weight:700}
+/* Den oder dem?: violet = Dativ, orange = Akkusativ, always with the word next to it */
+.fcTip{display:flex;align-items:center;gap:8px;margin:0 0 8px;text-align:left} .fcTip span{flex:1} .fcTip .chip{border:0;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;min-height:44px;padding:0 12px;background:var(--card);white-space:nowrap}
+.fcPic{font-size:3.4rem;line-height:1.25} .fcSay{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:14px 14px;font-size:1.25rem;font-weight:800;line-height:2.1} .fcFrom{margin-top:10px;font-weight:700;color:var(--muted)}
+.fcSlot{display:inline-block;min-width:58px;padding:0 10px;border:2px dashed var(--muted);border-radius:10px;line-height:1.55;font:inherit;font-weight:800;color:var(--muted);text-align:center;background:var(--card2)} .fcSlot.now{border-color:var(--gold)} .fcSlot.full{border-style:solid;border-color:var(--gold);color:var(--text);background:var(--goldSoft);cursor:pointer;min-height:44px} .fcOut{color:var(--bad);text-decoration-thickness:2px}
+.fcSlot.cD,.fcBox.cD{border:2px solid var(--dat);background:var(--datSoft);color:var(--text)} .fcSlot.cA,.fcBox.cA{border:2px solid var(--akk);background:var(--akkSoft);color:var(--text)}
+.fcBox{border-radius:12px;padding:8px 12px;margin-top:8px} .fcBox small{display:block;font-size:.84rem;color:var(--muted);font-weight:600;line-height:1.35} .fcBox b{font-size:1.08rem} .fcBox b small{display:inline} .fcBox u{text-decoration-thickness:3px;text-underline-offset:4px} .fcBox.cD u{text-decoration-color:var(--dat)} .fcBox.cA u{text-decoration-color:var(--akk)}
+.fcGrid{display:grid;gap:9px;padding:0 14px;margin-top:14px} .fcGrid.tiles{grid-template-columns:repeat(3,minmax(0,1fr))} .fcGrid.n5{grid-template-columns:repeat(6,minmax(0,1fr))} .fcGrid.n5 .tile{grid-column:span 2} .fcGrid.n5 .tile:nth-child(n+4){grid-column:span 3} .fcGrid .tile{min-height:54px;padding:6px 4px;color:var(--text);font-family:inherit} .fcGrid .tile.used{color:transparent}
+.fcWord{display:inline-block;margin:6px 0 4px;padding:14px 30px;border-radius:18px;background:var(--btn);color:var(--btnText);font-size:1.6rem;font-weight:800;box-shadow:var(--shadow)}
+.fcGrid.baskets{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px} .fcBasket{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:170px;padding:12px 6px;border:3px solid var(--dat);border-top-width:9px;border-radius:12px 12px 28px 28px;background:var(--datSoft);color:var(--text);font:inherit;cursor:pointer;min-width:0} .fcBasket+.fcBasket{border-color:var(--akk);background:var(--akkSoft)} .fcBasket b{font-size:1.1rem} .fcBasket small{color:var(--muted);font-weight:700;font-size:.82rem} .fcBasket:active{transform:scale(.98)} .fcBasket:disabled{cursor:default}
+.fcBasket.ok::after,.fcBasket.bad::after{position:absolute;right:1px;top:-17px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.9rem;font-weight:800;color:var(--card)} .fcBasket.ok::after{content:"✓";background:var(--ok)} .fcBasket.bad::after{content:"✗";background:var(--bad)}
+.fcIn{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:6px} .fcIn i{font-style:normal;background:var(--card);border-radius:8px;padding:3px 8px;font-weight:700;font-size:.88rem}
+.fcGive{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px} .fcGive div>span{display:block;font-size:2.9rem;line-height:1.2} .fcGive b{font-size:.92rem} .fcGive i{font-style:normal;font-size:1.3rem;color:var(--muted)}
+.fcTable{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:.98rem;text-align:center} .fcTable caption{font-weight:800;text-align:left;padding-bottom:2px} .fcTable th{font-weight:800;padding:6px 4px} .fcTable tr>th:first-child{text-align:left;padding-left:8px} .fcTable td{padding:7px 4px} .fcTable .cA>*,.fcTable th.cA{background:var(--akkSoft)} .fcTable .cD>*,.fcTable th.cD{background:var(--datSoft)} .fcTable tr>:first-child{border-radius:10px 0 0 10px} .fcTable tr>:last-child{border-radius:0 10px 10px 0}
+@media (max-height:700px){.fcPic{font-size:2.5rem} .fcSay{font-size:1.1rem;padding:8px 12px} .fcGive div>span{font-size:2.2rem} .fcBasket{min-height:130px} .fcFrom{margin-top:6px} .ktDemo{max-width:250px} .rqMore{margin-top:6px!important} .rqGrid{gap:8px;margin-top:8px} .rqGrid .opt{min-height:48px;padding:8px 10px;font-size:.94rem} .rqHear{min-height:56px;padding:6px 12px} .glFace{font-size:2.4rem;width:48px} .glSay{padding:9px 12px} .glText{font-size:1.02rem} .glHelp{margin-top:4px} .glBar{margin-top:9px} .glOpts{margin-top:9px;gap:7px} .glOpts .opt{padding:9px 12px;font-size:.94rem} .gfMachine{min-height:76px;padding:8px} .gzRule{padding:8px 12px}}
+@media (prefers-reduced-motion:reduce){.gzWagon.fresh,.gzTrack.done .gzLoco,.gzPool .tile.shake{animation:none}}

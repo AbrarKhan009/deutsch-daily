@@ -8,10 +8,15 @@ import { closeSheet, sheetOpen } from "./core/ui";
 import { vBookmarks } from "./features/bookmarks";
 import { vDict } from "./features/dictionary";
 import { vExSet, vExSpeak, vExWords, vExWrite, vExam } from "./features/exam";
+import { vCaseList } from "./features/games/cases";
+import { factoryBack, factoryLeft, vFactory } from "./features/games/factory";
+import { lobbyBack, lobbyLoop, vLobby } from "./features/games/lobby";
 import { pairsBack, pairsLeft, vPairs } from "./features/games/pairs";
 import { puzzleLeft, vPuzzle } from "./features/games/puzzle";
 import { rainBack, rainLoop, vRain } from "./features/games/rain";
+import { roundBack, roundLeft, vRound } from "./features/games/round";
 import { vGameOver } from "./features/games/shared";
+import { trainBack, trainLeft, vTrain, vTrainList } from "./features/games/train";
 import { vGrammar, vGroup, vLesson } from "./features/grammar";
 import { vHome, vSaved, vMe, vPractice, vExtras, vWrong, vGames, vReview } from "./features/home";
 import { picAutoSay } from "./features/pictures";
@@ -36,12 +41,16 @@ window.appBack = function(){
   if (cur().s === "quiz"){ quitQuiz(); return true; }
   if (cur().s === "rain"){ rainBack(); return true; }
   if (cur().s === "pairs"){ pairsBack(); return true; }
+  if (cur().s === "lobby"){ lobbyBack(); return true; }
+  if (cur().s === "zug"){ trainBack(); return true; }
+  if (cur().s === "fabrik"){ factoryBack(); return true; }
+  if (cur().s === "uhr" || cur().s === "katze" || cur().s === "fall"){ roundBack(); return true; }
   if (back()) return true;
   if (cur().s === "home" && cur().tab !== "learn"){ cur().tab = "learn"; render(); return true; }
   return false; };
 export function renderScreen(scrollTop: any){ const c = cur(); const app = $("#app");
   const R = {welcome:vWelcome, lvtest:vLvTest, badges:vBadges, tricks:vTricks, tgroup:vTGroup, trick:vTrick, admin:vAdmin, leaderboard:vLeaderboard, dict:vDict, reading:vReading, story:vStory, exam:vExam, exset:vExSet, exwrite:vExWrite, exspeak:vExSpeak, exwords:vExWords, home:vHome, practice:vPractice, saved:vSaved, me:vMe, extras:vExtras, wrong:vWrong, games:vGames, review:vReview, words:vWords, bookmarks:vBookmarks, category:vCategory, today:vToday, learned:vLearned, grammar:vGrammar, group:vGroup,
-    lesson:vLesson, quizhub:vQuizHub, settings:vSettings, whatsnew:vWhatsNew, talk:vTalk, chat:vChat, hotel:vHotel, hotelpart:vHotelPart, hearlist:vHearList, hear:vHear, quiz:vQuiz, result:vResult, rain:vRain, pairs:vPairs, puzzle:vPuzzle, gameover:vGameOver}[c.s];
+    lesson:vLesson, quizhub:vQuizHub, settings:vSettings, whatsnew:vWhatsNew, talk:vTalk, chat:vChat, hotel:vHotel, hotelpart:vHotelPart, hearlist:vHearList, hear:vHear, quiz:vQuiz, result:vResult, rain:vRain, pairs:vPairs, puzzle:vPuzzle, lobby:vLobby, zuglist:vTrainList, zug:vTrain, fabrik:vFactory, uhr:vRound, katze:vRound, faelle:vCaseList, fall:vRound, gameover:vGameOver}[c.s];
   app.innerHTML = R ? R(c) : "";
   const noNav = playing() || ["result", "gameover", "welcome", "lvtest"].includes(c.s);
   app.classList.toggle("noNav", noNav);
@@ -56,7 +65,7 @@ export function renderScreen(scrollTop: any){ const c = cur(); const app = $("#a
   // a chat with Lena redraws after each answer while she speaks: only leaving the chat stops her
   if (c.s !== "exset" && c.s !== "story" && c.s !== "chat" && c.s !== "hear") stopTurns(); else if (TURNS.key && !TURNS.key.endsWith("-" + c.id) && !TURNS.key.includes("-" + c.id + "-")) stopTurns();   // left the text: stop the voice (before a quiz question speaks its word)
   if (c.s === "quiz"){ startTimer(); picAutoSay(); if (qz().qs[qz().i].kind === "build") bDraw(); } else { stopTimer(); if (!playing()) flushUpdates(); }
-  rainLoop(); pairsLeft(); puzzleLeft();   // a game runs only while its screen is open
+  rainLoop(); pairsLeft(); puzzleLeft(); lobbyLoop(); trainLeft(); factoryLeft(); roundLeft();   // a game runs only while its screen is open
   if (FUN_SCREENS.includes(c.s)) setTimeout(funCheck, 350);   // levels, badges, goals: only on calm screens, never mid-task   // leaving the screen stops a conversation
   if (c.s === "trick") tSwipe();
   if (c.after){ const f = c.after; c.after = null; f(); } }

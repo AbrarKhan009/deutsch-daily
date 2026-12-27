@@ -7,9 +7,9 @@ export const cur = (): Screen => STACK[STACK.length - 1]!;
 // Each screen remembers how far down it was scrolled, and each bottom-nav section keeps its own screens,
 // so Back and switching sections bring you to the same place you left.
 const NAV_KEEP: any = {};
-const PLAY = ["quiz", "result", "rain", "pairs", "puzzle", "gameover"];
+const PLAY = ["quiz", "result", "rain", "pairs", "puzzle", "lobby", "zug", "fabrik", "uhr", "katze", "fall", "gameover"];
 /** True in the middle of a quiz or a round of a game: nothing may pop up now. */
-export const playing = (): boolean => ["quiz", "rain", "pairs", "puzzle"].includes(cur().s);
+export const playing = (): boolean => ["quiz", "rain", "pairs", "puzzle", "lobby", "zug", "fabrik", "uhr", "katze", "fall"].includes(cur().s);
 export function go(s: any, p={}){ cur().y = window.scrollY; STACK.push(Object.assign({s}, p)); render(true); }
 export function restoreView(){ const y = cur().y || 0; render(); window.scrollTo(0, y); setTimeout(() => window.scrollTo(0, y), 80); }
 export function back(){ if (STACK.length > 1){ STACK.pop(); restoreView(); return true; } return false; }

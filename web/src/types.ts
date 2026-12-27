@@ -73,6 +73,11 @@ interface Settings {
   examLv: Level;
   /** Artikel-Regen level: easy, medium or hard */
   rainLv: string;
+  /** Volle Lobby level: easy, medium or hard (empty = easy) */
+  lobbyLv?: string;
+  /** level of Halb acht? and Wo ist die Katze?: easy, medium or hard (empty = easy) */
+  uhrLv?: string;
+  katzeLv?: string;
   picSkip: boolean;
   voice: string;
   voiceM?: string;
@@ -130,7 +135,7 @@ export interface State {
   lbShowAt?: number;
   revDay?: string;
   /** results of the games (features/games/shared.ts) */
-  games: { day: string; pts: number; rain: number; rainBy?: Record<string, number>; pairs: Record<string, number>; puz: Record<string, number>; cur?: { d: string; g: string[]; h: number } };
+  games: { day: string; pts: number; rain: number; rainBy?: Record<string, number>; pairs: Record<string, number>; puz: Record<string, number>; cur?: { d: string; g: string[]; h: number }; best?: Record<string, number> };
   /** this week's challenge counters */
   wk?: { w: string; quiz: number; perfect: number; done: string };
 }

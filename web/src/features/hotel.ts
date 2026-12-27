@@ -44,6 +44,7 @@ export function vHotel(): string { const words: string[] = CAT.hotel?.words || [
     <div class="sec">All exercises</div>
     ${line("🏨", "Words", "260 words and phrases for the reception".replace("260", String(words.length)), words.filter(id => isLearned(id)).length, words.length, ["category", { id: "hotel" }])}
     ${PARTS.map(x => { const l = items(x.id); return line(x.icon, x.title, x.sub, l.filter(i => i.done).length, l.length, x.id === "hear" ? ["hearlist"] : ["hotelpart", { id: x.id }]); }).join("")}
+    <div class="card rdItem" ${act("click", ["go", "lobby"])}><div class="row"><div class="ico">🎮</div><div class="grow"><div class="t">Volle Lobby</div><div class="sub">The game: 15 guests are waiting, choose the polite answer</div></div><span class="chev">›</span></div></div>
     <div class="card rdItem" ${act("click", ["spellSheet"])}><div class="row"><div class="ico">🔤</div><div class="grow"><div class="t">Spelling table</div><div class="sub">A wie Anton: spell your name on the phone</div></div><span class="chev">›</span></div></div></div>`; }
 export function vHotelPart(): string { const id = cur().id as unknown as Part, p = PARTS.find(x => x.id === id) || PARTS[2]!, l = items(p.id), hard = l.filter(x => x.hard);
   return header(`${p.icon} ${p.title}`, `Hotel job · ${l.filter(x => x.done).length} of ${l.length} done`) + `<div class="wrap">${LV.map(lv => { const at = l.filter(x => x.lv === lv && !x.hard); return at.length ? `<div class="sec">${lv}</div>${at.map(card).join("")}` : ""; }).join("")}

@@ -33,6 +33,7 @@ All colours, sizes and shadows are CSS variables. Never write a hex colour in a 
 | `--gold` | `#F2B705` | `#F3C64A` | points, streak, highlights (fills only) |
 | `--goldText` | `#8A6500` | `#F3C64A` | gold **text** (points, levels); `--gold` is for fills only |
 | `--der` / `--die` / `--das` | blue / red / green | lighter tints | article colours |
+| `--dat` / `--akk` | violet / orange | lighter tints | Dativ and Akkusativ in the game *Den oder dem?*, always with the name of the case |
 | `--ok` / `--bad` | green / red | lighter tints | right / wrong |
 | `--btn` / `--btnText` | `#1C2132` / white | gold / dark | the primary button |
 | `--r` | `18px` | | card corner radius |

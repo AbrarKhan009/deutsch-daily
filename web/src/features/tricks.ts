@@ -1,3 +1,4 @@
+import { catScene } from "../content/games_cat";
 import { WORDS } from "../content/parse";
 import { TRICK_GROUPS } from "../content/tricks";
 import { $, esc, shuffle } from "../core/dom";
@@ -142,6 +143,7 @@ export function tenseTip(q: any, pick: any){ if (!pick || pick === q.a || typeof
   return `<div class="tense">⏱️ <b>Tense tip</b><br>${msg}<br><span>Why Perfekt? In spoken German we talk about the past with haben/sein + Partizip II: Ich habe gestern Pizza gegessen.</span></div>`; }
 /* simple drawn pictures for the preposition cards */
 export function prepSvg(k: any){
+  if (String(k).startsWith("ka:")) return catScene(String(k).slice(3));   // a missed question of the game Wo ist die Katze?
   const cat = (x: any, y: any, s = 40) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">🐈</text>`;
   const face = (x: any, y: any, s = 34) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">🐱</text>`;
   const box = (x: any, y = 84, w = 56, h = 46) => `<path d="M${x} ${y} l-9 -11 M${x + w} ${y} l9 -11" stroke="#8A5A2B" stroke-width="3" stroke-linecap="round"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#D9A066" stroke="#8A5A2B" stroke-width="2.5"/><path d="M${x + 8} ${y + 10} h${w - 16}" stroke="#B9824A" stroke-width="2"/>`;

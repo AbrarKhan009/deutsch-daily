@@ -41,7 +41,7 @@ async def main():
         async def places():
             pg, errs = await phone(); J = pg.evaluate
             await pg.locator(".tile55", has_text="Games").click()
-            check("Games opens from Home with three games", await pg.locator(".gmCard .gmTile").count() == 3)
+            check("Games opens from Home with eight games", await pg.locator(".gmCard .gmTile").count() == 8)
             check("still five buttons in the bottom menu", await pg.locator(".nav button").count() == 5)
             await J("navTo('quizhub')"); await pg.wait_for_timeout(150)
             check("Games are the first thing on the Quiz page", await J("document.querySelector('.wrap').firstElementChild.classList.contains('gmCard')"))

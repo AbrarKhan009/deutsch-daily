@@ -5,10 +5,29 @@
     "notes": "🔊 Two German voices are now inside the app: Kerstin and Thorsten. They speak without internet, and in stories, chats and listening texts women and men get the right voice. The download is about 29 MB, and the app needs about 90 MB on your phone. Older 32-bit phones keep using the phone's own German voice."
   },
   "content": {
-    "version": 57,
-    "date": "2026-12-26",
+    "version": 58,
+    "date": "2026-12-27",
     "minApk": 1,
     "changelog": [
+      {
+        "version": 58,
+        "notes": [
+          "⚖️ New game: Den oder dem? Dativ and Akkusativ in eight stations, from “Ich sehe den Hund” to a mixed exam. Every answer explains why it is right",
+          "🕢 New game: Halb acht? Hear a time and set it on the clock, or read the clock. Three levels, from full hours to the 24-hour clock",
+          "🐈 New game: Wo ist die Katze? Look at the picture and choose “auf dem Tisch” or “auf den Tisch”",
+          "🚂 New game: Satz-Zug. Put the words in the right order: questions, two verbs, weil and dass",
+          "🧱 New game: Wortfabrik. Build long German words from two parts and choose the article",
+          "🎮 New on the Hotel job page: Volle Lobby. 15 guests are waiting, and you choose the polite answer"
+        ],
+        "go": [
+          "faelle",
+          "uhr",
+          "katze",
+          "zuglist",
+          "fabrik",
+          "lobby"
+        ]
+      },
       {
         "version": 57,
         "notes": [
