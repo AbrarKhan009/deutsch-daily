@@ -10,6 +10,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent; URL = (ROOT / "build" / "
 APP = """window.__said=[];window.__noWelcome=1;window.__noFun=1;window.__csp=[];document.addEventListener('securitypolicyviolation',e=>__csp.push(e.violatedDirective));
 window.AndroidApp={setDark(){},appInfo(){return JSON.stringify({versionName:'1.6.0',versionCode:10})},checkUpdates(){},reloadApp(){},openUrl(){},dictLoad(){return ''},speak(t){__said.push(t)}};"""
 
+NEXT = "(()=>{const r=document.querySelector('.glCard .btn').getBoundingClientRect();return r.bottom<=innerHeight+1&&r.top>=0})()"   # the Next button is on the screen
+
 
 async def main():
     fails = []
@@ -26,6 +28,8 @@ async def main():
                 if await pg.evaluate(expr): return True
                 await pg.wait_for_timeout(50)
             return False
+        async def later(pg):   # an update message that waited for the round comes 600 ms after it: put it off, as a learner would
+            shown = await until(pg, "!!document.querySelector('.sheet.upd.show')"); await pg.locator("#uNo").click(); return shown and await until(pg, "!document.querySelector('.sheet')")
         async def clean(pg, errs, name): check(f"{name}: no errors {errs}", not errs and not await pg.evaluate("__csp.length")); await pg.context.close()
 
         async def content():
@@ -127,12 +131,13 @@ async def main():
 
         async def clock():
             pg, errs = await phone({"settings": {"lobbyLv": "medium"}}); J = pg.evaluate; g = "LOBBY.queue[LOBBY.i]"
-            await J("go('lobby')"); await J("lobbyStart()"); a = await J("LOBBY.left"); await pg.wait_for_timeout(700); z = await J("LOBBY.left"); check(f"the clock runs ({a} → {z:.0f} ms)", a == 30000 and 28500 < z < 29700)
+            await J("go('lobby')"); await J("lobbyStart()"); a = await J("[LOBBY.left,LOBBY.last]"); ran = await until(pg, f"{a[0]}-LOBBY.left>=600"); z = await J("[LOBBY.left,LOBBY.last]")
+            used, passed = a[0] - z[0], z[1] - a[1]; check(f"30 seconds, and the clock runs as fast as the time ({used:.0f} of {passed:.0f} ms)", ran and await J("LOBBY.total") == 30000 and passed * 0.4 < used <= passed + 1)
             await J("appBack()"); await pg.wait_for_timeout(300); a = await J("LOBBY.left"); await pg.wait_for_timeout(500); check("…and stops while a sheet is open", a == await J("LOBBY.left")); await J("closeSheet()"); await pg.wait_for_timeout(300)
             await J("showUpdateBanner('content','','',99,false,'')"); check("an update doesn't interrupt the shift", await pg.locator(".sheet.upd").count() == 0)
             await J("LOBBY.left=150"); check("too slow: the guest leaves, one star less, right answer shown", await until(pg, "LOBBY.pick===''") and await J("LOBBY.stars") == 4 and "has left" in await pg.locator(".glCard").inner_text())
             await J("lobbyNext()"); await J(f"(()=>{{while(LOBBY&&LOBBY.phase==='play'&&LOBBY.i<13){{lobbyPick({g}.a);lobbyNext()}}}})()"); t = await J("LOBBY.total"); check(f"later guests are less patient ({t} ms)", 16000 <= t < 18500)
-            await J(f"(()=>{{while(LOBBY&&LOBBY.phase==='play'){{lobbyPick({g}.a);lobbyNext()}}}})()"); check("28 points for 14 guests", await J("ST.games.pts") == 28)
+            await J(f"(()=>{{while(LOBBY&&LOBBY.phase==='play'){{lobbyPick({g}.a);lobbyNext()}}}})()"); check("28 points for 14 guests", await J("ST.games.pts") == 28); check("the update message comes after the shift and can wait", await later(pg))
             await J("(STACK.pop(),S().lobbyLv='hard',go('lobby'),lobbyStart())"); check("stress: only listening, the text is hidden", await J(g + ".de") not in await pg.locator(".glSay").inner_text() and await pg.locator("text=👁 Text").count() == 1)
             await pg.locator("text=👁 Text").click(); check("…until the learner asks for it", await J(g + ".de") in await pg.locator(".glSay").inner_text())
             await J(f"(()=>{{for(let k=0;k<5;k++){{lobbyPick({g}.no[1].de);lobbyNext()}}}})()"); await pg.wait_for_timeout(150); t = await pg.locator(".gmEnd").inner_text()
@@ -163,7 +168,7 @@ async def main():
             await J("appBack()"); await pg.wait_for_timeout(300); check("Back asks first", await pg.locator(".sheet:has-text('Leave the game?')").count() == 1); await J("closeSheet()"); await pg.wait_for_timeout(250)
             await J("showUpdateBanner('content','','',99,false,'')"); check("an update doesn't interrupt the round", await pg.locator(".sheet.upd").count() == 0)
             await J(f"(()=>{{while(RUNDE&&RUNDE.phase==='play'){{roundPick({x}.choices.findIndex(c=>c.id==={x}.right));roundNext()}}}})()"); await pg.wait_for_timeout(150); t = await pg.locator(".gmEnd").inner_text()
-            check("end: 9 of 10, 4 stars, 9 points, the missed time listed, best result saved", "of 10 right" in t and "4 of 5 stars" in t and "+9 points" in t and await pg.locator(".gmList .mini").count() == 1 and await J("JSON.parse(localStorage.dd_state_v1).games.best['uhr-easy']===9"))
+            check("end: 9 of 10, 4 stars, 9 points, the missed time listed, best result saved", "of 10 right" in t and "4 of 5 stars" in t and "+9 points" in t and await pg.locator(".gmList .mini").count() == 1 and await J("JSON.parse(localStorage.dd_state_v1).games.best['uhr-easy']===9")); check("the update message comes after the round and can wait", await later(pg))
             await J("startQuiz('wrong')"); await J("answer(QZ.qs[0].options.indexOf(QZ.qs[0].a))"); check("the wrong answer can be practised in a quiz", await J("QZ.score===1&&ST.wrong.length===0")); await J("STACK.pop()")
             await J("(S().uhrLv='hard',go('uhr'),roundStart(),RUNDE.qs.sort((a,b)=>b.pics-a.pics),render())"); check("hard: the text is hidden until asked for", await J(x + ".say") not in await pg.locator(".rqHear").inner_text()); await pg.locator("text=👁 Text").click(); check("…then it is shown", await J(x + ".say") in await pg.locator(".rqHear").inner_text())
             await J(f"(()=>{{for(let k=0;k<5;k++){{roundPick({x}.choices.findIndex(c=>c.id!=={x}.right));roundNext()}}}})()"); await pg.wait_for_timeout(150); check("five mistakes: the round is over", await J("cur().s") == "gameover" and "Weiter üben" in await pg.locator(".gmEnd").inner_text() and await pg.locator(".gmList .mini").count() == 5)
@@ -213,19 +218,19 @@ async def main():
                 await J(f"(trainStart('{line}'),ZUG.qs.sort((a,b)=>b.w.join('').length-a.w.join('').length),0)")
                 await J("(ZUG.on=[0],ZUG.pool=ZUG.qs[0].w.map((_,k)=>k).slice(1).reverse(),render(),trainTap(ZUG.qs[0].w.length-1))"); await look(f"zug_{line}", line == "hotel")
                 await J("(()=>{while(!ZUG.done)trainTap(trainNextOk()[0])})()"); await pg.wait_for_timeout(200); await look(f"zug_{line}_done", line == "long"); await J("leaveGame()")
-            await J("go('lobby')"); await look("lobby_start", True); await J("lobbyStart()")
+            # leaving a game puts the old scroll position back after 80 ms: wait for it before the next game
+            await pg.wait_for_timeout(120); await J("go('lobby')"); await look("lobby_start", True); await J("lobbyStart()")
             for k in range(4):
                 await J(f"(()=>{{const l=LOBBY_ALL.slice().sort((a,b)=>(b.de+b.a+b.no[0].de+b.no[1].de).length-(a.de+a.a+a.no[0].de+a.no[1].de).length)[{k}];LOBBY.queue[0]=l;LOBBY.i=0;LOBBY.pick=null;LOBBY.opts=[l.no[0].de,l.a,l.no[1].de];render()}})()"); await look("lobby", k == 0)
-                await J("lobbyPick(LOBBY.queue[0].no[0].de)"); await pg.wait_for_timeout(450); await look("lobby_wrong", k == 0)
-                check(f"{name}: the Next button is visible after a mistake ({k + 1})", await J("(()=>{const r=document.querySelector('.glCard .btn').getBoundingClientRect();return r.bottom<=innerHeight+1&&r.top>=0})()"))
+                await J("lobbyPick(LOBBY.queue[0].no[0].de)"); await pg.wait_for_timeout(450); there = await until(pg, NEXT); await look("lobby_wrong", k == 0)   # on a slow computer the smooth scroll takes more than a second
+                check(f"{name}: the Next button is visible after a mistake ({k + 1})", there)
             await J("leaveGame()")
-            # leaving a game puts the old scroll position back after 80 ms: wait for it before the next game
             for s, lv in [("uhr", "easy"), ("uhr", "hard"), ("katze", "medium")]:
                 await pg.wait_for_timeout(120); await J(f"(S().{s}Lv='{lv}',go('{s}'))"); await look(f"{s}_start", lv != "hard"); await J("roundStart()")
                 for pics in (True, False):
                     await J(f"(()=>{{const n=q=>q.after.length+(q.pics==={str(pics).lower()}?999:0);RUNDE.qs.sort((a,b)=>n(b)-n(a));RUNDE.i=0;RUNDE.pick=null;render()}})()"); await look(f"{s}_{lv}_{pics}")
                     await J("roundPick(RUNDE.qs[0].choices.findIndex(c=>c.id!==RUNDE.qs[0].right))"); await pg.wait_for_timeout(500); await look(f"{s}_{lv}_{pics}_wrong", True)
-                    check(f"{name}: the Next button is visible ({s} {lv})", await until(pg, "(()=>{const r=document.querySelector('.glCard .btn').getBoundingClientRect();return r.bottom<=innerHeight+1&&r.top>=0})()"))
+                    check(f"{name}: the Next button is visible ({s} {lv})", await until(pg, NEXT))
                 await J("leaveGame()")
             check(f"{name}: large text, nothing cut, outside or too small {bad[:6]}", not bad); await clean(pg, errs, name)
 
